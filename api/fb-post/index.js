@@ -83,6 +83,18 @@ const handler = async function (context, req) {
     }
 
 
+    if (op === "trendsSave") {
+      const clean = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map((x) => ({
+        id: F.clip(x.id, 40), sub: F.clip(x.sub, 40).replace(/[^A-Za-z0-9_]/g, ""), title: F.clip(x.title, 200),
+        link: /^https:\/\/www\.reddit\.com\/r\//.test(String(x.link || "")) ? F.clip(x.link, 300) : "",
+        ups: Math.max(0, Number(x.ups) || 0), comments: Math.max(0, Number(x.comments) || 0), hours: Math.max(0, Number(x.hours) || 0),
+        perHour: Math.max(0, Number(x.perHour) || 0), duration: Math.max(0, Number(x.duration) || 0),
+        thumb: /^https:\/\/[a-z0-9.-]*(redd\.it|redditmedia\.com)\//i.test(String(x.thumb || "")) ? F.clip(x.thumb, 500) : "", vertical: !!x.vertical
+      })).filter((x) => x.title);
+      const s = await F.load(); s.trends = { at: Date.now(), items: clean, errors: (Array.isArray(b.errors) ? b.errors : []).slice(0, 6).map((e) => F.clip(e, 160)), via: "browser" }; await F.save(s);
+      return reply(context, 200, Object.assign({ ok: true }, pub(s)));
+    }
+
     if (op === "trends") {
       const t = await F.scanTrends(b.subs);
       const s = await F.load(); s.trends = t; await F.save(s);

@@ -382,17 +382,48 @@
 
 
   /* ---------- xu hướng hôm nay ---------- */
+  var SUBS = ['cats', 'FunnyAnimals', 'WhatsWrongWithYourDog'];
+  async function scanInBrowser() {
+    var now = Date.now() / 1000, items = [], errors = [];
+    await Promise.all(SUBS.map(async function (sub) {
+      var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 12000);
+      try {
+        var r = await fetch('https://www.reddit.com/r/' + sub + '/top.json?t=day&limit=100&raw_json=1', { signal: ctl.signal, credentials: 'omit' });
+        if (!r.ok) { errors.push('r/' + sub + ': Reddit trả ' + r.status); return; }
+        var j = await r.json();
+        ((j.data && j.data.children) || []).forEach(function (c) {
+          var d = c.data || {}; if (d.over_18 || d.stickied) return;
+          var rv = (d.media && d.media.reddit_video) || (d.secure_media && d.secure_media.reddit_video);
+          if (!d.is_video || !rv) return;
+          var dur = Number(rv.duration) || 0, age = (now - Number(d.created_utc)) / 3600;
+          if (!(dur > 0 && dur < 60) || !(age > 0 && age <= 24)) return;
+          items.push({ id: 'rd_' + d.id, sub: sub, title: String(d.title || '').slice(0, 200), link: 'https://www.reddit.com' + String(d.permalink || ''),
+            ups: Number(d.ups) || 0, comments: Number(d.num_comments) || 0, hours: Math.round(age * 10) / 10, perHour: Math.round((Number(d.ups) || 0) / Math.max(1, age)),
+            duration: Math.round(dur), thumb: /^https:\/\//.test(d.thumbnail || '') ? d.thumbnail : '', vertical: rv.height > rv.width });
+        });
+      } catch (e) { errors.push('r/' + sub + ': ' + (e.name === 'AbortError' ? 'quá thời gian' : 'trình duyệt không gọi được Reddit')); }
+      finally { clearTimeout(tm); }
+    }));
+    items.sort(function (a, b) { return b.perHour - a.perHour; });
+    return { items: items.slice(0, 20), errors: errors };
+  }
+
   function renderTrends() {
     var c = el.trends; c.replaceChildren();
     var msg = h('div', { class: 'db-msg' });
     var btn = h('button', { type: 'button', class: 'db-btn pri', text: 'Quét xu hướng hôm nay', onclick: async function () {
       busy(btn, true, 'Đang quét Reddit…'); say(msg, '');
-      try { await call('POST', { op: 'trends' }); } catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
+      try {
+        // Quét bằng trình duyệt của bạn trước (Reddit thường chặn IP máy chủ Azure), không được mới nhờ máy chủ
+        var r = await scanInBrowser();
+        if (r.items.length || r.errors.length < SUBS.length) await call('POST', { op: 'trendsSave', items: r.items, errors: r.errors });
+        else await call('POST', { op: 'trends' });
+      } catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
     } });
     var t = data && data.trends;
     c.appendChild(h('div', { class: 'db-row', style: 'justify-content:space-between' },
       h('div', null, h('h3', { style: 'margin:0', text: 'Xu hướng hôm nay' }),
-        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây trong 24 giờ, xếp theo lượt upvote mỗi giờ.' : 'Clip chó mèo đang lên nhanh trên r/cats, r/FunnyAnimals, r/WhatsWrongWithYourDog.' })),
+        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + (t.via === 'browser' ? ' bằng trình duyệt của bạn' : '') + '. Clip chó mèo dưới 60 giây trong 24 giờ, xếp theo lượt upvote mỗi giờ.' : 'Clip chó mèo đang lên nhanh trên r/cats, r/FunnyAnimals, r/WhatsWrongWithYourDog.' })),
       btn));
     c.appendChild(msg);
     if (!t) return;
