@@ -178,9 +178,10 @@ const handler = async function (context, req) {
     if (op === "publish") {
       if (!F.fbConfigured()) return bad(context, 503, "Chưa cấu hình FB_PAGE_ID và FB_PAGE_ACCESS_TOKEN trên Azure.");
       const kind = KINDS.indexOf(b.kind) >= 0 ? b.kind : "text";
-      const caption = F.clip(b.caption, 5000);
+      let caption = F.clip(b.caption, 5000);
       if (caption.length < 5) return bad(context, 400, "Bài viết đang trống.");
       const s = await F.load();
+      caption = F.clip(F.ensureHashtags(caption, s.profile), 5000);
       const L = F.lint(caption, s.profile);
       if (L.block.length) return bad(context, 400, "Bài vi phạm quy tắc: " + L.block.join("; ") + ". Sửa rồi đăng lại.", { block: L.block });
       const media = String(b.uploadId || "");

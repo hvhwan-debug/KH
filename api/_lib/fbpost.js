@@ -45,6 +45,18 @@ const CLICKBAIT = [
   [/\b(sốc|choáng váng|không thể tin nổi|bạn sẽ không tin|99% (người )?không biết|sự thật đằng sau|xem đến cuối|bất ngờ với cái kết)\b/iu, "giật tít, phóng đại"],
   [/https?:\/\//i, "có đường link trong bài (Facebook thường hạn chế hiển thị bài kèm link ra ngoài; nên để link ở bình luận)"]
 ];
+// Luôn gắn hashtag của trang (profile.hashtags) vào bài trước khi đăng, dù bài do AI viết hay bạn tự gõ/sửa tay.
+// Nếu bài đã có sẵn ít nhất 1 hashtag trong danh sách này thì giữ nguyên (không lặp lại), tránh gắn trùng khi AI đã viết đúng.
+function ensureHashtags(caption, profile) {
+  const want = String((profile && profile.hashtags) || "").trim();
+  if (!want) return caption;
+  const tags = want.match(/#[\p{L}\p{N}_]+/gu) || [];
+  if (!tags.length) return caption;
+  const has = tags.some((t) => hasWord(caption, t));
+  if (has) return caption;
+  const sep = /\n\n?$/.test(caption) ? "" : "\n";
+  return (caption + sep + want).trim();
+}
 function avoidList(profile) { return String((profile && profile.avoid) || "").split(/[,\n]/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2).slice(0, 80); }
 function hasWord(text, w) {
   const esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -608,4 +620,4 @@ async function scanAll(browser, stored) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, ensureHashtags, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
