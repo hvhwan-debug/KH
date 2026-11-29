@@ -178,7 +178,8 @@
         h('div', { class: 'db-row' },
           el.btnRender = h('button', { type: 'button', class: 'db-btn', onclick: doRender, text: 'Dựng 9:16 + chữ + logo' }),
           el.logoChk = h('label', { class: 'db-meta', style: 'display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none' }, el.logoIn = h('input', { type: 'checkbox', checked: true }), h('span', { text: 'Chèn logo' }))),
-        el.renderMsg = h('div', { class: 'db-msg' })));
+        el.renderMsg = h('div', { class: 'db-msg' }),
+        el.dlRender = h('a', { class: 'db-btn', hidden: true, target: '_blank', rel: 'noopener', style: 'text-decoration:none;margin-top:8px;display:inline-block', text: 'Tải video đã dựng về máy' })));
 
     el.whenSel = h('div', { class: 'db-seg', role: 'group', 'aria-label': 'Thời điểm đăng' },
       [['now', 'Đăng ngay'], ['golden', 'Giờ vàng'], ['at', 'Chọn giờ']].map(function (w) { return h('button', { type: 'button', 'data-w': w[0], onclick: function () { setWhen(w[0]); }, text: w[1] }); }));
@@ -524,8 +525,11 @@
   }
 
   /* ---------- dựng video bằng Cloudinary ---------- */
+  // Link tải: thêm fl_attachment để Cloudinary trả về dạng tải xuống, tên tệp dom-reel-<ngày>.mp4
+  function dlUrl(u) { var name = 'dom-reel-' + new Date().toISOString().slice(0, 10); return String(u).replace('/video/upload/', '/video/upload/fl_attachment:' + name + '/'); }
   function renderRenderBox() {
     if (!el.renderBox) return;
+    if (el.dlRender) { el.dlRender.hidden = !renderUrl; if (renderUrl) el.dlRender.href = dlUrl(renderUrl); }
     el.renderBox.hidden = draft.kind !== 'reel' || !file;
     el.btnRender.disabled = !(data && data.cld);
     el.btnRender.title = data && data.cld ? '' : 'Chưa cấu hình Cloudinary';
