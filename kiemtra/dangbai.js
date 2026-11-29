@@ -441,18 +441,17 @@
       try {
         // Quét bằng trình duyệt của bạn trước (Reddit thường chặn IP máy chủ Azure), không được mới nhờ máy chủ
         var r = await scanInBrowser();
-        if (r.items.length || r.errors.length < SUBS.length) await call('POST', { op: 'trendsSave', items: r.items, errors: r.errors });
-        else await call('POST', { op: 'trends' });
+        await call('POST', { op: 'trends', reddit: { items: r.items } });
       } catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
     } });
     var t = data && data.trends;
     c.appendChild(h('div', { class: 'db-row', style: 'justify-content:space-between' },
       h('div', null, h('h3', { style: 'margin:0', text: 'Xu hướng hôm nay' }),
-        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + (t.via === 'browser' ? ' bằng trình duyệt của bạn' : '') + '. Clip chó mèo dưới 60 giây trong 24 giờ, xếp theo lượt upvote mỗi giờ.' : 'Clip chó mèo đang lên nhanh trên r/cats, r/FunnyAnimals, r/WhatsWrongWithYourDog.' })),
+        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây đăng trong 24 giờ, xếp theo tốc độ tăng mỗi giờ.' : 'Shorts chó mèo trên YouTube và clip trên Reddit đang lên nhanh trong 24 giờ.' })),
       btn));
     c.appendChild(msg);
     if (!t) return;
-    if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('; ') }));
+    if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
     if (!t.items.length) { c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa có clip nào đạt điều kiện. Thử quét lại sau vài giờ.' })); return; }
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Clip là của người khác nên chỉ dùng làm ý tưởng: quay lại tình huống tương tự với boss nhà bạn.' }));
     var list = h('div', { class: 'db-trends' });
@@ -461,7 +460,7 @@
         it.thumb ? h('img', { src: it.thumb, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'db-noimg' }),
         h('div', null,
           h('b', { text: it.title }),
-          h('div', { class: 'db-meta', style: 'margin-top:3px' }, h('span', { class: 'db-num', text: num(it.perHour) + ' upvote/giờ' }), ', ' + num(it.ups) + ' upvote, ' + num(it.comments) + ' bình luận, ' + it.duration + ' giây, r/' + it.sub + ', ' + it.hours + ' giờ trước'),
+          h('div', { class: 'db-meta', style: 'margin-top:3px' }, h('span', { class: 'db-num', text: num(it.perHour) + (it.src === 'yt' ? ' lượt xem/giờ' : ' upvote/giờ') }), ', ' + num(it.ups) + (it.src === 'yt' ? ' lượt xem, ' : ' upvote, ') + num(it.comments) + ' bình luận, ' + it.duration + ' giây, ' + (it.src === 'yt' ? 'YouTube · ' + it.sub : 'r/' + it.sub) + ', ' + it.hours + ' giờ trước'),
           h('div', { class: 'db-row', style: 'margin-top:6px' },
             h('button', { type: 'button', class: 'db-btn', text: 'Chọn làm ý tưởng', onclick: function () {
               setKind('reel');
@@ -469,7 +468,7 @@
               draft.idea = el.idea.value; saveDraft();
               el.idea.scrollIntoView({ behavior: 'smooth', block: 'center' }); doWrite();
             } }),
-            /^https:\/\/www\.reddit\.com\//.test(it.link) ? h('a', { class: 'db-btn ghost', href: it.link, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem clip gốc' }) : null))));
+            /^https:\/\/www\.(reddit|youtube)\.com\//.test(it.link) ? h('a', { class: 'db-btn ghost', href: it.link, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem clip gốc' }) : null))));
     });
     c.appendChild(list);
   }

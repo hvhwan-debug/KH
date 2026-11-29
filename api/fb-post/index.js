@@ -96,7 +96,7 @@ const handler = async function (context, req) {
     }
 
     if (op === "trends") {
-      const t = await F.scanTrends(b.subs);
+      const t = await F.scanAll(b.reddit);
       const s = await F.load(); s.trends = t; await F.save(s);
       return reply(context, 200, Object.assign({ ok: true }, pub(s)));
     }

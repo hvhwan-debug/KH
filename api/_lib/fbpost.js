@@ -447,4 +447,61 @@ async function cldWarm(url, ms) {
   return false;
 }
 
-module.exports = { scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+
+// ---------- xu hướng YouTube Shorts (YouTube Data API v3, cần YT_API_KEY) ----------
+const YT_KW = () => String(process.env.YT_TREND_KEYWORDS || "mèo hài hước, chó hài hước, funny cat, funny dog").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
+function isoDur(d) { const m = String(d || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
+async function scanYouTube() {
+  const key = String(process.env.YT_API_KEY || "").trim();
+  if (!key) return { items: [], errors: [], off: true };
+  const since = new Date(Date.now() - 24 * 3600000).toISOString(), ids = new Set(), errors = [];
+  const get = async (url) => {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 12000);
+    try { const r = await fetch(url, { signal: ac.signal }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ("lỗi " + r.status)); return j; }
+    finally { clearTimeout(tm); }
+  };
+  await Promise.all(YT_KW().map(async (q) => {
+    try {
+      const j = await get("https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoDuration=short&order=viewCount&maxResults=25&safeSearch=strict&publishedAfter=" + encodeURIComponent(since) + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(key));
+      for (const it of j.items || []) if (it.id && it.id.videoId) ids.add(it.id.videoId);
+    } catch (e) { errors.push("YouTube \"" + q + "\": " + clip(e.message, 120)); }
+  }));
+  const list = Array.from(ids), out = [], now = Date.now();
+  for (let i = 0; i < list.length; i += 50) {
+    try {
+      const j = await get("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=" + list.slice(i, i + 50).join(",") + "&key=" + encodeURIComponent(key));
+      for (const v of j.items || []) {
+        const dur = isoDur(v.contentDetails && v.contentDetails.duration), age = (now - Date.parse(v.snippet && v.snippet.publishedAt)) / 3600000;
+        if (!(dur > 0 && dur <= 60) || !(age > 0 && age <= 24)) continue;
+        const st = v.statistics || {}, views = Number(st.viewCount) || 0, th = v.snippet.thumbnails || {};
+        out.push({ id: "yt_" + v.id, src: "yt", sub: clip(v.snippet.channelTitle, 60), title: clip(v.snippet.title, 200), link: "https://www.youtube.com/shorts/" + v.id,
+          ups: views, comments: Number(st.commentCount) || 0, likes: Number(st.likeCount) || 0, hours: Math.round(age * 10) / 10, perHour: Math.round(views / Math.max(1, age)),
+          duration: dur, thumb: ((th.medium || th.default || {}).url || "").replace(/^http:/, "https:"), vertical: true });
+      }
+    } catch (e) { errors.push("YouTube: " + clip(e.message, 120)); }
+  }
+  out.sort((a, b) => b.perHour - a.perHour);
+  return { items: out.slice(0, 15), errors };
+}
+function cleanRedditItems(arr) {
+  return (Array.isArray(arr) ? arr : []).slice(0, 20).map((x) => ({
+    id: clip(x.id, 40), src: "rd", sub: clip(x.sub, 40).replace(/[^A-Za-z0-9_]/g, ""), title: clip(x.title, 200),
+    link: /^https:\/\/www\.reddit\.com\/r\//.test(String(x.link || "")) ? clip(x.link, 300) : "",
+    ups: Math.max(0, Number(x.ups) || 0), comments: Math.max(0, Number(x.comments) || 0), hours: Math.max(0, Number(x.hours) || 0),
+    perHour: Math.max(0, Number(x.perHour) || 0), duration: Math.max(0, Number(x.duration) || 0),
+    thumb: /^https:\/\/[a-z0-9.-]*(redd\.it|redditmedia\.com)\//i.test(String(x.thumb || "")) ? clip(x.thumb, 500) : "", vertical: !!x.vertical
+  })).filter((x) => x.title);
+}
+// Gộp: YouTube (nếu có khóa) + Reddit (ưu tiên kết quả trình duyệt gửi lên, không có thì máy chủ tự gọi)
+async function scanAll(browser) {
+  const yt = await scanYouTube();
+  let rd;
+  const bItems = cleanRedditItems(browser && browser.items);
+  if (bItems.length) rd = { items: bItems, errors: [] };
+  else { rd = await scanTrends(); rd.items.forEach((x) => { x.src = "rd"; }); }
+  const errs = [].concat(yt.errors, rd.items.length ? [] : rd.errors.length ? ["Reddit đang chặn (403), bỏ qua nguồn này"] : []);
+  if (yt.off) errs.push("Chưa có YT_API_KEY nên chưa quét YouTube Shorts");
+  return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
+}
+
+module.exports = { scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

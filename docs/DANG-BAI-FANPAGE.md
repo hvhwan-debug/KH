@@ -9,6 +9,8 @@ Chạy hoàn toàn trên Azure Functions của KH (`api/fb-post`), không cần 
 | `FB_PAGE_ID` | ID của Fanpage (Trang → Giới thiệu → Minh bạch trang, hoặc trong Meta Business Suite) |
 | `FB_PAGE_ACCESS_TOKEN` | Token **Trang** dài hạn (không phải token cá nhân) |
 | `FB_GRAPH_VERSION` | Không bắt buộc, mặc định `v26.0` |
+| `YT_API_KEY` | Khóa YouTube Data API v3 cho phần Xu hướng hôm nay (Google Cloud Console → APIs & Services → bật YouTube Data API v3 → Credentials → Create API key) |
+| `YT_TREND_KEYWORDS` | Không bắt buộc; từ khóa quét, cách nhau dấu phẩy (mặc định: mèo hài hước, chó hài hước, funny cat, funny dog) |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary → Dashboard → Product Environment → Cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary → Settings → API Keys |
 | `CLOUDINARY_API_SECRET` | Cùng chỗ với API Key (bấm hiện để copy) |
