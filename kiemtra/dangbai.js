@@ -132,6 +132,27 @@
       '.db-x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}',
       '.db-x:hover{color:var(--bad);background:var(--bad-soft)}',
       '@media (max-width:620px){.db-sr{grid-template-columns:auto minmax(0,1fr) auto}.db-sm{display:none}.db-se{grid-column:1/3}.db-sa{grid-column:3}}',
+      '.db-steps{list-style:none;display:flex;margin:14px 0 4px;padding:0}',
+      '.db-step{flex:1 1 0;min-width:0;position:relative}',
+      '.db-step:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line);border-radius:2px}',
+      '.db-step.done:not(:last-child)::after{background:var(--ok)}',
+      '.db-step button{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;border:0;background:none;padding:0 2px;font:inherit;cursor:pointer;color:var(--muted)}',
+      '.db-step-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--surface);border:2px solid var(--line);color:var(--muted);transition:background .2s,border-color .2s,color .2s}',
+      '.db-step-t{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+      '.db-step.done .db-step-n{background:var(--ok);border-color:var(--ok);color:#fff}',
+      '.db-step.done .db-step-t{color:var(--ink)}',
+      '.db-step.on .db-step-n{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 4px rgba(10,99,196,.15)}',
+      '.db-step.on .db-step-t{color:var(--brand-deep);font-weight:800}',
+      '.db-step.warn .db-step-n{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}',
+      '.db-step button:focus-visible .db-step-n{outline:2px solid var(--brand);outline-offset:2px}',
+      '.db-prog{width:100%;max-width:520px}',
+      '.db-prog[hidden]{display:none}',
+      '.db-prog-l{font-size:12.5px;font-weight:600;color:var(--brand-deep);margin-bottom:5px}',
+      '.db-prog-t{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;position:relative}',
+      '.db-prog-t i{display:block;height:100%;width:0;border-radius:99px;background:var(--brand);transition:width .3s ease}',
+      '.db-prog.ind .db-prog-t i{width:35%;position:absolute;animation:dbind 1.1s ease-in-out infinite}',
+      '@keyframes dbind{0%{left:-35%}100%{left:100%}}',
+      '@media (prefers-reduced-motion:reduce){.db-prog.ind .db-prog-t i{animation:none;width:100%;opacity:.5}}',
       '.db-secnav{display:none}',
       '.db-dl{text-decoration:none;margin-top:8px;display:inline-flex;align-items:center;justify-content:center}',
       '.db-dl[hidden],[hidden].db-btn{display:none!important}',
@@ -161,6 +182,10 @@
         '.db-pubbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;margin:14px -14px -14px;padding:10px 14px 12px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:0 0 16px 16px;align-items:stretch}' +
         '.db-pubbar .db-btn{width:100%;min-height:50px;font-size:16px}' +
         '.db-pubbar .db-msg{margin:0}' +
+        '.db-prog{max-width:none}' +
+        '.db-step-t{font-size:11px}' +
+        '.db-step-n{width:26px;height:26px;font-size:12px}' +
+        '.db-step:not(:last-child)::after{top:13px}' +
         '.db-trends{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:10px -14px 0;padding:0 14px 6px}' +
         '.db-tr{flex:0 0 82%;scroll-snap-align:start;grid-template-columns:1fr;gap:8px}' +
         '.db-tr img,.db-tr .db-noimg{width:100%;height:auto;aspect-ratio:16/9}' +
@@ -211,7 +236,7 @@
 
     el.ovWrap = h('div', null,
       h('label', { class: 'db-lab', for: 'dbOv' }, h('span', { text: 'Chữ trên 3 giây đầu video' }), h('span', { text: 'chèn khi dựng video' })),
-      el.ov = h('input', { id: 'dbOv', class: 'db-in', maxlength: '120', oninput: function () { draft.overlay = el.ov.value; saveDraft(); if ((renderUrl || localOut) && el.ov.value !== renderOv) say(el.renderMsg, 'Chữ đã đổi so với bản dựng. Bấm dựng lại để cập nhật video.', 'warn'); renderPreview(); } }));
+      el.ov = h('input', { id: 'dbOv', class: 'db-in', maxlength: '120', oninput: function () { draft.overlay = el.ov.value; saveDraft(); renderSteps(); if ((renderUrl || localOut) && el.ov.value !== renderOv) say(el.renderMsg, 'Chữ đã đổi so với bản dựng. Bấm dựng lại để cập nhật video.', 'warn'); renderPreview(); } }));
     el.capCount = h('span');
     el.cap = h('textarea', { id: 'dbCap', class: 'db-in db-cap', placeholder: 'Nội dung bài viết sẽ hiện ở đây sau khi AI viết. Bạn sửa trực tiếp được.', oninput: onCaption });
     el.check = h('div', { class: 'db-check', hidden: true });
@@ -237,8 +262,10 @@
 
     el.preview = h('div', { class: 'db-fb' });
 
+    el.steps = h('ol', { class: 'db-steps', 'aria-label': 'Tiến độ soạn bài' });
     var left = h('div', null,
       h('div', { class: 'db-row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0', text: 'Soạn bài' }), el.seg),
+      el.steps,
       h('label', { class: 'db-lab', for: 'dbIdea' }, h('span', { text: 'Ý tưởng' })),
       el.idea,
       h('div', { class: 'db-row', style: 'margin-top:8px' }, el.btnWrite, el.btnIdeas),
@@ -249,7 +276,10 @@
       el.fileWrap,
       el.whenLab = h('label', { class: 'db-lab' }, h('span', { text: 'Thời điểm' })),
       el.whenSel, el.at, el.whenHint,
-      el.pubBar = h('div', { class: 'db-pubbar' }, el.btnPub, el.pubMsg));
+      el.pubBar = h('div', { class: 'db-pubbar' },
+        el.prog = h('div', { class: 'db-prog', hidden: true, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' },
+          el.progLab = h('div', { class: 'db-prog-l' }), h('div', { class: 'db-prog-t' }, el.progBar = h('i'))),
+        el.btnPub, el.pubMsg));
     el.idea.id = 'dbIdea';
     var right = el.prevCol = h('div', { class: 'db-prevcol' }, h('h3', { text: 'Xem trước trên bảng tin' }), el.preview,
       h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Người xem chỉ thấy vài dòng đầu trước chữ "Xem thêm", nên câu mở là phần quan trọng nhất.' }));
@@ -328,6 +358,43 @@
     ['trends', 'compose', 'sent', 'perf', 'profile'].forEach(function (k) { var n = el[k]; if (n) io.observe(n); });
   }
 
+  /* ---------- tiến độ ---------- */
+  var posted = false;
+  function setProg(frac, label) {
+    if (!el.prog) return;
+    if (frac == null) { el.prog.hidden = true; return; }
+    el.prog.hidden = false; el.progLab.textContent = label || '';
+    var ind = frac < 0; el.prog.classList.toggle('ind', ind);
+    var pct = ind ? 0 : Math.max(2, Math.min(100, Math.round(frac * 100)));
+    el.progBar.style.width = ind ? '' : pct + '%';
+    if (ind) el.prog.removeAttribute('aria-valuenow'); else el.prog.setAttribute('aria-valuenow', String(pct));
+  }
+  function stepList() {
+    var k = draft.kind, cap = el.cap ? el.cap.value.trim() : '', ov = el.ov ? el.ov.value.trim() : '';
+    var needArt = k === 'reel' && !!(ov || (el.logoIn && el.logoIn.checked));
+    var rendered = !!((localOut || (renderUrl && renderReady)) && renderOv === (el.ov ? el.ov.value : ''));
+    var list = [];
+    if (k === 'text') list.push({ t: 'Ý tưởng', done: !!(el.idea && el.idea.value.trim()) || !!cap, go: el.idea });
+    else list.push({ t: k === 'reel' ? 'Chọn video' : 'Chọn ảnh', done: !!file, go: el.file });
+    list.push({ t: 'Viết bài', done: !!cap && !lastLint.block.length, go: el.cap, warn: !!cap && lastLint.block.length > 0 });
+    if (k === 'reel') list.push({ t: needArt ? 'Dựng video' : 'Dựng (bỏ qua)', done: needArt ? rendered : !!file, go: el.btnRender });
+    list.push({ t: draft.when === 'now' ? 'Đăng' : 'Hẹn giờ', done: posted, go: el.btnPub });
+    return list;
+  }
+  function renderSteps() {
+    if (!el.steps) return;
+    var list = stepList(), active = -1;
+    for (var i = 0; i < list.length; i++) if (!list[i].done) { active = i; break; }
+    el.steps.replaceChildren();
+    list.forEach(function (st, i) {
+      var cls = 'db-step' + (st.done ? ' done' : '') + (i === active ? ' on' : '') + (st.warn ? ' warn' : '');
+      el.steps.appendChild(h('li', { class: cls },
+        h('button', { type: 'button', 'aria-current': i === active ? 'step' : false, onclick: function () { if (st.go) { st.go.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { st.go.focus({ preventScroll: true }); } catch (_) {} } } },
+          h('span', { class: 'db-step-n', 'aria-hidden': 'true', text: st.done ? '✓' : String(i + 1) }),
+          h('span', { class: 'db-step-t', text: st.t }))));
+    });
+  }
+
   /* ---------- hiển thị ---------- */
   function renderAll() { if (!root) return; renderPage(); renderTrends(); renderRenderBox(); renderProfile(); renderSent(); renderPerf(); renderWhen(); renderPreview(); }
 
@@ -372,12 +439,12 @@
     el.file.accept = k === 'reel' ? 'video/mp4,video/quicktime' : 'image/jpeg,image/png,image/webp';
     el.fileHint.textContent = k === 'reel' ? 'MP4, dọc 9:16, 3–90 giây, tối đa 300 MB' : 'JPG, PNG hoặc WebP, tối đa 10 MB';
     if (file && ((k === 'reel') !== /^video/.test(file.type))) clearFile();
-    renderPreview();
+    renderPreview(); renderSteps();
   }
   function setWhen(w) {
     draft.when = w; saveDraft();
     Array.prototype.forEach.call(el.whenSel.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-w') === w)); });
-    renderWhen();
+    renderWhen(); renderSteps();
   }
   function nextGoldenLocal() {
     var gl = (data && data.golden && data.golden.length) ? data.golden : [{ hour: 20, fallback: true }], best = gl[0].avg || 0;
@@ -402,7 +469,7 @@
   }
 
   function onCaption() {
-    draft.caption = el.cap.value; saveDraft();
+    draft.caption = el.cap.value; saveDraft(); posted = false;
     el.capCount.textContent = el.cap.value.length ? el.cap.value.length + ' ký tự' : '';
     renderPreview();
     clearTimeout(lintTimer);
@@ -416,6 +483,7 @@
     if (lastLint.block.length) { el.check.className = 'db-check bad'; el.check.textContent = 'Chưa đăng được: ' + lastLint.block.join('; ') + '. Facebook giảm phân phối bài xin tương tác, hãy thay bằng một câu hỏi tự nhiên.'; }
     else if (lastLint.warn.length) { el.check.className = 'db-check warn'; el.check.textContent = 'Nên xem lại: ' + lastLint.warn.join('; ') + '.'; }
     else { el.check.className = 'db-check ok'; el.check.textContent = 'Đạt quy tắc: không xin tương tác, không giật tít.'; }
+    renderSteps();
   }
 
   function renderPreview() {
@@ -440,11 +508,11 @@
     }
   }
 
-  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; clearLocal(); if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); }
+  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; clearLocal(); if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); renderRenderBox(); renderSteps(); }
   function onFile() {
     var f = el.file.files && el.file.files[0];
     if (fileUrl) URL.revokeObjectURL(fileUrl);
-    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; clearLocal(); say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox();
+    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; clearLocal(); say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox(); posted = false; renderSteps();
     if (!f) return renderPreview();
     var isV = draft.kind === 'reel';
     if (isV && !/^video\/(mp4|quicktime)$/.test(f.type)) { say(el.fileMsg, 'Reels cần video MP4 hoặc MOV.', 'err'); clearFile(); return renderPreview(); }
@@ -624,7 +692,7 @@
       if (!r.ready) {
         // Cloudinary đang dựng nền: hỏi lại mỗi 4 giây, tối đa khoảng 4 phút
         for (var i = 0; i < 60 && !renderReady; i++) {
-          el.btnRender.textContent = 'Cloudinary đang dựng… ' + (i * 4) + 's';
+          el.btnRender.textContent = 'Cloudinary đang dựng… ' + (i * 4) + 's'; setProg(-1, 'Cloudinary đang dựng video… ' + (i * 4) + ' giây');
           await new Promise(function (res) { setTimeout(res, 4000); });
           var ck = await call('POST', { op: 'renderCheck', url: renderUrl });
           if (ck.ready) renderReady = true;
@@ -635,7 +703,7 @@
       }
       say(el.renderMsg, r.ready ? 'Đã dựng xong bản 9:16. Xem ở khung bên phải, nút đăng sẽ dùng bản này.' : 'Cloudinary vẫn đang dựng, khung xem trước sẽ hiện sau ít giây. Nút đăng sẽ dùng bản này.', r.ready ? 'ok' : 'warn');
       renderPreview(); return true;
-    } catch (e) { say(el.renderMsg, e.message, 'err'); return false; } finally { busy(el.btnRender, false); renderRenderBox(); }
+    } catch (e) { say(el.renderMsg, e.message, 'err'); return false; } finally { setProg(null); busy(el.btnRender, false); renderRenderBox(); renderSteps(); }
   }
 
 
@@ -705,12 +773,14 @@
     if (!canLocal()) return doRenderCloud();
     busy(el.btnRender, true, 'Đang dựng trên máy…'); say(el.renderMsg, 'Đang dựng ngay trên trình duyệt: giữ tab này mở, mất bằng độ dài video.', 'warn');
     try {
-      var out = await renderLocal(file, el.ov.value, !!(el.logoIn && el.logoIn.checked), function (t, d) { el.btnRender.textContent = 'Đang dựng… ' + Math.floor(t) + '/' + Math.round(d || 0) + 's'; });
+      setProg(0, 'Đang dựng video trên máy…');
+      var out = await renderLocal(file, el.ov.value, !!(el.logoIn && el.logoIn.checked), function (t, d) { el.btnRender.textContent = 'Đang dựng… ' + Math.floor(t) + '/' + Math.round(d || 0) + 's'; setProg(d ? t / d : 0, 'Đang dựng video ' + Math.floor(t) + '/' + Math.round(d || 0) + ' giây (giữ tab này mở)'); });
+      setProg(null);
       clearLocal(); localOut = out; localOutUrl = URL.createObjectURL(out); renderOv = el.ov.value; renderUrl = ''; renderReady = true;
       say(el.renderMsg, 'Đã dựng xong bản 9:16 có chữ' + (el.logoIn && el.logoIn.checked ? ' và logo' : '') + ' (' + Math.round(out.size / 1048576 * 10) / 10 + ' MB). Xem bên phải, nút đăng sẽ dùng bản này.', 'ok');
       renderPreview(); return true;
-    } catch (e) { say(el.renderMsg, e.message, 'err'); return false; }
-    finally { busy(el.btnRender, false); renderRenderBox(); }
+    } catch (e) { setProg(null); say(el.renderMsg, e.message, 'err'); return false; }
+    finally { busy(el.btnRender, false); renderRenderBox(); renderSteps(); }
   }
 
   /* ---------- AI ---------- */
@@ -780,16 +850,16 @@
     busy(el.btnPub, true, 'Đang gửi…'); say(el.pubMsg, '');
     try {
       var up = '';
-      if (draft.kind === 'reel' && localOut) up = await upload(localOut, 'video', function (p) { el.btnPub.textContent = 'Đang tải lên ' + p + '%'; });
-      else if (draft.kind !== 'text' && !(draft.kind === 'reel' && renderUrl)) up = upId || await upload(file, draft.kind === 'reel' ? 'video' : 'image', function (p) { el.btnPub.textContent = 'Đang tải lên ' + p + '%'; });
-      el.btnPub.textContent = 'Đang gửi Facebook…';
+      if (draft.kind === 'reel' && localOut) up = await upload(localOut, 'video', function (p) { el.btnPub.textContent = 'Đang tải lên ' + p + '%'; setProg(p / 100, 'Đang tải video lên… ' + p + '%'); });
+      else if (draft.kind !== 'text' && !(draft.kind === 'reel' && renderUrl)) up = upId || await upload(file, draft.kind === 'reel' ? 'video' : 'image', function (p) { el.btnPub.textContent = 'Đang tải lên ' + p + '%'; setProg(p / 100, 'Đang tải ' + (draft.kind === 'reel' ? 'video' : 'ảnh') + ' lên… ' + p + '%'); });
+      el.btnPub.textContent = 'Đang gửi Facebook…'; setProg(-1, 'Đang gửi sang Facebook…');
       var r = await call('POST', { op: 'publish', kind: draft.kind, caption: cap, overlay: el.ov.value, uploadId: up || upId, renderUrl: draft.kind === 'reel' && !localOut ? renderUrl : '', when: when });
       if (r.pending) say(el.pubMsg, r.msg || 'Facebook đang nhận video. Bấm "Tiếp tục" ở danh sách bên dưới sau ít phút.', 'warn');
       else {
-        say(el.pubMsg, r.when ? 'Đã hẹn giờ ' + fmt(r.when, { weekday: 'long' }) + '. Facebook sẽ tự đăng.' : 'Đã đăng lên Fanpage.', 'ok');
+        say(el.pubMsg, r.when ? 'Đã hẹn giờ ' + fmt(r.when, { weekday: 'long' }) + '. Facebook sẽ tự đăng.' : 'Đã đăng lên Fanpage.', 'ok'); posted = true;
         el.cap.value = ''; el.ov.value = ''; el.idea.value = ''; el.why.textContent = ''; draft.caption = draft.overlay = draft.idea = ''; saveDraft(); clearFile(); onCaption(); el.check.hidden = true;
       }
-    } catch (e) { say(el.pubMsg, e.message, 'err'); } finally { busy(el.btnPub, false); renderWhen(); }
+    } catch (e) { say(el.pubMsg, e.message, 'err'); } finally { setProg(null); busy(el.btnPub, false); renderWhen(); renderSteps(); if (posted) setTimeout(function () { posted = false; renderSteps(); }, 8000); }
   }
 
   /* ---------- bài đã gửi ---------- */
@@ -882,7 +952,8 @@
       if (!root) {
         root = build();
         el.idea.value = draft.idea; el.cap.value = draft.caption; el.ov.value = draft.overlay;
-        setKind(draft.kind); setWhen(draft.when); onCaption(); placePreview();
+        setKind(draft.kind); setWhen(draft.when); onCaption(); placePreview(); renderSteps();
+        if (el.logoIn) el.logoIn.addEventListener('change', renderSteps); el.idea.addEventListener('input', renderSteps);
       }
       container.replaceChildren(root);
       if (!mounted) { mounted = true; renderAll(); load(); }
