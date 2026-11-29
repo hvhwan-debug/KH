@@ -901,20 +901,22 @@
       if (!(t > Date.now() + 15 * 60000)) return say(el.pubMsg, 'Chọn giờ hẹn cách hiện tại ít nhất 15 phút.', 'err');
       when = t;
     }
-    var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || el.logoIn.checked);
+    // Luôn dựng lại cho đúng 9:16 với mọi bài Reels, kể cả khi không chèn chữ hay logo — video gốc sai tỷ lệ
+    // mà đăng thẳng sẽ bị viền đen trên Facebook và dễ không được xếp vào tab Reels.
+    var wantsArt = draft.kind === 'reel';
     if (draft.kind === 'reel' && wantsArt && !((localOut || (renderUrl && renderReady)) && renderOv === el.ov.value)) {
       if (canLocal() || data.cld) {
-        // Tự dựng chữ + logo trước khi đăng để video không lên trơn; đẩy % lên cả dòng chữ lẫn nút bấm để thấy rõ đang chạy
-        say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng… 0%', 'warn');
+        // Tự dựng đúng 9:16 (kèm chữ/logo nếu có) trước khi đăng; đẩy % lên cả dòng chữ lẫn nút bấm để thấy rõ đang chạy
+        say(el.pubMsg, 'Đang dựng video đúng 9:16 trước khi đăng… 0%', 'warn');
         el.btnPub.textContent = 'Đang dựng… 0%';
         var okR = await doRender(function (frac, label, pct) {
           if (frac == null) return;
-          say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng… ' + (pct != null ? pct + '%' : ''), 'warn');
+          say(el.pubMsg, 'Đang dựng video đúng 9:16 trước khi đăng… ' + (pct != null ? pct + '%' : ''), 'warn');
           el.btnPub.textContent = 'Đang dựng… ' + (pct != null ? pct + '%' : '');
         });
         el.btnPub.textContent = 'Đăng lên Fanpage';
-        if (!okR) return say(el.pubMsg, 'Chưa dựng được video có chữ/logo (xem lỗi ở trên). Sửa rồi bấm đăng lại.', 'err');
-      } else if (!confirm('Trình duyệt này không dựng được video nên sẽ đăng KHÔNG có chữ và logo. Vẫn đăng?')) return;
+        if (!okR) return say(el.pubMsg, 'Chưa dựng được video đúng 9:16 (xem lỗi ở trên). Sửa rồi bấm đăng lại.', 'err');
+      } else if (!confirm('Trình duyệt này không dựng được video nên sẽ đăng video GỐC, có thể sai tỷ lệ 9:16 và bị viền đen. Vẫn đăng?')) return;
     }
     busy(el.btnPub, true, 'Đang gửi…'); say(el.pubMsg, '');
     try {
