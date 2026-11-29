@@ -265,7 +265,10 @@
     c.appendChild(h('div', { class: 'db-page' }, left, right));
     if (data.fbError) c.appendChild(h('div', { class: 'db-check bad', text: data.fbError }));
     if (!data.fb) c.appendChild(setupBox());
-    if (!data.cld) c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa cấu hình Cloudinary nên chưa dựng video 9:16 có chữ và logo được. Reels vẫn đăng được nếu video của bạn đã dựng sẵn.' }));
+    if (!data.cld) {
+      var cm = data.cldMissing || { miss: [], near: [] };
+      c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa cấu hình Cloudinary nên chưa dựng video 9:16 có chữ và logo được.' + (cm.miss.length ? ' Azure đang thiếu: ' + cm.miss.join(', ') + '.' : '') + (cm.near.length ? ' Có biến tên gần giống, kiểm tra lại chính tả: ' + cm.near.join(', ') + '.' : '') + ' Sau khi thêm, bấm Apply rồi Confirm, chờ khoảng 1 phút.' }));
+    }
   }
   function setupBox() {
     return h('div', { class: 'db-setup', style: 'margin-top:12px' },
@@ -489,7 +492,7 @@
         it.thumb ? h('img', { src: it.thumb, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'db-noimg' }),
         h('div', null,
           h('b', { text: it.title }),
-          h('div', { class: 'db-meta', style: 'margin-top:3px' }, h('span', { class: 'db-num', text: num(it.perHour) + (it.src === 'yt' ? ' lượt xem/giờ' : ' upvote/giờ') }), ', ' + num(it.ups) + (it.src === 'yt' ? ' lượt xem, ' : ' upvote, ') + num(it.comments) + ' bình luận, ' + it.duration + ' giây, ' + (it.src === 'yt' ? 'YouTube · ' + it.sub : 'r/' + it.sub) + ', ' + it.hours + ' giờ trước'),
+          h('div', { class: 'db-meta', style: 'margin-top:3px' }, h('span', { class: 'db-num', text: num(it.perHour) + (it.src === 'yt' ? ' lượt xem/giờ' : ' upvote/giờ') }), ', ' + num(it.ups) + (it.src === 'yt' ? ' lượt xem, ' + (it.likes ? num(it.likes) + ' thích, ' : '') : ' upvote, ') + num(it.comments) + ' bình luận, ' + it.duration + ' giây, ' + (it.src === 'yt' ? 'YouTube · ' + it.sub : 'r/' + it.sub) + ', ' + it.hours + ' giờ trước'),
           h('div', { class: 'db-row', style: 'margin-top:6px' },
             h('button', { type: 'button', class: 'db-btn', text: 'Chọn làm ý tưởng', onclick: function () {
               setKind('reel');

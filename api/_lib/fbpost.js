@@ -431,6 +431,13 @@ async function scanTrends(subs) {
 // ---------- Cloudinary: dựng video của bạn thành 9:16, chèn logo và chữ (không cần FFmpeg) ----------
 const CLD = () => ({ cloud: String(process.env.CLOUDINARY_CLOUD_NAME || "").trim(), key: String(process.env.CLOUDINARY_API_KEY || "").trim(), secret: String(process.env.CLOUDINARY_API_SECRET || "").trim() });
 const cldConfigured = () => { const c = CLD(); return !!(c.cloud && c.key && c.secret); };
+function cldMissing() {
+  const c = CLD(), miss = [];
+  if (!c.cloud) miss.push("CLOUDINARY_CLOUD_NAME"); if (!c.key) miss.push("CLOUDINARY_API_KEY"); if (!c.secret) miss.push("CLOUDINARY_API_SECRET");
+  // Tên gõ gần đúng (vd thiếu chữ, thừa dấu cách) để báo cho người dùng
+  const near = Object.keys(process.env).filter((k) => /cloud/i.test(k) && !/^CLOUDINARY_(CLOUD_NAME|API_KEY|API_SECRET)$/.test(k)).slice(0, 5);
+  return { miss, near };
+}
 function cldSign(params, secret) {
   const str = Object.keys(params).filter((k) => params[k] !== "" && params[k] != null).sort().map((k) => k + "=" + params[k]).join("&");
   return crypto.createHash("sha1").update(str + secret).digest("hex");
@@ -514,7 +521,11 @@ async function scanYouTube() {
     try { await get("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + encodeURIComponent(c.k)); key = c.k; break; }
     catch (e) { tried.push(c.n + " " + keyHint(c.k) + ": " + (e.why ? e.why.text : "không kết nối được")); if (e.why && e.why.code === "quota") { key = null; break; } }
   }
-  if (!key) return { items: [], errors: ["YouTube chưa quét được. " + tried.join(". ")] };
+  if (!key) {
+    const fbLike = keys.find((c) => /^EA[A-Za-z0-9]{50,}$/.test(c.k));
+    if (fbLike) return { items: [], errors: ["YouTube chưa quét được: " + fbLike.n + " đang chứa token Facebook (bắt đầu bằng EA…), không phải khóa YouTube. Khóa YouTube bắt đầu bằng AIza và dài 39 ký tự, lấy ở console.cloud.google.com/apis/credentials"] };
+    return { items: [], errors: ["YouTube chưa quét được. " + tried.join(". ")] };
+  }
   const ids = new Set(), errors = [];
   await Promise.all(YT_KW().map(async (q) => {
     try {
@@ -560,4 +571,4 @@ async function scanAll(browser) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

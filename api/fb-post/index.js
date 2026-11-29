@@ -33,7 +33,7 @@ const handler = async function (context, req) {
         try { page = await F.pageInfo(); } catch (e) { fbError = e.message; }
       }
       const ai = !!(process.env.AZURE_OPENAI_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.AI_MODE === "mock");
-      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, ai, cld: F.cldConfigured() }, pub(s)));
+      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, ai, cld: F.cldConfigured(), cldMissing: F.cldMissing() }, pub(s)));
     }
 
     const b = req.body || {}, op = String(b.op || "");
