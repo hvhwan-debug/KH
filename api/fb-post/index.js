@@ -5,7 +5,7 @@ const { isAdmin } = require("../_lib/config");
 const F = require("../_lib/fbpost");
 
 const KINDS = ["text", "photo", "reel"];
-const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
+const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
 const MIN_AHEAD = 15 * 60000, MAX_AHEAD = 29 * 86400000;
 
 function pub(s) {
@@ -66,13 +66,13 @@ const handler = async function (context, req) {
       const data = Buffer.from(String(b.data || ""), "base64");
       if (!data.length || data.length > 4 * 1024 * 1024) return bad(context, 400, "Phần tệp quá lớn hoặc rỗng.");
       const mime = String(b.mime || "").toLowerCase();
-      if (F.MIME[kind].indexOf(mime) < 0) return bad(context, 400, kind === "video" ? "Chỉ nhận video MP4 hoặc MOV." : "Ảnh chỉ nhận JPG, PNG hoặc WebP.");
+      if (F.MIME[kind].indexOf(mime) < 0) return bad(context, 400, kind === "video" ? "Chỉ nhận video MP4, MOV hoặc WebM." : "Ảnh chỉ nhận JPG, PNG hoặc WebP.");
       let name = String(b.uploadId || "");
       if (idx === 0) {
         if (!(Number(b.size) > 0) || Number(b.size) > F.LIM[kind]) return bad(context, 400, "Tệp quá lớn (tối đa " + Math.round(F.LIM[kind] / 1048576) + " MB).");
         if (!F.magicOk(kind, data)) return bad(context, 400, "Nội dung tệp không đúng định dạng.");
         name = "m/" + F.rid(8) + "." + EXT[mime];
-      } else if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(name)) return bad(context, 400, "Phiên tải lên không hợp lệ.");
+      } else if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov|webm)$/.test(name)) return bad(context, 400, "Phiên tải lên không hợp lệ.");
       await F.stage(name, idx, data);
       if (b.last === true) {
         const size = await F.commit(name, idx + 1, mime);
@@ -121,22 +121,30 @@ const handler = async function (context, req) {
       s.logo = { blob: media, id: "", at: Date.now() };
       // Có Cloudinary thì đưa sang luôn; chưa có thì giữ trong kho KH, đến lúc dựng video sẽ tự đưa sang
       if (F.cldConfigured()) {
-        try { await F.cldUpload("image", await F.publicUrl(media, 3600000), { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" }); s.logo.id = "kh_fbpost/logo"; }
+        try { await F.cldUpload("image", await F.publicUrl(media, 3600000), { public_id: "domlogo", overwrite: "true", invalidate: "true" }); s.logo.id = "domlogo"; }
         catch (e) { context.log.warn("fb-post logo", e && e.message); }
       }
       await F.save(s);
       return reply(context, 200, Object.assign({ ok: true }, pub(s)));
+    }
+    // Logo dạng data URL để trình duyệt tự vẽ lên video (dựng trên máy, không cần Cloudinary)
+    if (op === "logoData") {
+      const s = await F.load();
+      if (!s.logo || !s.logo.blob) return reply(context, 200, { ok: true, dataUrl: "" });
+      const buf = await F.readFile(s.logo.blob);
+      const mime = /\.png$/.test(s.logo.blob) ? "image/png" : /\.webp$/.test(s.logo.blob) ? "image/webp" : "image/jpeg";
+      return reply(context, 200, { ok: true, dataUrl: buf ? "data:" + mime + ";base64," + buf.toString("base64") : "" });
     }
     if (op === "logoRemove") { const s = await F.load(); if (s.logo && s.logo.blob) await F.dropFile(s.logo.blob); s.logo = null; await F.save(s); return reply(context, 200, Object.assign({ ok: true }, pub(s))); }
 
     // Dựng video của bạn: Cloudinary cắt 9:16, chèn chữ 3 giây đầu và logo; trả đường link MP4 để xem trước và đăng
     if (op === "render") {
       const media = String(b.uploadId || "");
-      if (!/^m\/[a-f0-9]{16}\.(mp4|mov)$/.test(media)) return bad(context, 400, "Chưa có video.");
+      if (!/^m\/[a-f0-9]{16}\.(mp4|mov|webm)$/.test(media)) return bad(context, 400, "Chưa có video.");
       const s = await F.load();
-      if (b.logo !== false && s.logo && !s.logo.id && s.logo.blob) {
-        await F.cldUpload("image", await F.publicUrl(s.logo.blob, 3600000), { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" });
-        s.logo.id = "kh_fbpost/logo"; await F.save(s);
+      if (b.logo !== false && s.logo && s.logo.id !== "domlogo" && s.logo.blob) {
+        await F.cldUpload("image", await F.publicUrl(s.logo.blob, 3600000), { public_id: "domlogo", overwrite: "true", invalidate: "true" });
+        s.logo.id = "domlogo"; await F.save(s);
       }
       const gravity = String(b.gravity || process.env.CLOUDINARY_GRAVITY || "auto").replace(/[^a-z_]/g, "") || "auto";
       const opts = { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity };
@@ -177,8 +185,8 @@ const handler = async function (context, req) {
       if (L.block.length) return bad(context, 400, "Bài vi phạm quy tắc: " + L.block.join("; ") + ". Sửa rồi đăng lại.", { block: L.block });
       const media = String(b.uploadId || "");
       const renderUrl = kind === "reel" && F.isCldUrl(b.renderUrl) ? String(b.renderUrl) : "";
-      if (kind !== "text" && !renderUrl && !/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(media)) return bad(context, 400, kind === "reel" ? "Chưa có video." : "Chưa có ảnh.");
-      if (kind === "reel" && !renderUrl && !/\.(mp4|mov)$/.test(media)) return bad(context, 400, "Reels cần tệp video.");
+      if (kind !== "text" && !renderUrl && !/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov|webm)$/.test(media)) return bad(context, 400, kind === "reel" ? "Chưa có video." : "Chưa có ảnh.");
+      if (kind === "reel" && !renderUrl && !/\.(mp4|mov|webm)$/.test(media)) return bad(context, 400, "Reels cần tệp video.");
       if (kind === "photo" && !/\.(jpg|png|webp)$/.test(media)) return bad(context, 400, "Bài ảnh cần tệp ảnh.");
       let when = null;
       if (b.when === "golden") when = F.nextGolden(s.metrics, s.items.filter((x) => x.status === "scheduled" && x.when).map((x) => x.when));

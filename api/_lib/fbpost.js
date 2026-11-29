@@ -351,7 +351,7 @@ async function aiAnalyze(s) {
 }
 
 // ---------- tệp ảnh/video (Azure Blob, container riêng) ----------
-const MIME = { image: ["image/jpeg", "image/png", "image/webp"], video: ["video/mp4", "video/quicktime"] };
+const MIME = { image: ["image/jpeg", "image/png", "image/webp"], video: ["video/mp4", "video/quicktime", "video/webm"] };
 const LIM = { image: 10 * 1024 * 1024, video: 300 * 1024 * 1024 };
 const mem = new Map();
 let contP = null;
@@ -367,7 +367,7 @@ const blockId = (i) => Buffer.from(String(i).padStart(6, "0")).toString("base64"
 function magicOk(kind, b) {
   if (!b || b.length < 12) return false;
   if (kind === "image") return (b[0] === 0xff && b[1] === 0xd8) || b.subarray(1, 4).toString("latin1") === "PNG" || (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP");
-  return b.subarray(4, 8).toString("latin1") === "ftyp";
+  return b.subarray(4, 8).toString("latin1") === "ftyp" || (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3);
 }
 async function stage(name, idx, buf) {
   if (cfg().storageMode === "memory") { const m = mem.get(name) || { parts: {} }; m.parts[idx] = buf; mem.set(name, m); return; }
@@ -379,8 +379,13 @@ async function commit(name, count, mime) {
   await b.commitBlockList(ids, { blobHTTPHeaders: { blobContentType: mime } });
   return (await b.getProperties()).contentLength;
 }
+async function readFile(name) {
+  if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp)$/.test(String(name || ""))) return null;
+  if (cfg().storageMode === "memory") { const m = mem.get(name); return m && m.done ? m.done : null; }
+  const c = await container(); try { return await c.getBlockBlobClient(name).downloadToBuffer(); } catch (e) { return null; }
+}
 async function dropFile(name) {
-  if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(String(name || ""))) return;
+  if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov|webm)$/.test(String(name || ""))) return;
   try { if (cfg().storageMode === "memory") mem.delete(name); else { const c = await container(); await c.getBlockBlobClient(name).deleteIfExists(); } } catch (e) { /* bỏ qua */ }
 }
 // Đường link đọc tạm (SAS, chỉ đọc) để Facebook tự tải ảnh/video về
@@ -603,4 +608,4 @@ async function scanAll(browser, stored) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
