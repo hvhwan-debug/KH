@@ -150,7 +150,7 @@ async function aiWrite(s, input) {
       if (usedFrames && i === 0) { usedFrames = false; noVision = true; continue; }
       throw e;
     }
-    const res = { hook: clip(out.hook, 300), caption: clip(out.caption, 3000), overlay: kind === "reel" ? clip(out.overlay, 120) : "", why: clip(out.why, 300) };
+    const res = { hook: clip(out.hook, 300), caption: clip(String(out.caption || "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, ""), 3000), overlay: kind === "reel" ? clip(out.overlay, 120) : "", why: clip(out.why, 300) };
     const L = lint(res.caption + "\n" + res.overlay, s.profile);
     if (!L.block.length) return Object.assign(res, { warn: L.warn, saw: usedFrames ? frames.length : 0, noVision });
     last = L.block;
