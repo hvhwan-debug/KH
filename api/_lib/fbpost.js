@@ -24,8 +24,8 @@ const DEFAULT_PROFILE = {
   topic: "Chó mèo vui vẻ, hài hước kiểu \"sen – boss\": boss (chó, mèo) được nhân hoá như con người với đủ tật xấu đáng yêu (hỗn, ăn vạ, lật mặt, ngủ nướng, phá đồ, đòi ăn, giả vờ không nghe), còn sen là người nuôi luôn chịu thua.",
   voice: "Hài hước, trẻ trung, duyên dáng, bắt trend nhẹ nhàng; hay lồng tiếng nội tâm của boss; câu ngắn, không sến, không dài dòng.",
   audience: "Người nuôi chó mèo ở Việt Nam (các sen), thích kể xấu và khoe boss nhà mình.",
-  hashtags: "",
-  avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành",
+  hashtags: "#chomeohaihuoc #senboss",
+  avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành, like, share, comment, tag, thả tim, thả haha, bình luận, xuhuong, viral",
   examples: "Ẻm bảo ẻm chỉ ngồi canh nồi cá giùm thôi, các sen đừng nghĩ xấu cho ẻm #thucung #meme #senboss\nẢnh cũng có lòng tự trọng chứ bộ, gọi tên thôi chứ bắt ảnh chạy lại là không có đâu #meo #thucung #viral\nSen đi làm về: boss chào đón bằng ánh mắt \"tiền pate tháng này đâu\" #chomeohaihuoc #senboss"
 };
 
@@ -111,13 +111,12 @@ function parseJson(txt) {
   return JSON.parse(a >= 0 && b > a ? s.slice(a, b + 1) : s);
 }
 const KIND_LABEL = { text: "bài viết chữ (có thể kèm ảnh minh hoạ)", photo: "bài đăng ảnh", reel: "video Reels dọc 9:16 dưới 90 giây" };
-// Cấu trúc hashtag chuẩn ngách chó mèo: 4 nhóm, mỗi nhóm một vai trò riêng để vừa định vị tệp người xem vừa đẩy đúng đề xuất.
 const HASHTAG_GUIDE = [
-  "QUY TẮC CHỌN HASHTAG (theo đúng cấu trúc 4 nhóm, không bịa thêm nhóm khác):",
-  "1) Ngách chung — chọn đúng 1, tuỳ bài đang nói về mèo, chó hay cả hai: #chomeohaihuoc #thucung #meohaihuoc #chohaihuoc.",
-  "2) Cộng đồng sen-boss — chọn đúng 1: #senboss #hoangthuong #conbao #boss.",
-  "3) Cụ thể theo tình huống/giống trong clip — chọn 1–2, sát đúng nội dung: #meocam #husky #corgi #golden #meoanhlongngan #meomup #choco (nếu giống/tình huống thật không có trong danh sách, tự đặt hashtag viết liền không dấu cách mô tả đúng giống/tình huống đó thay vì chọn bừa trong danh sách).",
-  "4) Thương hiệu — nếu trang có hashtag riêng ở dưới thì luôn thêm, đặt cuối cùng."
+  "QUY TẮC CHỌN HASHTAG:",
+  "- Giữ NGUYÊN các hashtag \"luôn có\" của trang ở trên, không đổi, không bỏ bớt.",
+  "- Sau đó tự thêm đúng 1–2 hashtag tiếng Việt KHÔNG DẤU sát với giống loài hoặc hành động thật sự trong video/ảnh (ví dụ: #meocam, #husky, #conbao, #ansang, #ngunuong) — chọn tag mô tả đúng nội dung, không chọn đại.",
+  "- TUYỆT ĐỐI KHÔNG dùng #xuhuong, #viral, hoặc bất kỳ hashtag xu hướng chung chung nào khác không liên quan trực tiếp đến giống loài/hành động trong bài.",
+  "- Tổng cộng giữ 3–5 hashtag, đặt cuối bài."
 ];
 function rulesBlock(profile, rules, kind) {
   const lines = [
@@ -148,7 +147,7 @@ function rulesBlock(profile, rules, kind) {
   return lines.join("\n");
 }
 function pageBlock(p) {
-  return ["TRANG: " + p.name, "Chủ đề: " + p.topic, "Giọng văn: " + p.voice, "Người đọc: " + p.audience, p.hashtags ? "Hashtag thương hiệu của trang (nhóm 4, luôn có, đặt cuối): " + p.hashtags : ""].filter(Boolean).join("\n");
+  return ["TRANG: " + p.name, "Chủ đề: " + p.topic, "Giọng văn: " + p.voice, "Người đọc: " + p.audience, p.hashtags ? "Hashtag luôn có của trang (giữ nguyên, không đổi): " + p.hashtags : ""].filter(Boolean).join("\n");
 }
 function vnDate(d) {
   const x = new Date((d || Date.now()) + VN);
@@ -258,6 +257,36 @@ function fbErr(err, status) {
 async function pageInfo() {
   const j = await graph("GET", PAGE(), { fields: "name,link,fan_count,followers_count" });
   return { id: PAGE(), name: j.name || "", link: j.link || "", followers: j.followers_count || j.fan_count || null };
+}
+// Kiểm tra quyền đã cấp cho FB_PAGE_ACCESS_TOKEN, qua endpoint chuẩn /debug_token của Graph API.
+// Cần thêm FB_APP_ID và FB_APP_SECRET (lấy ở developers.facebook.com > app của bạn > Cài đặt > Cơ bản) vì
+// /debug_token đọc token bằng "access_token" riêng của APP (app-id|app-secret), không dùng được token Trang để tự soi chính nó.
+const REQUIRED_FB_SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights"];
+async function checkFbPermissions() {
+  const appId = String(process.env.FB_APP_ID || "").trim();
+  const appSecret = String(process.env.FB_APP_SECRET || "").trim();
+  if (!appId || !appSecret) {
+    const e = new Error("Chưa cấu hình FB_APP_ID và FB_APP_SECRET trên máy chủ nên không kiểm tra được quyền token. Vào developers.facebook.com > app của bạn > Cài đặt > Cơ bản để lấy App ID và App Secret, rồi thêm 2 biến môi trường này.");
+    e.status = 400; e.needsAppCreds = true; throw e;
+  }
+  if (!fbConfigured()) { const e = new Error("Chưa cấu hình FB_PAGE_ID và FB_PAGE_ACCESS_TOKEN."); e.status = 400; throw e; }
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000);
+  try {
+    const tok = await ptoken();
+    const url = new URL("https://graph.facebook.com/" + GV() + "/debug_token");
+    url.searchParams.set("input_token", tok);
+    url.searchParams.set("access_token", appId + "|" + appSecret);
+    const r = await fetch(url, { signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw fbErr(j.error, r.status);
+    const d = j.data || {};
+    const scopes = Array.isArray(d.scopes) ? d.scopes : [];
+    const missing = REQUIRED_FB_SCOPES.filter((s) => scopes.indexOf(s) < 0);
+    return {
+      isValid: !!d.is_valid, scopes, missing, ok: !!d.is_valid && !missing.length,
+      expiresAt: d.expires_at ? d.expires_at * 1000 : null, appId: d.app_id || ""
+    };
+  } finally { clearTimeout(tm); }
 }
 // when: null = đăng ngay; số (ms) = hẹn giờ trên Facebook
 async function publishText(caption, when) {
@@ -633,4 +662,4 @@ async function scanAll(browser, stored) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, ensureHashtags, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, ensureHashtags, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, checkFbPermissions, REQUIRED_FB_SCOPES, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

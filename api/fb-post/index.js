@@ -32,8 +32,12 @@ const handler = async function (context, req) {
       if (F.fbConfigured() && req.query && req.query.page === "1") {
         try { page = await F.pageInfo(); } catch (e) { fbError = e.message; }
       }
+      let fbPerms = null, fbPermsError = "";
+      if (req.query && req.query.perms === "1") {
+        try { fbPerms = await F.checkFbPermissions(); } catch (e) { fbPermsError = e.message; }
+      }
       const ai = !!(process.env.AZURE_OPENAI_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.AI_MODE === "mock");
-      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, ai, cld: F.cldConfigured(), cldMissing: F.cldMissing() }, pub(s)));
+      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, fbPerms, fbPermsError, ai, cld: F.cldConfigured(), cldMissing: F.cldMissing() }, pub(s)));
     }
 
     const b = req.body || {}, op = String(b.op || "");

@@ -307,7 +307,7 @@
     return h('details', { class: 'card db-more' }, h('summary', { text: 'Hồ sơ trang' }),
       h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'AI dựa vào đây để viết đúng chủ đề và giọng của trang. Sửa cho khớp Fanpage của bạn.' }),
       h('div', { class: 'db-grid2' },
-        field('name', 'Tên trang'), field('hashtags', 'Hashtag thương hiệu (tuỳ chọn, luôn có)', '#TenFanpageCuaBan')),
+        field('name', 'Tên trang'), field('hashtags', 'Hashtag luôn có', '#chomeohaihuoc #senboss')),
       field('topic', 'Chủ đề trang', '', true), field('voice', 'Giọng văn', '', true),
       field('audience', 'Người đọc', '', true),
       field('avoid', 'Từ cần tránh (cách nhau dấu phẩy)', 'ví dụ: đánh, đập, hành hạ', true),
@@ -411,9 +411,43 @@
     c.appendChild(h('div', { class: 'db-page' }, left, right));
     if (data.fbError) c.appendChild(h('div', { class: 'db-check bad', text: data.fbError }));
     if (!data.fb) c.appendChild(setupBox());
+    if (data.fb) c.appendChild(buildFbPerms());
     if (!data.cld) {
       var cm = data.cldMissing || { miss: [], near: [] };
       c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa cấu hình Cloudinary nên chưa dựng video 9:16 có chữ và logo được.' + (cm.miss.length ? ' Azure đang thiếu: ' + cm.miss.join(', ') + '.' : '') + (cm.near.length ? ' Có biến tên gần giống, kiểm tra lại chính tả: ' + cm.near.join(', ') + '.' : '') + ' Sau khi thêm, bấm Apply rồi Confirm, chờ khoảng 1 phút.' }));
+    }
+  }
+  var FB_SCOPE_LABEL = {
+    pages_show_list: 'Xem danh sách Trang bạn quản lý',
+    pages_read_engagement: 'Đọc nội dung và tương tác của Trang',
+    pages_manage_posts: 'Đăng, sửa, xoá bài viết của Trang',
+    read_insights: 'Đọc chỉ số Insights của Trang'
+  };
+  function buildFbPerms() {
+    var box = h('div', { style: 'margin-top:8px' });
+    var msg = h('div', { class: 'db-msg' });
+    var btn = h('button', { type: 'button', class: 'db-btn', text: 'Kiểm tra quyền Facebook Token', onclick: async function () {
+      busy(btn, true, 'Đang kiểm tra…');
+      try {
+        var r = await call('GET', null, '?perms=1');
+        renderFbPerms(box, msg, r.fbPerms, r.fbPermsError);
+      } catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
+    } });
+    box.appendChild(h('div', { class: 'db-row' }, btn));
+    box.appendChild(msg);
+    return box;
+  }
+  function renderFbPerms(box, msg, perms, err) {
+    while (box.children.length > 1) box.removeChild(box.lastChild); // giữ lại hàng nút, xoá kết quả cũ
+    if (err) { say(msg, err, 'err'); return; }
+    if (!perms) { say(msg, 'Chưa có kết quả.', 'err'); return; }
+    say(msg, '');
+    if (perms.ok) { box.appendChild(h('div', { class: 'db-check ok', text: 'Token đủ cả 4 quyền cần thiết và còn hiệu lực.' })); return; }
+    if (!perms.isValid) { box.appendChild(h('div', { class: 'db-check bad', text: 'Token không còn hợp lệ (hết hạn hoặc bị thu hồi). Tạo token Trang mới.' })); }
+    if (perms.missing && perms.missing.length) {
+      box.appendChild(h('div', { class: 'db-check bad' },
+        h('div', { text: 'Token đang thiếu ' + perms.missing.length + ' quyền: ' + perms.missing.map(function (s) { return (FB_SCOPE_LABEL[s] || s) + ' (' + s + ')'; }).join(', ') + '.' }),
+        h('div', { style: 'margin-top:6px', text: 'Cách cấp lại: mở Graph API Explorer (developers.facebook.com/tools/explorer) → chọn đúng App Facebook của bạn → bên phải, mục "Permissions", tick đủ các quyền còn thiếu ở trên cùng với các quyền đang có → chọn Trang của bạn ở ô User/Page → bấm "Generate Access Token" và xác nhận cấp quyền → copy token mới, dán vào biến môi trường FB_PAGE_ACCESS_TOKEN ở nơi chạy máy chủ (ví dụ Azure Static Web Apps > Configuration), rồi khởi động lại.' })));
     }
   }
   function setupBox() {
