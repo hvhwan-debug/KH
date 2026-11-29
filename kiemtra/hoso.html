@@ -529,7 +529,7 @@ table.t.pl-act td{vertical-align:top;font-size:13px}
 @media(max-width:900px){.plan .pl-cols{grid-template-columns:1fr}}
 @media(max-width:600px){.qd-grid{grid-template-columns:1fr}}
 </style>
-<script src="/kiemtra/p360view.js?v=1"></script>
+<script src="/kiemtra/p360view.js?v=2"></script>
 <script src="/kiemtra/pcincome-view.js?v=1"></script>
 <script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
 <link rel="stylesheet" href="/kiemtra/sidebar.css?v=2">
@@ -1253,7 +1253,8 @@ function renderDetail(){
 function renderTab(){
   var f = [null, tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9][D.tab] || tab1;
   $('dtab').innerHTML = f();
-  if (D.tab === 9 && window.pcIncomeMount) window.pcIncomeMount($('pciBox'), D.c.code);   // ước tính thu nhập PC (kiemtra/pcincome-view.js)
+  if (D.tab === 9 && window.pcIncomeMount) window.pcIncomeMount($('pciBox'), D.c.code);
+  if (window.p5Init) window.p5Init($('dtab'));   // chọn sẵn ô tín hiệu nặng nhất (kiemtra/p360view.js)   // ước tính thu nhập PC (kiemtra/pcincome-view.js)
   document.querySelectorAll('#vDetail [data-dtab]').forEach(function(b){ b.setAttribute('aria-selected', String(+b.getAttribute('data-dtab') === D.tab)); });
 }
 function bmChips(x){ return '<span class="bm-c ' + x.reliability + '" title="' + esc('Điểm tin cậy ' + x.relScore + ': ' + (x.relWhy || []).join('; ')) + '">Tin cậy: ' + x.reliability + '</span><span class="bm-c ' + x.fit + '" title="' + esc(x.fitWhy || '') + '">Phù hợp: ' + x.fit + '</span>'; }
