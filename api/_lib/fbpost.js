@@ -172,6 +172,22 @@ async function aiIdeas(s, input) {
 }
 
 // ---------- Facebook Graph ----------
+// FB_PAGE_ACCESS_TOKEN có thể là token người dùng (dán nhầm): tự đổi sang token Trang qua GET /{page-id}?fields=access_token.
+// Token Trang thì lệnh này trả lỗi hoặc không có access_token, khi đó dùng nguyên token đã cấu hình.
+let pageTok = null;
+async function ptoken() {
+  if (pageTok && pageTok.src === TOKEN() && pageTok.until > Date.now()) return pageTok.t;
+  let t = TOKEN();
+  try {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch("https://graph.facebook.com/" + GV() + "/" + encodeURIComponent(PAGE()) + "?fields=access_token&access_token=" + encodeURIComponent(TOKEN()), { signal: ac.signal });
+    clearTimeout(tm);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.access_token) t = j.access_token;
+  } catch (e) { /* dùng token gốc */ }
+  pageTok = { t, src: TOKEN(), until: Date.now() + 30 * 60000 };
+  return t;
+}
 async function graph(method, path, params, opt) {
   opt = opt || {};
   const url = new URL((opt.host || "https://graph.facebook.com") + "/" + GV() + "/" + path.replace(/^\//, ""));
@@ -180,11 +196,11 @@ async function graph(method, path, params, opt) {
     let r;
     if (method === "GET") {
       Object.entries(params || {}).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-      url.searchParams.set("access_token", TOKEN());
+      url.searchParams.set("access_token", await ptoken());
       r = await fetch(url, { signal: ac.signal });
     } else {
       const body = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => { if (v != null && v !== "") body.set(k, String(v)); });
-      body.set("access_token", TOKEN());
+      body.set("access_token", await ptoken());
       r = await fetch(url, { method: "POST", body, signal: ac.signal });
     }
     const j = await r.json().catch(() => ({}));
@@ -226,7 +242,7 @@ async function reelStart() { const j = await graph("POST", PAGE() + "/video_reel
 async function reelUpload(videoId, fileUrl, uploadUrl) {
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 35000);
   try {
-    const r = await fetch(uploadUrl || ("https://rupload.facebook.com/video-upload/" + GV() + "/" + videoId), { method: "POST", signal: ac.signal, headers: { Authorization: "OAuth " + TOKEN(), file_url: fileUrl } });
+    const r = await fetch(uploadUrl || ("https://rupload.facebook.com/video-upload/" + GV() + "/" + videoId), { method: "POST", signal: ac.signal, headers: { Authorization: "OAuth " + (await ptoken()), file_url: fileUrl } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.error || j.success === false) throw fbErr(j.error || { message: j.debug_info && j.debug_info.message }, r.status);
     return true;
