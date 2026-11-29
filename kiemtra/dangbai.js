@@ -235,7 +235,7 @@
       if (!f) return say(msg, 'Chọn ảnh logo PNG (nên có nền trong suốt).', 'err');
       if (!/^image\/(png|webp)$/.test(f.type) || f.size > 5 * 1048576) return say(msg, 'Logo cần PNG hoặc WebP, tối đa 5 MB.', 'err');
       busy(btn, true, 'Đang lưu…'); say(msg, '');
-      try { var id = await upload(f, 'image'); await call('POST', { op: 'logo', uploadId: id }); inp.value = ''; say(msg, 'Đã lưu logo. Video dựng từ giờ sẽ có logo ở góc dưới bên phải.', 'ok'); }
+      try { var id = await upload(f, 'image'); await call('POST', { op: 'logo', uploadId: id }); inp.value = ''; say(msg, data && data.cld ? 'Đã lưu logo. Video dựng từ giờ sẽ có logo ở góc dưới bên phải.' : 'Đã lưu logo. Khi có Cloudinary, video dựng sẽ tự chèn logo này ở góc dưới bên phải.', 'ok'); }
       catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
     } });
     var rm = h('button', { type: 'button', class: 'db-btn ghost bad', text: 'Bỏ logo', onclick: async function () {

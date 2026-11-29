@@ -10,7 +10,7 @@ const MIN_AHEAD = 15 * 60000, MAX_AHEAD = 29 * 86400000;
 
 function pub(s) {
   return {
-    profile: s.profile, rules: s.rules, logo: s.logo ? { at: s.logo.at } : null, trends: s.trends || null,
+    profile: s.profile, rules: s.rules, logo: s.logo ? { at: s.logo.at, onCld: !!s.logo.id } : null, trends: s.trends || null,
     items: s.items.slice(0, 60).map((x) => ({ id: x.id, kind: x.kind, caption: x.caption, overlay: x.overlay || "", status: x.status, when: x.when || null, createdAt: x.createdAt, postId: x.postId || "", link: x.link || "", error: x.error || "", by: x.by || "" })),
     metrics: s.metrics ? { at: s.metrics.at, reachOk: !!s.metrics.reachOk, viewsOk: !!s.metrics.viewsOk, posts: s.metrics.posts.slice(0, 100) } : null,
     golden: F.goldenHours(s.metrics)
@@ -105,22 +105,31 @@ const handler = async function (context, req) {
     if (op === "logo") {
       const media = String(b.uploadId || "");
       if (!/^m\/[a-f0-9]{16}\.(png|webp|jpg)$/.test(media)) return bad(context, 400, "Chưa có ảnh logo.");
-      const url = await F.publicUrl(media, 3600000);
-      await F.cldUpload("image", url, { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" });
-      await F.dropFile(media);
-      const s = await F.load(); s.logo = { id: "kh_fbpost/logo", at: Date.now() }; await F.save(s);
+      const s = await F.load();
+      if (s.logo && s.logo.blob && s.logo.blob !== media) await F.dropFile(s.logo.blob);
+      s.logo = { blob: media, id: "", at: Date.now() };
+      // Có Cloudinary thì đưa sang luôn; chưa có thì giữ trong kho KH, đến lúc dựng video sẽ tự đưa sang
+      if (F.cldConfigured()) {
+        try { await F.cldUpload("image", await F.publicUrl(media, 3600000), { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" }); s.logo.id = "kh_fbpost/logo"; }
+        catch (e) { context.log.warn("fb-post logo", e && e.message); }
+      }
+      await F.save(s);
       return reply(context, 200, Object.assign({ ok: true }, pub(s)));
     }
-    if (op === "logoRemove") { const s = await F.load(); s.logo = null; await F.save(s); return reply(context, 200, Object.assign({ ok: true }, pub(s))); }
+    if (op === "logoRemove") { const s = await F.load(); if (s.logo && s.logo.blob) await F.dropFile(s.logo.blob); s.logo = null; await F.save(s); return reply(context, 200, Object.assign({ ok: true }, pub(s))); }
 
     // Dựng video của bạn: Cloudinary cắt 9:16, chèn chữ 3 giây đầu và logo; trả đường link MP4 để xem trước và đăng
     if (op === "render") {
       const media = String(b.uploadId || "");
       if (!/^m\/[a-f0-9]{16}\.(mp4|mov)$/.test(media)) return bad(context, 400, "Chưa có video.");
       const s = await F.load();
+      if (b.logo !== false && s.logo && !s.logo.id && s.logo.blob) {
+        await F.cldUpload("image", await F.publicUrl(s.logo.blob, 3600000), { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" });
+        s.logo.id = "kh_fbpost/logo"; await F.save(s);
+      }
       const url = await F.publicUrl(media, 3600000);
       const up = await F.cldUpload("video", url, { folder: "kh_fbpost", public_id: F.rid(8) });
-      const out = F.cldVideoUrl(up.public_id, { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" });
+      const out = F.cldVideoUrl(up.public_id, { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" });
       const ready = await F.cldWarm(out, 25000);
       return reply(context, 200, { ok: true, renderUrl: out, ready, duration: up.duration || null, width: up.width || null, height: up.height || null });
     }
