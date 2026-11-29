@@ -189,10 +189,6 @@ async function build(code, opt) {
   out.unknown = max.score.unknown;
   out.high = max; out.low = min;
   out.quarterHigh = calcQuarter(month, sales, inputs, knowByMonth, "max"); out.quarterLow = calcQuarter(month, sales, inputs, knowByMonth, "min");
-  // bảng nhạy: thưởng tháng theo từng mức điểm tuân thủ (cho thấy điểm tuân thủ ảnh hưởng thế nào)
-  const q2 = max.q2dt || 0;
-  out.sensitivity = [100, 90, 80, 70, 60, 59].map((sc) => { const f = factorOf(sc); return { score: sc, factor: f, bonus: Math.round(q2 * f / 100), total: max.base + max.review + Math.round(q2 * f / 100) + max.allowances.total }; });
-  out.history = sales.map((s) => { const h = calcMonth(s, inputs[s.month] || {}, knowByMonth[s.month] || null, "max"), l = calcMonth(s, inputs[s.month] || {}, knowByMonth[s.month] || null, "min"); return { month: s.month, actual: s.actual, target: s.target, completion: h.completion, score: h.score.total, scoreMin: l.score.total, totalHigh: h.total, totalLow: l.total, unknown: h.score.unknown }; });
   return out;
 }
 
