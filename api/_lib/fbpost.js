@@ -75,7 +75,8 @@ async function load() {
     profile: Object.assign({}, DEFAULT_PROFILE, s.profile || {}),
     rules: s.rules || null,
     items: Array.isArray(s.items) ? s.items : [],
-    metrics: s.metrics || null
+    metrics: s.metrics || null,
+    ytKey: s.ytKey || "", logo: s.logo || null, trends: s.trends || null
   };
 }
 async function save(s) {
@@ -505,9 +506,23 @@ function ytReason(j, status) {
   if (/quota|rateLimit/i.test(reasons + msg) || status === 429) return { code: "quota", text: "hết lượt miễn phí hôm nay, mai quét lại" };
   return { code: "other", text: clip(msg || ("lỗi " + status), 120) };
 }
-async function scanYouTube() {
+async function testYtKey(k) {
+  k = cleanKey(k);
+  if (!k) return { ok: false, text: "chưa nhập khóa" };
+  if (/^EA[A-Za-z0-9]{50,}$/.test(k)) return { ok: false, text: "đây là token Facebook (bắt đầu bằng EA…), không phải khóa YouTube. Khóa YouTube bắt đầu bằng AIza và dài 39 ký tự" };
+  try {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000);
+    const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + encodeURIComponent(k), { signal: ac.signal });
+    clearTimeout(tm);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && !j.error) return { ok: true, key: k };
+    return { ok: false, text: ytReason(j, r.status).text };
+  } catch (e) { return { ok: false, text: "không kết nối được tới Google, thử lại" }; }
+}
+async function scanYouTube(stored) {
   const names = ["YT_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY"];
-  const keys = []; names.forEach((n) => { const k = cleanKey(process.env[n]); if (k && keys.every((x) => x.k !== k)) keys.push({ n, k }); });
+  const keys = []; if (stored) keys.push({ n: "Khóa đã lưu trong tool", k: cleanKey(stored) });
+  names.forEach((n) => { const k = cleanKey(process.env[n]); if (k && keys.every((x) => x.k !== k)) keys.push({ n, k }); });
   if (!keys.length) return { items: [], errors: [], off: true };
   const since = new Date(Date.now() - 24 * 3600000).toISOString();
   const get = async (url) => {
@@ -560,8 +575,8 @@ function cleanRedditItems(arr) {
   })).filter((x) => x.title);
 }
 // Gộp: YouTube (nếu có khóa) + Reddit (ưu tiên kết quả trình duyệt gửi lên, không có thì máy chủ tự gọi)
-async function scanAll(browser) {
-  const yt = await scanYouTube();
+async function scanAll(browser, stored) {
+  const yt = await scanYouTube(stored);
   let rd;
   const bItems = cleanRedditItems(browser && browser.items);
   if (bItems.length) rd = { items: bItems, errors: [] };
@@ -571,4 +586,4 @@ async function scanAll(browser) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

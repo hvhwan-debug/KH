@@ -10,7 +10,7 @@ const MIN_AHEAD = 15 * 60000, MAX_AHEAD = 29 * 86400000;
 
 function pub(s) {
   return {
-    profile: s.profile, rules: s.rules, logo: s.logo ? { at: s.logo.at, onCld: !!s.logo.id } : null, trends: s.trends || null,
+    profile: s.profile, rules: s.rules, ytKey: s.ytKey ? F.keyHint(s.ytKey) : "", logo: s.logo ? { at: s.logo.at, onCld: !!s.logo.id } : null, trends: s.trends || null,
     items: s.items.slice(0, 60).map((x) => ({ id: x.id, kind: x.kind, caption: x.caption, overlay: x.overlay || "", status: x.status, when: x.when || null, createdAt: x.createdAt, postId: x.postId || "", link: x.link || "", error: x.error || "", by: x.by || "" })),
     metrics: s.metrics ? { at: s.metrics.at, reachOk: !!s.metrics.reachOk, viewsOk: !!s.metrics.viewsOk, posts: s.metrics.posts.slice(0, 100) } : null,
     golden: F.goldenHours(s.metrics)
@@ -83,6 +83,15 @@ const handler = async function (context, req) {
     }
 
 
+    if (op === "ytKey") {
+      const s = await F.load();
+      if (!String(b.key || "").trim()) { s.ytKey = ""; await F.save(s); return reply(context, 200, Object.assign({ ok: true, msg: "Đã xoá khóa YouTube." }, pub(s))); }
+      const t = await F.testYtKey(b.key);
+      if (!t.ok) return bad(context, 400, "Khóa chưa dùng được: " + t.text + ".");
+      s.ytKey = t.key; await F.save(s);
+      return reply(context, 200, Object.assign({ ok: true, msg: "Khóa hợp lệ, đã lưu. Bấm Quét xu hướng hôm nay." }, pub(s)));
+    }
+
     if (op === "trendsSave") {
       const clean = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map((x) => ({
         id: F.clip(x.id, 40), sub: F.clip(x.sub, 40).replace(/[^A-Za-z0-9_]/g, ""), title: F.clip(x.title, 200),
@@ -96,8 +105,8 @@ const handler = async function (context, req) {
     }
 
     if (op === "trends") {
-      const t = await F.scanAll(b.reddit);
       const s = await F.load();
+      const t = await F.scanAll(b.reddit, s.ytKey || "");
       // Lưới an toàn: không nguồn nào ra clip thì AI gợi ý tình huống chó mèo đang hợp trend để viết luôn
       if (!t.items.length) { try { t.ideas = await F.aiIdeas(s, { focus: "tình huống chó mèo hài hước kiểu sen – boss đang được chia sẻ nhiều trên mạng xã hội gần đây, dễ tự quay lại với thú cưng ở nhà" }); } catch (e) { t.ideas = []; } }
       s.trends = t; await F.save(s);

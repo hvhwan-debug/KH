@@ -481,6 +481,21 @@
         onclick: function (ev) { ev.currentTarget.href = L[1](kwSel.value); } }));
     });
     c.appendChild(linkRow);
+    // Khóa YouTube: dán và kiểm tra ngay tại đây, không cần vào Azure
+    var ykIn = h('input', { class: 'db-in', type: 'password', autocomplete: 'off', placeholder: data && data.ytKey ? 'Đang dùng khóa ' + data.ytKey + ' (dán khóa mới để thay)' : 'Dán khóa YouTube API (bắt đầu bằng AIza…)', style: 'max-width:420px' });
+    var ykMsg = h('div', { class: 'db-msg' });
+    var ykBtn = h('button', { type: 'button', class: 'db-btn', text: 'Lưu & kiểm tra', onclick: async function () {
+      if (!ykIn.value.trim()) return say(ykMsg, 'Dán khóa vào ô trước.', 'err');
+      busy(ykBtn, true, 'Đang kiểm tra…');
+      try { var r = await call('POST', { op: 'ytKey', key: ykIn.value }); ykIn.value = ''; say(ykMsg, r.msg, 'ok'); } catch (e) { say(ykMsg, e.message, 'err'); } finally { busy(ykBtn, false); }
+    } });
+    var ykBox = h('details', { style: 'margin-top:10px' + (data && data.ytKey ? '' : ''), open: !(data && data.ytKey) && !!(t && t.errors && t.errors.some(function (x) { return /YouTube/.test(x); })) },
+      h('summary', { class: 'db-meta', style: 'cursor:pointer', text: data && data.ytKey ? 'Khóa YouTube: ' + data.ytKey : 'Thêm khóa YouTube để quét Shorts chó mèo tự động' }),
+      h('div', { class: 'db-row', style: 'margin-top:8px' }, ykIn, ykBtn,
+        h('a', { class: 'db-btn ghost', href: 'https://console.cloud.google.com/apis/credentials', target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Lấy khóa ở đâu?' })),
+      h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Khóa bắt đầu bằng AIza, dài 39 ký tự. Dự án Google của khóa phải bật YouTube Data API v3 (console.cloud.google.com/apis/library/youtube.googleapis.com).' }),
+      ykMsg);
+    c.appendChild(ykBox);
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Thấy clip hay ở đâu thì gõ tóm tắt tình huống vào ô Ý tưởng bên dưới (ví dụ: "chó giả vờ ngủ khi bị gọi tắm") rồi bấm AI viết bài.' }));
     if (!t) return;
     if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
