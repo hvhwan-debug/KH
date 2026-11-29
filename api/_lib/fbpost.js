@@ -25,7 +25,8 @@ const DEFAULT_PROFILE = {
   voice: "Hài hước, trẻ trung, duyên dáng, bắt trend nhẹ nhàng; hay lồng tiếng nội tâm của boss; câu ngắn, không sến, không dài dòng.",
   audience: "Người nuôi chó mèo ở Việt Nam (các sen), thích kể xấu và khoe boss nhà mình.",
   hashtags: "#chomeohaihuoc #senboss #thucung",
-  avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành"
+  avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành",
+  examples: "Ẻm bảo ẻm chỉ ngồi canh nồi cá giùm thôi, các sen đừng nghĩ xấu cho ẻm #thucung #meme #senboss\nẢnh cũng có lòng tự trọng chứ bộ, gọi tên thôi chứ bắt ảnh chạy lại là không có đâu #meo #thucung #viral\nSen đi làm về: boss chào đón bằng ánh mắt \"tiền pate tháng này đâu\" #chomeohaihuoc #senboss"
 };
 
 // ---------- luật nội dung ----------
@@ -83,7 +84,7 @@ async function save(s) {
 }
 function cleanProfile(p) {
   p = p || {};
-  return { name: clip(p.name, 80), topic: clip(p.topic, 600), voice: clip(p.voice, 400), audience: clip(p.audience, 300), hashtags: clip(p.hashtags, 200), avoid: clip(p.avoid, 1500) };
+  return { name: clip(p.name, 80), topic: clip(p.topic, 600), voice: clip(p.voice, 400), audience: clip(p.audience, 300), hashtags: clip(p.hashtags, 200), avoid: clip(p.avoid, 1500), examples: clip(p.examples, 2500) };
 }
 
 // ---------- AI ----------
@@ -93,7 +94,7 @@ function parseJson(txt) {
   return JSON.parse(a >= 0 && b > a ? s.slice(a, b + 1) : s);
 }
 const KIND_LABEL = { text: "bài viết chữ (có thể kèm ảnh minh hoạ)", photo: "bài đăng ảnh", reel: "video Reels dọc 9:16 dưới 90 giây" };
-function rulesBlock(profile, rules) {
+function rulesBlock(profile, rules, kind) {
   const lines = [
     "QUY TẮC BẮT BUỘC (chính sách phân phối nội dung của Meta):",
     "- Không xin tương tác dưới mọi hình thức: không xin like/thả cảm xúc, không xin chia sẻ, không xin tag bạn bè, không bảo bình luận số/chữ, không xin theo dõi. Không dùng các từ like, share, comment, tag, follow.",
@@ -101,12 +102,20 @@ function rulesBlock(profile, rules) {
     "- Không bịa sự kiện, số liệu, tên người. Không nội dung bạo lực, ngược đãi động vật, kể cả nói đùa (thay bằng cách nói giảm như 'họp kiểm điểm', 'cắt pate', 'tác động vật lý nhẹ').",
     "- Không chèn đường link vào bài. Không nội dung chính trị, tôn giáo gây tranh cãi, không xúc phạm vùng miền.",
     "- Nội dung nguyên bản, có góc nhìn riêng của trang, không chép lại câu chữ quen thuộc trên mạng.",
-    "CÁCH VIẾT ĐƯỢC PHÂN PHỐI TỐT:",
+    "CÁCH VIẾT ĐƯỢC PHÂN PHỐI TỐT:"
+  ].concat(kind === "reel" ? [
+    "- Caption Reels phải NGẮN: 1–2 câu, tối đa khoảng 30 chữ (chưa tính hashtag), viết liền một dòng, không chia đoạn.",
+    "- Giọng lồng tiếng: kể về boss như người, gọi boss là \"ảnh\"/\"ẻm\" (hoặc boss tự xưng), nói thẳng với \"các sen\"; có một câu chốt bất ngờ, hơi lầy, đúng khoảnh khắc trong video.",
+    "- Câu hỏi cuối KHÔNG bắt buộc; chỉ thêm nếu thật tự nhiên và vẫn nằm trong 1–2 câu.",
+    "- Sau câu chữ là 3–4 hashtag trên cùng dòng; 0–1 emoji."
+  ] : [
     "- 1–2 dòng đầu là câu mở có hình ảnh cụ thể, gợi tò mò thật (người đọc chỉ thấy phần này trước nút Xem thêm).",
     "- Đoạn ngắn 1–3 câu, xuống dòng thoáng, đọc tốt trên điện thoại; emoji vừa phải (0–3).",
     "- Kết bài bằng MỘT câu hỏi mở tự nhiên khơi gợi người đọc kể xấu hoặc khoe boss nhà mình (ví dụ: boss nhà bạn có tật này không).",
     "- 3–5 hashtag sát chủ đề, đặt ở cuối."
-  ];
+  ]);
+  const ex = String((profile && profile.examples) || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
+  if (ex.length) lines.push("", "CAPTION MẪU TRANG THÍCH (học GIỌNG, NHỊP, độ dài và cách gọi boss/sen; TUYỆT ĐỐI KHÔNG chép lại câu chữ hay ý của mẫu):", ...ex.map((x) => "- " + clip(x, 300)));
   const av = avoidList(profile);
   if (av.length) lines.push("- Tuyệt đối không dùng các từ: " + av.join(", ") + ".");
   if (rules && rules.text) lines.push("", "CÔNG THỨC RÚT RA TỪ CÁC BÀI ĐÃ ĐĂNG CỦA TRANG (áp dụng nếu không trái các quy tắc trên):", clip(rules.text, 2500));
@@ -121,7 +130,7 @@ function vnDate(d) {
 }
 async function aiWrite(s, input) {
   const kind = KIND_LABEL[input.kind] ? input.kind : "text";
-  const sys = "Bạn là biên tập viên mạng xã hội người Việt, viết cho Fanpage Facebook. Chỉ trả về JSON hợp lệ, không thêm chữ nào khác.\n\n" + pageBlock(s.profile) + "\n\n" + rulesBlock(s.profile, s.rules);
+  const sys = "Bạn là biên tập viên mạng xã hội người Việt, viết cho Fanpage Facebook. Chỉ trả về JSON hợp lệ, không thêm chữ nào khác.\n\n" + pageBlock(s.profile) + "\n\n" + rulesBlock(s.profile, s.rules, kind);
   const ask = [
     "Hôm nay là " + vnDate() + ". Viết 1 " + KIND_LABEL[kind] + " cho trang.",
     "Ý tưởng / nội dung chính: " + (clip(input.idea, 1500) || "(tự chọn một đề tài hợp chủ đề trang, hợp thời điểm hiện tại)"),

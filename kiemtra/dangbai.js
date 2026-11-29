@@ -207,7 +207,7 @@
     el.pfMsg = h('div', { class: 'db-msg' });
     var save = h('button', { type: 'button', class: 'db-btn pri', text: 'Lưu hồ sơ trang', onclick: async function () {
       busy(save, true, 'Đang lưu…');
-      try { await call('POST', { op: 'profile', profile: { name: f.name.value, topic: f.topic.value, voice: f.voice.value, audience: f.audience.value, hashtags: f.hashtags.value, avoid: f.avoid.value } }); say(el.pfMsg, 'Đã lưu. AI sẽ viết theo hồ sơ này.', 'ok'); }
+      try { await call('POST', { op: 'profile', profile: { name: f.name.value, topic: f.topic.value, voice: f.voice.value, audience: f.audience.value, hashtags: f.hashtags.value, avoid: f.avoid.value, examples: f.examples.value } }); say(el.pfMsg, 'Đã lưu. AI sẽ viết theo hồ sơ này.', 'ok'); }
       catch (e) { say(el.pfMsg, e.message, 'err'); } finally { busy(save, false); }
     } });
     var reset = h('button', { type: 'button', class: 'db-btn', text: 'Khôi phục mặc định', onclick: async function () {
@@ -221,6 +221,7 @@
       field('topic', 'Chủ đề trang', '', true), field('voice', 'Giọng văn', '', true),
       field('audience', 'Người đọc', '', true),
       field('avoid', 'Từ cần tránh (cách nhau dấu phẩy)', 'ví dụ: đánh, đập, hành hạ', true),
+      field('examples', 'Caption mẫu bạn thích (mỗi dòng một mẫu, AI học giọng chứ không chép)', 'Dán caption Reels bạn thấy hay, mỗi dòng một caption', true),
       h('div', { class: 'db-row', style: 'margin-top:12px' }, save, reset), el.pfMsg,
       buildLogo());
   }
