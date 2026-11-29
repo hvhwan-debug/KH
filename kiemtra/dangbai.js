@@ -802,18 +802,23 @@
       step();
     });
   }
-  async function doRender() {
+  async function doRender(onExternalProg) {
     if (!file) return false;
     if (!canLocal()) return doRenderCloud();
     busy(el.btnRender, true, 'Đang dựng trên máy…'); say(el.renderMsg, 'Đang dựng ngay trên trình duyệt: giữ tab này mở, mất bằng độ dài video.', 'warn');
     try {
-      setProg(0, 'Đang dựng video trên máy…');
-      var out = await renderLocal(file, el.ov.value, !!(el.logoIn && el.logoIn.checked), function (t, d) { el.btnRender.textContent = 'Đang dựng… ' + Math.floor(t) + '/' + Math.round(d || 0) + 's'; setProg(d ? t / d : 0, 'Đang dựng video ' + Math.floor(t) + '/' + Math.round(d || 0) + ' giây (giữ tab này mở)'); });
-      setProg(null);
+      setProg(0, 'Đang dựng video trên máy…'); typeof onExternalProg === 'function' && onExternalProg(0, 'Đang dựng video trên máy…');
+      var out = await renderLocal(file, el.ov.value, !!(el.logoIn && el.logoIn.checked), function (t, d) {
+        var frac = d ? t / d : 0, pct = Math.round(frac * 100);
+        var lab = 'Đang dựng video ' + Math.floor(t) + '/' + Math.round(d || 0) + ' giây — ' + pct + '% (giữ tab này mở)';
+        el.btnRender.textContent = 'Đang dựng… ' + pct + '%';
+        setProg(frac, lab); typeof onExternalProg === 'function' && onExternalProg(frac, lab, pct);
+      });
+      setProg(null); typeof onExternalProg === 'function' && onExternalProg(null);
       clearLocal(); localOut = out; localOutUrl = URL.createObjectURL(out); renderOv = el.ov.value; renderUrl = ''; renderReady = true;
       say(el.renderMsg, 'Đã dựng xong bản 9:16 có chữ' + (el.logoIn && el.logoIn.checked ? ' và logo' : '') + ' (' + Math.round(out.size / 1048576 * 10) / 10 + ' MB). Xem bên phải, nút đăng sẽ dùng bản này.', 'ok');
       renderPreview(); return true;
-    } catch (e) { setProg(null); say(el.renderMsg, e.message, 'err'); return false; }
+    } catch (e) { setProg(null); typeof onExternalProg === 'function' && onExternalProg(null); say(el.renderMsg, e.message, 'err'); return false; }
     finally { busy(el.btnRender, false); renderRenderBox(); renderSteps(); }
   }
 
@@ -874,9 +879,15 @@
     var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || el.logoIn.checked);
     if (draft.kind === 'reel' && wantsArt && !((localOut || (renderUrl && renderReady)) && renderOv === el.ov.value)) {
       if (canLocal() || data.cld) {
-        // Tự dựng chữ + logo trước khi đăng để video không lên trơn
-        say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng…', 'warn');
-        var okR = await doRender();
+        // Tự dựng chữ + logo trước khi đăng để video không lên trơn; đẩy % lên cả dòng chữ lẫn nút bấm để thấy rõ đang chạy
+        say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng… 0%', 'warn');
+        el.btnPub.textContent = 'Đang dựng… 0%';
+        var okR = await doRender(function (frac, label, pct) {
+          if (frac == null) return;
+          say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng… ' + (pct != null ? pct + '%' : ''), 'warn');
+          el.btnPub.textContent = 'Đang dựng… ' + (pct != null ? pct + '%' : '');
+        });
+        el.btnPub.textContent = 'Đăng lên Fanpage';
         if (!okR) return say(el.pubMsg, 'Chưa dựng được video có chữ/logo (xem lỗi ở trên). Sửa rồi bấm đăng lại.', 'err');
       } else if (!confirm('Trình duyệt này không dựng được video nên sẽ đăng KHÔNG có chữ và logo. Vẫn đăng?')) return;
     }
