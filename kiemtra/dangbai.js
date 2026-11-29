@@ -120,6 +120,18 @@
       '.db-tr img,.db-tr .db-noimg{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}',
       '.db-tr b{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}',
       '.db-num{font-weight:700;color:var(--brand-deep)}',
+      '.db-sl{display:grid;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}',
+      '.db-sr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 10px;background:var(--surface);font-size:13px}',
+      '.db-sr+.db-sr{border-top:1px solid var(--line)}',
+      '.db-sr .db-tag{margin:0}',
+      '.db-sm{color:var(--muted);font-size:12px;white-space:nowrap}',
+      '.db-sc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.db-se{grid-column:2/4;color:var(--bad);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.db-sa{display:flex;gap:4px;align-items:center;justify-content:flex-end;grid-column:4;grid-row:1}',
+      '.db-btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}',
+      '.db-x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}',
+      '.db-x:hover{color:var(--bad);background:var(--bad-soft)}',
+      '@media (max-width:620px){.db-sr{grid-template-columns:auto minmax(0,1fr) auto}.db-sm{display:none}.db-se{grid-column:1/3}.db-sa{grid-column:3}}',
       'details.db-more>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}',
       'details.db-more>summary::-webkit-details-marker{display:none}',
       'details.db-more>summary::after{content:"Mở";float:right;font-size:12.5px;color:var(--brand);font-weight:600}',
@@ -596,35 +608,44 @@
   }
 
   /* ---------- bài đã gửi ---------- */
+  var sentAll = false;
+  function shortErr(t) { t = String(t || '').replace(/^Facebook:\s*/, '').split(/\s+(Token |Facebook đang)/)[0]; return t.length > 110 ? t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : t; }
   function renderSent() {
-    var c = el.sent; c.replaceChildren(h('h3', { text: 'Bài đã gửi' }));
+    var c = el.sent; c.replaceChildren();
     var items = (data && data.items) || [];
-    if (!items.length) { c.appendChild(h('div', { class: 'db-meta', text: 'Chưa có bài nào. Bài đăng hoặc hẹn giờ từ đây sẽ hiện ở danh sách này.' })); return; }
-    var list = h('div', { class: 'db-list' });
-    items.slice(0, 20).forEach(function (it) {
-      var msg = h('div', { class: 'db-msg' }), acts = [];
-      if (it.status === 'uploading') acts.push(h('button', { type: 'button', class: 'db-btn', text: 'Tiếp tục', onclick: async function (ev) {
-        busy(ev.target, true, 'Đang kiểm tra…');
-        try { var r = await call('POST', { op: 'continue', id: it.id }); if (r.pending) say(msg, r.msg, 'warn'); } catch (e) { say(msg, e.message, 'err'); } finally { busy(ev.target, false); }
+    var failed = items.filter(function (x) { return x.status === 'failed'; }).length;
+    var head = h('div', { class: 'db-row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0', text: 'Bài đã gửi' + (items.length ? ' (' + items.length + ')' : '') }));
+    if (failed) head.appendChild(h('button', { type: 'button', class: 'db-btn ghost bad', text: 'Xoá ' + failed + ' bài lỗi', onclick: async function () {
+      if (!confirm('Xoá ' + failed + ' bài lỗi khỏi danh sách? (Không ảnh hưởng bài trên Facebook.)')) return;
+      try { await call('POST', { op: 'clearFailed' }); } catch (e) { alert(e.message); }
+    } }));
+    c.appendChild(head);
+    if (!items.length) { c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Chưa có bài nào. Bài đăng hoặc hẹn giờ từ đây sẽ hiện ở danh sách này.' })); return; }
+    var list = h('div', { class: 'db-sl' });
+    var show = sentAll ? items.slice(0, 40) : items.slice(0, 5);
+    show.forEach(function (it) {
+      var acts = [];
+      if (it.status === 'uploading') acts.push(h('button', { type: 'button', class: 'db-btn sm', text: 'Tiếp tục', onclick: async function (ev) {
+        busy(ev.target, true, '…');
+        try { var r = await call('POST', { op: 'continue', id: it.id }); if (r.pending) alert(r.msg); } catch (e) { alert(e.message); } finally { busy(ev.target, false); }
       } }));
-      if (it.status === 'failed') acts.push(h('button', { type: 'button', class: 'db-btn', text: 'Đưa lại vào ô soạn', onclick: function () {
+      if (it.status === 'failed') acts.push(h('button', { type: 'button', class: 'db-btn sm', title: 'Đưa lại vào ô soạn', text: 'Soạn lại', onclick: function () {
         setKind(it.kind); el.cap.value = it.caption; el.ov.value = it.overlay || ''; draft.overlay = el.ov.value; onCaption(); el.cap.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } }));
-      if (it.status !== 'sending') acts.push(h('button', { type: 'button', class: 'db-btn ghost', text: 'Xoá khỏi danh sách', onclick: async function () {
-        if (!confirm('Xoá bài này khỏi danh sách? (Không xoá bài trên Facebook.)')) return;
-        try { await call('POST', { op: 'remove', id: it.id }); } catch (e) { say(msg, e.message, 'err'); }
-      } }));
       var fbLink = it.postId && /^\d+_\d+$/.test(it.postId) ? 'https://www.facebook.com/' + it.postId : '';
-      if (fbLink && it.status === 'posted') acts.push(h('a', { class: 'db-btn ghost', href: fbLink, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem trên Facebook' }));
-      list.appendChild(h('div', { class: 'db-post' },
-        h('div', { class: 'db-row', style: 'justify-content:space-between' },
-          h('div', null, h('span', { class: 'db-tag ' + it.status, text: STATUS[it.status] || it.status }), h('span', { class: 'db-tag', text: (KINDS.filter(function (k) { return k[0] === it.kind; })[0] || KINDS[0])[1] }),
-            h('span', { class: 'db-meta', text: it.status === 'scheduled' && it.when ? 'đăng lúc ' + fmt(it.when, { weekday: 'short' }) : fmt(it.createdAt) })),
-          h('div', { class: 'db-row' }, acts)),
-        h('p', { text: it.caption }),
-        it.error ? h('div', { class: 'db-msg err', text: it.error }) : null, msg));
+      if (fbLink && it.status === 'posted') acts.push(h('a', { class: 'db-btn sm', href: fbLink, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem' }));
+      if (it.status !== 'sending') acts.push(h('button', { type: 'button', class: 'db-x', title: 'Xoá khỏi danh sách (không xoá trên Facebook)', 'aria-label': 'Xoá khỏi danh sách', text: '×', onclick: async function () {
+        try { await call('POST', { op: 'remove', id: it.id }); } catch (e) { alert(e.message); }
+      } }));
+      list.appendChild(h('div', { class: 'db-sr' },
+        h('span', { class: 'db-tag ' + it.status, text: STATUS[it.status] || it.status }),
+        h('span', { class: 'db-sm', text: (it.status === 'scheduled' && it.when ? '⏰ ' + fmt(it.when) : fmt(it.createdAt)) + ' · ' + ((KINDS.filter(function (k) { return k[0] === it.kind; })[0] || KINDS[0])[1]) }),
+        h('span', { class: 'db-sc', title: it.caption, text: it.caption.replace(/\s+/g, ' ') }),
+        it.error ? h('span', { class: 'db-se', title: it.error, text: shortErr(it.error) }) : null,
+        h('span', { class: 'db-sa' }, acts)));
     });
     c.appendChild(list);
+    if (items.length > 5) c.appendChild(h('button', { type: 'button', class: 'db-btn ghost', style: 'margin-top:6px', text: sentAll ? 'Thu gọn' : 'Xem thêm ' + (Math.min(items.length, 40) - 5) + ' bài', onclick: function () { sentAll = !sentAll; renderSent(); } }));
   }
 
   /* ---------- hiệu suất ---------- */

@@ -202,6 +202,13 @@ const handler = async function (context, req) {
       return reply(context, 200, Object.assign({ ok: true }, pub(s)));
     }
 
+    if (op === "clearFailed") {
+      const s = await F.load(); const keep = [];
+      for (const x of s.items) { if (x.status === "failed") { if (x.media) await F.dropFile(x.media); } else keep.push(x); }
+      s.items = keep; await F.save(s);
+      return reply(context, 200, Object.assign({ ok: true }, pub(s)));
+    }
+
     if (op === "metrics") {
       if (!F.fbConfigured()) return bad(context, 503, "Chưa cấu hình FB_PAGE_ID và FB_PAGE_ACCESS_TOKEN trên Azure.");
       const m = await F.fetchMetrics();
