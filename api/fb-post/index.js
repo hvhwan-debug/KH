@@ -204,13 +204,15 @@ const handler = async function (context, req) {
       try {
         if (kind === "text") {
           const r = await F.publishText(caption, when);
-          const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, error: "" });
+          const link = when ? "" : await F.postLink(r.postId);
+          const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, link, error: "" });
           return reply(context, 200, Object.assign({ ok: true, item: it.id, when }, pub(s2)));
         }
         const url = renderUrl || await F.publicUrl(media, 48 * 3600000);
         if (kind === "photo") {
           const r = await F.publishPhoto(caption, url, when);
-          const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, error: "" });
+          const link = when ? "" : await F.postLink(r.postId);
+          const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, link, error: "" });
           await F.dropFile(media);   // Facebook đã tải ảnh về ngay lúc nhận yêu cầu
           return reply(context, 200, Object.assign({ ok: true, item: it.id, when }, pub(s2)));
         }
@@ -293,7 +295,8 @@ async function finishReel(context, id) {
     const when = it.when && it.when > Date.now() + 10 * 60000 ? it.when : null;
     const r = await F.reelFinish(it.videoId, it.caption, when);
     if (it.media) await F.dropFile(it.media);   // Facebook đã nhận xong video
-    const s2 = await save({ status: when ? "scheduled" : "posted", postId: r.postId || it.videoId, error: "", media: "" });
+    const link = when ? "" : await F.postLink(r.postId || it.videoId);
+    const s2 = await save({ status: when ? "scheduled" : "posted", postId: r.postId || it.videoId, link, error: "", media: "" });
     return reply(context, 200, Object.assign({ ok: true, item: id, when }, pub(s2)));
   } catch (e) {
     const s2 = await save({ error: F.clip(e.message, 400) });

@@ -122,6 +122,8 @@
       '.db-num{font-weight:700;color:var(--brand-deep)}',
       '.db-sl{display:grid;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}',
       '.db-sr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 10px;background:var(--surface);font-size:13px}',
+      '.db-sr-link{cursor:pointer}',
+      '.db-sr-link:hover{background:var(--bg)}',
       '.db-sr+.db-sr{border-top:1px solid var(--line)}',
       '.db-sr .db-tag{margin:0}',
       '.db-sm{color:var(--muted);font-size:12px;white-space:nowrap}',
@@ -930,12 +932,17 @@
       if (it.status === 'failed') acts.push(h('button', { type: 'button', class: 'db-btn sm', title: 'Đưa lại vào ô soạn', text: 'Soạn lại', onclick: function () {
         setKind(it.kind); el.cap.value = it.caption; el.ov.value = it.overlay || ''; draft.overlay = el.ov.value; onCaption(); el.cap.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } }));
-      var fbLink = it.postId && /^\d+_\d+$/.test(it.postId) ? 'https://www.facebook.com/' + it.postId : '';
+      var fbLink = it.link || (it.postId && /^\d+_\d+$/.test(it.postId) ? 'https://www.facebook.com/' + it.postId : '');
       if (fbLink && it.status === 'posted') acts.push(h('a', { class: 'db-btn sm', href: fbLink, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem' }));
       if (it.status !== 'sending') acts.push(h('button', { type: 'button', class: 'db-x', title: 'Xoá khỏi danh sách (không xoá trên Facebook)', 'aria-label': 'Xoá khỏi danh sách', text: '×', onclick: async function () {
         try { await call('POST', { op: 'remove', id: it.id }); } catch (e) { alert(e.message); }
       } }));
-      list.appendChild(h('div', { class: 'db-sr' },
+      var clickable = fbLink && it.status === 'posted';
+      list.appendChild(h('div', {
+        class: 'db-sr' + (clickable ? ' db-sr-link' : ''),
+        title: clickable ? 'Bấm để mở bài trên Facebook' : '',
+        onclick: clickable ? function (ev) { if (ev.target.closest('button,a')) return; window.open(fbLink, '_blank', 'noopener'); } : null
+      },
         h('span', { class: 'db-tag ' + it.status, text: STATUS[it.status] || it.status }),
         h('span', { class: 'db-sm', text: (it.status === 'scheduled' && it.when ? '⏰ ' + fmt(it.when) : fmt(it.createdAt)) + ' · ' + ((KINDS.filter(function (k) { return k[0] === it.kind; })[0] || KINDS[0])[1]) }),
         h('span', { class: 'db-sc', title: it.caption, text: it.caption.replace(/\s+/g, ' ') }),

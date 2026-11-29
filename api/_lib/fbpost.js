@@ -315,6 +315,16 @@ async function reelUpload(videoId, fileUrl, uploadUrl) {
     throw e;
   } finally { clearTimeout(tm); }
 }
+// Lấy đúng link thật của bài đã đăng (không đoán từ dạng postId, vì Reels/ảnh/bài chữ trả về ID khác dạng nhau).
+async function postLink(id) {
+  if (!id) return "";
+  try {
+    const j = await graph("GET", id, { fields: "permalink_url" });
+    const p = String(j.permalink_url || "");
+    if (!p) return "";
+    return /^https?:\/\//.test(p) ? p : "https://www.facebook.com" + (p.startsWith("/") ? p : "/" + p);
+  } catch (e) { return ""; }
+}
 async function reelStatus(videoId) {
   const j = await graph("GET", videoId, { fields: "status,permalink_url" });
   return { status: j.status || {}, permalink: j.permalink_url || "" };
@@ -662,4 +672,4 @@ async function scanAll(browser, stored) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, ensureHashtags, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, checkFbPermissions, REQUIRED_FB_SCOPES, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { readFile, cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, ensureHashtags, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, checkFbPermissions, REQUIRED_FB_SCOPES, postLink, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
