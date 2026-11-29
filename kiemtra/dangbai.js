@@ -464,7 +464,7 @@
     var t = data && data.trends;
     c.appendChild(h('div', { class: 'db-row', style: 'justify-content:space-between' },
       h('div', null, h('h3', { style: 'margin:0', text: 'Xu hướng hôm nay' }),
-        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây đăng trong 24 giờ, xếp theo tốc độ tăng mỗi giờ.' : 'Shorts chó mèo trên YouTube và clip trên Reddit đang lên nhanh trong 24 giờ.' })),
+        h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây đăng trong 24 giờ, xếp theo tốc độ tăng mỗi giờ.' : 'Shorts chó mèo Việt Nam trên YouTube đang lên nhanh trong 24 giờ.' })),
       btn));
     c.appendChild(msg);
     // Facebook và TikTok không có API xu hướng công khai: mở thẳng trang tìm kiếm để xem bằng tài khoản của bạn
@@ -501,7 +501,7 @@
     if (!t) return;
     if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
     if (!t.items.length) {
-      c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: data && data.ytKey ? 'Chưa có Shorts chó mèo nào đạt điều kiện trong 24 giờ. Thử quét lại sau vài giờ.' : 'Chưa lấy được clip thật vì chưa có khóa YouTube hợp lệ. Dán khóa ở ô bên trên là quét được ngay.' }));
+      c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: data && data.ytKey ? 'Chưa có Shorts chó mèo Việt Nam nào đạt điều kiện trong 24 giờ. Thử quét lại sau vài giờ.' : 'Chưa lấy được clip thật vì chưa có khóa YouTube hợp lệ. Dán khóa ở ô bên trên là quét được ngay.' }));
       return;
     }
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Clip là của người khác nên chỉ dùng làm ý tưởng: quay lại tình huống tương tự với boss nhà bạn.' }));

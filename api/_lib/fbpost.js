@@ -501,7 +501,7 @@ async function cldWarm(url, ms) {
 
 
 // ---------- xu hướng YouTube Shorts (YouTube Data API v3, cần YT_API_KEY) ----------
-const YT_KW = () => String(process.env.YT_TREND_KEYWORDS || "mèo hài hước, chó hài hước, funny cat, funny dog").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
+const YT_KW = () => String(process.env.YT_TREND_KEYWORDS || "mèo hài hước, chó hài hước, sen và boss, mèo lầy, chó lầy").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
 function isoDur(d) { const m = String(d || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
 // Làm sạch khóa dán vào Azure: bỏ ngoặc, dấu cách, "YT_API_KEY=" thừa; tách đúng đoạn AIza… nếu có
 function cleanKey(v) {
@@ -557,7 +557,7 @@ async function scanYouTube(stored) {
   const ids = new Set(), errors = [];
   await Promise.all(YT_KW().map(async (q) => {
     try {
-      const j = await get("https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoDuration=short&order=viewCount&maxResults=25&safeSearch=strict&publishedAfter=" + encodeURIComponent(since) + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(key));
+      const j = await get("https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoDuration=short&order=viewCount&maxResults=30&safeSearch=strict&regionCode=VN&relevanceLanguage=vi&publishedAfter=" + encodeURIComponent(since) + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(key));
       for (const it of j.items || []) if (it.id && it.id.videoId) ids.add(it.id.videoId);
     } catch (e) { if (!errors.length) errors.push("YouTube: " + (e.why ? e.why.text : "lỗi kết nối")); }
   }));
@@ -568,6 +568,10 @@ async function scanYouTube(stored) {
       for (const v of j.items || []) {
         const dur = isoDur(v.contentDetails && v.contentDetails.duration), age = (now - Date.parse(v.snippet && v.snippet.publishedAt)) / 3600000;
         if (!(dur > 0 && dur <= 60) || !(age > 0 && age <= 24)) continue;
+        // Chỉ lấy clip Việt Nam: tiêu đề/tên kênh có chữ tiếng Việt có dấu, hoặc ngôn ngữ khai báo là tiếng Việt
+        const sn = v.snippet || {}, lang = String(sn.defaultAudioLanguage || sn.defaultLanguage || "").toLowerCase();
+        const viText = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(String(sn.title || "") + " " + String(sn.channelTitle || "") + " " + String(sn.description || "").slice(0, 300));
+        if (!(lang.indexOf("vi") === 0 || viText)) continue;
         const st = v.statistics || {}, views = Number(st.viewCount) || 0, th = v.snippet.thumbnails || {};
         out.push({ id: "yt_" + v.id, src: "yt", sub: clip(v.snippet.channelTitle, 60), title: clip(v.snippet.title, 200), link: "https://www.youtube.com/shorts/" + v.id,
           ups: views, comments: Number(st.commentCount) || 0, likes: Number(st.likeCount) || 0, hours: Math.round(age * 10) / 10, perHour: Math.round(views / Math.max(1, age)),
