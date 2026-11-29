@@ -464,26 +464,39 @@ function cldText(t) {
   const clean = String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim().slice(0, 80);
   return encodeURIComponent(clean).replace(/%2C/g, "%252C").replace(/%2F/g, "%252F");
 }
-function cldVideoUrl(publicId, opt) {
-  const c = CLD(); opt = opt || {};
+function cldTransform(opt) {
+  opt = opt || {};
   const steps = ["c_fill,w_1080,h_1920,g_" + (opt.gravity || "auto")];
   const txt = cldText(opt.overlay);
-  if (txt) steps.push("l_text:Arial_64_bold_center:" + txt + ",co_white,b_rgb:00000099,w_960,c_fit", "fl_layer_apply,g_north,y_220");
+  if (txt) steps.push("l_text:Arial_64_bold:" + txt + ",co_white,b_rgb:00000099,w_960,c_fit", "fl_layer_apply,g_north,y_220");
   if (opt.logo) steps.push("l_" + opt.logo.replace(/\//g, ":") + ",w_200", "fl_layer_apply,g_south_east,x_40,y_120,o_90");
   steps.push("vc_h264,ac_aac,q_auto");
-  return "https://res.cloudinary.com/" + encodeURIComponent(c.cloud) + "/video/upload/" + steps.join("/") + "/" + publicId + ".mp4";
+  return steps.join("/");
+}
+function cldVideoUrl(publicId, opt) {
+  return "https://res.cloudinary.com/" + encodeURIComponent(CLD().cloud) + "/video/upload/" + cldTransform(opt) + "/" + publicId + ".mp4";
 }
 function isCldUrl(u) { const c = CLD(); return !!c.cloud && String(u || "").indexOf("https://res.cloudinary.com/" + encodeURIComponent(c.cloud) + "/video/upload/") === 0 && String(u).length < 2000; }
-// Đợi Cloudinary dựng xong (lần gọi đầu tiên mới dựng) để Facebook tải về không bị lỗi
+// Kiểm tra bản dựng: { ready: true } | { ready: false, processing: true } | { ready: false, status, why }
+async function cldCheck(url) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(url, { method: "HEAD", signal: ac.signal });
+    if (r.ok) return { ready: true };
+    const why = (r.headers && r.headers.get && r.headers.get("x-cld-error")) || "";
+    if (r.status === 423 || r.status >= 500 || /processing|in progress|async|eager/i.test(why)) return { ready: false, processing: true, why };
+    return { ready: false, status: r.status, why: clip(why, 240) };
+  } catch (e) { return { ready: false, processing: true, why: "" }; }
+  finally { clearTimeout(tm); }
+}
 async function cldWarm(url, ms) {
-  const end = Date.now() + (ms || 30000);
+  const end = Date.now() + (ms || 30000); let last = { ready: false, processing: true };
   while (Date.now() < end) {
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), Math.max(1000, end - Date.now()));
-    try { const r = await fetch(url, { method: "HEAD", signal: ac.signal }); if (r.ok) return true; if (r.status !== 423 && r.status < 500) return r.status; }
-    catch (e) { /* thử lại */ } finally { clearTimeout(tm); }
-    await new Promise((r) => setTimeout(r, 2500));
+    last = await cldCheck(url);
+    if (last.ready || !last.processing) return last;
+    await new Promise((r) => setTimeout(r, 3000));
   }
-  return false;
+  return last;
 }
 
 
@@ -586,4 +599,4 @@ async function scanAll(browser, stored) {
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { cldTransform, cldCheck, testYtKey, keyHint, cldMissing, cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

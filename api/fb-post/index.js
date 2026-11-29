@@ -138,16 +138,33 @@ const handler = async function (context, req) {
         await F.cldUpload("image", await F.publicUrl(s.logo.blob, 3600000), { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" });
         s.logo.id = "kh_fbpost/logo"; await F.save(s);
       }
+      const gravity = String(b.gravity || process.env.CLOUDINARY_GRAVITY || "auto").replace(/[^a-z_]/g, "") || "auto";
+      const opts = { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity };
+      // Tải lên kèm lệnh dựng nền (eager async): gói miễn phí không dựng video lớn ngay lập tức
       const url = await F.publicUrl(media, 3600000);
-      const up = await F.cldUpload("video", url, { folder: "kh_fbpost", public_id: F.rid(8) });
-      const opts = { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" };
-      let out = F.cldVideoUrl(up.public_id, opts);
-      let ready = await F.cldWarm(out, 22000);
-      // Gói Cloudinary không hỗ trợ cắt tự bám chủ thể (g_auto) -> cắt giữa khung
-      if (ready !== true && typeof ready === "number" && opts.gravity !== "center") { out = F.cldVideoUrl(up.public_id, Object.assign({}, opts, { gravity: "center" })); ready = await F.cldWarm(out, 15000); }
-      if (typeof ready === "number") return bad(context, 502, "Cloudinary không dựng được video (mã " + ready + "). Thử lại, hoặc bỏ tick Chèn logo.");
-      ready = ready === true;
-      return reply(context, 200, { ok: true, renderUrl: out, ready, duration: up.duration || null, width: up.width || null, height: up.height || null });
+      const extra = { folder: "kh_fbpost", public_id: F.rid(8), eager: F.cldTransform(opts), eager_async: "true" };
+      if (/\.mov$/.test(media)) extra.format = "mp4";
+      const up = await F.cldUpload("video", url, extra);
+      const out = F.cldVideoUrl(up.public_id, opts);
+      const st = await F.cldWarm(out, 20000);
+      if (!st.ready && !st.processing) {
+        // Lỗi thật: thử lại cắt giữa khung (g_auto có thể không có trong gói)
+        if (gravity !== "center") {
+          const opts2 = Object.assign({}, opts, { gravity: "center" });
+          await F.cldUpload("video", url, Object.assign({}, extra, { public_id: up.public_id.split("/").pop(), overwrite: "true", eager: F.cldTransform(opts2) }));
+          const out2 = F.cldVideoUrl(up.public_id, opts2), st2 = await F.cldWarm(out2, 20000);
+          if (st2.ready || st2.processing) return reply(context, 200, { ok: true, renderUrl: out2, ready: !!st2.ready });
+          return bad(context, 502, "Cloudinary không dựng được video: " + (st2.why || st.why || ("mã " + (st2.status || st.status))) + ". Thử bỏ tick Chèn logo hoặc rút ngắn chữ.");
+        }
+        return bad(context, 502, "Cloudinary không dựng được video: " + (st.why || ("mã " + st.status)) + ".");
+      }
+      return reply(context, 200, { ok: true, renderUrl: out, ready: !!st.ready });
+    }
+
+    if (op === "renderCheck") {
+      if (!F.isCldUrl(b.url)) return bad(context, 400, "Đường dẫn không hợp lệ.");
+      const st = await F.cldCheck(String(b.url));
+      return reply(context, 200, { ok: true, ready: !!st.ready, processing: !!st.processing, why: st.why || "", status: st.status || 0 });
     }
 
     if (op === "publish") {

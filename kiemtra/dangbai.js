@@ -15,7 +15,7 @@
 
   var root = null, mounted = false, data = null, el = {};
   var draft = loadDraft();
-  var file = null, fileUrl = '', fileInfo = null, frames = [], framesP = null, upId = '', renderUrl = '', renderOv = '', lintTimer = 0, lastLint = { block: [], warn: [] };
+  var file = null, fileUrl = '', fileInfo = null, frames = [], framesP = null, upId = '', renderUrl = '', renderOv = '', renderReady = false, lintTimer = 0, lastLint = { block: [], warn: [] };
 
   /* ---------- tiện ích ---------- */
   function loadDraft() { try { return Object.assign({ kind: 'text', idea: '', caption: '', overlay: '', when: 'now', at: '' }, JSON.parse(localStorage.getItem(DRAFT)) || {}); } catch (_) { return { kind: 'text', idea: '', caption: '', overlay: '', when: 'now', at: '' }; } }
@@ -373,11 +373,11 @@
     }
   }
 
-  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); }
+  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); }
   function onFile() {
     var f = el.file.files && el.file.files[0];
     if (fileUrl) URL.revokeObjectURL(fileUrl);
-    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox();
+    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; renderReady = false; say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox();
     if (!f) return renderPreview();
     var isV = draft.kind === 'reel';
     if (isV && !/^video\/(mp4|quicktime)$/.test(f.type)) { say(el.fileMsg, 'Reels cần video MP4 hoặc MOV.', 'err'); clearFile(); return renderPreview(); }
@@ -542,7 +542,19 @@
       if (!upId) upId = await upload(file, 'video', function (p) { el.btnRender.textContent = 'Đang tải lên ' + p + '%'; });
       el.btnRender.textContent = 'Cloudinary đang dựng…';
       var r = await call('POST', { op: 'render', uploadId: upId, overlay: el.ov.value, logo: !!el.logoIn.checked });
-      renderUrl = r.renderUrl; renderOv = el.ov.value;
+      renderUrl = r.renderUrl; renderOv = el.ov.value; renderReady = !!r.ready;
+      if (!r.ready) {
+        // Cloudinary đang dựng nền: hỏi lại mỗi 4 giây, tối đa khoảng 4 phút
+        for (var i = 0; i < 60 && !renderReady; i++) {
+          el.btnRender.textContent = 'Cloudinary đang dựng… ' + (i * 4) + 's';
+          await new Promise(function (res) { setTimeout(res, 4000); });
+          var ck = await call('POST', { op: 'renderCheck', url: renderUrl });
+          if (ck.ready) renderReady = true;
+          else if (!ck.processing) throw new Error('Cloudinary không dựng được video: ' + (ck.why || ('mã ' + ck.status)));
+        }
+        if (!renderReady) throw new Error('Cloudinary dựng quá lâu. Thử lại sau ít phút hoặc dùng video ngắn hơn.');
+        r.ready = true;
+      }
       say(el.renderMsg, r.ready ? 'Đã dựng xong bản 9:16. Xem ở khung bên phải, nút đăng sẽ dùng bản này.' : 'Cloudinary vẫn đang dựng, khung xem trước sẽ hiện sau ít giây. Nút đăng sẽ dùng bản này.', r.ready ? 'ok' : 'warn');
       renderPreview(); return true;
     } catch (e) { say(el.renderMsg, e.message, 'err'); return false; } finally { busy(el.btnRender, false); renderRenderBox(); }
@@ -603,7 +615,7 @@
     }
     var name = (data.page && data.page.name) || 'Fanpage';
     var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || (data.logo && el.logoIn.checked));
-    if (draft.kind === 'reel' && wantsArt && !(renderUrl && renderOv === el.ov.value)) {
+    if (draft.kind === 'reel' && wantsArt && !(renderUrl && renderReady && renderOv === el.ov.value)) {
       if (data.cld) {
         // Tự dựng chữ + logo trước khi đăng để video không lên trơn
         say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng…', 'warn');
