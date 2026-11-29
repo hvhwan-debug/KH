@@ -9,7 +9,7 @@ const { chat } = require("./llm");
 
 const STATE = "fbpost/state.json";
 const CONTAINER = "livotec-fbpost";
-const GV = () => process.env.FB_GRAPH_VERSION || "v26.0";
+const GV = () => process.env.FB_GRAPH_VERSION || "v27.0";
 const PAGE = () => String(process.env.FB_PAGE_ID || "").trim();
 const TOKEN = () => String(process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
 const fbConfigured = () => !!(PAGE() && TOKEN());
