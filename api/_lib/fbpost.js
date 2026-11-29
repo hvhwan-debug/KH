@@ -1,0 +1,351 @@
+// Đăng bài Fanpage: hồ sơ trang, luật nội dung theo chính sách phân phối của Meta, AI viết bài, tệp ảnh/video (Azure Blob),
+// đăng / hẹn giờ qua Facebook Graph API, lấy chỉ số và rút "công thức" từ bài tốt/kém.
+// Biến môi trường (Azure > Configuration): FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN, tuỳ chọn FB_GRAPH_VERSION (mặc định v26.0).
+// Token Facebook chỉ nằm ở máy chủ, không bao giờ trả về trình duyệt.
+const crypto = require("crypto");
+const { cfg } = require("./config");
+const store = require("./store");
+const { chat } = require("./llm");
+
+const STATE = "fbpost/state.json";
+const CONTAINER = "livotec-fbpost";
+const GV = () => process.env.FB_GRAPH_VERSION || "v26.0";
+const PAGE = () => String(process.env.FB_PAGE_ID || "").trim();
+const TOKEN = () => String(process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+const fbConfigured = () => !!(PAGE() && TOKEN());
+
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
+const rid = (n) => crypto.randomBytes(n || 8).toString("hex");
+const VN = 7 * 3600 * 1000;
+
+// ---------- hồ sơ trang mặc định (sửa được trong giao diện) ----------
+const DEFAULT_PROFILE = {
+  name: "Văn Hóa Xưa Nay",
+  topic: "Văn hóa Việt xưa và nay: phong tục, lễ Tết, tín ngưỡng dân gian, ẩm thực truyền thống, nghề thủ công, làng quê, chuyện ngày xưa và cách người trẻ hôm nay gìn giữ.",
+  voice: "Ấm áp, gần gũi, có chút hoài niệm; kể chuyện như người lớn tuổi trong nhà kể cho con cháu; câu ngắn, dễ đọc trên điện thoại.",
+  audience: "Người Việt 25–60 tuổi yêu văn hóa truyền thống, người xa quê, phụ huynh muốn kể chuyện xưa cho con.",
+  hashtags: "#vanhoaxuanay #vanhoaviet",
+  avoid: ""
+};
+
+// ---------- luật nội dung ----------
+// Meta giảm phân phối "engagement bait": xin like/react, xin share, xin tag, xin bình luận theo kiểu bỏ phiếu.
+// Chặn hẳn các cụm kêu gọi lộ liễu; câu hỏi mở tự nhiên ("Quê bạn gọi món này là gì?") vẫn được.
+const BAIT = [
+  [/\b(like|thả tim|thả like|thả haha|thả phẫn nộ|bấm like|react)\b/iu, "xin like / thả cảm xúc"],
+  [/\b(share|chia sẻ (ngay|để|cho|bài|nếu)|lan tỏa bài viết)\b/iu, "xin chia sẻ"],
+  [/\b(tag|gắn thẻ|rủ (ngay )?(đứa|người|bạn) (bạn|nào)?.{0,10}vào)\b/iu, "xin tag bạn bè"],
+  [/\b(comment|cmt|còm|bình luận (số|chữ|ngay|để|nếu|\d)|gõ (số|chữ|\d)|điền (số|chữ))\b/iu, "xin bình luận theo kiểu bỏ phiếu"],
+  [/\b(follow|theo dõi (trang|page|ngay)|nhấn theo dõi|bấm theo dõi|subscribe|đăng ký kênh)\b/iu, "xin theo dõi"],
+  [/\b(nếu (bạn )?(đồng ý|thấy hay|yêu)[^.?!\n]{0,40}(thì|hãy))/iu, "điều kiện kiểu \"nếu đồng ý thì…\""]
+];
+// Tiêu đề giật tít (che giấu thông tin, phóng đại) cũng bị giảm phân phối: chỉ cảnh báo, không chặn.
+const CLICKBAIT = [
+  [/\b(sốc|choáng váng|không thể tin nổi|bạn sẽ không tin|99% (người )?không biết|sự thật đằng sau|xem đến cuối|bất ngờ với cái kết)\b/iu, "giật tít, phóng đại"],
+  [/https?:\/\//i, "có đường link trong bài (Facebook thường hạn chế hiển thị bài kèm link ra ngoài; nên để link ở bình luận)"]
+];
+function avoidList(profile) { return String((profile && profile.avoid) || "").split(/[,\n]/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2).slice(0, 80); }
+function hasWord(text, w) {
+  const esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(^|[^\\p{L}\\p{N}_])" + esc + "(?=$|[^\\p{L}\\p{N}_])", "iu").test(text);
+}
+// Trả về { block: [...lí do chặn], warn: [...lí do cảnh báo] }
+function lint(text, profile) {
+  const t = String(text || ""), block = [], warn = [];
+  // \b không hiểu chữ có dấu, nên kiểm tra theo ranh giới chữ Unicode (uniTest)
+  for (const [re, why] of BAIT) if (uniTest(re, t)) block.push(why);
+  for (const [re, why] of CLICKBAIT) if (uniTest(re, t)) warn.push(why);
+  for (const w of avoidList(profile)) if (hasWord(t, w)) block.push("có từ cần tránh: " + w);
+  const tags = (t.match(/#[\p{L}\p{N}_]+/gu) || []).length;
+  if (tags > 5) warn.push("nhiều hashtag (" + tags + "), nên giữ 3–5");
+  if (t.length > 2200) warn.push("bài dài, nên rút gọn để đọc trên điện thoại");
+  return { block: Array.from(new Set(block)), warn: Array.from(new Set(warn)) };
+}
+// Thay \b (chỉ hiểu chữ Latin không dấu) bằng ranh giới chữ Unicode
+function uniTest(re, t) {
+  const src = re.source.replace(/^\\b/, "(?:^|(?<=[^\\p{L}\\p{N}_]))").replace(/\\b$/, "(?=$|[^\\p{L}\\p{N}_])");
+  return new RegExp(src, "iu").test(t);
+}
+
+// ---------- trạng thái ----------
+async function load() {
+  const s = (await store.get(STATE)) || {};
+  return {
+    profile: Object.assign({}, DEFAULT_PROFILE, s.profile || {}),
+    rules: s.rules || null,
+    items: Array.isArray(s.items) ? s.items : [],
+    metrics: s.metrics || null
+  };
+}
+async function save(s) {
+  s.items = (s.items || []).slice(0, 300);
+  await store.put(STATE, s);
+}
+function cleanProfile(p) {
+  p = p || {};
+  return { name: clip(p.name, 80), topic: clip(p.topic, 600), voice: clip(p.voice, 400), audience: clip(p.audience, 300), hashtags: clip(p.hashtags, 200), avoid: clip(p.avoid, 1500) };
+}
+
+// ---------- AI ----------
+function parseJson(txt) {
+  const s = String(txt || "").replace(/```json|```/g, "").trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  return JSON.parse(a >= 0 && b > a ? s.slice(a, b + 1) : s);
+}
+const KIND_LABEL = { text: "bài viết chữ (có thể kèm ảnh minh hoạ)", photo: "bài đăng ảnh", reel: "video Reels dọc 9:16 dưới 90 giây" };
+function rulesBlock(profile, rules) {
+  const lines = [
+    "QUY TẮC BẮT BUỘC (chính sách phân phối nội dung của Meta):",
+    "- Không xin tương tác dưới mọi hình thức: không xin like/thả cảm xúc, không xin chia sẻ, không xin tag bạn bè, không bảo bình luận số/chữ, không xin theo dõi. Không dùng các từ like, share, comment, tag, follow.",
+    "- Không giật tít, không phóng đại, không che giấu thông tin để câu người đọc bấm vào (tránh: sốc, không thể tin nổi, 99% không biết, xem đến cuối).",
+    "- Thông tin văn hoá, lịch sử, ngày lễ phải đúng; điều gì không chắc chắn thì nói chung chung hoặc ghi 'theo dân gian', 'tương truyền', tuyệt đối không bịa ngày tháng, số liệu, tên người.",
+    "- Không chèn đường link vào bài. Không nội dung chính trị, tôn giáo gây tranh cãi, không xúc phạm vùng miền.",
+    "- Nội dung nguyên bản, có góc nhìn riêng của trang, không chép lại câu chữ quen thuộc trên mạng.",
+    "CÁCH VIẾT ĐƯỢC PHÂN PHỐI TỐT:",
+    "- 1–2 dòng đầu là câu mở có hình ảnh cụ thể, gợi tò mò thật (người đọc chỉ thấy phần này trước nút Xem thêm).",
+    "- Đoạn ngắn 1–3 câu, xuống dòng thoáng, đọc tốt trên điện thoại; emoji vừa phải (0–3).",
+    "- Kết bài bằng MỘT câu hỏi mở tự nhiên mời người đọc kể kỷ niệm, kinh nghiệm hay cách gọi ở quê họ.",
+    "- 3–5 hashtag sát chủ đề, đặt ở cuối."
+  ];
+  const av = avoidList(profile);
+  if (av.length) lines.push("- Tuyệt đối không dùng các từ: " + av.join(", ") + ".");
+  if (rules && rules.text) lines.push("", "CÔNG THỨC RÚT RA TỪ CÁC BÀI ĐÃ ĐĂNG CỦA TRANG (áp dụng nếu không trái các quy tắc trên):", clip(rules.text, 2500));
+  return lines.join("\n");
+}
+function pageBlock(p) {
+  return ["TRANG: " + p.name, "Chủ đề: " + p.topic, "Giọng văn: " + p.voice, "Người đọc: " + p.audience, p.hashtags ? "Hashtag riêng của trang (luôn có): " + p.hashtags : ""].filter(Boolean).join("\n");
+}
+function vnDate(d) {
+  const x = new Date((d || Date.now()) + VN);
+  return x.getUTCDate() + "/" + (x.getUTCMonth() + 1) + "/" + x.getUTCFullYear();
+}
+async function aiWrite(s, input) {
+  const kind = KIND_LABEL[input.kind] ? input.kind : "text";
+  const sys = "Bạn là biên tập viên mạng xã hội người Việt, viết cho Fanpage Facebook. Chỉ trả về JSON hợp lệ, không thêm chữ nào khác.\n\n" + pageBlock(s.profile) + "\n\n" + rulesBlock(s.profile, s.rules);
+  const ask = [
+    "Hôm nay là " + vnDate() + ". Viết 1 " + KIND_LABEL[kind] + " cho trang.",
+    "Ý tưởng / nội dung chính: " + (clip(input.idea, 1500) || "(tự chọn một đề tài hợp chủ đề trang, hợp thời điểm hiện tại)"),
+    input.note ? "Yêu cầu thêm: " + clip(input.note, 500) : "",
+    kind === "reel" ? "Thêm 'overlay': câu chữ chèn lên 3 giây đầu video, tối đa 10 từ, gây tò mò thật." : "",
+    "Trả về JSON: {\"hook\": \"câu mở 1 dòng\", \"caption\": \"toàn bộ nội dung bài, đã gồm câu mở, thân bài, câu hỏi cuối và hashtag\", \"overlay\": \"" + (kind === "reel" ? "chữ trên video" : "") + "\", \"why\": \"1 câu giải thích vì sao bài này hợp trang\"}"
+  ].filter(Boolean).join("\n");
+  let last = null;
+  for (let i = 0; i < 3; i++) {
+    const msgs = [{ role: "system", content: sys }, { role: "user", content: ask }];
+    if (last) msgs.push({ role: "user", content: "Bản trước vi phạm: " + last.join("; ") + ". Viết lại, bỏ hoàn toàn các chỗ đó." });
+    const out = parseJson(await chat(msgs, { json: true, temperature: 0.85, max_tokens: 1200, timeoutMs: 28000 }));
+    const res = { hook: clip(out.hook, 300), caption: clip(out.caption, 3000), overlay: kind === "reel" ? clip(out.overlay, 120) : "", why: clip(out.why, 300) };
+    const L = lint(res.caption + "\n" + res.overlay, s.profile);
+    if (!L.block.length) return Object.assign(res, { warn: L.warn });
+    last = L.block;
+  }
+  const e = new Error("AI viết 3 lần vẫn vi phạm quy tắc (" + last.join("; ") + "). Hãy sửa ý tưởng rồi thử lại."); e.status = 422; throw e;
+}
+async function aiIdeas(s, input) {
+  const sys = "Bạn là biên tập viên nội dung cho Fanpage Facebook. Chỉ trả về JSON hợp lệ.\n\n" + pageBlock(s.profile) + (s.rules && s.rules.text ? "\n\nCông thức đang hiệu quả của trang:\n" + clip(s.rules.text, 1500) : "");
+  const recent = s.items.filter((x) => x.status === "posted" || x.status === "scheduled").slice(0, 15).map((x) => "- " + clip(x.caption, 90).replace(/\n/g, " "));
+  const ask = [
+    "Hôm nay là " + vnDate() + ". Gợi ý 6 ý tưởng bài đăng hợp chủ đề trang, ưu tiên dịp lễ, tiết khí, mùa vụ, phong tục đúng thời điểm này (theo cả âm lịch nếu chắc chắn).",
+    input.focus ? "Hướng muốn tập trung: " + clip(input.focus, 300) : "",
+    recent.length ? "Tránh trùng các bài gần đây:\n" + recent.join("\n") : "",
+    "Mỗi ý tưởng có loại phù hợp: text, photo hoặc reel. Không bịa sự kiện.",
+    "JSON: {\"ideas\": [{\"title\": \"tên ngắn\", \"idea\": \"2-3 câu mô tả nội dung cụ thể\", \"kind\": \"text|photo|reel\", \"angle\": \"vì sao người đọc quan tâm lúc này\"}]}"
+  ].filter(Boolean).join("\n");
+  const out = parseJson(await chat([{ role: "system", content: sys }, { role: "user", content: ask }], { json: true, temperature: 0.9, max_tokens: 1400, timeoutMs: 28000 }));
+  return (Array.isArray(out.ideas) ? out.ideas : []).slice(0, 8).map((x) => ({ title: clip(x.title, 120), idea: clip(x.idea, 600), kind: KIND_LABEL[x.kind] ? x.kind : "text", angle: clip(x.angle, 240) })).filter((x) => x.idea);
+}
+
+// ---------- Facebook Graph ----------
+async function graph(method, path, params, opt) {
+  opt = opt || {};
+  const url = new URL((opt.host || "https://graph.facebook.com") + "/" + GV() + "/" + path.replace(/^\//, ""));
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), opt.timeoutMs || 25000);
+  try {
+    let r;
+    if (method === "GET") {
+      Object.entries(params || {}).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+      url.searchParams.set("access_token", TOKEN());
+      r = await fetch(url, { signal: ac.signal });
+    } else {
+      const body = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => { if (v != null && v !== "") body.set(k, String(v)); });
+      body.set("access_token", TOKEN());
+      r = await fetch(url, { method: "POST", body, signal: ac.signal });
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw fbErr(j.error, r.status);
+    return j;
+  } catch (e) {
+    if (e && e.name === "AbortError") { const x = new Error("Facebook phản hồi quá chậm."); x.status = 504; x.timeout = true; throw x; }
+    throw e;
+  } finally { clearTimeout(tm); }
+}
+function fbErr(err, status) {
+  err = err || {};
+  const code = err.code, msg = String(err.error_user_msg || err.message || "Lỗi không rõ").slice(0, 300);
+  let hint = "";
+  if (code === 190) hint = " Token Facebook hết hạn hoặc sai: tạo token Trang mới và cập nhật FB_PAGE_ACCESS_TOKEN.";
+  else if (code === 200 || code === 10 || code === 3) hint = " Token thiếu quyền: cần pages_manage_posts, pages_read_engagement, pages_show_list.";
+  else if (code === 4 || code === 32 || code === 613) hint = " Facebook đang giới hạn số lần gọi, thử lại sau ít phút.";
+  const e = new Error("Facebook: " + msg + hint); e.status = status >= 400 && status < 500 ? 400 : 502; e.fbCode = code; return e;
+}
+async function pageInfo() {
+  const j = await graph("GET", PAGE(), { fields: "name,link,fan_count,followers_count" });
+  return { id: PAGE(), name: j.name || "", link: j.link || "", followers: j.followers_count || j.fan_count || null };
+}
+// when: null = đăng ngay; số (ms) = hẹn giờ trên Facebook
+async function publishText(caption, when) {
+  const p = { message: caption };
+  if (when) { p.published = "false"; p.scheduled_publish_time = Math.floor(when / 1000); }
+  const j = await graph("POST", PAGE() + "/feed", p);
+  return { postId: j.id };
+}
+async function publishPhoto(caption, url, when) {
+  const p = { caption, url };
+  if (when) { p.published = "false"; p.scheduled_publish_time = Math.floor(when / 1000); }
+  const j = await graph("POST", PAGE() + "/photos", p, { timeoutMs: 40000 });
+  return { postId: j.post_id || j.id, mediaId: j.id };
+}
+// Reels: start -> upload bằng đường link (Facebook tự tải video) -> finish (PUBLISHED hoặc SCHEDULED)
+async function reelStart() { const j = await graph("POST", PAGE() + "/video_reels", { upload_phase: "start" }); return { videoId: j.video_id, uploadUrl: /^https:\/\/rupload\.facebook\.com\//.test(j.upload_url || "") ? j.upload_url : "" }; }
+async function reelUpload(videoId, fileUrl, uploadUrl) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 35000);
+  try {
+    const r = await fetch(uploadUrl || ("https://rupload.facebook.com/video-upload/" + GV() + "/" + videoId), { method: "POST", signal: ac.signal, headers: { Authorization: "OAuth " + TOKEN(), file_url: fileUrl } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error || j.success === false) throw fbErr(j.error || { message: j.debug_info && j.debug_info.message }, r.status);
+    return true;
+  } catch (e) {
+    if (e && e.name === "AbortError") { const x = new Error("Facebook đang tải video, bấm \"Tiếp tục\" sau ít phút."); x.status = 504; x.timeout = true; throw x; }
+    throw e;
+  } finally { clearTimeout(tm); }
+}
+async function reelStatus(videoId) {
+  const j = await graph("GET", videoId, { fields: "status,permalink_url" });
+  return { status: j.status || {}, permalink: j.permalink_url || "" };
+}
+async function reelFinish(videoId, caption, when) {
+  const p = { video_id: videoId, upload_phase: "finish", description: caption, video_state: when ? "SCHEDULED" : "PUBLISHED" };
+  if (when) p.scheduled_publish_time = Math.floor(when / 1000);
+  const j = await graph("POST", PAGE() + "/video_reels", p);
+  return { postId: j.post_id || "", success: j.success !== false };
+}
+// Chỉ số 30 ngày: lượt cảm xúc, bình luận, chia sẻ (ổn định trên mọi phiên bản API). Lượt tiếp cận lấy thêm nếu Meta còn hỗ trợ.
+async function fetchMetrics() {
+  const since = Math.floor((Date.now() - 30 * 86400000) / 1000);
+  const fields = "id,message,created_time,permalink_url,status_type,full_picture,shares,comments.summary(total_count).limit(0),reactions.summary(total_count).limit(0)";
+  let j = await graph("GET", PAGE() + "/published_posts", { fields, since, limit: 100 });
+  const rows = [];
+  for (let page = 0; page < 3 && j; page++) {
+    for (const p of j.data || []) {
+      const created = Date.parse(p.created_time) || 0;
+      const reactions = (p.reactions && p.reactions.summary && p.reactions.summary.total_count) || 0;
+      const comments = (p.comments && p.comments.summary && p.comments.summary.total_count) || 0;
+      const shares = (p.shares && p.shares.count) || 0;
+      rows.push({ id: p.id, text: clip(p.message, 600), created, hour: new Date(created + VN).getUTCHours(), dow: new Date(created + VN).getUTCDay(), type: clip(p.status_type, 40), link: clip(p.permalink_url, 300), reactions, comments, shares, score: reactions + 3 * comments + 5 * shares, reach: null });
+    }
+    const next = j.paging && j.paging.next;
+    if (!next || rows.length >= 150) break;
+    const r = await fetch(next); j = await r.json().catch(() => null);
+    if (!j || j.error) break;
+  }
+  // Tiếp cận (không bắt buộc): Meta hay đổi tên chỉ số, lỗi thì bỏ qua
+  let reachOk = false;
+  for (const row of rows.slice(0, 40)) {
+    try {
+      const ins = await graph("GET", row.id + "/insights", { metric: process.env.FB_REACH_METRIC || "post_impressions_unique" }, { timeoutMs: 8000 });
+      const v = ins.data && ins.data[0] && ins.data[0].values && ins.data[0].values[0] && ins.data[0].values[0].value;
+      if (typeof v === "number") { row.reach = v; reachOk = true; }
+    } catch (e) { if (!reachOk) break; }
+  }
+  rows.sort((a, b) => b.created - a.created);
+  return { at: Date.now(), posts: rows, reachOk };
+}
+// Giờ vàng: giờ (giờ VN) có điểm tương tác trung bình cao nhất, cần >= 2 bài; chưa đủ dữ liệu thì 20:00
+function goldenHours(metrics) {
+  const by = {};
+  for (const p of (metrics && metrics.posts) || []) { const b = by[p.hour] || (by[p.hour] = { n: 0, s: 0 }); b.n++; b.s += p.score; }
+  const list = Object.entries(by).filter(([, b]) => b.n >= 2).map(([h, b]) => ({ hour: Number(h), avg: b.s / b.n, n: b.n })).sort((a, b) => b.avg - a.avg);
+  return list.length ? list.slice(0, 3) : [{ hour: 20, avg: 0, n: 0, fallback: true }, { hour: 11, avg: 0, n: 0, fallback: true }];
+}
+// Lần tới của giờ vàng, cách hiện tại ít nhất 20 phút (Facebook yêu cầu hẹn giờ tối thiểu 10 phút)
+function nextGolden(metrics, taken) {
+  const g = goldenHours(metrics), best = g[0].avg;
+  // Chỉ dùng các giờ hiệu quả gần bằng giờ tốt nhất (>= 80%), rồi lấy lần sớm nhất
+  const hrs = g.filter((x) => x.fallback || x.avg >= best * 0.8).map((x) => x.hour);
+  const now = Date.now() + 20 * 60000;
+  const cands = [];
+  for (let d = 0; d < 8; d++) for (const h of hrs) {
+    const vn = new Date(Date.now() + VN); vn.setUTCHours(h, 0, 0, 0); vn.setUTCDate(vn.getUTCDate() + d);
+    const t = vn.getTime() - VN;
+    if (t > now && !(taken || []).some((x) => Math.abs(x - t) < 90 * 60000)) cands.push(t);
+  }
+  cands.sort((a, b) => a - b);
+  return cands[0] || null;
+}
+async function aiAnalyze(s) {
+  const posts = ((s.metrics && s.metrics.posts) || []).filter((p) => p.text);
+  if (posts.length < 6) { const e = new Error("Cần ít nhất 6 bài có chữ trong 30 ngày để phân tích (hiện có " + posts.length + "). Bấm \"Cập nhật chỉ số\" trước."); e.status = 400; throw e; }
+  const sorted = posts.slice().sort((a, b) => b.score - a.score);
+  const top = sorted.slice(0, 5), bot = sorted.slice(-5);
+  const fmt = (p) => "- [" + new Date(p.created + VN).toISOString().slice(0, 16).replace("T", " ") + ", loại " + (p.type || "?") + ", cảm xúc " + p.reactions + ", bình luận " + p.comments + ", chia sẻ " + p.shares + (p.reach != null ? ", tiếp cận " + p.reach : "") + "] " + clip(p.text, 400).replace(/\n+/g, " / ");
+  const gh = goldenHours(s.metrics);
+  const sys = "Bạn là chuyên gia phân tích nội dung Facebook. Trả lời bằng tiếng Việt, chỉ JSON hợp lệ. Mẫu nhỏ nên chỉ nêu tương quan, không khẳng định nhân quả, không bịa số.";
+  const ask = [pageBlock(s.profile), "", "5 BÀI TỐT NHẤT 30 NGÀY:", top.map(fmt).join("\n"), "", "5 BÀI KÉM NHẤT:", bot.map(fmt).join("\n"), "",
+    "Giờ đăng có điểm trung bình cao (giờ VN): " + gh.map((x) => x.hour + "h (" + x.n + " bài)").join(", "),
+    "So sánh hai nhóm và rút ra công thức viết bài cho trang. Không đề xuất xin tương tác, không đề xuất giật tít.",
+    "JSON: {\"rules\": [\"6-10 quy tắc ngắn, cụ thể, viết dạng mệnh lệnh để AI viết bài làm theo (câu mở, đề tài, độ dài, cấu trúc, câu hỏi cuối, loại bài)\"], \"best_hours\": \"khung giờ nên đăng\", \"best_topics\": [\"đề tài đang được đón nhận\"], \"avoid\": [\"điều nên tránh\"], \"summary\": \"2 câu tóm tắt\"}"].join("\n");
+  const out = parseJson(await chat([{ role: "system", content: sys }, { role: "user", content: ask }], { json: true, temperature: 0.3, max_tokens: 1400, timeoutMs: 28000 }));
+  const arr = (v, n) => (Array.isArray(v) ? v : []).map((x) => clip(x, 240)).filter(Boolean).slice(0, n);
+  const r = { rules: arr(out.rules, 10), bestHours: clip(out.best_hours, 160), bestTopics: arr(out.best_topics, 6), avoid: arr(out.avoid, 6), summary: clip(out.summary, 400), at: Date.now(), sample: posts.length };
+  // Lọc lại: quy tắc nào lỡ khuyên xin tương tác thì bỏ
+  r.rules = r.rules.filter((x) => !lint(x, {}).block.length);
+  r.text = ["Khung giờ: " + (r.bestHours || "chưa rõ"), "Đề tài đang hiệu quả: " + (r.bestTopics.join("; ") || "chưa rõ"), ...r.rules.map((x) => "- " + x), r.avoid.length ? "Tránh: " + r.avoid.join("; ") : ""].filter(Boolean).join("\n");
+  return r;
+}
+
+// ---------- tệp ảnh/video (Azure Blob, container riêng) ----------
+const MIME = { image: ["image/jpeg", "image/png", "image/webp"], video: ["video/mp4", "video/quicktime"] };
+const LIM = { image: 10 * 1024 * 1024, video: 300 * 1024 * 1024 };
+const mem = new Map();
+let contP = null;
+function container() {
+  if (!contP) contP = (async () => {
+    const { BlobServiceClient } = require("@azure/storage-blob");
+    const c = BlobServiceClient.fromConnectionString(cfg().conn).getContainerClient(CONTAINER);
+    await c.createIfNotExists(); return c;
+  })().catch((e) => { contP = null; throw e; });
+  return contP;
+}
+const blockId = (i) => Buffer.from(String(i).padStart(6, "0")).toString("base64");
+function magicOk(kind, b) {
+  if (!b || b.length < 12) return false;
+  if (kind === "image") return (b[0] === 0xff && b[1] === 0xd8) || b.subarray(1, 4).toString("latin1") === "PNG" || (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP");
+  return b.subarray(4, 8).toString("latin1") === "ftyp";
+}
+async function stage(name, idx, buf) {
+  if (cfg().storageMode === "memory") { const m = mem.get(name) || { parts: {} }; m.parts[idx] = buf; mem.set(name, m); return; }
+  const c = await container(); await c.getBlockBlobClient(name).stageBlock(blockId(idx), buf, buf.length);
+}
+async function commit(name, count, mime) {
+  if (cfg().storageMode === "memory") { const m = mem.get(name); const bufs = []; for (let i = 0; i < count; i++) bufs.push(m.parts[i]); m.done = Buffer.concat(bufs); m.parts = {}; return m.done.length; }
+  const c = await container(), b = c.getBlockBlobClient(name); const ids = []; for (let i = 0; i < count; i++) ids.push(blockId(i));
+  await b.commitBlockList(ids, { blobHTTPHeaders: { blobContentType: mime } });
+  return (await b.getProperties()).contentLength;
+}
+async function dropFile(name) {
+  if (!/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(String(name || ""))) return;
+  try { if (cfg().storageMode === "memory") mem.delete(name); else { const c = await container(); await c.getBlockBlobClient(name).deleteIfExists(); } } catch (e) { /* bỏ qua */ }
+}
+// Đường link đọc tạm (SAS, chỉ đọc) để Facebook tự tải ảnh/video về
+async function publicUrl(name, ttlMs) {
+  if (cfg().storageMode === "memory") return "https://example.invalid/" + name;
+  const sb = require("@azure/storage-blob");
+  const parts = {}; String(cfg().conn).split(";").forEach((kv) => { const i = kv.indexOf("="); if (i > 0) parts[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+  if (!parts.AccountName || !parts.AccountKey) { const e = new Error("Chuỗi kết nối Storage không có AccountKey nên không tạo được đường link cho Facebook tải tệp."); e.status = 503; throw e; }
+  const cred = new sb.StorageSharedKeyCredential(parts.AccountName, parts.AccountKey);
+  const c = await container();
+  const sas = sb.generateBlobSASQueryParameters({ containerName: CONTAINER, blobName: name, permissions: sb.BlobSASPermissions.parse("r"), startsOn: new Date(Date.now() - 5 * 60000), expiresOn: new Date(Date.now() + (ttlMs || 24 * 3600000)), protocol: sb.SASProtocol.Https }, cred).toString();
+  return c.getBlockBlobClient(name).url + "?" + sas;
+}
+
+module.exports = { DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
