@@ -534,8 +534,8 @@
       var r = await call('POST', { op: 'render', uploadId: upId, overlay: el.ov.value, logo: !!el.logoIn.checked });
       renderUrl = r.renderUrl; renderOv = el.ov.value;
       say(el.renderMsg, r.ready ? 'Đã dựng xong bản 9:16. Xem ở khung bên phải, nút đăng sẽ dùng bản này.' : 'Cloudinary vẫn đang dựng, khung xem trước sẽ hiện sau ít giây. Nút đăng sẽ dùng bản này.', r.ready ? 'ok' : 'warn');
-      renderPreview();
-    } catch (e) { say(el.renderMsg, e.message, 'err'); } finally { busy(el.btnRender, false); renderRenderBox(); }
+      renderPreview(); return true;
+    } catch (e) { say(el.renderMsg, e.message, 'err'); return false; } finally { busy(el.btnRender, false); renderRenderBox(); }
   }
 
   /* ---------- AI ---------- */
@@ -592,6 +592,15 @@
       when = t; label = 'lúc ' + fmt(t, { weekday: 'long' });
     }
     var name = (data.page && data.page.name) || 'Fanpage';
+    var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || (data.logo && el.logoIn.checked));
+    if (draft.kind === 'reel' && wantsArt && !(renderUrl && renderOv === el.ov.value)) {
+      if (data.cld) {
+        // Tự dựng chữ + logo trước khi đăng để video không lên trơn
+        say(el.pubMsg, 'Đang dựng chữ và logo lên video trước khi đăng…', 'warn');
+        var okR = await doRender();
+        if (!okR) return say(el.pubMsg, 'Chưa dựng được video có chữ/logo (xem lỗi ở trên). Sửa rồi bấm đăng lại.', 'err');
+      } else if (!confirm('Chưa cấu hình Cloudinary nên video sẽ đăng KHÔNG có chữ trên video và logo. Vẫn đăng?')) return;
+    }
     if (!confirm('Đăng bài lên "' + name + '" ' + label + '?')) return;
     busy(el.btnPub, true, 'Đang gửi…'); say(el.pubMsg, '');
     try {
