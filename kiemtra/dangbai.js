@@ -159,7 +159,7 @@
     el.why = h('div', { class: 'db-meta', style: 'margin-top:6px' });
 
     el.fileWrap = h('div', null,
-      h('label', { class: 'db-lab', for: 'dbFile' }, h('span', { id: 'dbFileLab', text: 'Ảnh' }), el.fileHint = h('span')),
+      h('label', { class: 'db-lab', for: 'dbFile' }, el.fileLab = h('span', { text: 'Ảnh' }), el.fileHint = h('span')),
       el.file = h('input', { id: 'dbFile', type: 'file', class: 'db-in', onchange: onFile }),
       el.fileMsg = h('div', { class: 'db-msg' }),
       el.renderBox = h('div', { style: 'margin-top:8px' },
@@ -285,7 +285,7 @@
     el.ovWrap.hidden = k !== 'reel';
     el.fileWrap.hidden = k === 'text';
     renderRenderBox();
-    document.getElementById('dbFileLab') && (document.getElementById('dbFileLab').textContent = k === 'reel' ? 'Video Reels' : 'Ảnh');
+    el.fileLab.textContent = k === 'reel' ? 'Video Reels' : 'Ảnh';
     el.file.accept = k === 'reel' ? 'video/mp4,video/quicktime' : 'image/jpeg,image/png,image/webp';
     el.fileHint.textContent = k === 'reel' ? 'MP4, dọc 9:16, 3–90 giây, tối đa 300 MB' : 'JPG, PNG hoặc WebP, tối đa 10 MB';
     if (file && ((k === 'reel') !== /^video/.test(file.type))) clearFile();
