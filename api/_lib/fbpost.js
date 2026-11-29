@@ -241,24 +241,29 @@ async function fetchMetrics() {
       const reactions = (p.reactions && p.reactions.summary && p.reactions.summary.total_count) || 0;
       const comments = (p.comments && p.comments.summary && p.comments.summary.total_count) || 0;
       const shares = (p.shares && p.shares.count) || 0;
-      rows.push({ id: p.id, text: clip(p.message, 600), created, hour: new Date(created + VN).getUTCHours(), dow: new Date(created + VN).getUTCDay(), type: clip(p.status_type, 40), link: clip(p.permalink_url, 300), reactions, comments, shares, score: reactions + 3 * comments + 5 * shares, reach: null });
+      rows.push({ views: null, id: p.id, text: clip(p.message, 600), created, hour: new Date(created + VN).getUTCHours(), dow: new Date(created + VN).getUTCDay(), type: clip(p.status_type, 40), link: clip(p.permalink_url, 300), reactions, comments, shares, score: reactions + 3 * comments + 5 * shares, reach: null });
     }
     const next = j.paging && j.paging.next;
     if (!next || rows.length >= 150) break;
     const r = await fetch(next); j = await r.json().catch(() => null);
     if (!j || j.error) break;
   }
-  // Tiếp cận (không bắt buộc): Meta hay đổi tên chỉ số, lỗi thì bỏ qua
-  let reachOk = false;
+  // Tiếp cận và lượt xem (không bắt buộc, cần quyền read_insights): Meta hay đổi tên chỉ số nên tên đặt được qua biến môi trường;
+  // chỉ số nào lỗi ngay ở bài đầu thì bỏ qua, không làm hỏng cả bảng.
+  const one = async (id, metric) => {
+    const ins = await graph("GET", id + "/insights", { metric }, { timeoutMs: 8000 });
+    const v = ins.data && ins.data[0] && ins.data[0].values && ins.data[0].values[0] && ins.data[0].values[0].value;
+    return typeof v === "number" ? v : null;
+  };
+  let reachOk = false, viewsOk = false, reachDead = false, viewsDead = false;
+  const RM = process.env.FB_REACH_METRIC || "post_impressions_unique", VM = process.env.FB_VIEWS_METRIC || "post_video_views";
   for (const row of rows.slice(0, 40)) {
-    try {
-      const ins = await graph("GET", row.id + "/insights", { metric: process.env.FB_REACH_METRIC || "post_impressions_unique" }, { timeoutMs: 8000 });
-      const v = ins.data && ins.data[0] && ins.data[0].values && ins.data[0].values[0] && ins.data[0].values[0].value;
-      if (typeof v === "number") { row.reach = v; reachOk = true; }
-    } catch (e) { if (!reachOk) break; }
+    if (!reachDead) { try { const v = await one(row.id, RM); if (v != null) { row.reach = v; reachOk = true; } } catch (e) { if (!reachOk) reachDead = true; } }
+    if (!viewsDead && /video|reel/i.test(row.type || "")) { try { const v = await one(row.id, VM); if (v != null) { row.views = v; viewsOk = true; } } catch (e) { if (!viewsOk) viewsDead = true; } }
+    if (reachDead && viewsDead) break;
   }
   rows.sort((a, b) => b.created - a.created);
-  return { at: Date.now(), posts: rows, reachOk };
+  return { at: Date.now(), posts: rows, reachOk, viewsOk };
 }
 // Giờ vàng: giờ (giờ VN) có điểm tương tác trung bình cao nhất, cần >= 2 bài; chưa đủ dữ liệu thì 20:00
 function goldenHours(metrics) {
@@ -287,7 +292,7 @@ async function aiAnalyze(s) {
   if (posts.length < 6) { const e = new Error("Cần ít nhất 6 bài có chữ trong 30 ngày để phân tích (hiện có " + posts.length + "). Bấm \"Cập nhật chỉ số\" trước."); e.status = 400; throw e; }
   const sorted = posts.slice().sort((a, b) => b.score - a.score);
   const top = sorted.slice(0, 5), bot = sorted.slice(-5);
-  const fmt = (p) => "- [" + new Date(p.created + VN).toISOString().slice(0, 16).replace("T", " ") + ", loại " + (p.type || "?") + ", cảm xúc " + p.reactions + ", bình luận " + p.comments + ", chia sẻ " + p.shares + (p.reach != null ? ", tiếp cận " + p.reach : "") + "] " + clip(p.text, 400).replace(/\n+/g, " / ");
+  const fmt = (p) => "- [" + new Date(p.created + VN).toISOString().slice(0, 16).replace("T", " ") + ", loại " + (p.type || "?") + ", cảm xúc " + p.reactions + ", bình luận " + p.comments + ", chia sẻ " + p.shares + (p.reach != null ? ", tiếp cận " + p.reach : "") + (p.views != null ? ", lượt xem " + p.views : "") + "] " + clip(p.text, 400).replace(/\n+/g, " / ");
   const gh = goldenHours(s.metrics);
   const sys = "Bạn là chuyên gia phân tích nội dung Facebook. Trả lời bằng tiếng Việt, chỉ JSON hợp lệ. Mẫu nhỏ nên chỉ nêu tương quan, không khẳng định nhân quả, không bịa số.";
   const ask = [pageBlock(s.profile), "", "5 BÀI TỐT NHẤT 30 NGÀY:", top.map(fmt).join("\n"), "", "5 BÀI KÉM NHẤT:", bot.map(fmt).join("\n"), "",
@@ -348,4 +353,82 @@ async function publicUrl(name, ttlMs) {
   return c.getBlockBlobClient(name).url + "?" + sas;
 }
 
-module.exports = { DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+
+// ---------- xu hướng Reddit (chỉ để lấy ý tưởng, không tải hay đăng lại video của người khác) ----------
+const TREND_SUBS = ["cats", "FunnyAnimals", "WhatsWrongWithYourDog"];
+async function scanTrends(subs) {
+  subs = (Array.isArray(subs) && subs.length ? subs : TREND_SUBS).map((x) => String(x).replace(/^r\//i, "").replace(/[^A-Za-z0-9_]/g, "")).filter(Boolean).slice(0, 6);
+  const now = Date.now() / 1000, out = [], errors = [];
+  await Promise.all(subs.map(async (sub) => {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 12000);
+    try {
+      const r = await fetch("https://www.reddit.com/r/" + sub + "/top.json?t=day&limit=100&raw_json=1", { signal: ac.signal, headers: { "User-Agent": "web:kh.io.vn-fanpage-trends:1.0 (by /u/khlivotec)", Accept: "application/json" } });
+      if (!r.ok) { errors.push("r/" + sub + ": Reddit trả " + r.status + (r.status === 403 || r.status === 429 ? " (chặn máy chủ hoặc giới hạn lượt gọi)" : "")); return; }
+      const j = await r.json();
+      for (const c of (j.data && j.data.children) || []) {
+        const d = c.data || {}; if (d.over_18 || d.stickied) continue;
+        const rv = (d.media && d.media.reddit_video) || (d.secure_media && d.secure_media.reddit_video);
+        if (!d.is_video || !rv) continue;
+        const dur = Number(rv.duration) || 0, age = (now - Number(d.created_utc)) / 3600;
+        if (!(dur > 0 && dur < 60) || !(age > 0 && age <= 24)) continue;
+        const thumb = /^https:\/\//.test(d.thumbnail || "") ? d.thumbnail : "";
+        out.push({ id: "rd_" + d.id, sub, title: clip(d.title, 200), link: "https://www.reddit.com" + String(d.permalink || ""), ups: Number(d.ups) || 0, comments: Number(d.num_comments) || 0, hours: Math.round(age * 10) / 10, perHour: Math.round((Number(d.ups) || 0) / Math.max(1, age)), duration: Math.round(dur), thumb, vertical: rv.height > rv.width });
+      }
+    } catch (e) { errors.push("r/" + sub + ": " + (e.name === "AbortError" ? "quá thời gian" : "lỗi kết nối")); }
+    finally { clearTimeout(tm); }
+  }));
+  out.sort((a, b) => b.perHour - a.perHour);
+  return { at: Date.now(), items: out.slice(0, 20), errors };
+}
+
+// ---------- Cloudinary: dựng video của bạn thành 9:16, chèn logo và chữ (không cần FFmpeg) ----------
+const CLD = () => ({ cloud: String(process.env.CLOUDINARY_CLOUD_NAME || "").trim(), key: String(process.env.CLOUDINARY_API_KEY || "").trim(), secret: String(process.env.CLOUDINARY_API_SECRET || "").trim() });
+const cldConfigured = () => { const c = CLD(); return !!(c.cloud && c.key && c.secret); };
+function cldSign(params, secret) {
+  const str = Object.keys(params).filter((k) => params[k] !== "" && params[k] != null).sort().map((k) => k + "=" + params[k]).join("&");
+  return crypto.createHash("sha1").update(str + secret).digest("hex");
+}
+async function cldUpload(resource, fileUrl, extra) {
+  const c = CLD(); if (!cldConfigured()) { const e = new Error("Chưa cấu hình Cloudinary (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)."); e.status = 503; throw e; }
+  const params = Object.assign({ timestamp: Math.floor(Date.now() / 1000) }, extra || {});
+  const body = new URLSearchParams(); Object.entries(params).forEach(([k, v]) => body.set(k, String(v)));
+  body.set("file", fileUrl); body.set("api_key", c.key); body.set("signature", cldSign(params, c.secret));
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 40000);
+  try {
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(c.cloud) + "/" + resource + "/upload", { method: "POST", body, signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) { const e = new Error("Cloudinary: " + clip((j.error && j.error.message) || ("lỗi " + r.status), 240)); e.status = r.status === 401 ? 503 : 502; throw e; }
+    return j;
+  } catch (e) {
+    if (e && e.name === "AbortError") { const x = new Error("Cloudinary nhận tệp quá lâu, thử lại hoặc dùng video ngắn/nhẹ hơn."); x.status = 504; throw x; }
+    throw e;
+  } finally { clearTimeout(tm); }
+}
+// Chữ trong lớp l_text: mã hoá URL, riêng dấu phẩy và gạch chéo phải mã hoá 2 lần; bỏ emoji vì font không vẽ được
+function cldText(t) {
+  const clean = String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim().slice(0, 80);
+  return encodeURIComponent(clean).replace(/%2C/g, "%252C").replace(/%2F/g, "%252F");
+}
+function cldVideoUrl(publicId, opt) {
+  const c = CLD(); opt = opt || {};
+  const steps = ["c_fill,w_1080,h_1920,g_" + (opt.gravity || "auto")];
+  const txt = cldText(opt.overlay);
+  if (txt) steps.push("l_text:Arial_64_bold_center:" + txt + ",co_white,b_rgb:00000099,w_960,c_fit", "fl_layer_apply,g_north,y_220");
+  if (opt.logo) steps.push("l_" + opt.logo.replace(/\//g, ":") + ",w_200", "fl_layer_apply,g_south_east,x_40,y_120,o_90");
+  steps.push("vc_h264,ac_aac,q_auto");
+  return "https://res.cloudinary.com/" + encodeURIComponent(c.cloud) + "/video/upload/" + steps.join("/") + "/" + publicId + ".mp4";
+}
+function isCldUrl(u) { const c = CLD(); return !!c.cloud && String(u || "").indexOf("https://res.cloudinary.com/" + encodeURIComponent(c.cloud) + "/video/upload/") === 0 && String(u).length < 2000; }
+// Đợi Cloudinary dựng xong (lần gọi đầu tiên mới dựng) để Facebook tải về không bị lỗi
+async function cldWarm(url, ms) {
+  const end = Date.now() + (ms || 30000);
+  while (Date.now() < end) {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), Math.max(1000, end - Date.now()));
+    try { const r = await fetch(url, { method: "HEAD", signal: ac.signal }); if (r.ok) return true; if (r.status !== 423 && r.status < 500) return false; }
+    catch (e) { /* thử lại */ } finally { clearTimeout(tm); }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  return false;
+}
+
+module.exports = { scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

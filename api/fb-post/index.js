@@ -10,9 +10,9 @@ const MIN_AHEAD = 15 * 60000, MAX_AHEAD = 29 * 86400000;
 
 function pub(s) {
   return {
-    profile: s.profile, rules: s.rules,
+    profile: s.profile, rules: s.rules, logo: s.logo ? { at: s.logo.at } : null, trends: s.trends || null,
     items: s.items.slice(0, 60).map((x) => ({ id: x.id, kind: x.kind, caption: x.caption, overlay: x.overlay || "", status: x.status, when: x.when || null, createdAt: x.createdAt, postId: x.postId || "", link: x.link || "", error: x.error || "", by: x.by || "" })),
-    metrics: s.metrics ? { at: s.metrics.at, reachOk: !!s.metrics.reachOk, posts: s.metrics.posts.slice(0, 100) } : null,
+    metrics: s.metrics ? { at: s.metrics.at, reachOk: !!s.metrics.reachOk, viewsOk: !!s.metrics.viewsOk, posts: s.metrics.posts.slice(0, 100) } : null,
     golden: F.goldenHours(s.metrics)
   };
 }
@@ -33,7 +33,7 @@ const handler = async function (context, req) {
         try { page = await F.pageInfo(); } catch (e) { fbError = e.message; }
       }
       const ai = !!(process.env.AZURE_OPENAI_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.AI_MODE === "mock");
-      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, ai }, pub(s)));
+      return reply(context, 200, Object.assign({ ok: true, fb: F.fbConfigured(), page, fbError, ai, cld: F.cldConfigured() }, pub(s)));
     }
 
     const b = req.body || {}, op = String(b.op || "");
@@ -82,6 +82,37 @@ const handler = async function (context, req) {
       return reply(context, 200, { ok: true, uploadId: name });
     }
 
+
+    if (op === "trends") {
+      const t = await F.scanTrends(b.subs);
+      const s = await F.load(); s.trends = t; await F.save(s);
+      return reply(context, 200, Object.assign({ ok: true }, pub(s)));
+    }
+
+    // Logo Fanpage: ảnh PNG đã tải lên (op upload) -> đưa sang Cloudinary làm lớp chèn
+    if (op === "logo") {
+      const media = String(b.uploadId || "");
+      if (!/^m\/[a-f0-9]{16}\.(png|webp|jpg)$/.test(media)) return bad(context, 400, "Chưa có ảnh logo.");
+      const url = await F.publicUrl(media, 3600000);
+      await F.cldUpload("image", url, { public_id: "kh_fbpost/logo", overwrite: "true", invalidate: "true" });
+      await F.dropFile(media);
+      const s = await F.load(); s.logo = { id: "kh_fbpost/logo", at: Date.now() }; await F.save(s);
+      return reply(context, 200, Object.assign({ ok: true }, pub(s)));
+    }
+    if (op === "logoRemove") { const s = await F.load(); s.logo = null; await F.save(s); return reply(context, 200, Object.assign({ ok: true }, pub(s))); }
+
+    // Dựng video của bạn: Cloudinary cắt 9:16, chèn chữ 3 giây đầu và logo; trả đường link MP4 để xem trước và đăng
+    if (op === "render") {
+      const media = String(b.uploadId || "");
+      if (!/^m\/[a-f0-9]{16}\.(mp4|mov)$/.test(media)) return bad(context, 400, "Chưa có video.");
+      const s = await F.load();
+      const url = await F.publicUrl(media, 3600000);
+      const up = await F.cldUpload("video", url, { folder: "kh_fbpost", public_id: F.rid(8) });
+      const out = F.cldVideoUrl(up.public_id, { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" });
+      const ready = await F.cldWarm(out, 25000);
+      return reply(context, 200, { ok: true, renderUrl: out, ready, duration: up.duration || null, width: up.width || null, height: up.height || null });
+    }
+
     if (op === "publish") {
       if (!F.fbConfigured()) return bad(context, 503, "Chưa cấu hình FB_PAGE_ID và FB_PAGE_ACCESS_TOKEN trên Azure.");
       const kind = KINDS.indexOf(b.kind) >= 0 ? b.kind : "text";
@@ -91,15 +122,16 @@ const handler = async function (context, req) {
       const L = F.lint(caption, s.profile);
       if (L.block.length) return bad(context, 400, "Bài vi phạm quy tắc: " + L.block.join("; ") + ". Sửa rồi đăng lại.", { block: L.block });
       const media = String(b.uploadId || "");
-      if (kind !== "text" && !/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(media)) return bad(context, 400, kind === "reel" ? "Chưa có video." : "Chưa có ảnh.");
-      if (kind === "reel" && !/\.(mp4|mov)$/.test(media)) return bad(context, 400, "Reels cần tệp video.");
+      const renderUrl = kind === "reel" && F.isCldUrl(b.renderUrl) ? String(b.renderUrl) : "";
+      if (kind !== "text" && !renderUrl && !/^m\/[a-f0-9]{16}\.(jpg|png|webp|mp4|mov)$/.test(media)) return bad(context, 400, kind === "reel" ? "Chưa có video." : "Chưa có ảnh.");
+      if (kind === "reel" && !renderUrl && !/\.(mp4|mov)$/.test(media)) return bad(context, 400, "Reels cần tệp video.");
       if (kind === "photo" && !/\.(jpg|png|webp)$/.test(media)) return bad(context, 400, "Bài ảnh cần tệp ảnh.");
       let when = null;
       if (b.when === "golden") when = F.nextGolden(s.metrics, s.items.filter((x) => x.status === "scheduled" && x.when).map((x) => x.when));
       else if (Number(b.when) > 0) when = Number(b.when);
       if (when && (when < Date.now() + MIN_AHEAD || when > Date.now() + MAX_AHEAD)) return bad(context, 400, "Giờ hẹn phải cách hiện tại từ 15 phút đến 29 ngày.");
 
-      const it = { id: F.rid(6), kind, caption, overlay: F.clip(b.overlay, 120), media: kind === "text" ? "" : media, when, status: "sending", createdAt: Date.now(), by: u.email };
+      const it = { id: F.rid(6), kind, caption, overlay: F.clip(b.overlay, 120), media: kind === "text" ? "" : (/^m\//.test(media) ? media : ""), when, status: "sending", createdAt: Date.now(), by: u.email };
       s.items.unshift(it); await F.save(s);
       const done = async (patch) => { const s2 = await F.load(); const x = s2.items.find((y) => y.id === it.id); if (x) Object.assign(x, patch); await F.save(s2); return s2; };
       try {
@@ -108,7 +140,7 @@ const handler = async function (context, req) {
           const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, error: "" });
           return reply(context, 200, Object.assign({ ok: true, item: it.id, when }, pub(s2)));
         }
-        const url = await F.publicUrl(media, 48 * 3600000);
+        const url = renderUrl || await F.publicUrl(media, 48 * 3600000);
         if (kind === "photo") {
           const r = await F.publishPhoto(caption, url, when);
           const s2 = await done({ status: when ? "scheduled" : "posted", postId: r.postId, error: "" });
