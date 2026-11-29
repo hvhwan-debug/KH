@@ -489,7 +489,7 @@
       busy(ykBtn, true, 'Đang kiểm tra…');
       try { var r = await call('POST', { op: 'ytKey', key: ykIn.value }); ykIn.value = ''; say(ykMsg, r.msg, 'ok'); } catch (e) { say(ykMsg, e.message, 'err'); } finally { busy(ykBtn, false); }
     } });
-    var ykBox = h('details', { style: 'margin-top:10px' + (data && data.ytKey ? '' : ''), open: !(data && data.ytKey) && !!(t && t.errors && t.errors.some(function (x) { return /YouTube/.test(x); })) },
+    var ykBox = h('details', { style: 'margin-top:10px' + (data && data.ytKey ? '' : ''), open: !(data && data.ytKey) },
       h('summary', { class: 'db-meta', style: 'cursor:pointer', text: data && data.ytKey ? 'Khóa YouTube: ' + data.ytKey : 'Thêm khóa YouTube để quét Shorts chó mèo tự động' }),
       h('div', { class: 'db-row', style: 'margin-top:8px' }, ykIn, ykBtn,
         h('a', { class: 'db-btn ghost', href: 'https://console.cloud.google.com/apis/credentials', target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Lấy khóa ở đâu?' })),
@@ -500,16 +500,7 @@
     if (!t) return;
     if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
     if (!t.items.length) {
-      if (t.ideas && t.ideas.length) {
-        c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:10px', text: 'Chưa lấy được clip nên AI gợi ý tình huống đang hợp trend. Bấm một tình huống để AI viết bài, rồi quay lại với boss nhà bạn:' }));
-        var ib = h('div', { class: 'db-ideas' });
-        t.ideas.forEach(function (it) {
-          ib.appendChild(h('button', { type: 'button', class: 'db-idea', onclick: function () {
-            el.idea.value = it.idea; draft.idea = it.idea; setKind(it.kind || 'reel'); saveDraft(); el.idea.scrollIntoView({ behavior: 'smooth', block: 'center' }); doWrite();
-          } }, h('b', { text: it.title }), h('span', { text: it.idea }), it.angle ? h('span', { text: it.angle }) : null));
-        });
-        c.appendChild(ib);
-      } else c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa có clip nào đạt điều kiện. Thử quét lại sau vài giờ.' }));
+      c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: data && data.ytKey ? 'Chưa có Shorts chó mèo nào đạt điều kiện trong 24 giờ. Thử quét lại sau vài giờ.' : 'Chưa lấy được clip thật vì chưa có khóa YouTube hợp lệ. Dán khóa ở ô bên trên là quét được ngay.' }));
       return;
     }
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Clip là của người khác nên chỉ dùng làm ý tưởng: quay lại tình huống tương tự với boss nhà bạn.' }));
