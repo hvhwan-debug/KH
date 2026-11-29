@@ -868,14 +868,13 @@
     if (lastLint.block.length) return say(el.pubMsg, 'Sửa các chỗ vi phạm ở trên trước khi đăng.', 'err');
     if (draft.kind !== 'text' && !file) return say(el.pubMsg, draft.kind === 'reel' ? 'Chưa chọn video.' : 'Chưa chọn ảnh.', 'err');
     if (!data || !data.fb) return say(el.pubMsg, 'Chưa kết nối Facebook (xem hướng dẫn ở đầu trang).', 'err');
-    var when = 'now', label = 'ngay bây giờ';
-    if (draft.when === 'golden') { when = 'golden'; label = 'vào giờ vàng tiếp theo'; }
+    var when = 'now';
+    if (draft.when === 'golden') { when = 'golden'; }
     else if (draft.when === 'at') {
       var t = draft.at ? new Date(draft.at).getTime() : NaN;
       if (!(t > Date.now() + 15 * 60000)) return say(el.pubMsg, 'Chọn giờ hẹn cách hiện tại ít nhất 15 phút.', 'err');
-      when = t; label = 'lúc ' + fmt(t, { weekday: 'long' });
+      when = t;
     }
-    var name = (data.page && data.page.name) || 'Fanpage';
     var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || el.logoIn.checked);
     if (draft.kind === 'reel' && wantsArt && !((localOut || (renderUrl && renderReady)) && renderOv === el.ov.value)) {
       if (canLocal() || data.cld) {
@@ -891,7 +890,6 @@
         if (!okR) return say(el.pubMsg, 'Chưa dựng được video có chữ/logo (xem lỗi ở trên). Sửa rồi bấm đăng lại.', 'err');
       } else if (!confirm('Trình duyệt này không dựng được video nên sẽ đăng KHÔNG có chữ và logo. Vẫn đăng?')) return;
     }
-    if (!confirm('Đăng bài lên "' + name + '" ' + label + '?')) return;
     busy(el.btnPub, true, 'Đang gửi…'); say(el.pubMsg, '');
     try {
       var up = '';
