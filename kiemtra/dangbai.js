@@ -450,6 +450,22 @@
         h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây đăng trong 24 giờ, xếp theo tốc độ tăng mỗi giờ.' : 'Shorts chó mèo trên YouTube và clip trên Reddit đang lên nhanh trong 24 giờ.' })),
       btn));
     c.appendChild(msg);
+    // Facebook và TikTok không có API xu hướng công khai: mở thẳng trang tìm kiếm để xem bằng tài khoản của bạn
+    var kwSel = h('select', { class: 'db-in', style: 'max-width:220px', 'aria-label': 'Từ khóa' },
+      ['mèo hài hước', 'chó hài hước', 'sen và boss', 'funny cat', 'funny dog'].map(function (k) { return h('option', { value: k, text: k }); }));
+    var links = [
+      ['TikTok', function (q) { return 'https://www.tiktok.com/search/video?q=' + encodeURIComponent(q); }],
+      ['Facebook Reels', function (q) { return 'https://www.facebook.com/search/videos/?q=' + encodeURIComponent(q); }],
+      ['YouTube Shorts', function (q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' #shorts') + '&sp=CAMSBAgCGAE%253D'; }],
+      ['TikTok thịnh hành', function () { return 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/vi'; }]
+    ];
+    var linkRow = h('div', { class: 'db-row', style: 'margin-top:10px' }, h('span', { class: 'db-meta', text: 'Xem trực tiếp:' }), kwSel);
+    links.forEach(function (L) {
+      linkRow.appendChild(h('a', { class: 'db-btn', href: '#', target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: L[0],
+        onclick: function (ev) { ev.currentTarget.href = L[1](kwSel.value); } }));
+    });
+    c.appendChild(linkRow);
+    c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Thấy clip hay ở đâu thì gõ tóm tắt tình huống vào ô Ý tưởng bên dưới (ví dụ: "chó giả vờ ngủ khi bị gọi tắm") rồi bấm AI viết bài.' }));
     if (!t) return;
     if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
     if (!t.items.length) { c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa có clip nào đạt điều kiện. Thử quét lại sau vài giờ.' })); return; }
