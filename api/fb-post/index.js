@@ -51,7 +51,7 @@ const handler = async function (context, req) {
       const s = await F.load();
       try {
         if (op === "ideas") return reply(context, 200, { ok: true, ideas: await F.aiIdeas(s, { focus: b.focus }) });
-        return reply(context, 200, Object.assign({ ok: true }, await F.aiWrite(s, { kind: b.kind, idea: b.idea, note: b.note })));
+        return reply(context, 200, Object.assign({ ok: true }, await F.aiWrite(s, { kind: b.kind, idea: b.idea, note: b.note, frames: b.frames, fileName: b.fileName })));
       } catch (e) {
         if (e.status === 422) return bad(context, 422, e.message);
         if (e.status === 503) return bad(context, 503, "Máy chủ chưa cấu hình AI (Azure OpenAI / OpenAI / Groq).");

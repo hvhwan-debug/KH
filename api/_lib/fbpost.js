@@ -129,14 +129,30 @@ async function aiWrite(s, input) {
     kind === "reel" ? "Thêm 'overlay': câu chữ chèn lên 3 giây đầu video, tối đa 10 từ, gây tò mò thật." : "",
     "Trả về JSON: {\"hook\": \"câu mở 1 dòng\", \"caption\": \"toàn bộ nội dung bài, đã gồm câu mở, thân bài, câu hỏi cuối và hashtag\", \"overlay\": \"" + (kind === "reel" ? "chữ trên video" : "") + "\", \"why\": \"1 câu giải thích vì sao bài này hợp trang\"}"
   ].filter(Boolean).join("\n");
-  let last = null;
+  // Khung hình chụp từ video/ảnh của bạn: AI phải viết đúng nội dung nhìn thấy
+  const frames = (Array.isArray(input.frames) ? input.frames : []).filter((f) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(f)) && String(f).length < 400000).slice(0, 4);
+  const fname = clip(String(input.fileName || "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[_]+/g, " "), 160);
+  let userContent = ask;
+  if (frames.length) {
+    userContent = [{ type: "text", text: ask + "\n\nĐÂY LÀ " + frames.length + " KHUNG HÌNH CHỤP TỪ " + (kind === "reel" ? "VIDEO (theo thứ tự thời gian)" : "ẢNH") + " SẼ ĐĂNG." +
+      (fname ? " Tên tệp: \"" + fname + "\" (chỉ để tham khảo, có thể không chính xác)." : "") +
+      "\nBẮT BUỘC: chữ trên video và bài viết phải bám đúng những gì thật sự thấy trong khung hình (con vật gì, màu lông, đang làm gì, ở đâu); KHÔNG bịa hành động, đồ vật hay tình huống không có trong hình. Nếu ý tưởng ở trên khác với hình, ưu tiên hình. Bỏ qua chữ/logo/watermark có sẵn trong hình, không nhắc đến chúng." }]
+      .concat(frames.map((f) => ({ type: "image_url", image_url: { url: f, detail: "low" } })));
+  } else if (fname) userContent = ask + "\nTên tệp video/ảnh (tham khảo): \"" + fname + "\"";
+  let last = null, usedFrames = frames.length > 0, noVision = false;
   for (let i = 0; i < 3; i++) {
-    const msgs = [{ role: "system", content: sys }, { role: "user", content: ask }];
+    const msgs = [{ role: "system", content: sys }, { role: "user", content: usedFrames ? userContent : (typeof userContent === "string" ? userContent : ask + (fname ? "\nTên tệp video/ảnh (tham khảo, hãy đoán nội dung từ đây): \"" + fname + "\"" : "")) }];
     if (last) msgs.push({ role: "user", content: "Bản trước vi phạm: " + last.join("; ") + ". Viết lại, bỏ hoàn toàn các chỗ đó." });
-    const out = parseJson(await chat(msgs, { json: true, temperature: 0.85, max_tokens: 1200, timeoutMs: 28000 }));
+    let out;
+    try { out = parseJson(await chat(msgs, { json: true, temperature: 0.8, max_tokens: 1200, timeoutMs: 40000 })); }
+    catch (e) {
+      // Mô hình không nhận ảnh (vd nguồn dự phòng chỉ hiểu chữ): viết lại không kèm ảnh và báo cho người dùng
+      if (usedFrames && i === 0) { usedFrames = false; noVision = true; continue; }
+      throw e;
+    }
     const res = { hook: clip(out.hook, 300), caption: clip(out.caption, 3000), overlay: kind === "reel" ? clip(out.overlay, 120) : "", why: clip(out.why, 300) };
     const L = lint(res.caption + "\n" + res.overlay, s.profile);
-    if (!L.block.length) return Object.assign(res, { warn: L.warn });
+    if (!L.block.length) return Object.assign(res, { warn: L.warn, saw: usedFrames ? frames.length : 0, noVision });
     last = L.block;
   }
   const e = new Error("AI viết 3 lần vẫn vi phạm quy tắc (" + last.join("; ") + "). Hãy sửa ý tưởng rồi thử lại."); e.status = 422; throw e;

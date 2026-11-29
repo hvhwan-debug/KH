@@ -15,7 +15,7 @@
 
   var root = null, mounted = false, data = null, el = {};
   var draft = loadDraft();
-  var file = null, fileUrl = '', fileInfo = null, upId = '', renderUrl = '', renderOv = '', lintTimer = 0, lastLint = { block: [], warn: [] };
+  var file = null, fileUrl = '', fileInfo = null, frames = [], framesP = null, upId = '', renderUrl = '', renderOv = '', lintTimer = 0, lastLint = { block: [], warn: [] };
 
   /* ---------- tiện ích ---------- */
   function loadDraft() { try { return Object.assign({ kind: 'text', idea: '', caption: '', overlay: '', when: 'now', at: '' }, JSON.parse(localStorage.getItem(DRAFT)) || {}); } catch (_) { return { kind: 'text', idea: '', caption: '', overlay: '', when: 'now', at: '' }; } }
@@ -356,11 +356,11 @@
     }
   }
 
-  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; upId = ''; renderUrl = ''; renderOv = ''; if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); }
+  function clearFile() { if (fileUrl) URL.revokeObjectURL(fileUrl); file = null; fileUrl = ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; if (el.renderMsg) say(el.renderMsg, ''); el.file.value = ''; say(el.fileMsg, ''); }
   function onFile() {
     var f = el.file.files && el.file.files[0];
     if (fileUrl) URL.revokeObjectURL(fileUrl);
-    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; upId = ''; renderUrl = ''; renderOv = ''; say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox();
+    file = f || null; fileUrl = f ? URL.createObjectURL(f) : ''; fileInfo = null; frames = []; upId = ''; renderUrl = ''; renderOv = ''; say(el.fileMsg, ''); say(el.renderMsg, ''); renderRenderBox();
     if (!f) return renderPreview();
     var isV = draft.kind === 'reel';
     if (isV && !/^video\/(mp4|quicktime)$/.test(f.type)) { say(el.fileMsg, 'Reels cần video MP4 hoặc MOV.', 'err'); clearFile(); return renderPreview(); }
@@ -376,10 +376,35 @@
         say(el.fileMsg, warn.length ? 'Cần xem lại: ' + warn.join('; ') + '.' : 'Video ' + Math.round(v.duration) + ' giây, ' + v.videoWidth + '×' + v.videoHeight + '. Hợp chuẩn Reels.', warn.length ? 'warn' : 'ok');
       };
       v.src = fileUrl;
-    }
+      framesP = grabFrames(f).then(function (fr) { if (file === f) frames = fr; });
+    } else framesP = grabFrames(f).then(function (fr) { if (file === f) frames = fr; });
     renderPreview();
   }
 
+
+
+  // Chụp 4 khung hình rải đều trong video (hoặc thu nhỏ ảnh) để AI "xem" trước khi viết; chỉ gửi ảnh nhỏ, không gửi cả video
+  function shrink(src, w, h) {
+    var sc = Math.min(1, 512 / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+  function grabFrames(f) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(f), out = [], fin = false, done = function () { if (fin) return; fin = true; URL.revokeObjectURL(url); resolve(out); };
+      if (/^image\//.test(f.type)) {
+        var im = new Image(); im.onload = function () { try { out.push(shrink(im, im.naturalWidth, im.naturalHeight)); } catch (_) {} done(); }; im.onerror = done; im.src = url; return;
+      }
+      var v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      var marks = [], k = 0, timer = setTimeout(done, 15000);
+      function next() { if (k >= marks.length) { clearTimeout(timer); return done(); } v.currentTime = marks[k]; }
+      v.onloadedmetadata = function () { var d = v.duration || 0; marks = d > 0 ? [0.12, 0.38, 0.62, 0.88].map(function (p) { return d * p; }) : []; next(); };
+      v.onseeked = function () { try { out.push(shrink(v, v.videoWidth, v.videoHeight)); } catch (_) {} k++; next(); };
+      v.onerror = function () { clearTimeout(timer); done(); };
+      v.src = url;
+    });
+  }
 
   /* ---------- xu hướng hôm nay ---------- */
   var SUBS = ['cats', 'FunnyAnimals', 'WhatsWrongWithYourDog'];
@@ -488,9 +513,11 @@
     if (el.cap.value.trim() && !confirm('AI sẽ viết lại và thay nội dung đang có. Tiếp tục?')) return;
     busy(el.btnWrite, true, 'AI đang viết…'); say(el.ideaMsg, '');
     try {
-      var r = await call('POST', { op: 'write', kind: draft.kind, idea: el.idea.value.trim() });
+      if (draft.kind !== 'text' && file && framesP) { el.btnWrite.textContent = 'AI đang xem video…'; await framesP; }
+      var useF = draft.kind !== 'text' && file ? frames : [];
+      var r = await call('POST', { op: 'write', kind: draft.kind, idea: el.idea.value.trim(), frames: useF, fileName: draft.kind !== 'text' && file ? file.name : '' });
       el.cap.value = r.caption || ''; if (draft.kind === 'reel') { el.ov.value = r.overlay || ''; draft.overlay = el.ov.value; }
-      el.why.textContent = r.why ? 'Vì sao: ' + r.why : '';
+      el.why.textContent = (r.saw ? 'AI đã xem ' + r.saw + ' khung hình. ' : r.noVision ? 'Mô hình AI hiện tại không xem được hình nên viết theo ý tưởng và tên tệp. ' : (draft.kind !== 'text' && !file ? 'Chọn video/ảnh trước rồi bấm AI viết để bài khớp nội dung. ' : '')) + (r.why ? 'Vì sao: ' + r.why : '');
       onCaption(); clearTimeout(lintTimer); runLint();
       el.cap.focus();
     } catch (e) { say(el.ideaMsg, e.message, 'err'); } finally { busy(el.btnWrite, false); }
