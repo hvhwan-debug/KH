@@ -116,8 +116,8 @@
       '.db-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}',
       '@media (max-width:700px){.db-grid2{grid-template-columns:minmax(0,1fr)}}',
       '.db-trends{display:grid;gap:8px;margin-top:10px}',
-      '.db-tr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}',
-      '.db-tr img,.db-tr .db-noimg{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}',
+      '.db-tr{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}',
+      '.db-tr img,.db-tr .db-noimg{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}',
       '.db-tr b{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}',
       '.db-num{font-weight:700;color:var(--brand-deep)}',
       '.db-sl{display:grid;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}',
@@ -517,6 +517,7 @@
     return { items: items.slice(0, 20), errors: errors };
   }
 
+  var trendAll = false, trendOpen = (function () { try { return localStorage.getItem('dangbai.trend.open') !== '0'; } catch (_) { return true; } })();
   function renderTrends() {
     var c = el.trends; c.replaceChildren();
     var msg = h('div', { class: 'db-msg' });
@@ -529,11 +530,15 @@
       } catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
     } });
     var t = data && data.trends;
+    var tog = h('button', { type: 'button', class: 'db-btn ghost', 'aria-expanded': String(trendOpen), text: trendOpen ? 'Thu gọn' : 'Mở rộng', onclick: function () {
+      trendOpen = !trendOpen; try { localStorage.setItem('dangbai.trend.open', trendOpen ? '1' : '0'); } catch (_) {} renderTrends();
+    } });
     c.appendChild(h('div', { class: 'db-row', style: 'justify-content:space-between' },
-      h('div', null, h('h3', { style: 'margin:0', text: 'Xu hướng hôm nay' }),
+      h('div', null, h('h3', { style: 'margin:0', text: 'Xu hướng hôm nay' + (t && t.items && t.items.length && !trendOpen ? ' (' + t.items.length + ' clip)' : '') }),
         h('div', { class: 'db-meta', text: t ? 'Quét lúc ' + fmt(t.at) + '. Clip chó mèo dưới 60 giây đăng trong 24 giờ, xếp theo tốc độ tăng mỗi giờ.' : 'Shorts chó mèo Việt Nam trên YouTube đang lên nhanh trong 24 giờ.' })),
-      btn));
+      h('div', { class: 'db-row' }, tog, btn)));
     c.appendChild(msg);
+    if (!trendOpen) return;
     // Facebook và TikTok không có API xu hướng công khai: mở thẳng trang tìm kiếm để xem bằng tài khoản của bạn
     var kwSel = h('select', { class: 'db-in', style: 'max-width:220px', 'aria-label': 'Từ khóa' },
       ['mèo hài hước', 'chó hài hước', 'sen và boss', 'funny cat', 'funny dog'].map(function (k) { return h('option', { value: k, text: k }); }));
@@ -573,7 +578,8 @@
     }
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Clip là của người khác nên chỉ dùng làm ý tưởng: quay lại tình huống tương tự với boss nhà bạn.' }));
     var list = h('div', { class: 'db-trends' });
-    t.items.slice(0, 10).forEach(function (it) {
+    var shown = trendAll ? t.items.slice(0, 20) : t.items.slice(0, 3);
+    shown.forEach(function (it) {
       list.appendChild(h('div', { class: 'db-tr' },
         it.thumb ? h('img', { src: it.thumb, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'db-noimg' }),
         h('div', null,
@@ -589,6 +595,7 @@
             /^https:\/\/www\.(reddit|youtube)\.com\//.test(it.link) ? h('a', { class: 'db-btn ghost', href: it.link, target: '_blank', rel: 'noopener noreferrer', style: 'text-decoration:none', text: 'Xem clip gốc' }) : null))));
     });
     c.appendChild(list);
+    if (t.items.length > 3) c.appendChild(h('button', { type: 'button', class: 'db-btn ghost', style: 'margin-top:6px', text: trendAll ? 'Thu gọn còn 3 clip' : 'Xem thêm ' + (Math.min(t.items.length, 20) - 3) + ' clip', onclick: function () { trendAll = !trendAll; renderTrends(); } }));
   }
 
   /* ---------- dựng video bằng Cloudinary ---------- */
