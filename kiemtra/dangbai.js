@@ -165,7 +165,7 @@
       el.renderBox = h('div', { style: 'margin-top:8px' },
         h('div', { class: 'db-row' },
           el.btnRender = h('button', { type: 'button', class: 'db-btn', onclick: doRender, text: 'Dựng 9:16 + chữ + logo' }),
-          el.logoChk = h('label', { class: 'db-meta', style: 'display:flex;gap:6px;align-items:center' }, el.logoIn = h('input', { type: 'checkbox', checked: true }), h('span', { text: 'Chèn logo' }))),
+          el.logoChk = h('label', { class: 'db-meta', style: 'display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none' }, el.logoIn = h('input', { type: 'checkbox', checked: true }), h('span', { text: 'Chèn logo' }))),
         el.renderMsg = h('div', { class: 'db-msg' })));
 
     el.whenSel = h('div', { class: 'db-seg', role: 'group', 'aria-label': 'Thời điểm đăng' },
