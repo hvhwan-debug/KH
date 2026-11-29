@@ -1462,7 +1462,7 @@ async function openProfile(e){
 var WHO_LBL = { nv:'Nhân viên', ql:'Quản lí', dt:'Đào tạo' };
 function insHTML(j, wantAI){
   var n = j.narrative || {}, h = '';
-  var note = (wantAI && n.source === 'rules') ? '<p class="ins-caut" style="margin:0 0 8px!important">AI chưa phản hồi được, đang hiển thị bản tổng hợp theo luật (cùng dữ liệu và bằng chứng).</p>' : '';
+  var note = (wantAI && n.source === 'rules') ? '<p class="ins-caut" style="margin:0 0 8px!important">AI chưa phản hồi, đang hiển thị bản tổng hợp theo luật.</p>' : '';
   h += '<div class="ins-narr">' + note + '<div class="ins-hd"><b>Tóm tắt và kế hoạch khắc phục</b><span class="tag">' + (n.source === 'ai' ? 'Tổng hợp bởi AI' : 'Tổng hợp theo luật') + '</span></div>';
   h += '<p>' + esc(n.summary || '') + '</p>';
   if (n.rootCauses && n.rootCauses.length) h += '<h4>Nguyên nhân gốc (giả thuyết)</h4><ul>' + n.rootCauses.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
@@ -1495,7 +1495,7 @@ async function loadIns(url, boxId, title, wantAI){
   var ab = box.querySelector('[data-ins-ai]'); if (ab) ab.onclick = function(){ loadIns(url, boxId, title, true); };
   var cb = box.querySelector('[data-ins-copy]'); if (cb) cb.onclick = async function(){ try { await navigator.clipboard.writeText(insCopyText(title, r.j)); this.textContent = 'Đã sao chép'; } catch(e){ this.textContent = 'Không sao chép được'; } };
 }
-function insSecHTML(){ return '<div class="psec"><h3>Chẩn đoán hành vi học tập <small>từ thời gian làm từng câu, hết giờ, xu hướng giữa các kỳ</small></h3><div id="insBox"></div></div>'; }
+function insSecHTML(){ return '<div class="psec"><h3>Chẩn đoán hành vi học tập</h3><div id="insBox"></div></div>'; }
 $('btnTeamIns').addEventListener('click', function(){
   var per = (typeof CURP !== 'undefined' && CURP != null) ? CURP : '';
   $('insTitle').textContent = 'Chẩn đoán cả nhóm'; $('insSub').textContent = 'Đề ' + perL(per) + ' · nhân viên thuộc phạm vi của bạn · mỗi người tính bài mới nhất';
@@ -1526,7 +1526,7 @@ function learningPathHTML(P, low){
   var weak = (P.categories || []).filter(function(c){ return c.pct != null && c.pct < 80; }).slice(0, 3);
   if (!weak.length){
     if (!(P.categories || []).length) return '';
-    return '<div class="psec"><h3><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> Lộ trình học tập đề xuất</h3><p class="fine" style="margin:6px 0 0">Tất cả các mảng kiến thức đều đang đạt từ 80% trở lên — chưa có mảng nào cần ưu tiên riêng. Tiếp tục duy trì nhé!</p></div>';
+    return '<div class="psec"><h3><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> Lộ trình học tập đề xuất</h3><p class="fine" style="margin:6px 0 0">Mọi mảng đều từ 80% trở lên, chưa cần ưu tiên mảng nào.</p></div>';
   }
   var repeatByCat = {};
   (P.repeatWrong || []).forEach(function(w){ repeatByCat[w.category] = (repeatByCat[w.category] || 0) + 1; });
@@ -1581,7 +1581,7 @@ function renderProfile(){
     return '<li><span class="x"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg></span>' + esc(w.text) + '<small>Đã chọn: ' + esc(w.chosen == null ? 'bỏ trống' : w.chosen) + ' · Đáp án đúng: <span class="ok">' + esc(w.answer) + '</span></small></li>'; }).join('') + '</ul></details></div>';
   html += insSecHTML();
   html += '<div class="aibox"><div class="hd"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg> AI phân tích và khuyến nghị</b><span><button class="btn sm" type="button" id="aiProfBtn">' + (AIC[aiKey()] ? 'Phân tích lại' : 'Phân tích') + '</button> <button class="btn ghost sm' + (AIC[aiKey()] ? '' : ' hide') + '" type="button" id="aiProfCopy">Sao chép</button></span></div>' +
-    '<div class="aiout" id="aiProfOut">' + (AIC[aiKey()] ? fmtAI(AIC[aiKey()]) : '<p class="fine" style="margin:8px 0 0">AI đọc lịch sử điểm, mảng kiến thức và câu sai ở trên để gợi ý cách kèm cặp nhân viên này. Kết quả chỉ để tham khảo, quản lí nên đối chiếu với thực tế.</p>') + '</div></div>';
+    '<div class="aiout" id="aiProfOut">' + (AIC[aiKey()] ? fmtAI(AIC[aiKey()]) : '<p class="fine" style="margin:8px 0 0">AI gợi ý cách kèm cặp từ dữ liệu ở trên, chỉ để tham khảo.</p>') + '</div></div>';
   $('fBody').innerHTML = html;
   $('aiProfBtn').onclick = runProfileAI;
   loadIns('/api/kt-viewer?op=insight&code=' + encodeURIComponent(PROF.emp.code), 'insBox', 'Chẩn đoán hành vi học tập - ' + (PROF.emp.name || PROF.emp.code), false);

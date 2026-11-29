@@ -96,7 +96,7 @@
     if (pos && pos.bar && pos.bar.me != null) {
       var pl = lv(pos.level);
       tiles.push('<div class="p4-k" style="--c:' + pl.bar + '"><div class="l">Năng lực so với đồng nghiệp</div><div class="v">' + n1(pos.bar.me) + '<small>%</small></div>' +
-        (pos.bar.peer != null ? '<div class="p4-m" role="img" aria-label="Người này ' + n1(pos.bar.me) + ' phần trăm, đồng nghiệp ' + n1(pos.bar.peer) + ' phần trăm"><i class="me" style="width:' + pct(pos.bar.me) + '%;background:' + pl.bar + '"></i><i class="pe" style="left:' + pct(pos.bar.peer) + '%"></i></div><div class="s">vạch đen: ' + e(pos.bar.label || 'đồng nghiệp') + ' ' + n1(pos.bar.peer) + '%</div>' : '<div class="s">chưa có mốc so sánh</div>') + '</div>');
+        (pos.bar.peer != null ? '<div class="p4-m" role="img" aria-label="Người này ' + n1(pos.bar.me) + ' phần trăm, đồng nghiệp ' + n1(pos.bar.peer) + ' phần trăm"><i class="me" style="width:' + pct(pos.bar.me) + '%;background:' + pl.bar + '"></i><i class="pe" style="left:' + pct(pos.bar.peer) + '%"></i></div><div class="s">' + e(pos.bar.label || 'đồng nghiệp') + ' ' + n1(pos.bar.peer) + '%</div>' : '<div class="s">chưa có mốc so sánh</div>') + '</div>');
     }
     if (areas && areas.areas && areas.areas.length) {
       var A = areas.areas, weak = A.filter(function (a) { return a.pct < WEAK; }).length, al = lv(areas.level);
@@ -109,7 +109,7 @@
     }
     if (sales) { var sl = lv(sales.level); tiles.push('<div class="p4-k" style="--c:' + sl.bar + '"><div class="l">Kết quả kinh doanh</div><div class="v" style="font-size:16px">' + sl.t + '</div><div class="s">' + e(short(sales.insight, 70)) + '</div></div>'); }
     return '<div class="p4-hero" style="--p4c:' + L.bar + ';--p4b:' + L.bg + ';--p4t:' + L.c + '">' +
-      '<div class="p4-st"><span class="p4-pill"><i></i>' + OVERALL[o.level] + '</span><small>' + (parts.join(' · ') || 'Chưa có góc nhìn nào đủ dữ liệu') + '</small></div>' +
+      '<div class="p4-st"><span class="p4-pill"><i></i>' + OVERALL[o.level] + '</span><small>' + (parts.join(' · ') || 'Chưa đủ dữ liệu') + '</small></div>' +
       '<h3>' + e(h.title || 'Chưa có kết luận nổi bật') + '</h3>' +
       (h.text ? '<p>' + e(short(h.text, 230)) + '</p>' + (String(h.text).length > 230 ? '<details><summary>Xem lập luận đầy đủ</summary><p style="margin-top:6px">' + e(h.text) + '</p></details>' : '') : '') +
       '<div class="p4-conf">Độ tin cậy của kết luận<span class="p4-cm" role="img" aria-label="Độ tin cậy ' + ea(h.confidence || 'thấp') + '"><i class="' + (conf >= 1 ? 'on' : '') + '"></i><i class="' + (conf >= 2 ? 'on' : '') + '"></i><i class="' + (conf >= 3 ? 'on' : '') + '"></i></span><b style="color:#0B2A5B">' + e(h.confidence || 'thấp') + '</b></div>' +
@@ -122,9 +122,9 @@
   }
   function card(l) {
     var x = lv(l.level), vis = '';
-    if (l.bar && l.bar.me != null && l.bar.peer != null) vis = '<div class="p4-m" role="img" aria-label="Người này ' + n1(l.bar.me) + ' phần trăm, ' + ea(l.bar.label || 'đồng nghiệp') + ' ' + n1(l.bar.peer) + ' phần trăm"><i class="me" style="width:' + pct(l.bar.me) + '%;background:' + x.bar + '"></i><i class="pe" style="left:' + pct(l.bar.peer) + '%"></i></div><div class="s" style="font-size:11.5px;color:#5B6B86">Người này <b>' + n1(l.bar.me) + '%</b> · vạch đen: ' + e(l.bar.label || 'đồng nghiệp') + ' ' + n1(l.bar.peer) + '%</div>';
+    if (l.bar && l.bar.me != null && l.bar.peer != null) vis = '<div class="p4-m" role="img" aria-label="Người này ' + n1(l.bar.me) + ' phần trăm, ' + ea(l.bar.label || 'đồng nghiệp') + ' ' + n1(l.bar.peer) + ' phần trăm"><i class="me" style="width:' + pct(l.bar.me) + '%;background:' + x.bar + '"></i><i class="pe" style="left:' + pct(l.bar.peer) + '%"></i></div><div class="s" style="font-size:11.5px;color:#5B6B86"><b>' + n1(l.bar.me) + '%</b> · ' + e(l.bar.label || 'đồng nghiệp') + ' ' + n1(l.bar.peer) + '%</div>';
     else if (l.spark && l.spark.length > 1 && typeof p3Spark === 'function') vis = p3Spark(l.spark);
-    else if (l.id === 'areas' && l.areas && l.areas.length) vis = '<div style="font-size:11.5px;color:#5B6B86;margin-top:6px">Xem biểu đồ từng mảng ngay bên dưới ↓</div>';
+    else if (l.id === 'areas' && l.areas && l.areas.length) vis = '';
     var full = String(l.insight || ''), sh = short(full, 130);
     return '<div class="p4-c ' + (l.level === 'na' ? 'na' : '') + '" id="p4l-' + ea(l.id) + '" style="--c:' + x.bar + ';--bg:' + x.bg + ';--t:' + x.c + '"><div class="hh"><span class="ic">' + ico(l.id, 17) + '</span><b>' + e(l.name) + '</b><span class="p3-lv ' + ea(l.level) + '">' + x.t + '</span></div>' +
       '<p class="s">' + e(sh) + '</p>' + vis +
@@ -141,9 +141,9 @@
         ((a.topics || []).length ? '<div class="tp">Chủ đề yếu: ' + a.topics.map(e).join(', ') + '</div>' : '') + '</div>';
     }).join('');
     var per = A.filter(function (a) { return a.kind === 'personal'; }), sh = A.filter(function (a) { return a.kind === 'shared'; }), ed = A.filter(function (a) { return a.kind === 'edge'; }), t = [];
-    if (per.length) t.push('<b>Lỗ hổng riêng</b> (' + per.map(function (a) { return e(a.name); }).join(', ') + '): đồng nghiệp làm được, nên cần <b>kèm cặp 1-1 cho cá nhân</b>.');
-    if (sh.length) t.push('<b>Yếu cả nhóm</b> (' + sh.map(function (a) { return e(a.name); }).join(', ') + '): nhiều khả năng do <b>nội dung hoặc cách đào tạo</b>, không nên quy cho cá nhân.');
-    if (ed.length) t.push('<b>Nổi trội</b> (' + ed.slice(0, 2).map(function (a) { return e(a.name); }).join(', ') + '): có thể nhờ người này chia sẻ lại cho đồng nghiệp.');
+    if (per.length) t.push('<b>Lỗ hổng riêng</b> (' + per.map(function (a) { return e(a.name); }).join(', ') + '): kèm cặp 1-1.');
+    if (sh.length) t.push('<b>Yếu cả nhóm</b> (' + sh.map(function (a) { return e(a.name); }).join(', ') + '): xem lại nội dung đào tạo.');
+    if (ed.length) t.push('<b>Nổi trội</b> (' + ed.slice(0, 2).map(function (a) { return e(a.name); }).join(', ') + '): nhờ chia sẻ lại.');
     return '<div class="p4-c" style="--c:#7FA7DD;margin-top:12px"><div class="hh"><span class="ic" style="--bg:#E8F0FB;--t:#0B3F94">' + ico('areas', 17) + '</span><b>Điểm từng mảng kiến thức, so với đồng nghiệp cùng vị trí</b></div>' +
       '<div class="p4-lg"><span><i style="background:#E2574C"></i>Người này</span><span><i class="pk"></i>Đồng nghiệp trung bình</span><span><i style="background:repeating-linear-gradient(135deg,#F3C9C5,#F3C9C5 3px,#FDF3F2 3px,#FDF3F2 6px)"></i>Vùng dưới ' + WEAK + '% (yếu)</span></div>' +
       rows + (t.length ? '<div class="p4-take">' + t.join('<br>') + '</div>' : '') + '</div>';
@@ -194,12 +194,12 @@
     cssOnce();
     var ls = r.lenses || [], A = lens(r, 'areas');
     var ind = typeof p3Industry === 'function' ? p3Industry(r.industry) : '', ai = typeof p3AiHtml === 'function' ? p3AiHtml() : '';
-    return sec(1, 'Kết luận', 'Điều gì đang xảy ra', hero(r)) +
-      sec(2, 'Bằng chứng', '7 góc nhìn đối chiếu nhau. Màu: <span style="color:#C0332B">đỏ rủi ro</span> · <span style="color:#9A5B00">vàng cần chú ý</span> · <span style="color:#0B3F94">xanh ổn</span> · <span style="color:#16794A">lá điểm sáng</span>', strip(ls) + '<div class="p4-grid">' + ls.map(card).join('') + '</div>' + areasChart(A)) +
-      sec(3, 'Nguyên nhân', 'Các giả thuyết, xếp theo mức bằng chứng ủng hộ', hyps(r)) +
-      sec(4, 'Hành động', 'Kế hoạch 30 ngày, theo thứ tự ưu tiên của chẩn đoán', plan(r)) +
-      sec(5, 'Chuẩn bị buổi 1-1', 'Điều cần hỏi để kiểm chứng trước khi kết luận', talk(r)) +
-      ind + ai + '<div class="q" style="margin-top:12px">' + e(r.method || '') + ' Dữ liệu năng lực tổng hợp lúc ' + e(typeof vnDT === 'function' ? vnDT(r.cachedAt) : '') + '. Là gợi ý để quản lí kiểm chứng, không dùng để quyết định nhân sự.</div>';
+    return sec(1, 'Kết luận', '', hero(r)) +
+      sec(2, 'Bằng chứng', '7 góc nhìn', strip(ls) + '<div class="p4-grid">' + ls.map(card).join('') + '</div>' + areasChart(A)) +
+      sec(3, 'Nguyên nhân', 'xếp theo mức bằng chứng', hyps(r)) +
+      sec(4, 'Hành động', 'kế hoạch 30 ngày, theo thứ tự ưu tiên', plan(r)) +
+      sec(5, 'Buổi 1-1', 'câu hỏi kiểm chứng', talk(r)) +
+      ind + ai + '<div class="q" style="margin-top:12px">Gợi ý để quản lí kiểm chứng, không dùng để quyết định nhân sự.</div>';
   };
   // bấm chip ở dải 7 góc nhìn: cuộn tới thẻ, mở chi tiết, nháy viền
   window.p4Go = function (id) {
