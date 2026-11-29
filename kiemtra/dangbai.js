@@ -296,12 +296,12 @@
       if (!f) return say(msg, 'Chọn ảnh logo PNG (nên có nền trong suốt).', 'err');
       if (!/^image\/(png|webp)$/.test(f.type) || f.size > 5 * 1048576) return say(msg, 'Logo cần PNG hoặc WebP, tối đa 5 MB.', 'err');
       busy(btn, true, 'Đang lưu…'); say(msg, '');
-      try { var id = await upload(f, 'image'); await call('POST', { op: 'logo', uploadId: id }); inp.value = ''; say(msg, data && data.cld ? 'Đã lưu logo. Video dựng từ giờ sẽ có logo ở góc dưới bên phải.' : 'Đã lưu logo. Khi có Cloudinary, video dựng sẽ tự chèn logo này ở góc dưới bên phải.', 'ok'); }
+      try { var id = await upload(f, 'image'); await call('POST', { op: 'logo', uploadId: id }); inp.value = ''; logoImg = null; say(msg, data && data.cld ? 'Đã lưu logo. Video dựng từ giờ sẽ có logo ở góc dưới bên phải.' : 'Đã lưu logo. Khi có Cloudinary, video dựng sẽ tự chèn logo này ở góc dưới bên phải.', 'ok'); }
       catch (e) { say(msg, e.message, 'err'); } finally { busy(btn, false); }
     } });
     var rm = h('button', { type: 'button', class: 'db-btn ghost bad', text: 'Bỏ logo', onclick: async function () {
       if (!confirm('Bỏ logo khỏi các video dựng sau?')) return;
-      try { await call('POST', { op: 'logoRemove' }); } catch (e) { say(msg, e.message, 'err'); }
+      try { await call('POST', { op: 'logoRemove' }); logoImg = null; } catch (e) { say(msg, e.message, 'err'); }
     } });
     el.logoRm = rm;
     return h('div', { style: 'margin-top:16px' },
@@ -358,7 +358,7 @@
 
   function renderProfile() {
     if (!data || !data.profile || !el.pf) return;
-    if (el.logoState) { el.logoState.textContent = data.logo ? 'Đã có logo (' + fmt(data.logo.at) + ')' : 'Chưa có logo'; el.logoRm.hidden = !data.logo; }
+    if (el.logoState) { el.logoState.textContent = data.logo ? 'Đang dùng logo đã lưu (' + fmt(data.logo.at) + ')' : 'Đang dùng logo mặc định của Đom'; el.logoRm.hidden = !data.logo; }
     Object.keys(el.pf).forEach(function (k) { if (document.activeElement !== el.pf[k]) el.pf[k].value = data.profile[k] || ''; });
   }
 
@@ -604,7 +604,7 @@
     el.renderBox.hidden = draft.kind !== 'reel' || !file;
     el.btnRender.disabled = !(canLocal() || (data && data.cld));
     el.btnRender.title = '';
-    el.logoChk.hidden = !(data && data.logo);
+    el.logoChk.hidden = false;
   }
   async function doRenderCloud() {
     if (!file) return;
@@ -641,12 +641,14 @@
   }
   function canLocal() { return !!(recMime() && HTMLCanvasElement.prototype.captureStream); }
   function clearLocal() { if (localOutUrl) URL.revokeObjectURL(localOutUrl); localOut = null; localOutUrl = ''; }
+  var DEFAULT_LOGO = '/kiemtra/dom-logo.png';
+  function loadImg(src) { return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); }
+  // Logo đã lưu ở Hồ sơ trang; chưa lưu thì dùng logo mặc định của trang Đom
   async function getLogo() {
-    if (logoImg || !(data && data.logo)) return logoImg;
-    try {
-      var r = await call('POST', { op: 'logoData' }); if (!r.dataUrl) return null;
-      return await new Promise(function (res) { var im = new Image(); im.onload = function () { logoImg = im; res(im); }; im.onerror = function () { res(null); }; im.src = r.dataUrl; });
-    } catch (_) { return null; }
+    if (logoImg) return logoImg;
+    if (data && data.logo) { try { var r = await call('POST', { op: 'logoData' }); if (r.dataUrl) logoImg = await loadImg(r.dataUrl); } catch (_) {} }
+    if (!logoImg) logoImg = await loadImg(DEFAULT_LOGO);
+    return logoImg;
   }
   function wrapLines(ctx, text, maxW) {
     var words = String(text).split(/\s+/), lines = [], cur = '';
@@ -672,7 +674,7 @@
           ctx.font = "800 66px 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
           lines.forEach(function (ln, i) { var y = 230 + i * 82; ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(ln, W / 2, y); });
         }
-        if (logo) { var lw = 230, lh = lw * logo.naturalHeight / logo.naturalWidth; ctx.globalAlpha = 0.95; ctx.drawImage(logo, W - lw - 36, H - lh - 170, lw, lh); ctx.globalAlpha = 1; }
+        if (logo) { var lw = 250, lh = lw * logo.naturalHeight / logo.naturalWidth; ctx.globalAlpha = 0.95; ctx.drawImage(logo, W - lw - 36, H - lh - 170, lw, lh); ctx.globalAlpha = 1; }
       }
       var stream = cv.captureStream(30);
       if (dest) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
@@ -698,7 +700,7 @@
     try {
       var out = await renderLocal(file, el.ov.value, !!(el.logoIn && el.logoIn.checked), function (t, d) { el.btnRender.textContent = 'Đang dựng… ' + Math.floor(t) + '/' + Math.round(d || 0) + 's'; });
       clearLocal(); localOut = out; localOutUrl = URL.createObjectURL(out); renderOv = el.ov.value; renderUrl = ''; renderReady = true;
-      say(el.renderMsg, 'Đã dựng xong bản 9:16 có chữ' + (el.logoIn && el.logoIn.checked && data && data.logo ? ' và logo' : '') + ' (' + Math.round(out.size / 1048576 * 10) / 10 + ' MB). Xem bên phải, nút đăng sẽ dùng bản này.', 'ok');
+      say(el.renderMsg, 'Đã dựng xong bản 9:16 có chữ' + (el.logoIn && el.logoIn.checked ? ' và logo' : '') + ' (' + Math.round(out.size / 1048576 * 10) / 10 + ' MB). Xem bên phải, nút đăng sẽ dùng bản này.', 'ok');
       renderPreview(); return true;
     } catch (e) { say(el.renderMsg, e.message, 'err'); return false; }
     finally { busy(el.btnRender, false); renderRenderBox(); }
@@ -758,7 +760,7 @@
       when = t; label = 'lúc ' + fmt(t, { weekday: 'long' });
     }
     var name = (data.page && data.page.name) || 'Fanpage';
-    var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || (data.logo && el.logoIn.checked));
+    var wantsArt = draft.kind === 'reel' && (el.ov.value.trim() || el.logoIn.checked);
     if (draft.kind === 'reel' && wantsArt && !((localOut || (renderUrl && renderReady)) && renderOv === el.ov.value)) {
       if (canLocal() || data.cld) {
         // Tự dựng chữ + logo trước khi đăng để video không lên trơn
