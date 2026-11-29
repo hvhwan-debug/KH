@@ -20,12 +20,12 @@ const VN = 7 * 3600 * 1000;
 
 // ---------- hồ sơ trang mặc định (sửa được trong giao diện) ----------
 const DEFAULT_PROFILE = {
-  name: "Văn Hóa Xưa Nay",
-  topic: "Văn hóa Việt xưa và nay: phong tục, lễ Tết, tín ngưỡng dân gian, ẩm thực truyền thống, nghề thủ công, làng quê, chuyện ngày xưa và cách người trẻ hôm nay gìn giữ.",
-  voice: "Ấm áp, gần gũi, có chút hoài niệm; kể chuyện như người lớn tuổi trong nhà kể cho con cháu; câu ngắn, dễ đọc trên điện thoại.",
-  audience: "Người Việt 25–60 tuổi yêu văn hóa truyền thống, người xa quê, phụ huynh muốn kể chuyện xưa cho con.",
-  hashtags: "#vanhoaxuanay #vanhoaviet",
-  avoid: ""
+  name: "Fanpage chó mèo sen – boss",
+  topic: "Chó mèo vui vẻ, hài hước kiểu \"sen – boss\": boss (chó, mèo) được nhân hoá như con người với đủ tật xấu đáng yêu (hỗn, ăn vạ, lật mặt, ngủ nướng, phá đồ, đòi ăn, giả vờ không nghe), còn sen là người nuôi luôn chịu thua.",
+  voice: "Hài hước, trẻ trung, duyên dáng, bắt trend nhẹ nhàng; hay lồng tiếng nội tâm của boss; câu ngắn, không sến, không dài dòng.",
+  audience: "Người nuôi chó mèo ở Việt Nam (các sen), thích kể xấu và khoe boss nhà mình.",
+  hashtags: "#chomeohaihuoc #senboss #thucung",
+  avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành"
 };
 
 // ---------- luật nội dung ----------
@@ -98,13 +98,13 @@ function rulesBlock(profile, rules) {
     "QUY TẮC BẮT BUỘC (chính sách phân phối nội dung của Meta):",
     "- Không xin tương tác dưới mọi hình thức: không xin like/thả cảm xúc, không xin chia sẻ, không xin tag bạn bè, không bảo bình luận số/chữ, không xin theo dõi. Không dùng các từ like, share, comment, tag, follow.",
     "- Không giật tít, không phóng đại, không che giấu thông tin để câu người đọc bấm vào (tránh: sốc, không thể tin nổi, 99% không biết, xem đến cuối).",
-    "- Thông tin văn hoá, lịch sử, ngày lễ phải đúng; điều gì không chắc chắn thì nói chung chung hoặc ghi 'theo dân gian', 'tương truyền', tuyệt đối không bịa ngày tháng, số liệu, tên người.",
+    "- Không bịa sự kiện, số liệu, tên người. Không nội dung bạo lực, ngược đãi động vật, kể cả nói đùa (thay bằng cách nói giảm như 'họp kiểm điểm', 'cắt pate', 'tác động vật lý nhẹ').",
     "- Không chèn đường link vào bài. Không nội dung chính trị, tôn giáo gây tranh cãi, không xúc phạm vùng miền.",
     "- Nội dung nguyên bản, có góc nhìn riêng của trang, không chép lại câu chữ quen thuộc trên mạng.",
     "CÁCH VIẾT ĐƯỢC PHÂN PHỐI TỐT:",
     "- 1–2 dòng đầu là câu mở có hình ảnh cụ thể, gợi tò mò thật (người đọc chỉ thấy phần này trước nút Xem thêm).",
     "- Đoạn ngắn 1–3 câu, xuống dòng thoáng, đọc tốt trên điện thoại; emoji vừa phải (0–3).",
-    "- Kết bài bằng MỘT câu hỏi mở tự nhiên mời người đọc kể kỷ niệm, kinh nghiệm hay cách gọi ở quê họ.",
+    "- Kết bài bằng MỘT câu hỏi mở tự nhiên khơi gợi người đọc kể xấu hoặc khoe boss nhà mình (ví dụ: boss nhà bạn có tật này không).",
     "- 3–5 hashtag sát chủ đề, đặt ở cuối."
   ];
   const av = avoidList(profile);
@@ -145,7 +145,7 @@ async function aiIdeas(s, input) {
   const sys = "Bạn là biên tập viên nội dung cho Fanpage Facebook. Chỉ trả về JSON hợp lệ.\n\n" + pageBlock(s.profile) + (s.rules && s.rules.text ? "\n\nCông thức đang hiệu quả của trang:\n" + clip(s.rules.text, 1500) : "");
   const recent = s.items.filter((x) => x.status === "posted" || x.status === "scheduled").slice(0, 15).map((x) => "- " + clip(x.caption, 90).replace(/\n/g, " "));
   const ask = [
-    "Hôm nay là " + vnDate() + ". Gợi ý 6 ý tưởng bài đăng hợp chủ đề trang, ưu tiên dịp lễ, tiết khí, mùa vụ, phong tục đúng thời điểm này (theo cả âm lịch nếu chắc chắn).",
+    "Hôm nay là " + vnDate() + ". Gợi ý 6 ý tưởng bài đăng hợp chủ đề trang: tình huống hài hước quen thuộc giữa sen và boss, có thể gắn với thời điểm hiện tại (thời tiết, mùa, dịp lễ, trend vui) nếu hợp.",
     input.focus ? "Hướng muốn tập trung: " + clip(input.focus, 300) : "",
     recent.length ? "Tránh trùng các bài gần đây:\n" + recent.join("\n") : "",
     "Mỗi ý tưởng có loại phù hợp: text, photo hoặc reel. Không bịa sự kiện.",

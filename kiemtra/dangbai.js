@@ -138,7 +138,7 @@
     el.seg = h('div', { class: 'db-seg', role: 'group', 'aria-label': 'Loại bài' }, KINDS.map(function (k) {
       return h('button', { type: 'button', 'data-k': k[0], onclick: function () { setKind(k[0]); }, text: k[1] });
     }));
-    el.idea = h('textarea', { class: 'db-in', placeholder: 'Viết vài chữ về điều bạn muốn đăng, ví dụ: chuyện gói bánh chưng đêm 30 ở quê ngày xưa. Để trống thì AI tự chọn đề tài hợp dịp.', oninput: function () { draft.idea = el.idea.value; saveDraft(); } });
+    el.idea = h('textarea', { class: 'db-in', placeholder: 'Viết vài chữ về điều bạn muốn đăng, ví dụ: mèo nhìn thẳng vào mắt sen rồi gạt ly nước rơi khỏi bàn. Để trống thì AI tự chọn đề tài hợp dịp.', oninput: function () { draft.idea = el.idea.value; saveDraft(); } });
     el.ideaMsg = h('div', { class: 'db-msg' });
     el.ideas = h('div', { class: 'db-ideas' });
     el.btnIdeas = h('button', { type: 'button', class: 'db-btn', onclick: doIdeas, text: 'Gợi ý đề tài hôm nay' });
@@ -206,10 +206,10 @@
     return h('details', { class: 'card db-more' }, h('summary', { text: 'Hồ sơ trang' }),
       h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'AI dựa vào đây để viết đúng chủ đề và giọng của trang. Sửa cho khớp Fanpage của bạn.' }),
       h('div', { class: 'db-grid2' },
-        field('name', 'Tên trang'), field('hashtags', 'Hashtag luôn có', '#vanhoaxuanay #vanhoaviet')),
+        field('name', 'Tên trang'), field('hashtags', 'Hashtag luôn có', '#chomeohaihuoc #senboss #thucung')),
       field('topic', 'Chủ đề trang', '', true), field('voice', 'Giọng văn', '', true),
       field('audience', 'Người đọc', '', true),
-      field('avoid', 'Từ cần tránh (cách nhau dấu phẩy)', 'ví dụ: mê tín, bói toán', true),
+      field('avoid', 'Từ cần tránh (cách nhau dấu phẩy)', 'ví dụ: đánh, đập, hành hạ', true),
       h('div', { class: 'db-row', style: 'margin-top:12px' }, save, reset), el.pfMsg);
   }
 
