@@ -701,9 +701,9 @@ html{-webkit-text-size-adjust:100%}
   .topbar .dot{width:34px;height:34px;border-radius:10px;font-size:13px;background:linear-gradient(135deg,#2AB5D7,#07428F)}
   .topbar b{flex:1;min-width:0;font-size:16px}
   .ibtn{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--brand-deep);cursor:pointer}
-  .bottombar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  .bottombar{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
     background:rgba(255,255,255,.94);backdrop-filter:saturate(1.5) blur(16px);border-top:1px solid var(--line);box-shadow:0 -12px 32px -20px rgba(10,37,82,.45)}
-  .bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;white-space:nowrap;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .bb .icw{display:grid;place-items:center;width:min(52px,100%);height:30px;border-radius:15px;transition:background .2s,transform .15s}
   .bb .ic{width:22px;height:22px}
   .bb:active .icw{transform:scale(.94)}
@@ -1981,7 +1981,7 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 <script src="/kiemtra/scoreconfirm.js?v=3"></script>
 <script src="/kiemtra/notifybell.js?v=2"></script>
 <script src="/kiemtra/trainplan.js?v=1"></script>
-<script src="/kiemtra/dangbai.js?v=23"></script>
+<script src="/kiemtra/dangbai.js?v=24"></script>
 <script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
 <link rel="stylesheet" href="/kiemtra/sidebar.css?v=2">
 </head>
@@ -3289,6 +3289,7 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
     <a class="bb" data-nav="candidates" href="/kiemtra/hoso.html"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="bl">Hồ sơ</span></a>
     <button type="button" class="bb" data-nav="lookup" onclick="switchTab('lookup')"><span class="icw"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span><span class="bl">Tra cứu</span></button>
     <button type="button" class="bb" data-nav="managerview" onclick="switchTab('managerview')"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-mgr"/></svg></span><span class="bl">Quản lí</span></button>
+    <button type="button" class="bb" data-nav="dangbai" onclick="switchTab('dangbai')"><span class="icw"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span class="bl">Đăng bài</span></button>
     <button type="button" class="bb" data-nav="kai" onclick="switchTab('kai')"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></span><span class="bl">KAI</span></button>
     <button type="button" class="bb" data-nav="sys" onclick="switchTab('settings')"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg></span><span class="bl">Cài đặt</span></button>
   </nav>
