@@ -735,18 +735,19 @@
     el.btnRender.title = '';
     el.logoChk.hidden = false;
   }
-  async function doRenderCloud() {
+  async function doRenderCloud(onExternalProg) {
     if (!file) return;
     busy(el.btnRender, true, 'Đang tải lên…'); say(el.renderMsg, '');
     try {
-      if (!upId) upId = await upload(file, 'video', function (p) { el.btnRender.textContent = 'Đang tải lên ' + p + '%'; });
+      if (!upId) upId = await upload(file, 'video', function (p) { el.btnRender.textContent = 'Đang tải lên ' + p + '%'; setProg(p / 100, 'Đang tải video lên để Cloudinary dựng… ' + p + '%'); typeof onExternalProg === 'function' && onExternalProg(p / 100, 'Đang tải video lên để Cloudinary dựng…', p); });
       el.btnRender.textContent = 'Cloudinary đang dựng…';
       var r = await call('POST', { op: 'render', uploadId: upId, overlay: el.ov.value, logo: !!el.logoIn.checked });
       renderUrl = r.renderUrl; renderOv = el.ov.value; renderReady = !!r.ready;
       if (!r.ready) {
         // Cloudinary đang dựng nền: hỏi lại mỗi 4 giây, tối đa khoảng 4 phút
         for (var i = 0; i < 60 && !renderReady; i++) {
-          el.btnRender.textContent = 'Cloudinary đang dựng… ' + (i * 4) + 's'; setProg(-1, 'Cloudinary đang dựng video… ' + (i * 4) + ' giây');
+          var lab = 'Cloudinary đang dựng video… ' + (i * 4) + ' giây';
+          el.btnRender.textContent = 'Cloudinary đang dựng… ' + (i * 4) + 's'; setProg(-1, lab); typeof onExternalProg === 'function' && onExternalProg(-1, lab);
           await new Promise(function (res) { setTimeout(res, 4000); });
           var ck = await call('POST', { op: 'renderCheck', url: renderUrl });
           if (ck.ready) renderReady = true;
@@ -755,9 +756,10 @@
         if (!renderReady) throw new Error('Cloudinary dựng quá lâu. Thử lại sau ít phút hoặc dùng video ngắn hơn.');
         r.ready = true;
       }
+      typeof onExternalProg === 'function' && onExternalProg(null);
       say(el.renderMsg, r.ready ? 'Đã dựng xong bản 9:16. Xem ở khung bên phải, nút đăng sẽ dùng bản này.' : 'Cloudinary vẫn đang dựng, khung xem trước sẽ hiện sau ít giây. Nút đăng sẽ dùng bản này.', r.ready ? 'ok' : 'warn');
       renderPreview(); return true;
-    } catch (e) { say(el.renderMsg, e.message, 'err'); return false; } finally { setProg(null); busy(el.btnRender, false); renderRenderBox(); renderSteps(); }
+    } catch (e) { typeof onExternalProg === 'function' && onExternalProg(null); say(el.renderMsg, e.message, 'err'); return false; } finally { setProg(null); busy(el.btnRender, false); renderRenderBox(); renderSteps(); }
   }
 
 
@@ -824,7 +826,11 @@
   }
   async function doRender(onExternalProg) {
     if (!file) return false;
-    if (!canLocal()) return doRenderCloud();
+    // Ưu tiên Cloudinary nếu đã cấu hình: luôn ép đúng chuẩn H.264/AAC nên chắc chắn Facebook phát được.
+    // Dựng ngay trên trình duyệt tuỳ loại máy/trình duyệt có thể ra định dạng khác, từng gặp trường hợp tải lên "thành công"
+    // nhưng Facebook phát ra màn hình trắng — chỉ dùng khi chưa có Cloudinary.
+    if (data && data.cld) return doRenderCloud(onExternalProg);
+    if (!canLocal()) return doRenderCloud(onExternalProg);
     busy(el.btnRender, true, 'Đang dựng trên máy…'); say(el.renderMsg, 'Đang dựng ngay trên trình duyệt: giữ tab này mở, mất bằng độ dài video.', 'warn');
     try {
       setProg(0, 'Đang dựng video trên máy…'); typeof onExternalProg === 'function' && onExternalProg(0, 'Đang dựng video trên máy…');
