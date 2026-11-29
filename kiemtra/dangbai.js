@@ -9,6 +9,11 @@
   var BANNED = ['like', 'share', 'comment', 'tag', 'thả tim', 'thả haha', 'bình luận', 'chia sẻ', 'theo dõi',
     'đăng ký', 'subscribe', 'follow', 'đánh', 'đập', 'chém', 'thịt', 'hành hạ', 'giết', 'cầy', 'đòn',
     'tra tấn', 'máu', 'chết'];
+  /* Chủ đề mặc định: chó mèo hài hước kiểu sen – boss (có cả từ khóa tiếng Việt cho YouTube) */
+  var DEFAULT_SUBS = 'cats, FunnyAnimals, WhatsWrongWithYourDog';
+  var DEFAULT_KWS = 'mèo hài hước, chó hài hước, sen và boss, funny cat shorts, funny dog shorts';
+  var TREND_KEY = 'dangbai.trend.v1';
+
   var STATUSES = [['new', 'Chờ xử lý'], ['processed', 'Đã render'], ['scheduled', 'Đã hẹn giờ'],
     ['posted', 'Đã đăng'], ['skipped', 'Bỏ qua']];
 
@@ -172,20 +177,33 @@
   }
 
   /* ---------- Xu hướng (chỉ nghiên cứu) ---------- */
+  function loadTrendPrefs() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem(TREND_KEY)) || {}; } catch (_) {}
+    return { subs: typeof p.subs === 'string' ? p.subs : DEFAULT_SUBS, kws: typeof p.kws === 'string' ? p.kws : DEFAULT_KWS };
+  }
+  function saveTrendPrefs(subs, kws) { try { localStorage.setItem(TREND_KEY, JSON.stringify({ subs: subs, kws: kws })); } catch (_) {} }
+  function splitList(str) { return str.split(',').map(function (x) { return x.trim().replace(/^r\//i, ''); }).filter(Boolean); }
+
   function buildTrends() {
-    var subs = h('input', { class: 'db-in', type: 'text', placeholder: 'Subreddit, cách nhau dấu phẩy (để trống = mặc định: cats, FunnyAnimals, WhatsWrongWithYourDog)' });
-    var kws = h('input', { class: 'db-in', type: 'text', placeholder: 'Từ khóa YouTube Shorts, cách nhau dấu phẩy (để trống = mặc định)' });
+    var pref = loadTrendPrefs();
+    var subs = h('input', { class: 'db-in', type: 'text', value: pref.subs, placeholder: 'Subreddit, cách nhau dấu phẩy' });
+    var kws = h('input', { class: 'db-in', type: 'text', value: pref.kws, placeholder: 'Từ khóa YouTube Shorts, cách nhau dấu phẩy' });
     var hrs = h('select', { class: 'db-in', style: 'max-width:200px' },
       h('option', { value: '24', text: '24 giờ gần nhất' }), h('option', { value: '48', selected: true, text: '48 giờ gần nhất' }));
     var msg = h('div', { class: 'db-msg', role: 'status' });
     var list = h('div', { class: 'db-wrap', style: 'margin-top:10px' });
     el.trendList = list;
+    [subs, kws].forEach(function (i) { i.addEventListener('change', function () { saveTrendPrefs(subs.value, kws.value); }); });
+    var reset = h('button', { class: 'db-btn', type: 'button', text: 'Khôi phục chủ đề mặc định', onclick: function () {
+      subs.value = DEFAULT_SUBS; kws.value = DEFAULT_KWS; saveTrendPrefs(subs.value, kws.value);
+      say(msg, 'Đã khôi phục chủ đề chó mèo hài hước kiểu sen – boss.', 'ok');
+    } });
     var btn = h('button', { class: 'db-btn pri', type: 'button', text: 'Quét xu hướng', onclick: function () {
       btn.disabled = true; say(msg, 'Đang quét (YouTube có thể mất 1-2 phút)...');
-      var split = function (s) { return s.split(',').map(function (x) { return x.trim().replace(/^r\//i, ''); }).filter(Boolean); };
-      post('/trends/scan', { subreddits: split(subs.value).length ? split(subs.value) : null,
-        keywords: kws.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).length ? kws.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : null,
-        hours: +hrs.value })
+      saveTrendPrefs(subs.value, kws.value);
+      var s1 = splitList(subs.value), k1 = splitList(kws.value);
+      post('/trends/scan', { subreddits: s1.length ? s1 : null, keywords: k1.length ? k1 : null, hours: +hrs.value })
         .then(function (r) {
           list.replaceChildren.apply(list, r.items.length ? r.items.map(buildTrendRow)
             : [h('div', { class: 'db-empty', text: 'Không có video phù hợp (video ngắn dưới 60 giây, trong ' + r.hours + ' giờ, chưa ẩn/chưa có trong hệ thống).' })]);
@@ -195,10 +213,10 @@
     } });
     return h('details', { class: 'card' },
       h('summary', { class: 'db-title', text: 'Xu hướng đang lên (nghiên cứu)' }),
-      h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Xếp hạng video ngắn theo upvotes/giờ (Reddit) hoặc views/giờ (YouTube). Đây là nguồn cảm hứng: video của người khác chỉ để xem số liệu và nhờ AI gợi ý ý tưởng để bạn tự quay; không có nút tải hay đăng lại video đó.' }),
+      h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Chủ đề mặc định: chó mèo hài hước kiểu sen – boss. Xếp hạng video ngắn theo upvotes/giờ (Reddit) hoặc views/giờ (YouTube); bạn có thể sửa các ô bên dưới. Video của người khác chỉ để xem số liệu và nhờ AI gợi ý ý tưởng để bạn tự quay; không có nút tải hay đăng lại video đó.' }),
       h('label', { class: 'db-lab', text: 'Subreddit' }), subs,
       h('label', { class: 'db-lab', text: 'Từ khóa YouTube' }), kws,
-      h('div', { class: 'db-row', style: 'margin-top:8px' }, hrs, btn), msg, list);
+      h('div', { class: 'db-row', style: 'margin-top:8px' }, hrs, btn, reset), msg, list);
   }
 
   function buildTrendRow(it) {
