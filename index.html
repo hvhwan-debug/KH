@@ -1589,9 +1589,11 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 <div class="modalc" id="contactGate" hidden style="z-index:80"><div class="sheetin" role="dialog" aria-modal="true" aria-label="Hoàn thiện hồ sơ" id="contactGateIn"></div></div>
 <div id="toast" class="toast" hidden></div>
 
+<script src="dangbai/dangbai.js"></script>
 <script>
 /* ---------- Bộ icon đường nét dùng chung (thay cho emoji) ---------- */
 const LICON={
+  post:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
   phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
   fan:'<path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/>',
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -3934,9 +3936,13 @@ function stepper(attrs,val,step){
 }
 const monthName=m=>'Tháng '+m.split('-')[1]+'/'+m.split('-')[0];
 const $app=document.getElementById('app'),$tabs=document.getElementById('tabs');
+function renderPostTab(){
+  if(window.DangBai&&window.DangBai.mount){window.DangBai.mount($app);}
+  else{$app.innerHTML='<div class="card empty"><p class="muted">Không tải được mô-đun Đăng bài (dangbai/dangbai.js).</p></div>';}
+}
 function renderTabs(){
   const wks=analyze(),n=evalAlerts(wks).filter(a=>!a.dismissed&&a.level!=='info').length;
-  $tabs.innerHTML=[['setup','setup','Thiết lập'],['plan','plan','Kế hoạch'],['check','check','Tự soát'],['alerts','bell','Khuyến nghị']].map(x=>'<button role="tab" data-act="tab" data-v="'+x[0]+'" aria-selected="'+(S.tab===x[0])+'"><span class="ti">'+ic(x[1],21)+'</span><span class="tl">'+x[2]+'</span>'+(x[0]==='alerts'&&n?'<span class="cnt">'+n+'</span>':'')+'</button>').join('');
+  $tabs.innerHTML=[['setup','setup','Thiết lập'],['plan','plan','Kế hoạch'],['check','check','Tự soát'],['alerts','bell','Khuyến nghị'],['post','post','Đăng bài']].map(x=>'<button role="tab" data-act="tab" data-v="'+x[0]+'" aria-selected="'+(S.tab===x[0])+'"><span class="ti">'+ic(x[1],21)+'</span><span class="tl">'+x[2]+'</span>'+(x[0]==='alerts'&&n?'<span class="cnt">'+n+'</span>':'')+'</button>').join('');
   const _mm=S.month.split('-');document.getElementById('title').innerHTML='Tháng '+_mm[1]+'<span class="hm-y">/'+_mm[0]+'</span>';
   try{const hd=document.querySelector('header.top');if(hd)hd.classList.toggle('cmp',S.tab==='setup');}catch(e){}
   document.getElementById('hdate').innerHTML=headerDate(wks);
@@ -4419,7 +4425,7 @@ function render(){
     const ds=ae.dataset;
     sel='[data-f="'+ds.f+'"]'+(ds.p?'[data-p="'+ds.p+'"]':'')+(ds.c?'[data-c="'+ds.c+'"]':'')+(ds.k?'[data-k="'+ds.k+'"]':'')+(ds.i?'[data-i="'+ds.i+'"]':'')+(ds.w?'[data-w="'+ds.w+'"]':'');
   }
-  renderTabs();if(S.tab==='setup')renderSetup();else if(S.tab==='plan')renderPlan();else if(S.tab==='alerts')renderAlertsTab();else renderCheck();
+  renderTabs();if(S.tab==='setup')renderSetup();else if(S.tab==='plan')renderPlan();else if(S.tab==='alerts')renderAlertsTab();else if(S.tab==='post')renderPostTab();else renderCheck();
   const acctSh=document.getElementById('acctSheet');if(acctSh&&!acctSh.hidden)renderAcctSheet();else updateAcctFab();
   const adminSh=document.getElementById('adminSheet');if(adminSh&&!adminSh.hidden)renderAdminSheet();
   try{
