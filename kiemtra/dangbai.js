@@ -307,7 +307,7 @@
     return h('details', { class: 'card db-more' }, h('summary', { text: 'Hồ sơ trang' }),
       h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'AI dựa vào đây để viết đúng chủ đề và giọng của trang. Sửa cho khớp Fanpage của bạn.' }),
       h('div', { class: 'db-grid2' },
-        field('name', 'Tên trang'), field('hashtags', 'Hashtag luôn có', '#chomeohaihuoc #senboss #thucung')),
+        field('name', 'Tên trang'), field('hashtags', 'Hashtag thương hiệu (tuỳ chọn, luôn có)', '#TenFanpageCuaBan')),
       field('topic', 'Chủ đề trang', '', true), field('voice', 'Giọng văn', '', true),
       field('audience', 'Người đọc', '', true),
       field('avoid', 'Từ cần tránh (cách nhau dấu phẩy)', 'ví dụ: đánh, đập, hành hạ', true),

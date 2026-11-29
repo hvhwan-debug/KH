@@ -24,7 +24,7 @@ const DEFAULT_PROFILE = {
   topic: "Chó mèo vui vẻ, hài hước kiểu \"sen – boss\": boss (chó, mèo) được nhân hoá như con người với đủ tật xấu đáng yêu (hỗn, ăn vạ, lật mặt, ngủ nướng, phá đồ, đòi ăn, giả vờ không nghe), còn sen là người nuôi luôn chịu thua.",
   voice: "Hài hước, trẻ trung, duyên dáng, bắt trend nhẹ nhàng; hay lồng tiếng nội tâm của boss; câu ngắn, không sến, không dài dòng.",
   audience: "Người nuôi chó mèo ở Việt Nam (các sen), thích kể xấu và khoe boss nhà mình.",
-  hashtags: "#chomeohaihuoc #senboss #thucung",
+  hashtags: "",
   avoid: "đánh, đập, chém, thịt, hành hạ, giết, cầy, giả cầy, đòn, tra tấn, máu, chết, bạo hành",
   examples: "Ẻm bảo ẻm chỉ ngồi canh nồi cá giùm thôi, các sen đừng nghĩ xấu cho ẻm #thucung #meme #senboss\nẢnh cũng có lòng tự trọng chứ bộ, gọi tên thôi chứ bắt ảnh chạy lại là không có đâu #meo #thucung #viral\nSen đi làm về: boss chào đón bằng ánh mắt \"tiền pate tháng này đâu\" #chomeohaihuoc #senboss"
 };
@@ -45,17 +45,21 @@ const CLICKBAIT = [
   [/\b(sốc|choáng váng|không thể tin nổi|bạn sẽ không tin|99% (người )?không biết|sự thật đằng sau|xem đến cuối|bất ngờ với cái kết)\b/iu, "giật tít, phóng đại"],
   [/https?:\/\//i, "có đường link trong bài (Facebook thường hạn chế hiển thị bài kèm link ra ngoài; nên để link ở bình luận)"]
 ];
-// Luôn gắn hashtag của trang (profile.hashtags) vào bài trước khi đăng, dù bài do AI viết hay bạn tự gõ/sửa tay.
-// Nếu bài đã có sẵn ít nhất 1 hashtag trong danh sách này thì giữ nguyên (không lặp lại), tránh gắn trùng khi AI đã viết đúng.
-function ensureHashtags(caption, profile) {
-  const want = String((profile && profile.hashtags) || "").trim();
-  if (!want) return caption;
-  const tags = want.match(/#[\p{L}\p{N}_]+/gu) || [];
-  if (!tags.length) return caption;
-  const has = tags.some((t) => hasWord(caption, t));
-  if (has) return caption;
+// Luôn đảm bảo bài có hashtag trước khi đăng, dù bài do AI viết hay bạn tự gõ/sửa tay:
+// 1) nếu bài chưa có hashtag nào hết, gắn thêm bộ an toàn (nhóm chung + cộng đồng);
+// 2) nếu trang có hashtag thương hiệu riêng (ô "Hashtag luôn có") mà bài chưa có, luôn gắn thêm vào cuối.
+const SAFE_FALLBACK_HASHTAGS = "#chomeohaihuoc #senboss";
+function appendTags(caption, tagsStr) {
   const sep = /\n\n?$/.test(caption) ? "" : "\n";
-  return (caption + sep + want).trim();
+  return (caption + sep + tagsStr).trim();
+}
+function ensureHashtags(caption, profile) {
+  let out = String(caption || "");
+  if (!(out.match(/#[\p{L}\p{N}_]+/gu) || []).length) out = appendTags(out, SAFE_FALLBACK_HASHTAGS);
+  const brand = String((profile && profile.hashtags) || "").trim();
+  const brandTags = brand.match(/#[\p{L}\p{N}_]+/gu) || [];
+  if (brandTags.length && !brandTags.some((t) => hasWord(out, t))) out = appendTags(out, brand);
+  return out;
 }
 function avoidList(profile) { return String((profile && profile.avoid) || "").split(/[,\n]/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2).slice(0, 80); }
 function hasWord(text, w) {
@@ -107,6 +111,14 @@ function parseJson(txt) {
   return JSON.parse(a >= 0 && b > a ? s.slice(a, b + 1) : s);
 }
 const KIND_LABEL = { text: "bài viết chữ (có thể kèm ảnh minh hoạ)", photo: "bài đăng ảnh", reel: "video Reels dọc 9:16 dưới 90 giây" };
+// Cấu trúc hashtag chuẩn ngách chó mèo: 4 nhóm, mỗi nhóm một vai trò riêng để vừa định vị tệp người xem vừa đẩy đúng đề xuất.
+const HASHTAG_GUIDE = [
+  "QUY TẮC CHỌN HASHTAG (theo đúng cấu trúc 4 nhóm, không bịa thêm nhóm khác):",
+  "1) Ngách chung — chọn đúng 1, tuỳ bài đang nói về mèo, chó hay cả hai: #chomeohaihuoc #thucung #meohaihuoc #chohaihuoc.",
+  "2) Cộng đồng sen-boss — chọn đúng 1: #senboss #hoangthuong #conbao #boss.",
+  "3) Cụ thể theo tình huống/giống trong clip — chọn 1–2, sát đúng nội dung: #meocam #husky #corgi #golden #meoanhlongngan #meomup #choco (nếu giống/tình huống thật không có trong danh sách, tự đặt hashtag viết liền không dấu cách mô tả đúng giống/tình huống đó thay vì chọn bừa trong danh sách).",
+  "4) Thương hiệu — nếu trang có hashtag riêng ở dưới thì luôn thêm, đặt cuối cùng."
+];
 function rulesBlock(profile, rules, kind) {
   const lines = [
     "QUY TẮC BẮT BUỘC (chính sách phân phối nội dung của Meta):",
@@ -127,6 +139,7 @@ function rulesBlock(profile, rules, kind) {
     "- Kết bài bằng MỘT câu hỏi mở tự nhiên khơi gợi người đọc kể xấu hoặc khoe boss nhà mình (ví dụ: boss nhà bạn có tật này không).",
     "- 3–5 hashtag sát chủ đề, đặt ở cuối."
   ]);
+  lines.push("", ...HASHTAG_GUIDE);
   const ex = String((profile && profile.examples) || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
   if (ex.length) lines.push("", "CAPTION MẪU TRANG THÍCH (học GIỌNG, NHỊP, độ dài và cách gọi boss/sen; TUYỆT ĐỐI KHÔNG chép lại câu chữ hay ý của mẫu):", ...ex.map((x) => "- " + clip(x, 300)));
   const av = avoidList(profile);
@@ -135,7 +148,7 @@ function rulesBlock(profile, rules, kind) {
   return lines.join("\n");
 }
 function pageBlock(p) {
-  return ["TRANG: " + p.name, "Chủ đề: " + p.topic, "Giọng văn: " + p.voice, "Người đọc: " + p.audience, p.hashtags ? "Hashtag riêng của trang (luôn có): " + p.hashtags : ""].filter(Boolean).join("\n");
+  return ["TRANG: " + p.name, "Chủ đề: " + p.topic, "Giọng văn: " + p.voice, "Người đọc: " + p.audience, p.hashtags ? "Hashtag thương hiệu của trang (nhóm 4, luôn có, đặt cuối): " + p.hashtags : ""].filter(Boolean).join("\n");
 }
 function vnDate(d) {
   const x = new Date((d || Date.now()) + VN);
