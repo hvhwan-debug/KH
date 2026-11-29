@@ -20,7 +20,7 @@ const VN = 7 * 3600 * 1000;
 
 // ---------- hồ sơ trang mặc định (sửa được trong giao diện) ----------
 const DEFAULT_PROFILE = {
-  name: "Fanpage chó mèo sen – boss",
+  name: "Đom",
   topic: "Chó mèo vui vẻ, hài hước kiểu \"sen – boss\": boss (chó, mèo) được nhân hoá như con người với đủ tật xấu đáng yêu (hỗn, ăn vạ, lật mặt, ngủ nướng, phá đồ, đòi ăn, giả vờ không nghe), còn sen là người nuôi luôn chịu thua.",
   voice: "Hài hước, trẻ trung, duyên dáng, bắt trend nhẹ nhàng; hay lồng tiếng nội tâm của boss; câu ngắn, không sến, không dài dòng.",
   audience: "Người nuôi chó mèo ở Việt Nam (các sen), thích kể xấu và khoe boss nhà mình.",
