@@ -97,7 +97,10 @@ const handler = async function (context, req) {
 
     if (op === "trends") {
       const t = await F.scanAll(b.reddit);
-      const s = await F.load(); s.trends = t; await F.save(s);
+      const s = await F.load();
+      // Lưới an toàn: không nguồn nào ra clip thì AI gợi ý tình huống chó mèo đang hợp trend để viết luôn
+      if (!t.items.length) { try { t.ideas = await F.aiIdeas(s, { focus: "tình huống chó mèo hài hước kiểu sen – boss đang được chia sẻ nhiều trên mạng xã hội gần đây, dễ tự quay lại với thú cưng ở nhà" }); } catch (e) { t.ideas = []; } }
+      s.trends = t; await F.save(s);
       return reply(context, 200, Object.assign({ ok: true }, pub(s)));
     }
 

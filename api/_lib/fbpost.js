@@ -394,9 +394,15 @@ async function scanTrends(subs) {
   await Promise.all(subs.map(async (sub) => {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 12000);
     try {
-      const r = await fetch("https://www.reddit.com/r/" + sub + "/top.json?t=day&limit=100&raw_json=1", { signal: ac.signal, headers: { "User-Agent": "web:kh.io.vn-fanpage-trends:1.0 (by /u/khlivotec)", Accept: "application/json" } });
-      if (!r.ok) { errors.push("r/" + sub + ": Reddit trả " + r.status + (r.status === 403 || r.status === 429 ? " (chặn máy chủ hoặc giới hạn lượt gọi)" : "")); return; }
-      const j = await r.json();
+      let j = null, lastStatus = 0;
+      for (const base of ["https://www.reddit.com/r/" + sub + "/top.json", "https://old.reddit.com/r/" + sub + "/top.json", "https://api.reddit.com/r/" + sub + "/top"]) {
+        try {
+          const r = await fetch(base + "?t=day&limit=100&raw_json=1", { signal: ac.signal, headers: { "User-Agent": "web:kh.io.vn-fanpage-trends:1.1 (by /u/khlivotec)", Accept: "application/json" } });
+          lastStatus = r.status;
+          if (r.ok) { j = await r.json(); break; }
+        } catch (e) { if (e.name === "AbortError") throw e; }
+      }
+      if (!j) { errors.push("r/" + sub + ": Reddit trả " + (lastStatus || "lỗi kết nối")); return; }
       for (const c of (j.data && j.data.children) || []) {
         const d = c.data || {}; if (d.over_18 || d.stickied) continue;
         const rv = (d.media && d.media.reddit_video) || (d.secure_media && d.secure_media.reddit_video);
@@ -467,20 +473,45 @@ async function cldWarm(url, ms) {
 // ---------- xu hướng YouTube Shorts (YouTube Data API v3, cần YT_API_KEY) ----------
 const YT_KW = () => String(process.env.YT_TREND_KEYWORDS || "mèo hài hước, chó hài hước, funny cat, funny dog").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
 function isoDur(d) { const m = String(d || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
+// Làm sạch khóa dán vào Azure: bỏ ngoặc, dấu cách, "YT_API_KEY=" thừa; tách đúng đoạn AIza… nếu có
+function cleanKey(v) {
+  const raw = String(v || "").replace(/^\s*[A-Z_]+\s*=\s*/, "").replace(/["'`\s]/g, "");
+  const m = raw.match(/AIza[0-9A-Za-z_\-]{35}/);
+  return m ? m[0] : raw;
+}
+const keyHint = (k) => k ? k.slice(0, 4) + "…" + k.slice(-4) + " (" + k.length + " ký tự)" : "trống";
+function ytReason(j, status) {
+  const e = (j && j.error) || {}, reasons = [].concat((e.errors || []).map((x) => x.reason), (e.details || []).map((x) => x.reason)).filter(Boolean).join(",");
+  const msg = String(e.message || "");
+  if (/API_KEY_INVALID|keyInvalid|API key not valid/i.test(reasons + msg)) return { code: "invalid", text: "khóa không hợp lệ (sai hoặc thiếu ký tự, hoặc đã bị xóa)" };
+  if (/SERVICE_DISABLED|accessNotConfigured|has not been used|is disabled/i.test(reasons + msg)) return { code: "disabled", text: "dự án Google của khóa chưa bật YouTube Data API v3" };
+  if (/REFERRER|IP_ADDRESS|blocked|API_KEY_SERVICE_BLOCKED/i.test(reasons + msg)) return { code: "blocked", text: "khóa đang bị giới hạn (Application restrictions phải là None, API restrictions phải có YouTube Data API v3)" };
+  if (/quota|rateLimit/i.test(reasons + msg) || status === 429) return { code: "quota", text: "hết lượt miễn phí hôm nay, mai quét lại" };
+  return { code: "other", text: clip(msg || ("lỗi " + status), 120) };
+}
 async function scanYouTube() {
-  const key = String(process.env.YT_API_KEY || "").trim();
-  if (!key) return { items: [], errors: [], off: true };
-  const since = new Date(Date.now() - 24 * 3600000).toISOString(), ids = new Set(), errors = [];
+  const names = ["YT_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY"];
+  const keys = []; names.forEach((n) => { const k = cleanKey(process.env[n]); if (k && keys.every((x) => x.k !== k)) keys.push({ n, k }); });
+  if (!keys.length) return { items: [], errors: [], off: true };
+  const since = new Date(Date.now() - 24 * 3600000).toISOString();
   const get = async (url) => {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 12000);
-    try { const r = await fetch(url, { signal: ac.signal }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ("lỗi " + r.status)); return j; }
+    try { const r = await fetch(url, { signal: ac.signal }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) { const e = new Error("yt"); e.why = ytReason(j, r.status); throw e; } return j; }
     finally { clearTimeout(tm); }
   };
+  // Chọn khóa dùng được: thử một lệnh tìm rẻ với từng khóa
+  let key = null; const tried = [];
+  for (const c of keys) {
+    try { await get("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + encodeURIComponent(c.k)); key = c.k; break; }
+    catch (e) { tried.push(c.n + " " + keyHint(c.k) + ": " + (e.why ? e.why.text : "không kết nối được")); if (e.why && e.why.code === "quota") { key = null; break; } }
+  }
+  if (!key) return { items: [], errors: ["YouTube chưa quét được. " + tried.join(". ")] };
+  const ids = new Set(), errors = [];
   await Promise.all(YT_KW().map(async (q) => {
     try {
       const j = await get("https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoDuration=short&order=viewCount&maxResults=25&safeSearch=strict&publishedAfter=" + encodeURIComponent(since) + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(key));
       for (const it of j.items || []) if (it.id && it.id.videoId) ids.add(it.id.videoId);
-    } catch (e) { errors.push("YouTube \"" + q + "\": " + clip(e.message, 120)); }
+    } catch (e) { if (!errors.length) errors.push("YouTube: " + (e.why ? e.why.text : "lỗi kết nối")); }
   }));
   const list = Array.from(ids), out = [], now = Date.now();
   for (let i = 0; i < list.length; i += 50) {
@@ -494,7 +525,7 @@ async function scanYouTube() {
           ups: views, comments: Number(st.commentCount) || 0, likes: Number(st.likeCount) || 0, hours: Math.round(age * 10) / 10, perHour: Math.round(views / Math.max(1, age)),
           duration: dur, thumb: ((th.medium || th.default || {}).url || "").replace(/^http:/, "https:"), vertical: true });
       }
-    } catch (e) { errors.push("YouTube: " + clip(e.message, 120)); }
+    } catch (e) { errors.push("YouTube: " + (e.why ? e.why.text : "lỗi kết nối")); }
   }
   out.sort((a, b) => b.perHour - a.perHour);
   return { items: out.slice(0, 15), errors };
@@ -515,9 +546,9 @@ async function scanAll(browser) {
   const bItems = cleanRedditItems(browser && browser.items);
   if (bItems.length) rd = { items: bItems, errors: [] };
   else { rd = await scanTrends(); rd.items.forEach((x) => { x.src = "rd"; }); }
-  const errs = [].concat(yt.errors, rd.items.length ? [] : rd.errors.length ? ["Reddit đang chặn (403), bỏ qua nguồn này"] : []);
+  const errs = [].concat(yt.errors, rd.items.length ? [] : rd.errors.length ? ["Reddit đang chặn máy chủ, bỏ qua nguồn này"] : []);
   if (yt.off) errs.push("Chưa có YT_API_KEY nên chưa quét YouTube Shorts");
   return { at: Date.now(), items: yt.items.concat(rd.items).slice(0, 25), errors: errs, ytOff: !!yt.off };
 }
 
-module.exports = { scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };
+module.exports = { cleanKey, scanAll, scanYouTube, cleanRedditItems, scanTrends, TREND_SUBS, cldConfigured, cldUpload, cldVideoUrl, isCldUrl, cldWarm, DEFAULT_PROFILE, load, save, cleanProfile, lint, aiWrite, aiIdeas, aiAnalyze, fbConfigured, pageInfo, publishText, publishPhoto, reelStart, reelUpload, reelStatus, reelFinish, fetchMetrics, goldenHours, nextGolden, MIME, LIM, magicOk, stage, commit, dropFile, publicUrl, clip, rid, VN };

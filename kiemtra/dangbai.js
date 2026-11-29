@@ -468,7 +468,19 @@
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:6px', text: 'Thấy clip hay ở đâu thì gõ tóm tắt tình huống vào ô Ý tưởng bên dưới (ví dụ: "chó giả vờ ngủ khi bị gọi tắm") rồi bấm AI viết bài.' }));
     if (!t) return;
     if (t.errors && t.errors.length) c.appendChild(h('div', { class: 'db-msg warn', text: t.errors.join('. ') + '.' }));
-    if (!t.items.length) { c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa có clip nào đạt điều kiện. Thử quét lại sau vài giờ.' })); return; }
+    if (!t.items.length) {
+      if (t.ideas && t.ideas.length) {
+        c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:10px', text: 'Chưa lấy được clip nên AI gợi ý tình huống đang hợp trend. Bấm một tình huống để AI viết bài, rồi quay lại với boss nhà bạn:' }));
+        var ib = h('div', { class: 'db-ideas' });
+        t.ideas.forEach(function (it) {
+          ib.appendChild(h('button', { type: 'button', class: 'db-idea', onclick: function () {
+            el.idea.value = it.idea; draft.idea = it.idea; setKind(it.kind || 'reel'); saveDraft(); el.idea.scrollIntoView({ behavior: 'smooth', block: 'center' }); doWrite();
+          } }, h('b', { text: it.title }), h('span', { text: it.idea }), it.angle ? h('span', { text: it.angle }) : null));
+        });
+        c.appendChild(ib);
+      } else c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Chưa có clip nào đạt điều kiện. Thử quét lại sau vài giờ.' }));
+      return;
+    }
     c.appendChild(h('div', { class: 'db-meta', style: 'margin-top:8px', text: 'Clip là của người khác nên chỉ dùng làm ý tưởng: quay lại tình huống tương tự với boss nhà bạn.' }));
     var list = h('div', { class: 'db-trends' });
     t.items.slice(0, 10).forEach(function (it) {
