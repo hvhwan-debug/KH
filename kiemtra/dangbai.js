@@ -456,7 +456,7 @@
     var links = [
       ['TikTok', function (q) { return 'https://www.tiktok.com/search/video?q=' + encodeURIComponent(q); }],
       ['Facebook Reels', function (q) { return 'https://www.facebook.com/search/videos/?q=' + encodeURIComponent(q); }],
-      ['YouTube Shorts', function (q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' #shorts') + '&sp=CAMSBAgCGAE%253D'; }],
+      ['YouTube Shorts', function (q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '&sp=EgQIAhgB'; }],
       ['TikTok thịnh hành', function () { return 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/vi'; }]
     ];
     var linkRow = h('div', { class: 'db-row', style: 'margin-top:10px' }, h('span', { class: 'db-meta', text: 'Xem trực tiếp:' }), kwSel);
