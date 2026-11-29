@@ -360,6 +360,23 @@
     ['trends', 'compose', 'sent', 'perf', 'profile'].forEach(function (k) { var n = el[k]; if (n) io.observe(n); });
   }
 
+  /* ---------- tự tiếp tục khi Facebook đang nhận video chậm (khỏi phải tự bấm "Tiếp tục") ---------- */
+  var autoContTimer = {}, autoContTries = {};
+  var AUTO_CONT_MAX_TRIES = 24; // ~ hơn 10 phút, giữ tab mở
+  function autoContinue(id, delayMs) {
+    if (autoContTimer[id]) return; // đã có hẹn giờ thử lại cho bài này rồi
+    autoContTimer[id] = setTimeout(async function () {
+      delete autoContTimer[id];
+      autoContTries[id] = (autoContTries[id] || 0) + 1;
+      try {
+        var r = await call('POST', { op: 'continue', id: id });
+        if (r.pending && autoContTries[id] < AUTO_CONT_MAX_TRIES) autoContinue(id, 15000);
+      } catch (e) {
+        if (autoContTries[id] < AUTO_CONT_MAX_TRIES) autoContinue(id, 20000); // lỗi mạng tạm thời, thử lại sau
+      }
+    }, delayMs || 8000);
+  }
+
   /* ---------- tiến độ ---------- */
   var posted = false;
   function setProg(frac, label) {
@@ -899,7 +916,7 @@
       else if (draft.kind !== 'text' && !(draft.kind === 'reel' && renderUrl)) up = upId || await upload(file, draft.kind === 'reel' ? 'video' : 'image', function (p) { el.btnPub.textContent = 'Đang tải lên ' + p + '%'; setProg(p / 100, 'Đang tải ' + (draft.kind === 'reel' ? 'video' : 'ảnh') + ' lên… ' + p + '%'); });
       el.btnPub.textContent = 'Đang gửi Facebook…'; setProg(-1, 'Đang gửi sang Facebook…');
       var r = await call('POST', { op: 'publish', kind: draft.kind, caption: cap, overlay: el.ov.value, uploadId: up || upId, renderUrl: draft.kind === 'reel' && !localOut ? renderUrl : '', when: when });
-      if (r.pending) say(el.pubMsg, r.msg || 'Facebook đang nhận video. Bấm "Tiếp tục" ở danh sách bên dưới sau ít phút.', 'warn');
+      if (r.pending) { say(el.pubMsg, (r.msg || 'Facebook đang nhận video, đang tự chờ và thử lại.') + ' Giữ tab này mở, không cần bấm gì thêm.', 'warn'); if (r.item) autoContinue(r.item, 8000); }
       else {
         say(el.pubMsg, r.when ? 'Đã hẹn giờ ' + fmt(r.when, { weekday: 'long' }) + '. Facebook sẽ tự đăng.' : 'Đã đăng lên Fanpage.', 'ok'); posted = true;
         el.cap.value = ''; el.ov.value = ''; el.idea.value = ''; el.why.textContent = ''; draft.caption = draft.overlay = draft.idea = ''; saveDraft(); clearFile(); onCaption(); el.check.hidden = true;
@@ -925,10 +942,13 @@
     var show = sentAll ? items.slice(0, 40) : items.slice(0, 5);
     show.forEach(function (it) {
       var acts = [];
-      if (it.status === 'uploading') acts.push(h('button', { type: 'button', class: 'db-btn sm', text: 'Tiếp tục', onclick: async function (ev) {
-        busy(ev.target, true, '…');
-        try { var r = await call('POST', { op: 'continue', id: it.id }); if (r.pending) alert(r.msg); } catch (e) { alert(e.message); } finally { busy(ev.target, false); }
-      } }));
+      if (it.status === 'uploading') {
+        autoContinue(it.id, 10000); // tự thử lại nền, nút bên dưới chỉ để bấm ngay cho nhanh nếu muốn
+        acts.push(h('button', { type: 'button', class: 'db-btn sm', text: 'Tiếp tục ngay', onclick: async function (ev) {
+          busy(ev.target, true, '…');
+          try { var r = await call('POST', { op: 'continue', id: it.id }); if (r.pending) say(el.pubMsg, r.msg || 'Facebook vẫn đang nhận video, hệ thống sẽ tự thử lại.', 'warn'); } catch (e) { alert(e.message); } finally { busy(ev.target, false); }
+        } }));
+      }
       if (it.status === 'failed') acts.push(h('button', { type: 'button', class: 'db-btn sm', title: 'Đưa lại vào ô soạn', text: 'Soạn lại', onclick: function () {
         setKind(it.kind); el.cap.value = it.caption; el.ov.value = it.overlay || ''; draft.overlay = el.ov.value; onCaption(); el.cap.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } }));
