@@ -440,7 +440,8 @@
     pages_show_list: 'Xem danh sách Trang bạn quản lý',
     pages_read_engagement: 'Đọc nội dung và tương tác của Trang',
     pages_manage_posts: 'Đăng, sửa, xoá bài viết của Trang',
-    read_insights: 'Đọc chỉ số Insights của Trang'
+    read_insights: 'Đọc chỉ số Insights của Trang',
+    pages_read_user_content: 'Lấy danh sách bài đã đăng của Trang (cần cho "Cập nhật chỉ số")'
   };
   function buildFbPerms() {
     var box = h('div', { style: 'margin-top:8px' });

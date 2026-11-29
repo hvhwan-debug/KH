@@ -250,7 +250,10 @@ function fbErr(err, status) {
   const code = err.code, msg = String(err.error_user_msg || err.message || "Lỗi không rõ").slice(0, 300);
   let hint = "";
   if (code === 190) hint = " Token Facebook hết hạn hoặc sai: tạo token Trang mới và cập nhật FB_PAGE_ACCESS_TOKEN.";
-  else if (code === 200 || code === 10 || code === 3) hint = " Token thiếu quyền: cần pages_manage_posts, pages_read_engagement, pages_show_list.";
+  // code 10: Facebook luôn nêu rõ đúng tên quyền còn thiếu trong "msg" ở trên rồi (ví dụ pages_read_user_content cho việc lấy danh sách bài đăng) —
+  // không thêm gợi ý chung ở đây nữa vì dễ gây hiểu lầm (trước đây luôn ghi cố định 3 quyền khác, không khớp từng trường hợp).
+  else if (code === 10) hint = " Vào Graph API Explorer, tick đúng quyền Facebook nêu ở trên khi tạo token Trang mới (xem thêm ở Kiểm tra quyền Facebook Token).";
+  else if (code === 200 || code === 3) hint = " Token thiếu quyền: cần pages_manage_posts, pages_read_engagement, pages_show_list.";
   else if (code === 4 || code === 32 || code === 613) hint = " Facebook đang giới hạn số lần gọi, thử lại sau ít phút.";
   const e = new Error("Facebook: " + msg + hint); e.status = status >= 400 && status < 500 ? 400 : 502; e.fbCode = code; return e;
 }
@@ -261,7 +264,8 @@ async function pageInfo() {
 // Kiểm tra quyền đã cấp cho FB_PAGE_ACCESS_TOKEN, qua endpoint chuẩn /debug_token của Graph API.
 // Cần thêm FB_APP_ID và FB_APP_SECRET (lấy ở developers.facebook.com > app của bạn > Cài đặt > Cơ bản) vì
 // /debug_token đọc token bằng "access_token" riêng của APP (app-id|app-secret), không dùng được token Trang để tự soi chính nó.
-const REQUIRED_FB_SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights"];
+// pages_read_user_content: riêng cho việc lấy danh sách bài đã đăng của Trang (endpoint published_posts, dùng ở "Cập nhật chỉ số").
+const REQUIRED_FB_SCOPES = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights", "pages_read_user_content"];
 async function checkFbPermissions() {
   const appId = String(process.env.FB_APP_ID || "").trim();
   const appSecret = String(process.env.FB_APP_SECRET || "").trim();
