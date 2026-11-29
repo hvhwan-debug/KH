@@ -132,8 +132,13 @@ const handler = async function (context, req) {
       }
       const url = await F.publicUrl(media, 3600000);
       const up = await F.cldUpload("video", url, { folder: "kh_fbpost", public_id: F.rid(8) });
-      const out = F.cldVideoUrl(up.public_id, { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" });
-      const ready = await F.cldWarm(out, 25000);
+      const opts = { overlay: b.overlay ? F.clip(b.overlay, 120) : "", logo: b.logo !== false && s.logo && s.logo.id ? s.logo.id : "", gravity: process.env.CLOUDINARY_GRAVITY || "auto" };
+      let out = F.cldVideoUrl(up.public_id, opts);
+      let ready = await F.cldWarm(out, 22000);
+      // Gói Cloudinary không hỗ trợ cắt tự bám chủ thể (g_auto) -> cắt giữa khung
+      if (ready !== true && typeof ready === "number" && opts.gravity !== "center") { out = F.cldVideoUrl(up.public_id, Object.assign({}, opts, { gravity: "center" })); ready = await F.cldWarm(out, 15000); }
+      if (typeof ready === "number") return bad(context, 502, "Cloudinary không dựng được video (mã " + ready + "). Thử lại, hoặc bỏ tick Chèn logo.");
+      ready = ready === true;
       return reply(context, 200, { ok: true, renderUrl: out, ready, duration: up.duration || null, width: up.width || null, height: up.height || null });
     }
 

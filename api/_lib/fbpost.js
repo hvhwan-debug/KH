@@ -462,7 +462,7 @@ async function cldWarm(url, ms) {
   const end = Date.now() + (ms || 30000);
   while (Date.now() < end) {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), Math.max(1000, end - Date.now()));
-    try { const r = await fetch(url, { method: "HEAD", signal: ac.signal }); if (r.ok) return true; if (r.status !== 423 && r.status < 500) return false; }
+    try { const r = await fetch(url, { method: "HEAD", signal: ac.signal }); if (r.ok) return true; if (r.status !== 423 && r.status < 500) return r.status; }
     catch (e) { /* thử lại */ } finally { clearTimeout(tm); }
     await new Promise((r) => setTimeout(r, 2500));
   }
