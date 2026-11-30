@@ -23,6 +23,12 @@ function wrap(c, text, maxW) {
   if (cur) lines.push(cur);
   return lines;
 }
+// dòng cuối "mồ côi": chỉ còn đúng 1 từ và ngắn hơn hẳn các dòng trên (nhìn lệch, to bất thường so với phần còn lại)
+function isOrphan(c, lines, maxW) {
+  if (lines.length < 2) return false;
+  const last = lines[lines.length - 1];
+  return last.trim().split(/\s+/).length === 1 && c.measureText(last).width < maxW * 0.65;
+}
 
 let BG = null; const HC = new Map();
 async function hero(p) {
@@ -50,7 +56,7 @@ async function drawHero(p) {
   rr(c, X, 46, lw, 44, 12); c.fillStyle = "rgba(21,89,196,0.12)"; c.fill(); c.fillStyle = BLUE; c.textBaseline = "middle"; c.fillText(lab, X + 18, 69);
   // tên chương trình: tự thu nhỏ để vừa tối đa 3 dòng
   const maxW = 600; let size = 54, lines;
-  for (; size >= 34; size -= 2) { c.font = F(800, size); lines = wrap(c, p.title, maxW); if (lines.length <= 3) break; }
+  for (; size >= 30; size -= 2) { c.font = F(800, size); lines = wrap(c, p.title, maxW); if (lines.length <= 3 && !isOrphan(c, lines, maxW)) break; }
   if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = lines[2].replace(/\s*\S*$/, "") + "…"; }
   c.fillStyle = NAVY; c.textBaseline = "alphabetic"; const lh = size * 1.18; let y = 112 + size;
   lines.forEach((l) => { c.fillText(l, X, y); y += lh; });
