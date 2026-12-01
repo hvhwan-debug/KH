@@ -43,38 +43,45 @@ input{font:inherit;color:inherit}
 .who h1{font-size:19px;margin:0;flex:1;min-width:0}
 .who small{display:block;font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .out{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;color:var(--muted);font-weight:600;font-size:13px}
-.prog{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.prog{margin-top:12px;background:linear-gradient(135deg,#EAF2FF,#F4F9FF);border:1px solid #D9E7FB;border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px -16px rgba(10,80,180,.25)}
 .prog .line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.prog b{font-size:26px;font-variant-numeric:tabular-nums;line-height:1}
+.prog b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1;color:var(--brand-deep)}
 .prog .of{color:var(--muted);font-size:14px}
 .prog .stat{margin-left:auto;font-size:13px;color:var(--muted)}
 .prog .stat i{font-style:normal;font-weight:700}
-.bar{height:8px;border-radius:99px;background:#E7ECF3;margin-top:10px;overflow:hidden}
-.bar span{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .35s ease}
+.bar{height:9px;border-radius:99px;background:#DCE8FB;margin-top:11px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#1F8F5C,#17794A);border-radius:99px;transition:width .35s ease}
 .tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
-.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabs button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px -8px rgba(10,99,196,.6)}
 .search{margin-top:10px;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
 .search:focus{outline:none;border-color:var(--brand)}
 /* danh sách */
 .grp{font-size:13px;font-weight:700;color:var(--muted);margin:18px 2px 6px}
-.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;border-left:5px solid var(--line)}
-.row.active{border-left-color:var(--ok)}.row.left{border-left-color:var(--bad);background:#FFFBFA}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EDF1F6;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 4px 14px -10px rgba(16,40,90,.25)}
+.row.active{box-shadow:0 4px 14px -10px rgba(23,121,74,.3)}.row.left{background:#FFFBFA;box-shadow:0 4px 14px -10px rgba(179,38,30,.3)}
+.row .ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#EEF2F7;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.row .ico svg{width:16px;height:16px}
+.row.active .ico{background:var(--ok-soft);color:var(--ok)}.row.left .ico{background:var(--bad-soft);color:var(--bad)}
 .row .nm{flex:1;min-width:0}
 .row .nm b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .nm small{display:block;color:var(--muted);font-size:12.5px}
 .row .nm small.st{font-weight:600}
 .row.active .nm small.st{color:var(--ok)}.row.left .nm small.st{color:var(--bad)}
 .pick{display:flex;gap:6px;flex-shrink:0}
-.pick button{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;font-size:14px;color:var(--muted)}
+.pick button{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;font-size:14px;color:var(--muted)}
+.pick button svg{width:15px;height:15px;flex:0 0 auto}
 .pick .y[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .pick .n[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .pick .y:not([aria-pressed="true"]):hover{border-color:var(--ok);color:var(--ok)}
 .pick .n:not([aria-pressed="true"]):hover{border-color:var(--bad);color:var(--bad)}
 .pick button:disabled{opacity:.5}
-.empty{text-align:center;color:var(--muted);padding:34px 10px;background:#fff;border:1px dashed var(--line);border-radius:14px}
-.empty b{display:block;color:var(--ok);font-size:17px;margin-bottom:4px}
-.bulk{margin:12px 0 14px;width:100%;border:1.5px dashed var(--ok);background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:12px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:38px 10px 34px;background:linear-gradient(135deg,#F2FBF6,#fff);border:1px solid #D7F0E1;border-radius:16px}
+.empty .chk{width:52px;height:52px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.empty .chk svg{width:28px;height:28px}
+.empty b{display:block;color:var(--ok);font-size:17.5px;margin-bottom:4px}
+.bulk{margin:12px 0 14px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--ok);color:#fff;border-radius:12px;padding:13px;font-weight:700;box-shadow:0 10px 22px -12px rgba(23,121,74,.65)}
+.bulk svg{width:17px;height:17px}
 .ro{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
 .exp{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--brand-deep);background:var(--brand-soft);border-radius:99px;padding:3px 10px}
 .exp.soon{color:var(--warn);background:var(--warn-soft)}
@@ -169,6 +176,12 @@ input{font:inherit;color:inherit}
 <script>
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
+var ICO = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+  checkCircle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12.3 2.8 2.8 5.2-5.8"/></svg>'
+};
 var EMP = [], CAN = false, FILTER = 'todo', NOW_OFF = 0, MULTI = false, BUSY = {};
 /* Link theo quản lí: /kiemtra/xacnhan.html#t=MÃ (mã nằm sau dấu # nên không gửi lên máy chủ trong địa chỉ trang) */
 var TOKEN = (function(){ var m = /[#&]t=([A-Za-z0-9_-]{30,40})/.exec(location.hash || ''); return m ? m[1] : ''; })();
@@ -265,19 +278,20 @@ function render(){
     if (st === 'left') stTxt = 'Đã nghỉ việc' + (e.work && e.work.status === 'left' ? ' · ' + esc(e.work.byName) + ' xác nhận ' + vnDate(e.work.at) : (e.leftAt ? ' từ ' + vnDate(e.leftAt) : ''));
     else if (st === 'active') stTxt = 'Còn làm · xác nhận ' + vnDate(e.work.at);
     else if (e.work && e.work.status === 'active') stTxt = 'Lần xác nhận trước: ' + vnDate(e.work.at);
-    html += '<div class="row ' + st + '" data-code="' + esc(e.code) + '"><div class="nm"><b>' + esc(e.name || e.code) + '</b><small>' + esc(e.code) + (e.title ? ' · ' + esc(e.title) : '') + '</small>' +
+    var stIco = st === 'active' ? ICO.check : st === 'left' ? ICO.x : ICO.user;
+    html += '<div class="row ' + st + '" data-code="' + esc(e.code) + '"><div class="ico">' + stIco + '</div><div class="nm"><b>' + esc(e.name || e.code) + '</b><small>' + esc(e.code) + (e.title ? ' · ' + esc(e.title) : '') + '</small>' +
       (stTxt ? '<small class="st">' + stTxt + '</small>' : '') + '</div>' +
-      '<div class="pick"><button type="button" class="y" data-v="0" aria-pressed="' + (st === 'active') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>Còn làm</button>' +
-      '<button type="button" class="n" data-v="1" aria-pressed="' + (st === 'left') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>Đã nghỉ</button></div></div>';
+      '<div class="pick"><button type="button" class="y" data-v="0" aria-pressed="' + (st === 'active') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>' + ICO.check + ' Còn làm</button>' +
+      '<button type="button" class="n" data-v="1" aria-pressed="' + (st === 'left') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>' + ICO.x + ' Đã nghỉ</button></div></div>';
   });
   if (!rows.length){
-    html = FILTER === 'todo' && !needle && total ? '<div class="empty"><b>Đã xác nhận đủ cả nhóm</b>Cảm ơn anh/chị. Tháng sau mở lại link này để xác nhận tiếp.</div>'
+    html = FILTER === 'todo' && !needle && total ? '<div class="empty"><div class="chk">' + ICO.checkCircle + '</div><b>Đã xác nhận đủ cả nhóm</b>Cảm ơn anh/chị. Tháng sau mở lại link này để xác nhận tiếp.</div>'
       : '<div class="empty">' + (total ? 'Không có nhân viên nào trong mục này.' : 'Chưa có nhân viên nào thuộc phạm vi quản lí của bạn.') + '</div>';
   }
   $('list').innerHTML = html;
   var bulk = $('bulkBtn'), todoShown = rows.filter(function(e){ return stateOf(e) === 'todo'; }).length;
   bulk.classList.toggle('hide', !CAN || FILTER !== 'todo' || todoShown < 2);
-  bulk.textContent = 'Tất cả ' + todoShown + ' người còn lại vẫn đang làm';
+  bulk.innerHTML = ICO.check + ' Tất cả ' + todoShown + ' người còn lại vẫn đang làm';
 }
 
 $('list').addEventListener('click', function(ev){
