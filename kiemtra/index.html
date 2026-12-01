@@ -2253,29 +2253,29 @@ body.hide-score #pnImp,body.hide-score #pnTries,body.hide-score #pnAdv,
 body.hide-score dl.kv#resDetails,body.hide-score #resProof,
 body.hide-score #resSumH1{display:none!important}
 body.hide-score .rs-det,body.hide-score #pnRcpt{display:block!important}
-/* ===== Màn hình hoàn thành đơn giản (hide-score): 1 thẻ căn giữa, có minh hoạ + tiêu đề lớn ===== */
+/* ===== Màn hình hoàn thành đơn giản (hide-score): 1 thẻ trắng liền khối, có minh hoạ + tiêu đề lớn ===== */
 .hs-art,.hs-head{display:none}
 body.hide-score #scrResult .rs-wrap{display:block;max-width:560px;margin:0 auto}
-body.hide-score .rs-sum,body.hide-score .rs-det{border-radius:26px}
-body.hide-score .rs-det{margin-top:16px}
-body.hide-score .rs-top{text-align:center;display:flex;flex-direction:column;align-items:center;padding:28px 24px 30px;background:linear-gradient(135deg,#0A4FD3,#1678F2 58%,#3A9BFF)!important;color:#fff!important;min-height:0!important}
-body.hide-score .rs-kick{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:800;letter-spacing:.08em;margin-bottom:16px}
-body.hide-score .rs-kick::before{content:'';width:5px;height:16px;border-radius:3px;background:#fff}
+body.hide-score .rs-sum{border-radius:26px 26px 0 0;box-shadow:none;background:#fff}
+body.hide-score .rs-det{border-radius:0 0 26px 26px;margin-top:0;border:1px solid #DCE6F3;border-top:0;box-shadow:0 22px 50px -28px rgba(20,60,140,.45);position:relative}
+body.hide-score .rs-det::before{content:'';position:absolute;left:24px;right:24px;top:0;border-top:1px solid #E4EAF2}
+body.hide-score .rs-top{text-align:center;display:flex;flex-direction:column;align-items:center;padding:28px 24px 8px;background:#fff!important;color:var(--brand-deep)!important;min-height:0!important}
+body.hide-score .rs-kick{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:999px;background:#E3EEFF;color:#0B2A66;font-size:12.5px;font-weight:800;letter-spacing:.08em;margin-bottom:16px}
+body.hide-score .rs-kick::before{content:'';width:5px;height:16px;border-radius:3px;background:linear-gradient(180deg,#5BB0FF,#1F6FE5)}
 body.hide-score .rs-brand{flex-direction:column;text-align:center;max-width:100%}
 body.hide-score .rs-ic{display:none}
-body.hide-score .rs-brand b{font-size:26px;line-height:1.3;text-align:center;color:#fff!important}
+body.hide-score .rs-brand b{font-size:26px;line-height:1.3;text-align:center;color:var(--brand-deep)!important}
 body.hide-score .rs-brand small{display:none}
 body.hide-score .hs-art{display:block;width:min(70%,220px);margin:18px auto 6px}
 body.hide-score .hs-art svg{width:100%;height:auto;display:block}
 body.hide-score #resBadge{margin-top:4px}
 body.hide-score #resBadge .badge{font-size:16px;padding:10px 24px 10px 16px;border:2px solid currentColor;box-shadow:none}
 body.hide-score .hs-head{display:block;margin-top:18px}
-body.hide-score .hs-head h1{font-size:22px;font-weight:800;color:#fff;margin:0 0 8px;line-height:1.35}
-body.hide-score .hs-head p{font-size:14.5px;color:rgba(255,255,255,.92);margin:0;line-height:1.6;max-width:400px;margin-inline:auto}
-body.hide-score .rs-who{justify-content:center;flex-direction:column;text-align:center;margin-bottom:4px}
-body.hide-score .rs-who>div{text-align:center}
-body.hide-score .rs-who>div b,body.hide-score .rs-who>div span{text-align:center}
-body.hide-score .rs-sub{margin:4px auto 0;justify-content:center;text-align:center}
+body.hide-score .hs-head h1{font-size:22px;font-weight:800;color:var(--ok);margin:0 0 8px;line-height:1.35}
+body.hide-score .hs-head p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.6;max-width:400px;margin-inline:auto}
+body.hide-score .rs-who{margin-top:8px}
+body.hide-score .rs-who .av{color:transparent;position:relative}
+body.hide-score .rs-who .av::after{content:'';position:absolute;inset:0;background-color:#fff;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>') center/52% no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>') center/52% no-repeat}
 @media (max-width:640px){
   body.hide-score .hs-head h1{font-size:19px}
 }
@@ -2900,7 +2900,7 @@ body[data-scr="exam"] .lnd-h span::after{display:none}
             <img class="rs-art" src="/kiemtra/rs-art.png" alt="" width="260" height="200" aria-hidden="true">
             <span class="rs-kick" aria-hidden="true">KẾT QUẢ BÀI KIỂM TRA</span>
             <div class="rs-brand"><span class="rs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="m8 11 1.3 1.3L11.5 10M13.5 11H16M8 16l1.3 1.3 2.2-2.3M13.5 16H16"/></svg></span><div><b id="rvTitle">Bài kiểm tra</b><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg>Kết quả bài kiểm tra</small></div></div>
-            <div class="hs-art" id="hsArt" aria-hidden="true"><svg viewBox="0 0 160 130"><defs><linearGradient id="hsG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE0FF"/><stop offset="1" stop-color="#8FC4FF"/></linearGradient></defs><ellipse cx="80" cy="112" rx="58" ry="8" fill="#DCEBFF"/><rect x="42" y="18" width="62" height="86" rx="10" fill="#fff" stroke="#1F6FE5" stroke-width="3"/><rect x="58" y="10" width="30" height="16" rx="5" fill="#1F6FE5"/><rect x="52" y="34" width="38" height="8" rx="4" fill="url(#hsG1)"/><rect x="52" y="50" width="38" height="8" rx="4" fill="url(#hsG1)"/><rect x="52" y="66" width="38" height="8" rx="4" fill="url(#hsG1)"/><circle cx="50" cy="38" r="9" fill="#18A957"/><path d="m46.3 38.2 2.6 2.6 4.6-5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="50" cy="54" r="9" fill="#18A957"/><path d="m46.3 54.2 2.6 2.6 4.6-5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="50" cy="70" r="9" fill="#18A957"/><path d="m46.3 70.2 2.6 2.6 4.6-5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M78 92 108 78 138 92 108 106z" fill="#1F6FE5"/><path d="M93 99v14c0 4 7 7 15 7s15-3 15-7V99" fill="none" stroke="#0B3F94" stroke-width="2.4"/><circle cx="135" cy="92" r="2.4" fill="#0B3F94"/><path d="M135 94v12" stroke="#0B3F94" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="hs-art" id="hsArt" aria-hidden="true"><svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE6FF"/><stop offset="1" stop-color="#9FCBFF"/></linearGradient><linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFDCFF"/><stop offset="1" stop-color="#7FB8FF"/></linearGradient><linearGradient id="barG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CFE3FF"/><stop offset="1" stop-color="#9FC6FF"/></linearGradient></defs><!-- bóng mờ dưới chân --><ellipse cx="110" cy="162" rx="78" ry="9" fill="#DCEBFF"/><!-- lá cách điệu phía sau (trái + phải), đối xứng --><g opacity=".9"><path d="M60 150C20 140 8 96 34 60c18 28 30 52 30 90z" fill="url(#leafA)"/><path d="M44 150C18 132 16 100 36 74c10 24 16 48 14 76z" fill="url(#leafB)" opacity=".85"/><path d="M160 150c40-10 52-54 26-90-18 28-30 52-30 90z" fill="url(#leafA)"/><path d="M176 150c26-18 28-50 8-76-10 24-16 48-14 76z" fill="url(#leafB)" opacity=".85"/></g><!-- clipboard --><rect x="58" y="26" width="86" height="118" rx="14" fill="#fff" stroke="#1F6FE5" stroke-width="4"/><rect x="80" y="16" width="42" height="22" rx="7" fill="#1F6FE5"/><rect x="80" y="16" width="42" height="22" rx="7" fill="#fff" opacity=".18"/><!-- 3 dòng nội dung, mỗi dòng có tick --><g><circle cx="80" cy="56" r="12" fill="#18A957"/><path d="m75 56 3.4 3.4 6.6-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="98" y="51" width="34" height="10" rx="5" fill="url(#barG)"/></g><g><circle cx="80" cy="82" r="12" fill="#18A957"/><path d="m75 82 3.4 3.4 6.6-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="98" y="77" width="34" height="10" rx="5" fill="url(#barG)"/></g><g><circle cx="80" cy="108" r="12" fill="#18A957"/><path d="m75 108 3.4 3.4 6.6-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="98" y="103" width="34" height="10" rx="5" fill="url(#barG)"/></g><!-- mũ tốt nghiệp, lệch phải dưới --><g><path d="M108 128 150 110 192 128 150 146z" fill="#1F6FE5"/><path d="M108 128 150 146 150 110z" fill="#0B3F94" opacity=".35"/><path d="M128 136v18c0 6 10 10 22 10s22-4 22-10v-18" fill="none" stroke="#0B3F94" stroke-width="3.2"/><circle cx="192" cy="128" r="3" fill="#0B3F94"/><path d="M192 131v16" stroke="#F5B731" stroke-width="2.6" stroke-linecap="round"/><circle cx="192" cy="150" r="4" fill="#F5B731"/></g></svg></div>
             <div id="resBadge"></div>
             <div class="hs-head" id="resHeadBlock"><h1 id="resHeadTitle"></h1><p id="resHeadSub"></p></div>
           </div>
