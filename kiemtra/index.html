@@ -876,12 +876,10 @@ body.introbg #scrCheck .fl-go svg{width:55%;height:55%;color:#0A5BDC;filter:none
   #scrConfirm .kv dt .ki{display:grid;place-items:center;width:26px;color:#1B78E8}
   #scrConfirm .kv dt .ki svg{width:22px;height:22px}
   #scrConfirm .kv dd{font-size:15px;font-weight:800;color:#0B1F4B}
-  #scrConfirm .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:0;margin:0 0 10px;background:#fff;border:1px solid #D9E1EC;border-radius:18px;overflow:hidden}
-  #scrConfirm .rules>div{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "i s";column-gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:0;background:none;border:0;border-left:1px solid #EAEFF6}
-  #scrConfirm .rules>div:first-child{border-left:0}
+  #scrConfirm .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:1px;margin:0 0 10px;background:#DEE6F0;border:1px solid #D9E1EC;border-radius:18px;overflow:hidden}
+  #scrConfirm .rules>div{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "i s";column-gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:0;background:#fff;border:0}
   #scrConfirm .rules .ri{grid-area:i;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E3EEFC;color:#1366E0;font-style:normal}
   #scrConfirm .rules .ri svg{width:24px;height:24px}
-  #scrConfirm .rules div.best{background:none}
   #scrConfirm .rules div.best .ri{background:#D3EEDC;color:#15934F}
   #scrConfirm .rules div.best b{color:var(--ok)}
   #scrConfirm .rules b{grid-area:b;font-size:24px;line-height:1.1}
@@ -1506,10 +1504,10 @@ body.introbg .sched.lux .st{font-size:13px}body.introbg .sched.lux .sl{font-size
   #scrConfirm .kv dt{flex:0 0 auto;white-space:nowrap}
   #scrConfirm .kv dd{min-width:0;overflow-wrap:anywhere}
   /* Ô thống kê: tối đa 3 ô/hàng; 4 ô thành 2×2; 5 ô thành 3 + 2 */
-  #scrConfirm .rules{display:flex!important;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:none;border:0}
-  #scrConfirm .rules>div{flex:1 1 calc(33.333% - 6px);min-width:0;padding:10px 4px 9px;border-radius:13px;background:linear-gradient(180deg,#F4F9FA,#EAEFF6);border:1px solid #D5DFEC;border-left:1px solid #D5DFEC}
+  #scrConfirm .rules{display:flex!important;flex-wrap:wrap;gap:1px;margin-bottom:14px;background:#EAEFF6;border:1px solid #D9E1EC;border-radius:16px;overflow:hidden}
+  #scrConfirm .rules>div{flex:1 1 33.333%;min-width:0;padding:10px 4px 9px;border-radius:0;background:#fff;border:0}
   #scrConfirm .rules>div:first-child:nth-last-child(4),#scrConfirm .rules>div:first-child:nth-last-child(4)~div,
-  #scrConfirm .rules>div:first-child:nth-last-child(2),#scrConfirm .rules>div:first-child:nth-last-child(2)~div{flex-basis:calc(50% - 4px)}
+  #scrConfirm .rules>div:first-child:nth-last-child(2),#scrConfirm .rules>div:first-child:nth-last-child(2)~div{flex-basis:calc(50% - .5px)}
   #scrConfirm .rules b{font-size:20px;line-height:1.15;white-space:nowrap}
   #scrConfirm .rules span{font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #scrConfirm .notes-h{font-size:12px;margin-bottom:6px}
