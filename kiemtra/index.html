@@ -870,16 +870,20 @@ body.introbg #scrCheck .fl-go svg{width:55%;height:55%;color:#0A5BDC;filter:none
   #scrConfirm .kv{margin-bottom:10px;padding:0;overflow:hidden;border-radius:16px}
   #scrConfirm .kv div{padding:8px 18px;border-top:1px solid #E6EEF8;align-items:center}
   #scrConfirm .kv div:first-child{border-top:0}
-  #scrConfirm .kv div:nth-child(odd){background:#F3F8FE}
+  #scrConfirm .kv{border:1px solid #E6ECF4}
+  #scrConfirm .kv div{border-top-color:#EEF2F8}
   #scrConfirm .kv dt{display:flex;align-items:center;gap:14px;font-size:15px;color:#243B63}
   #scrConfirm .kv dt .ki{display:grid;place-items:center;width:26px;color:#1B78E8}
   #scrConfirm .kv dt .ki svg{width:22px;height:22px}
   #scrConfirm .kv dd{font-size:15px;font-weight:800;color:#0B1F4B}
-  #scrConfirm .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:10px;margin:0 0 10px}
-  #scrConfirm .rules>div{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "i s";column-gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:16px}
+  #scrConfirm .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:0;margin:0 0 10px;background:#fff;border:1px solid #D9E1EC;border-radius:18px;overflow:hidden}
+  #scrConfirm .rules>div{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "i s";column-gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:0;background:none;border:0;border-left:1px solid #EAEFF6}
+  #scrConfirm .rules>div:first-child{border-left:0}
   #scrConfirm .rules .ri{grid-area:i;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E3EEFC;color:#1366E0;font-style:normal}
   #scrConfirm .rules .ri svg{width:24px;height:24px}
+  #scrConfirm .rules div.best{background:none}
   #scrConfirm .rules div.best .ri{background:#D3EEDC;color:#15934F}
+  #scrConfirm .rules div.best b{color:var(--ok)}
   #scrConfirm .rules b{grid-area:b;font-size:24px;line-height:1.1}
   #scrConfirm .rules span{grid-area:s;margin:0;font-size:12px}
   #scrConfirm .notes-mine{margin:0 0 10px;gap:8px}
@@ -1502,8 +1506,8 @@ body.introbg .sched.lux .st{font-size:13px}body.introbg .sched.lux .sl{font-size
   #scrConfirm .kv dt{flex:0 0 auto;white-space:nowrap}
   #scrConfirm .kv dd{min-width:0;overflow-wrap:anywhere}
   /* Ô thống kê: tối đa 3 ô/hàng; 4 ô thành 2×2; 5 ô thành 3 + 2 */
-  #scrConfirm .rules{display:flex!important;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  #scrConfirm .rules>div{flex:1 1 calc(33.333% - 6px);min-width:0;padding:10px 4px 9px;border-radius:13px}
+  #scrConfirm .rules{display:flex!important;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:none;border:0}
+  #scrConfirm .rules>div{flex:1 1 calc(33.333% - 6px);min-width:0;padding:10px 4px 9px;border-radius:13px;background:linear-gradient(180deg,#F4F9FA,#EAEFF6);border:1px solid #D5DFEC;border-left:1px solid #D5DFEC}
   #scrConfirm .rules>div:first-child:nth-last-child(4),#scrConfirm .rules>div:first-child:nth-last-child(4)~div,
   #scrConfirm .rules>div:first-child:nth-last-child(2),#scrConfirm .rules>div:first-child:nth-last-child(2)~div{flex-basis:calc(50% - 4px)}
   #scrConfirm .rules b{font-size:20px;line-height:1.15;white-space:nowrap}
