@@ -270,7 +270,7 @@ function render(){
   document.querySelector('.tabs [data-f="todo"]').textContent = 'Chưa xác nhận (' + n.todo + ')';
 
   var needle = $('q').value.trim().toLowerCase();
-  var rows = EMP.filter(function(e){ return (FILTER === 'all' || stateOf(e) === FILTER) && (!needle || (e.name + ' ' + e.code).toLowerCase().indexOf(needle) >= 0); });
+  var rows = EMP.filter(function(e){ return (FILTER === 'all' || stateOf(e) === FILTER) && (!needle || (e.name + ' ' + e.code + ' ' + (e.province || '')).toLowerCase().indexOf(needle) >= 0); });
   var html = '', lastMgr = null;
   rows.forEach(function(e){
     if (MULTI && e.manager !== lastMgr){ lastMgr = e.manager; html += '<div class="grp">' + esc(e.manager || 'Chưa có quản lí') + '</div>'; }
@@ -279,7 +279,7 @@ function render(){
     else if (st === 'active') stTxt = 'Còn làm · xác nhận ' + vnDate(e.work.at);
     else if (e.work && e.work.status === 'active') stTxt = 'Lần xác nhận trước: ' + vnDate(e.work.at);
     var stIco = st === 'active' ? ICO.check : st === 'left' ? ICO.x : ICO.user;
-    html += '<div class="row ' + st + '" data-code="' + esc(e.code) + '"><div class="ico">' + stIco + '</div><div class="nm"><b>' + esc(e.name || e.code) + '</b><small>' + esc(e.code) + (e.title ? ' · ' + esc(e.title) : '') + '</small>' +
+    html += '<div class="row ' + st + '" data-code="' + esc(e.code) + '"><div class="ico">' + stIco + '</div><div class="nm"><b>' + esc(e.name || e.code) + '</b><small>' + esc(e.code) + (e.title ? ' · ' + esc(e.title) : '') + (e.province ? ' · ' + esc(e.province) : '') + '</small>' +
       (stTxt ? '<small class="st">' + stTxt + '</small>' : '') + '</div>' +
       '<div class="pick"><button type="button" class="y" data-v="0" aria-pressed="' + (st === 'active') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>' + ICO.check + ' Còn làm</button>' +
       '<button type="button" class="n" data-v="1" aria-pressed="' + (st === 'left') + '"' + (CAN && !BUSY[e.code] ? '' : ' disabled') + '>' + ICO.x + ' Đã nghỉ</button></div></div>';
@@ -323,7 +323,7 @@ async function undo(e, prev){
 
 $('bulkBtn').addEventListener('click', async function(){
   var needle = $('q').value.trim().toLowerCase();
-  var todo = EMP.filter(function(e){ return stateOf(e) === 'todo' && (!needle || (e.name + ' ' + e.code).toLowerCase().indexOf(needle) >= 0); });
+  var todo = EMP.filter(function(e){ return stateOf(e) === 'todo' && (!needle || (e.name + ' ' + e.code + ' ' + (e.province || '')).toLowerCase().indexOf(needle) >= 0); });
   if (!todo.length || !confirm('Xác nhận ' + todo.length + ' người này vẫn đang làm việc?')) return;
   var b = this; b.disabled = true; var okN = 0;
   for (var i = 0; i < todo.length; i++){ // lần lượt từng người để không ghi đè lẫn nhau

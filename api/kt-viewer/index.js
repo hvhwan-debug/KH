@@ -68,6 +68,7 @@ const handler = async function (context, req) {
       if (op === "workStatus") {
         if (!P.viewResults && !P.editEmployees) return noPerm("xem nhân viên");
         const list = mine.map((c) => ({ code: c.code, name: c.name || "", title: quiz.titleOf(c), manager: c.manager || "", left: !!c.left, leftAt: c.leftAt || 0,
+          province: require("../_lib/provinces").canonProvince(c.province) || c.province || "",
           work: c.work ? { status: c.work.status, byName: c.work.byName || c.work.by, at: c.work.at } : null }))
           .sort((a, b) => String(a.manager).localeCompare(String(b.manager), "vi") || String(a.name).localeCompare(String(b.name), "vi"));
         return reply(context, 200, { ok: true, viewer: { name: viewer.name || viewer.email, email: viewer.email, isAdmin: !!viewer.isAdmin }, canEdit: !!P.editEmployees, employees: list, serverNow: Date.now() });

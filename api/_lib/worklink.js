@@ -47,6 +47,7 @@ function applyEmployment(c, opt, who) {
 }
 
 const rowOf = (c) => ({ code: c.code, name: c.name || "", title: quiz.titleOf(c), manager: c.manager || "", left: !!c.left, leftAt: c.leftAt || 0,
+  province: require("./provinces").canonProvince(c.province) || c.province || "",
   work: c.work ? { status: c.work.status, byName: c.work.byName || c.work.by, at: c.work.at } : null });
 const sortRows = (a, b) => String(a.manager).localeCompare(String(b.manager), "vi") || String(a.name).localeCompare(String(b.name), "vi");
 
