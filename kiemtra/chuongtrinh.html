@@ -594,6 +594,13 @@ function stLabel(p){
   if (p.capacity && p.regs >= p.capacity) return ['Đã đủ chỗ','o'];
   return ['Đang nhận đăng ký','g'];
 }
+function calBadge(p){
+  if (!p.startAt) return '';
+  if (p.gcalMeetError) return '<span class="chip r" title="' + esc(p.gcalMeetError) + '">⚠ Lịch: lỗi Meet</span>';
+  if (p.gcalEventId && p.gcalMeetLink) return '<span class="chip g">📅 Đã lên lịch · có Meet</span>';
+  if (p.gcalEventId) return '<span class="chip o">📅 Đã lên lịch · chưa có Meet</span>';
+  return '<span class="chip none">– Chưa lên lịch Google Calendar</span>';
+}
 /* ---------- danh sách ---------- */
 async function loadList(){
   var r = await api('GET', '/api/kt-program?op=list');
