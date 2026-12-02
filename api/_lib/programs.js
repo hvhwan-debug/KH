@@ -415,9 +415,9 @@ async function successMail(p, cand, opts) {
   const already = !!(opts && opts.already);
   const intro = esc(org) + (already ? ' xác nhận: ' + esc(honor) + ' đã có tên trong danh sách chương trình đào tạo ' : ' xác nhận ' + esc(honor) + ' đã đăng ký thành công chương trình đào tạo ') +
     '“' + esc(p.title) + '”.';
-  // Lời nhắn trước buổi học: lấy phần giới thiệu (intro) admin đã viết cho chương trình; không có thì dùng câu chung.
-  const D = splitDesc(p.desc);
-  const note = D.intro.length ? D.intro.join(' ') : 'Hãy sẵn sàng tham gia đầy đủ và đúng giờ để không bỏ lỡ nội dung quan trọng.';
+  // Lời nhắn trước buổi học: câu nhắc chung, KHÔNG lấy phần giới thiệu/mời đăng ký của chương trình (nội dung đó viết để mời tham gia,
+  // đọc trong thư xác nhận ĐÃ đăng ký thì lạc chủ đề, vd lẫn đoạn mô tả bán hàng/khách hàng của chương trình "Kỹ năng tư vấn...").
+  const note = "Hãy sẵn sàng tham gia đầy đủ và đúng giờ để không bỏ lỡ nội dung quan trọng.";
   const contactName = p.contact || org;
   // Nút "Tham gia Google Meet": full-width, hoà vào bố cục khung thông tin (không còn nút "Thêm vào lịch" cạnh nó).
   const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:6px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
