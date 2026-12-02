@@ -383,7 +383,7 @@ async function inviteMail(p, cand, stats) {
   const infoAlt = [when.main ? "Thời gian: " + [when.main, when.sub].filter(Boolean).join(", ") : "", where.main ? "Hình thức: " + [where.main, where.sub].filter(Boolean).join(", ") : "", p.audience ? "Đối tượng: " + p.audience : "",
     p.deadline ? "Hạn đăng ký: trước " + vnTime(p.deadline) : "", p.phone ? "Liên hệ: " + p.phone : ""].filter(Boolean).join(" · ");
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
-    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.tls{padding:0 20px!important}.rs{display:inline-block!important;width:46%!important;border-left:0!important;padding:10px 2%!important}.cta a{padding:17px 26px!important;font-size:16px!important}.ft td{display:block!important}}</style></head>' +
+    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.tls{padding:0 20px!important}.rs{display:inline-block!important;width:46%!important;border-left:0!important;padding:10px 2%!important}.cta a{padding:17px 26px!important;font-size:16px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia "' + esc(p.title) + '"' + (p.deadline ? ' · hạn đăng ký ' + dateVN(p.deadline) : '') + '. Bấm một nút là đăng ký.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
@@ -476,7 +476,7 @@ async function successMail(p, cand, opts) {
     '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
     '</td></tr></table></td></tr>' : '';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
-    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.ft td{display:block!important}}</style></head>' +
+    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' xác nhận ' + esc(np.call) + ' đã đăng ký thành công "' + esc(p.title) + '".&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
@@ -569,7 +569,7 @@ async function attendMail(p, cand) {
     '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
     '</td></tr></table></td></tr>' : '';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
-    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.ft td{display:block!important}}</style></head>' +
+    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' mời ' + esc(np.call) + ' tham gia buổi đào tạo "' + esc(p.title) + '".&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
