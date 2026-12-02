@@ -413,8 +413,11 @@ async function successMail(p, cand, opts) {
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
   const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
   const already = !!(opts && opts.already);
-  const intro = esc(org) + (already ? ' xác nhận: ' + esc(honor) + ' đã có tên trong danh sách chương trình ' : ' cảm ơn ' + esc(honor) + ' đã đăng ký tham gia chương trình ') +
+  const intro = esc(org) + (already ? ' xác nhận: ' + esc(honor) + ' đã có tên trong danh sách chương trình đào tạo ' : ' xác nhận ' + esc(honor) + ' đã đăng ký thành công chương trình đào tạo ') +
     '“' + esc(p.title) + '”.';
+  // Lời nhắn trước buổi học: lấy phần giới thiệu (intro) admin đã viết cho chương trình; không có thì dùng câu chung.
+  const D = splitDesc(p.desc);
+  const note = D.intro.length ? D.intro.join(' ') : 'Hãy sẵn sàng tham gia đầy đủ và đúng giờ để không bỏ lỡ nội dung quan trọng.';
   const contactName = p.contact || org;
   // Nút "+ Thêm vào Google Calendar" hiện rõ trong thư (không chỉ đính kèm .ics ngầm) — bấm là Google Calendar tự mở sẵn form thêm sự kiện.
   const gcalAddUrl = (function () {
@@ -441,6 +444,8 @@ async function successMail(p, cand, opts) {
     '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b><i>Chào ' + esc(np.call) + ',</i></b><br>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
+    (!already ? '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + esc(note) +
+      '<br><br>Cảm ơn ' + esc(honor) + ' đã đồng hành cùng các chương trình đào tạo của ' + esc(org) + '. Hẹn gặp ' + esc(honor) + ' tại khóa học!</td></tr>' : '') +
     ((p.phone || p.email || p.contact) ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
       '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
       [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', p.email ? 'Email: <a href="mailto:' + esc(p.email) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email) + '</a>' : ''].filter(Boolean).join(' &nbsp;|&nbsp; ') +
@@ -450,10 +455,11 @@ async function successMail(p, cand, opts) {
       'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình " : " cảm ơn " + honor + " đã đăng ký tham gia chương trình ") + "“" + p.title + "”.\n\n" +
+  const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     (gcalAddUrl ? "\n\n+ Thêm vào Google Calendar: " + gcalAddUrl : "") +
     (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
+    (!already ? "\n\n" + note + "\n\nCảm ơn " + honor + " đã đồng hành cùng các chương trình đào tạo của " + org + ". Hẹn gặp " + honor + " tại khóa học!" : "") +
     ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
     "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
