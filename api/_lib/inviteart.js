@@ -52,7 +52,7 @@ async function drawHero(p) {
   g.addColorStop(0, "rgba(236,244,255,0.97)"); g.addColorStop(0.55, "rgba(236,244,255,0.88)"); g.addColorStop(1, "rgba(236,244,255,0)");
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // nhãn
-  const X = 64; c.font = F(700, 21); const lab = String(p.label || "THƯ MỜI THAM GIA").slice(0, 28), lw = c.measureText(lab).width + 36;
+  const X = 64; c.font = F(700, 21); const lab = String(p.label || "THƯ MỜI ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH").slice(0, 42), lw = c.measureText(lab).width + 36;
   rr(c, X, 46, lw, 44, 12); c.fillStyle = "rgba(21,89,196,0.12)"; c.fill(); c.fillStyle = BLUE; c.textBaseline = "middle"; c.fillText(lab, X + 18, 69);
   // tên chương trình: tự thu nhỏ để vừa tối đa 3 dòng
   const maxW = 600; let size = 54, lines;

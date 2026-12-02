@@ -746,13 +746,17 @@ function renderAns(){
   if (p.ask === false){ $('pAns').innerHTML = '<div class="msg w">Chương trình này đang tắt câu hỏi kỳ vọng & tình huống. Bật lại trong nút “Sửa”.</div>'; return; }
   if (!l.length){ $('pAns').innerHTML = '<div class="state"><div><b>Chưa có ai chia sẻ</b>Sau khi đăng ký, học viên được mời trả lời: “' + esc(p.q1) + '” và “' + esc(p.q2) + '”.</div></div>'; return; }
   var cnt = {}; (p.opts || []).forEach(function(o){ cnt[o] = 0; }); l.forEach(function(x){ (x.a.opts || []).forEach(function(o){ cnt[o] = (cnt[o] || 0) + 1; }); });
-  var keys = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }), mx = Math.max(1, Math.max.apply(null, keys.map(function(k){ return cnt[k]; })));
-  var stories = l.filter(function(x){ return x.a.story; });
-  var card = function(x, only){ return '<div class="anc' + (only === 'story' ? ' story' : '') + '"><div class="w"><b>' + esc(x.name) + '</b><span>' + esc([x.code, x.title, x.manager].filter(Boolean).join(' · ')) + ' · ' + esc(vn(x.a.at)) + '</span></div>' +
-    (only !== 'story' && (x.a.opts || []).length ? '<div class="ch">' + x.a.opts.map(function(o){ return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' : '') +
-    (only !== 'story' && x.a.expect ? '<p><em>Kỳ vọng:</em> ' + esc(x.a.expect) + '</p>' : '') + (x.a.story ? '<p><em>Tình huống:</em> ' + esc(x.a.story) + '</p>' : '') + '</div>'; };
-  $('pAns').innerHTML = '<div class="ansum"><div class="card"><div class="card-b"><b style="color:var(--navy)">' + esc(p.q1) + '</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">' + l.length + ' / ' + nReg + ' người đã đăng ký có chia sẻ</div><div class="bars">' +
-      keys.map(function(k){ return '<div class="br"><span>' + esc(k) + '</span><span class="tk"><i style="width:' + Math.round(cnt[k] / mx * 100) + '%"></i></span><b>' + cnt[k] + '</b></div>'; }).join('') + '</div></div></div>' +
+  var keys = Object.keys(cnt).filter(function(k){ return cnt[k] > 0; }).sort(function(a, b){ return cnt[b] - cnt[a]; }), mx = Math.max(1, Math.max.apply(null, keys.map(function(k){ return cnt[k]; })));
+  var stories = l.filter(function(x){ return x.a.story; }), expects = l.filter(function(x){ return x.a.expect; });
+  var card = function(x, only){ return '<div class="anc' + (only ? ' story' : '') + '"><div class="w"><b>' + esc(x.name) + '</b><span>' + esc([x.code, x.title, x.manager].filter(Boolean).join(' · ')) + ' · ' + esc(vn(x.a.at)) + '</span></div>' +
+    (!only && (x.a.opts || []).length ? '<div class="ch">' + x.a.opts.map(function(o){ return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' : '') +
+    (only !== 'story' && x.a.expect ? '<p><em>Kỳ vọng:</em> ' + esc(x.a.expect) + '</p>' : '') + (only !== 'expect' && x.a.story ? '<p><em>Tình huống:</em> ' + esc(x.a.story) + '</p>' : '') + '</div>'; };
+  // Có lựa chọn nhanh (opts) và có người bấm chọn thì vẽ biểu đồ thanh; ngược lại (học viên chỉ viết tự do) thì hiện thẳng
+  // danh sách các câu "Kỳ vọng" đã viết, tránh để trống một khối không có gì hiển thị.
+  var leftBody = keys.length
+    ? '<div class="bars">' + keys.map(function(k){ return '<div class="br"><span>' + esc(k) + '</span><span class="tk"><i style="width:' + Math.round(cnt[k] / mx * 100) + '%"></i></span><b>' + cnt[k] + '</b></div>'; }).join('') + '</div>'
+    : (expects.length ? '<div class="ansl" style="max-height:320px;overflow:auto">' + expects.map(function(x){ return card(x, 'expect'); }).join('') + '</div>' : '<div class="small" style="color:var(--muted)">Chưa có ai viết câu trả lời.</div>');
+  $('pAns').innerHTML = '<div class="ansum"><div class="card"><div class="card-b"><b style="color:var(--navy)">' + esc(p.q1) + '</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">' + l.length + ' / ' + nReg + ' người đã đăng ký có chia sẻ</div>' + leftBody + '</div></div>' +
     '<div class="card"><div class="card-b"><b style="color:var(--navy)">Tình huống được gửi (' + stories.length + ')</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">Nguồn ví dụ thực tế cho người chia sẻ</div><div class="ansl" style="max-height:320px;overflow:auto">' +
       (stories.length ? stories.map(function(x){ return card(x, 'story'); }).join('') : '<div class="small" style="color:var(--muted)">Chưa có tình huống nào.</div>') + '</div></div></div></div>' +
     '<div class="fbar2"><b style="color:var(--navy)">Tất cả chia sẻ</b><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bAnsCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải CSV chia sẻ</button></div>' +
