@@ -408,9 +408,9 @@ async function inviteMail(p, cand, stats) {
       '<div style="padding:0 14px 14px;font-size:18px;font-weight:800;color:' + C.navy + '">VÌ SAO NÊN THAM GIA?</div>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + gains.map(reason).join("") + '</tr></table></td></tr></table></td></tr>' +
     // liên hệ
-    ((p.phone || p.email || p.contact) && !infoSrc ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
-      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
-      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', p.email ? 'Email: <a href="mailto:' + esc(p.email) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email) + '</a>' : ''].filter(Boolean).join(' &nbsp;|&nbsp; ') +
+    (!infoSrc ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
+      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
+      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(String(p.zalo || "").trim() ? "https://zalo.me/" + String(p.zalo).trim().replace(/\D/g, "") : ZALO_URL_DEFAULT) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(String(p.zalo || "").trim() || ZALO_DEFAULT) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
       '</td></tr></table></td></tr></table></td></tr>' : '') +
     // ký tên
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
@@ -426,7 +426,9 @@ async function inviteMail(p, cand, stats) {
   const text = "Chào " + np.call + ",\n" + (D.intro.length ? D.intro.map(swapPronoun).join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng", p.audience], ["Người chia sẻ", p.speaker], ["Hạn đăng ký", p.deadline ? "trước " + vnTime(p.deadline) : ""]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     "\n\nĐĂNG KÝ THAM GIA NGAY (chỉ 1 lần bấm):\n" + url + "\n\nVì sao nên tham gia?\n" + gains.map((g) => "  • " + g).join("\n") +
-    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
+    "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
+      [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + (String(p.zalo || "").trim() || ZALO_DEFAULT)].join("") +
+    "\n\nTrân trọng,\n" + org +
     "\n\n---\nThư mời này được gửi riêng đến " + fm.to + " (Mã nhân viên: " + cand.code + "). Vui lòng không chuyển tiếp email này cho người khác.\n" +
     "Nếu " + fm.h + " không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.\n" +
     "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url;
@@ -486,10 +488,10 @@ async function successMail(p, cand, opts) {
     gcalBtn +
     (!already ? '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + esc(note) +
       '<br><br>Cảm ơn ' + esc(honor) + ' đã đồng hành cùng các chương trình đào tạo của ' + esc(org) + '. Hẹn gặp ' + esc(honor) + ' tại khóa học!</td></tr>' : '') +
-    ((p.phone || p.email || p.contact) ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
-      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
-      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', p.email ? 'Email: <a href="mailto:' + esc(p.email) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email) + '</a>' : ''].filter(Boolean).join(' &nbsp;|&nbsp; ') +
-      '</td></tr></table></td></tr></table></td></tr>' : '') +
+    ('<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
+      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
+      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(String(p.zalo || "").trim() ? "https://zalo.me/" + String(p.zalo).trim().replace(/\D/g, "") : ZALO_URL_DEFAULT) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(String(p.zalo || "").trim() || ZALO_DEFAULT) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
+      '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
       'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
@@ -499,7 +501,9 @@ async function successMail(p, cand, opts) {
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
     (!already ? "\n\n" + note + "\n\nCảm ơn " + honor + " đã đồng hành cùng các chương trình đào tạo của " + org + ". Hẹn gặp " + honor + " tại khóa học!" : "") +
-    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
+    "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
+      [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + (String(p.zalo || "").trim() || ZALO_DEFAULT)].join("") +
+    "\n\nTrân trọng,\n" + org +
     "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
   // Đính kèm file .ics: bấm mở là lịch của người nhận (Google/Outlook/Apple) tự thêm sự kiện — không cần quyền Google gì.
@@ -547,7 +551,9 @@ async function attendMail(p, cand) {
   const introText = String(p.attendIntro || "").trim() || ("Nhằm hỗ trợ " + np.call + " cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc từ đó tăng thu nhập.");
   const intro = esc(introText) + '<br>' +
     esc(org) + ' mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
-  const closing = "Chân thành cảm ơn và hẹn gặp lại" + (when.main ? " ngày " + esc(when.main) : "") + "!";
+  // when.main thường đã có sẵn chữ "Ngày " ở đầu (ví dụ "Ngày 24/12/2026") nên bỏ chữ đó đi, tránh lặp "ngày Ngày ...".
+  const whenDateOnly = when.main.replace(/^ngày\s+/i, "");
+  const closing = "Chân thành cảm ơn và hẹn gặp lại" + (whenDateOnly ? " ngày " + esc(whenDateOnly) : "") + "!";
   const noteItems = (Array.isArray(p.attendNotes) && p.attendNotes.length ? p.attendNotes : [
     "Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ.",
     "Chuẩn bị các điều kiện cần thiết theo hình thức tổ chức.",

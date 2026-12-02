@@ -147,8 +147,9 @@ async function infoCard(p, st) {
     if (p.deadline) rows.push({ ic: "clock", label: "THỜI HẠN ĐĂNG KÝ", main: "Trước " + vnTime(p.deadline), hot: st.state === "open" ? leftText(p.deadline) : "" });
     if (p.capacity) { const left = Math.max(0, p.capacity - (st.taken || 0)); rows.push({ ic: "target", label: "SỐ CHỖ", main: left > 0 ? "Còn " + left + " / " + p.capacity + " chỗ" : "Đã đủ " + p.capacity + " chỗ", sub: st.taken ? st.taken + " đồng nghiệp đã đăng ký" : "", hot: left > 0 && left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? "sắp hết chỗ" : "" }); }
     else if (st.taken) rows.push({ ic: "group", label: "ĐÃ ĐĂNG KÝ", main: st.taken + " đồng nghiệp" });
-    const ct = [p.phone ? "ĐT " + p.phone : "", p.email || ""].filter(Boolean).join("  ·  ");
-    if (p.contact || ct) rows.push({ ic: "phone", label: "LIÊN HỆ", main: p.contact || p.org || "", sub: ct });
+    // Luôn hiện email + Zalo liên hệ (có giá trị mặc định nếu chương trình chưa tự khai báo riêng) để mọi email đều có cách liên hệ.
+    const ct = [p.phone ? "ĐT " + p.phone : "", p.email || "hoan.hoang@karofi.vn", "Zalo " + (p.zalo || "0846 993 993")].filter(Boolean).join("  ·  ");
+    rows.push({ ic: "phone", label: "LIÊN HỆ", main: p.contact || p.org || "", sub: ct });
   }
   // đo chiều cao
   const m = createCanvas(10, 10).getContext("2d"), TW = W - PADX * 2 - 92;
