@@ -106,11 +106,20 @@ async function syncExam(p, code, add) {
 // ---- Đồng bộ MỘT sự kiện trên lịch Google chung của công ty cho mỗi chương trình (tuỳ chọn, xem gcal.js) ----
 // Sự kiện tạo MỘT LẦN (lưu lại gcalEventId trên chính chương trình), rồi mỗi lượt đăng ký/huỷ chỉ thêm/bớt khách mời.
 async function ensureCalendarEvent(p) {
-  if (p.gcalEventId) return p.gcalEventId;
-  if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
   const gcal = require("./gcal");
   // Chỉ xin Google tự sinh link Google Meet khi hình thức có chữ "trực tuyến"/"online"/"zoom" — buổi offline thì không cần.
   const withMeet = /trực tuyến|truc tuyen|online|zoom|meet\b/i.test(String(p.where || ""));
+  if (p.gcalEventId) {
+    // Sự kiện đã có từ trước (vd: tạo trước khi có tính năng Meet) nhưng chưa có link Meet — gắn bổ sung, không tạo sự kiện mới.
+    if (withMeet && !p.gcalMeetLink) {
+      try {
+        const link = await gcal.addMeet(p.gcalEventId);
+        if (link) { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) x.gcalMeetLink = link; return c; }); p.gcalMeetLink = link; }
+      } catch (e) { /* không chặn đăng ký nếu gắn Meet lỗi */ }
+    }
+    return p.gcalEventId;
+  }
+  if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
   const ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: p.where || "", start: p.startAt, end: p.endAt, withMeet });
   if (!ev || !ev.id) return "";
   await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; x.gcalMeetLink = ev.meetLink || ""; } return c; });
@@ -122,7 +131,7 @@ async function syncCalendar(p, person, add) {
   if (!p || !(await gcal.ready()) || !person || !person.email) return;
   let eventId = p.gcalEventId;
   if (add) {
-    if (!eventId) eventId = await ensureCalendarEvent(p);
+    eventId = await ensureCalendarEvent(p); // cũng tự gắn bổ sung link Meet nếu sự kiện đã có từ trước mà chưa có
     if (!eventId) return;
     await gcal.addAttendee(eventId, person.email, person.name);
   } else {
@@ -418,9 +427,9 @@ async function successMail(p, cand, opts) {
   })();
   const gcalBtn = gcalAddUrl ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
     '<td style="border-radius:10px;background:' + C.brand + '"><a href="' + gcalAddUrl + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">+ Thêm vào Google Calendar</a></td>' +
-    (p.gcalMeetLink ? '<td style="width:10px"></td><td style="border-radius:10px;background:#1B8E57"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">🎥 Tham gia Google Meet</a></td>' : '') +
+    (p.gcalMeetLink ? '<td style="width:10px"></td><td style="border-radius:10px;background:#1B8E57"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">Tham gia Google Meet</a></td>' : '') +
     '</tr></table></td></tr>' : (p.gcalMeetLink ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#1B8E57">' +
-    '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">🎥 Tham gia Google Meet</a></td></tr></table></td></tr>' : '');
+    '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">Tham gia Google Meet</a></td></tr></table></td></tr>' : '');
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.ft td{display:block!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
@@ -444,7 +453,7 @@ async function successMail(p, cand, opts) {
   const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình " : " cảm ơn " + honor + " đã đăng ký tham gia chương trình ") + "“" + p.title + "”.\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     (gcalAddUrl ? "\n\n+ Thêm vào Google Calendar: " + gcalAddUrl : "") +
-    (p.gcalMeetLink ? "\n\n🎥 Tham gia Google Meet: " + p.gcalMeetLink : "") +
+    (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
     ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
     "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;

@@ -77,6 +77,16 @@ async function patchAttendees(eventId, attendees) {
   if (!r.ok) throw new Error(await apiErr(r));
   return r.json();
 }
+// Gắn thêm link Google Meet vào một sự kiện ĐÃ tạo trước đó mà chưa có (vd: sự kiện tạo trước khi tính năng này ra đời).
+async function addMeet(eventId) {
+  const t = await getToken(), calId = calendarId();
+  const body = { conferenceData: { createRequest: { requestId: "pg-" + Date.now() + "-" + Math.random().toString(36).slice(2), conferenceSolutionKey: { type: "hangoutsMeet" } } } };
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId) + "?sendUpdates=none&conferenceDataVersion=1",
+    { method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(await apiErr(r));
+  const ev = await r.json();
+  return ev.hangoutLink || ((ev.conferenceData && ev.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video") || {}).uri || "";
+}
 // Thêm một người làm khách mời (không trùng theo email, không xoá người khác đã có)
 async function addAttendee(eventId, email, name) {
   const ev = await getEvent(eventId);
@@ -107,4 +117,4 @@ async function status() {
   } catch (e) { return { configured: true, ok: false, error: String((e && e.message) || e), serviceAccount: serviceEmail() }; }
 }
 
-module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, _reset: () => { cached = { token: "", exp: 0 }; } };
+module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, _reset: () => { cached = { token: "", exp: 0 }; } };
