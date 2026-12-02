@@ -538,8 +538,8 @@ async function attendMail(p, cand) {
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
   const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
-  const intro = esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.<br>' +
-    'Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.';
+  const intro = 'Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.<br>' +
+    esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
   const closing = "Rất mong nhận được sự tham gia và đồng hành của " + esc(np.call) + "!";
   const noteItems = [
     "Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ.",
@@ -576,8 +576,9 @@ async function attendMail(p, cand) {
       'Thư mời này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + org + " trân trọng mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n" +
-    "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.\n\n" +
+  const text = "Chào " + np.call + ",\n" +
+    "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.\n" +
+    org + " trân trọng mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
