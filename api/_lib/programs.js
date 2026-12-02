@@ -564,8 +564,11 @@ async function attendMail(p, cand) {
   const zaloNum = String(p.zalo || "").trim() || ZALO_DEFAULT;
   const zaloUrl = String(p.zalo || "").trim() ? "https://zalo.me/" + zaloNum.replace(/\D/g, "") : ZALO_URL_DEFAULT;
   // Link Google Meet lấy TRỰC TIẾP từ thông tin chương trình hiện tại (p.gcalMeetLink) — luôn là link mới nhất tại thời điểm gửi.
+  // Luôn kèm bgcolor + màu nền đặc TRƯỚC gradient làm dự phòng: một số ứng dụng mail (Outlook, một số app
+  // Android/Samsung Mail...) không hiểu CSS linear-gradient và bỏ qua luôn background, khiến nút thành nền
+  // trắng/chữ trắng (không đọc được chữ) nếu không có dự phòng này — giống cách nút CTA ở inviteMail() đã làm.
   const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Tham gia chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' +
-    '<tr><td style="background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
+    '<tr><td bgcolor="#17794A" style="background:#17794A;background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
     '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
     '</td></tr></table></td></tr>' : '';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
