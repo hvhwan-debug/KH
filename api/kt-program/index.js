@@ -110,7 +110,7 @@ const handler = async function (context, req) {
         if (!person.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
         try {
           const m = await P.successMail(p, { name: person.name, email: person.email, code }, { regAt: person.at });
-          const ok = await mail.send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
           if (ok) sent.push({ code, name: person.name || "", email: person.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
         } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
@@ -132,7 +132,7 @@ const handler = async function (context, req) {
         if (!person.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
         try {
           const m = await P.attendMail(p, { name: person.name, email: person.email, code });
-          const ok = await mail.send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
           if (ok) sent.push({ code, name: person.name || "", email: person.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
         } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
