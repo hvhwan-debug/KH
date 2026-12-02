@@ -103,6 +103,9 @@ h1.pg{margin:2px 0 4px;font-size:22px;font-weight:800;color:var(--navy);letter-s
 .chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.need{background:var(--bad-bg);color:var(--bad)}.chip.none{background:var(--none-bg);color:var(--none)}.chip.left{background:#EFE9F8;color:#6B4BA6}
 .chip.g{background:#DDF3E8;color:var(--good-bar)}.chip.o{background:var(--ok-bg);color:var(--ok)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.r{background:var(--bad-bg);color:var(--bad)}
 .chip.plain::before{display:none}.chip.test{background:var(--warn-bg);color:var(--warn)}.chip.plain.test{font-weight:600}
+/* chip trạng thái cạnh tiêu đề chương trình: nhỏ, nằm ngay bên tiêu đề như dấu TM cạnh logo, không còn xuống dòng riêng */
+#dChips{display:inline-block;vertical-align:top;margin-left:8px}
+#dChips .chip{font-size:10px;padding:1px 7px;transform:translateY(1px)}
 /* bảng */
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
@@ -472,7 +475,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
 
   <div id="vDetail" class="hide">
     <div class="pg-head"><div><a href="#" id="back" style="font-size:13px;font-weight:700;color:var(--brand);text-decoration:none"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a>
-      <h1 class="pg" id="dTitle" style="margin-top:6px"></h1><div id="dChips"></div></div>
+      <h1 class="pg" id="dTitle" style="margin-top:6px;display:inline-block"></h1><div id="dChips"></div></div>
       <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPrev">Xem trước email</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
     <div class="card"><div class="card-b"><div class="info" id="dInfo"></div><div class="kpis4" id="dKpi" style="margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
     <div class="card" style="margin-top:14px"><div class="card-b">
