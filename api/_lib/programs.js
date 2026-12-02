@@ -32,13 +32,25 @@ const titleKey = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCa
 function eligible(p, cand) { const t = (p && p.target) || []; return !t.length || t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
 const targetText = (p) => ((p && p.target) || []).join(", ");
 
+// Dòng "Thời gian" hiển thị (dấu | tách dòng chính / phụ) ghép từ ngày giờ đã chọn (giờ Việt Nam)
+function fmtWhen(s, e, note) {
+  if (!s) return note || "";
+  const pd = (v) => String(v).padStart(2, "0"), V = (ms) => new Date(ms + 7 * 3600e3);
+  const d = (ms) => pd(V(ms).getUTCDate()) + "/" + pd(V(ms).getUTCMonth() + 1) + "/" + V(ms).getUTCFullYear(), t = (ms) => pd(V(ms).getUTCHours()) + ":" + pd(V(ms).getUTCMinutes());
+  const same = e && d(s) === d(e);
+  const parts = e && !same ? ["Từ " + t(s) + " ngày " + d(s) + " đến " + t(e) + " ngày " + d(e)] : ["Ngày " + d(s), e ? t(s) + " – " + t(e) : "Bắt đầu lúc " + t(s)];
+  if (note) parts.push(note);
+  return parts.join(" | ");
+}
+
 function clean(b, old) {
   const title = clip(b.title, 150);
   if (!title) return { error: "Vui lòng nhập tên chương trình." };
   const n = (v) => { const x = Math.round(Number(v)); return isFinite(x) && x > 0 ? x : 0; };
+  const sAt = n(b.startAt) > 1e12 ? n(b.startAt) : 0, eAt = sAt && n(b.endAt) > sAt ? n(b.endAt) : 0;
   const p = {
     id: (old && old.id) || "p" + Date.now().toString(36) + require("crypto").randomBytes(2).toString("hex"),
-    title, desc: clip(b.desc, 2000), when: clip(b.when, 200), where: clip(b.where, 200),
+    title, desc: clip(b.desc, 2000), startAt: sAt, endAt: eAt, whenNote: clip(b.whenNote, 120), when: fmtWhen(sAt, eAt, clip(b.whenNote, 120)) || clip(b.when, 200), where: clip(b.where, 200),
     contact: clip(b.contact, 200), speaker: clip(b.speaker, 150),
     live: b.live === false ? false : true,
     org: clip(b.org, 120), tagline: clip(b.tagline, 140), audience: clip(b.audience, 200), phone: clip(b.phone, 40), email: clip(b.email, 120),
