@@ -158,4 +158,4 @@ async function status() {
   } catch (e) { return { configured: true, ok: false, error: String((e && e.message) || e), serviceAccount: serviceEmail() }; }
 }
 
-module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, readMeetLink, _reset: () => { cached = { token: "", exp: 0 }; } };
+module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, readMeetLink, meetLinkOf, _reset: () => { cached = { token: "", exp: 0 }; } };

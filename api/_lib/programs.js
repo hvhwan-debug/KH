@@ -124,14 +124,20 @@ async function ensureCalendarEvent(p) {
       // Trước tiên chỉ ĐỌC xem sự kiện đã có link Meet chưa — trường hợp quản trị viên TỰ TAY bấm "Thêm Google Meet"
       // ngay trên sự kiện đó trong Google Calendar (không bị giới hạn như service account), hệ thống tự nhặt lại link
       // đó mà không cần tạo gì cả (đọc sự kiện không đòi hỏi quyền "domain-wide delegation" như việc tự tạo Meet).
-      let link = ""; try { link = await gcal.readMeetLink(p.gcalEventId); } catch (e) { /* bỏ qua, thử tạo tự động bên dưới */ }
+      // Đọc trực tiếp sự kiện (thay vì chỉ gọi readMeetLink) để nếu vẫn không thấy link thì còn giữ lại dữ liệu thô
+      // conferenceData Google trả về — đính kèm vào thông báo lỗi để biết chính xác Google có đang báo cáo gì về Meet
+      // trên sự kiện này hay không (chẩn đoán khi admin đã tự bấm "Thêm Google Meet" mà hệ thống vẫn chưa thấy).
+      let ev2 = null, link = ""; try { ev2 = await gcal.getEvent(p.gcalEventId); link = gcal.meetLinkOf(ev2); } catch (e) { /* bỏ qua, thử tạo tự động bên dưới */ }
       if (link) { await saveLink(link); }
       else {
         try {
           link = await gcal.addMeet(p.gcalEventId);
           if (link) await saveLink(link);
           else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin, hoặc tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar).");
-        } catch (e) { await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200) + " (có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar, hệ thống sẽ tự nhận link đó)."); }
+        } catch (e) {
+          const diag = ev2 ? " [debug conferenceData: " + JSON.stringify(ev2.conferenceData || null).slice(0, 250) + "]" : " [debug: không đọc được sự kiện để chẩn đoán]";
+          await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200) + " (có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar, hệ thống sẽ tự nhận link đó)." + diag);
+        }
       }
     }
     return p.gcalEventId;

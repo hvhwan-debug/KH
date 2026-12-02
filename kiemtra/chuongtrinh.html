@@ -652,9 +652,10 @@ function renderDetail(){
   var cGains = '<div class="card"><div class="dcard-h"><i style="background:var(--ok-bg);color:var(--ok)">' + dico('target', 16) + '</i><b>Bạn sẽ nhận được gì?</b></div><div class="dcard-b">' + (D.gains.length ? '<ul class="gains">' + D.gains.map(function(g){ return '<li><i>' + dico('check', 11) + '</i><span>' + esc(g) + '</span></li>'; }).join('') + '</ul>' : '<span style="color:var(--muted)">Chưa có gạch đầu dòng nào trong mô tả.</span>') + '</div></div>';
   var xrows = [];
   xrows.push(['doc', 'Bài kiểm tra', '<b><a href="/kiemtra/admin.html#questions/' + encodeURIComponent(p.examId) + '" target="_blank">Mã đề: ' + esc(p.examId) + '</a></b>']);
+  var syncBtn = '<button type="button" class="btn" id="bSyncMeet" style="margin-left:8px;padding:3px 10px;font-size:12.5px;white-space:nowrap">Tạo / đồng bộ lại</button>';
   if (p.gcalMeetLink) xrows.push(['link', 'Link Google Meet', '<b><a href="' + esc(p.gcalMeetLink) + '" target="_blank">' + esc(p.gcalMeetLink) + '</a></b>']);
-  else if (p.gcalMeetError) xrows.push(['link', 'Link Google Meet', '<b class="bad">Chưa tạo được: ' + esc(p.gcalMeetError) + '</b>']);
-  else xrows.push(['link', 'Link Google Meet', '<span style="color:var(--muted)">Chưa tạo</span>']);
+  else if (p.gcalMeetError) xrows.push(['link', 'Link Google Meet', '<b class="bad">Chưa tạo được: ' + esc(p.gcalMeetError) + '</b>' + syncBtn]);
+  else xrows.push(['link', 'Link Google Meet', '<span style="color:var(--muted)">Chưa tạo</span>' + syncBtn]);
   if ((p.target || []).length) xrows.push(['group', 'Đối tượng (theo chức danh)', '<b>' + esc(p.target.join(', ')) + '</b>']);
   if (p.speaker) xrows.push(['group', 'Người chia sẻ', '<b>' + esc(p.speaker) + '</b>']);
   var contact = [p.contact, p.phone, p.email].filter(Boolean).join(' · '); if (contact) xrows.push(['info', 'Liên hệ', '<span>Thông tin về chương trình vui lòng liên hệ: </span><b>' + esc(contact) + '</b>']);
@@ -664,6 +665,12 @@ function renderDetail(){
   var fu = location.origin + '/kiemtra/dangky-khuonmat.html?p=' + encodeURIComponent(p.id);
   $('dCards').insertAdjacentHTML('beforeend', '<div class="card" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('link', 16) + '</i><b>Link đăng ký bằng khuôn mặt (gửi vào nhóm Zalo / email)</b></div><div class="dcard-b"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input readonly id="faceUrl" value="' + esc(fu) + '" style="flex:1;min-width:220px;border:1.5px solid #D3E1F5;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px" onclick="this.select()"><button type="button" class="btn pri" id="bCopyFace" style="white-space:nowrap">Sao chép link</button></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Người nhận mở link, quét mặt là đăng ký xong (cần đã có dữ liệu khuôn mặt từ các lần làm bài).</div></div></div>');
   $('bCopyFace').onclick = function(){ var u = $('faceUrl'); u.select(); try { navigator.clipboard.writeText(u.value).then(function(){ toast('Đã sao chép link đăng ký bằng khuôn mặt.'); }, function(){ document.execCommand('copy'); toast('Đã sao chép link.'); }); } catch (e) { try { document.execCommand('copy'); toast('Đã sao chép link.'); } catch (e2) {} } };
+  var bSync = $('bSyncMeet');
+  if (bSync) bSync.onclick = async function(){
+    bSync.disabled = true; bSync.textContent = 'Đang đồng bộ…';
+    try { await openDetail(p.id); toast('Đã đồng bộ lại với Google Calendar.'); }
+    catch (e) { toast('Không đồng bộ được, thử lại sau.'); bSync.disabled = false; bSync.textContent = 'Tạo / đồng bộ lại'; }
+  };
   var resp = Object.keys(S.invited).filter(function(k){ return S.regs[k]; }).length;
   $('dKpi').innerHTML = [['Đã mời', nInv, ''], ['Đã đăng ký', nReg + (p.capacity ? '<small>/' + p.capacity + '</small>' : ''), p.capacity ? 'Còn ' + Math.max(0, p.capacity - nReg) + ' chỗ' : ''],
     ['Tỉ lệ đăng ký', nInv ? Math.round(resp / nInv * 100) + '<small>%</small>' : '–', resp + ' / ' + nInv + ' người được mời'], ['Đã huỷ', Object.keys(S.cancels).length, '']]
