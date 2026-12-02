@@ -103,9 +103,6 @@ h1.pg{margin:2px 0 4px;font-size:22px;font-weight:800;color:var(--navy);letter-s
 .chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.need{background:var(--bad-bg);color:var(--bad)}.chip.none{background:var(--none-bg);color:var(--none)}.chip.left{background:#EFE9F8;color:#6B4BA6}
 .chip.g{background:#DDF3E8;color:var(--good-bar)}.chip.o{background:var(--ok-bg);color:var(--ok)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.r{background:var(--bad-bg);color:var(--bad)}
 .chip.plain::before{display:none}.chip.test{background:var(--warn-bg);color:var(--warn)}.chip.plain.test{font-weight:600}
-/* chip trạng thái cạnh tiêu đề chương trình: nhỏ, nằm ngay bên tiêu đề như dấu TM cạnh logo, không còn xuống dòng riêng */
-#dChips{display:inline-block;vertical-align:top;margin-left:8px}
-#dChips .chip{font-size:10px;padding:1px 7px;transform:translateY(1px)}
 /* bảng */
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
@@ -390,6 +387,39 @@ a.nv{text-decoration:none}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;font-size:13.5px;margin-top:10px}
 .info span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .info b{color:var(--ink)}
+/* ---- trang chi tiết chương trình: breadcrumb, dải thông tin icon, 3 ô "Giới thiệu / Nhận được gì / Thông tin bổ sung" ---- */
+.crumb-row{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
+.crumb-row a{font-weight:700}.crumb-row .sep{color:var(--muted)}.crumb-row .cur{color:var(--muted);font-weight:600}
+.dttl-row{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+#dChips{display:inline-flex;vertical-align:middle}
+#dChips .chip{font-size:12.5px;padding:4px 13px 4px 10px;gap:6px}
+#dChips .chip svg{width:13px;height:13px;flex:none}
+.dstrip{display:flex;flex-wrap:wrap;gap:20px 36px}
+.dstrip .it{display:flex;align-items:center;gap:11px;min-width:150px}
+.dstrip .it i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.dstrip .it i svg{width:19px;height:19px}
+.dstrip .it span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.dstrip .it b{display:block;font-size:14px;color:var(--navy);font-weight:700;line-height:1.3;margin-top:1px}
+.dgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.dgrid3>.card{height:100%}
+.dcard-h{display:flex;align-items:center;gap:9px;padding:16px 18px 0}
+.dcard-h i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.dcard-h i svg{width:16px;height:16px}
+.dcard-h b{font-size:14.5px;color:var(--navy)}
+.dcard-b{padding:10px 18px 18px;font-size:13.5px;color:var(--ink);line-height:1.65;white-space:pre-line}
+.gains{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gains li{display:flex;align-items:flex-start;gap:8px}
+.gains li i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin-top:1px}
+.gains li i svg{width:11px;height:11px}
+.xrow{display:flex;align-items:flex-start;gap:9px}
+.xrow+.xrow{margin-top:13px}
+.xrow i{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--brand);display:grid;place-items:center;margin-top:1px}
+.xrow i svg{width:14px;height:14px}
+.xrow .b{min-width:0;flex:1}
+.xrow span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.xrow b{font-size:13.5px;color:var(--ink);word-break:break-word}
+.xrow b.bad{color:var(--bad);font-weight:600;font-size:13px}
+@media(max-width:980px){.dgrid3{grid-template-columns:1fr}}
 .fbar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .fbar2 input[type=search],.fbar2 select{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:#fff}
 .fbar2 input[type=search]{flex:1;min-width:200px}
@@ -474,10 +504,13 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
   </div>
 
   <div id="vDetail" class="hide">
-    <div class="pg-head"><div><a href="#" id="back" style="font-size:13px;font-weight:700;color:var(--brand);text-decoration:none"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a>
-      <h1 class="pg" id="dTitle" style="margin-top:6px;display:inline-block"></h1><div id="dChips"></div></div>
+    <div class="pg-head"><div>
+      <div class="crumb-row"><a href="#" id="back"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a><span class="sep">›</span><span class="cur">Chi tiết chương trình</span></div>
+      <div class="dttl-row"><h1 class="pg" id="dTitle" style="margin:0"></h1><div id="dChips"></div></div></div>
       <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPrev">Xem trước email</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
-    <div class="card"><div class="card-b"><div class="info" id="dInfo"></div><div class="kpis4" id="dKpi" style="margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
+    <div class="card"><div class="card-b"><div class="dstrip" id="dStrip"></div></div></div>
+    <div class="dgrid3" id="dCards"></div>
+    <div class="card" style="margin-top:14px"><div class="card-b"><div class="kpis4" id="dKpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
     <div class="card" style="margin-top:14px"><div class="card-b">
       <div class="tabs2" role="tablist"><button type="button" data-t="inv" class="on">Gửi lời mời</button><button type="button" data-t="reg" id="tReg">Danh sách đăng ký</button><button type="button" data-t="ans" id="tAns">Kỳ vọng & tình huống</button></div>
       <div id="pInv">
@@ -583,19 +616,46 @@ async function openDetail(id){
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
+// Icon dùng cho dải thông tin + 3 ô chi tiết (chỉ trang trí, không ảnh hưởng dữ liệu)
+var DICO = {
+  calendar: '<path d="M3 10h18M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/>', pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  group: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2c2.4.4 4.5 2.4 4.5 5.8"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v4.8l3 1.8"/>', seats: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 7v10M15 7v10"/>',
+  doc: '<path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', link: '<path d="M9 15l6-6M8 13l-2 2a4 4 0 0 0 5.66 5.66l2-2M16 11l2-2a4 4 0 0 0-5.66-5.66l-2 2"/>'
+};
+function dico(name, w){ return '<svg viewBox="0 0 24 24" width="' + (w || 20) + '" height="' + (w || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DICO[name] || '') + '</svg>'; }
+// Tách mô tả tự do của chương trình thành đoạn giới thiệu (intro) + các gạch đầu dòng "bạn sẽ nhận được gì" (gains),
+// giống cách làm ở email mời (xem splitDesc trong api/_lib/programs.js) — chỉ để HIỂN THỊ, không đổi dữ liệu gốc.
+function splitDescC(desc){
+  var L = String(desc || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  return { intro: L.filter(function(s){ return !/^[-•+*]/.test(s); }), gains: L.filter(function(s){ return /^[-•+*]/.test(s); }).map(function(s){ return s.replace(/^[-•+*]\s*/, ''); }) };
+}
 function renderDetail(){
   var p = S.cur, s = stLabel(p), nReg = Object.keys(S.regs).length, nInv = Object.keys(S.invited).length;
   $('dTitle').textContent = p.title;
-  $('dChips').innerHTML = '<span class="chip ' + s[1] + '">' + s[0] + '</span>';
+  $('dChips').innerHTML = '<span class="chip ' + s[1] + '">' + (s[1] === 'g' ? dico('check', 13) : '') + s[0] + '</span>';
   $('bToggle').textContent = p.status === 'closed' ? 'Mở lại đăng ký' : 'Đóng đăng ký';
-  var rows = [['Thời gian', p.when], ['Địa điểm / hình thức', p.where], ['Hạn đăng ký', p.deadline ? vn(p.deadline) : 'Không giới hạn'], ['Số chỗ', p.capacity ? p.capacity + ' người' : 'Không giới hạn'], ['Đối tượng', p.audience], ['Người chia sẻ', p.speaker], ['Liên hệ', [p.contact, p.phone, p.email].filter(Boolean).join(' · ')], ['Đơn vị tổ chức', p.org]].filter(function(x){ return x[1]; });
-  $('dInfo').innerHTML = rows.map(function(x){ return '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + (p.desc ? '<div style="grid-column:1/-1"><span>Giới thiệu</span><div style="white-space:pre-line">' + esc(p.desc) + '</div></div>' : '');
-  if (p.examId) $('dInfo').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1"><span>Bài kiểm tra đi kèm (tự sinh, người đăng ký được tự gán vào bài)</span><b>Mã đề: <a href="/kiemtra/admin.html#questions/' + encodeURIComponent(p.examId) + '" target="_blank">' + esc(p.examId) + '</a></b><div style="font-size:12.5px;color:var(--muted);margin-top:2px">Bấm vào mã đề để mở thẳng ngân hàng câu hỏi của đề này và thêm câu hỏi.</div></div>');
-  if (p.gcalMeetLink) $('dInfo').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1"><span>Link họp Google Meet (tự sinh, gửi kèm email xác nhận)</span><b><a href="' + esc(p.gcalMeetLink) + '" target="_blank">' + esc(p.gcalMeetLink) + '</a></b></div>');
-  else if (p.gcalMeetError) $('dInfo').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1"><span>Link họp Google Meet</span><b style="color:var(--bad);font-weight:600;font-size:13px">Chưa tạo được: ' + esc(p.gcalMeetError) + '</b></div>');
-  if ((p.target || []).length) $('dInfo').insertAdjacentHTML('beforeend', '<div><span>Đối tượng tham gia (theo chức danh)</span><b>' + esc(p.target.join(', ')) + '</b></div>');
+  // dải thông tin icon ngang (5 mục chính)
+  var strip = [['calendar', 'Thời gian', p.when], ['pin', 'Hình thức / địa điểm', p.where], ['group', 'Đối tượng', p.audience], ['clock', 'Hạn đăng ký', p.deadline ? vn(p.deadline) : 'Không giới hạn'], ['seats', 'Số chỗ', p.capacity ? p.capacity + ' người' : 'Không giới hạn']].filter(function(x){ return x[2]; });
+  $('dStrip').innerHTML = strip.map(function(x){ return '<div class="it"><i>' + dico(x[0]) + '</i><div><span>' + x[1] + '</span><b>' + esc(x[2]) + '</b></div></div>'; }).join('');
+  // 3 ô: Giới thiệu chương trình / Bạn sẽ nhận được gì / Thông tin bổ sung
+  var D = splitDescC(p.desc);
+  var cIntro = '<div class="card"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('doc', 16) + '</i><b>Giới thiệu chương trình</b></div><div class="dcard-b">' + (D.intro.length ? esc(D.intro.join('\n')) : '<span style="color:var(--muted)">Chưa có mô tả.</span>') + '</div></div>';
+  var cGains = '<div class="card"><div class="dcard-h"><i style="background:var(--ok-bg);color:var(--ok)">' + dico('target', 16) + '</i><b>Bạn sẽ nhận được gì?</b></div><div class="dcard-b">' + (D.gains.length ? '<ul class="gains">' + D.gains.map(function(g){ return '<li><i>' + dico('check', 11) + '</i><span>' + esc(g) + '</span></li>'; }).join('') + '</ul>' : '<span style="color:var(--muted)">Chưa có gạch đầu dòng nào trong mô tả.</span>') + '</div></div>';
+  var xrows = [];
+  xrows.push(['doc', 'Bài kiểm tra', '<b><a href="/kiemtra/admin.html#questions/' + encodeURIComponent(p.examId) + '" target="_blank">Mã đề: ' + esc(p.examId) + '</a></b>']);
+  if (p.gcalMeetLink) xrows.push(['link', 'Link Google Meet', '<b><a href="' + esc(p.gcalMeetLink) + '" target="_blank">' + esc(p.gcalMeetLink) + '</a></b>']);
+  else if (p.gcalMeetError) xrows.push(['link', 'Link Google Meet', '<b class="bad">Chưa tạo được: ' + esc(p.gcalMeetError) + '</b>']);
+  else xrows.push(['link', 'Link Google Meet', '<span style="color:var(--muted)">Chưa tạo</span>']);
+  if ((p.target || []).length) xrows.push(['group', 'Đối tượng (theo chức danh)', '<b>' + esc(p.target.join(', ')) + '</b>']);
+  if (p.speaker) xrows.push(['group', 'Người chia sẻ', '<b>' + esc(p.speaker) + '</b>']);
+  var contact = [p.contact, p.phone, p.email].filter(Boolean).join(' · '); if (contact) xrows.push(['info', 'Liên hệ', '<b>' + esc(contact) + '</b>']);
+  var cExtra = '<div class="card"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Thông tin bổ sung</b></div><div class="dcard-b">' +
+    xrows.map(function(x){ return '<div class="xrow"><i>' + dico(x[0], 14) + '</i><div class="b"><span>' + x[1] + '</span>' + x[2] + '</div></div>'; }).join('') + '</div></div>';
+  $('dCards').innerHTML = cIntro + cGains + cExtra;
   var fu = location.origin + '/kiemtra/dangky-khuonmat.html?p=' + encodeURIComponent(p.id);
-  $('dInfo').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1"><span>Link đăng ký bằng khuôn mặt (gửi vào nhóm Zalo / email)</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><input readonly id="faceUrl" value="' + esc(fu) + '" style="flex:1;min-width:220px;border:1.5px solid #D3E1F5;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px" onclick="this.select()"><button type="button" class="btn pri" id="bCopyFace" style="white-space:nowrap">Sao chép link</button></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Người nhận mở link, quét mặt là đăng ký xong (cần đã có dữ liệu khuôn mặt từ các lần làm bài).</div></div>');
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('link', 16) + '</i><b>Link đăng ký bằng khuôn mặt (gửi vào nhóm Zalo / email)</b></div><div class="dcard-b"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input readonly id="faceUrl" value="' + esc(fu) + '" style="flex:1;min-width:220px;border:1.5px solid #D3E1F5;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px" onclick="this.select()"><button type="button" class="btn pri" id="bCopyFace" style="white-space:nowrap">Sao chép link</button></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Người nhận mở link, quét mặt là đăng ký xong (cần đã có dữ liệu khuôn mặt từ các lần làm bài).</div></div></div>');
   $('bCopyFace').onclick = function(){ var u = $('faceUrl'); u.select(); try { navigator.clipboard.writeText(u.value).then(function(){ toast('Đã sao chép link đăng ký bằng khuôn mặt.'); }, function(){ document.execCommand('copy'); toast('Đã sao chép link.'); }); } catch (e) { try { document.execCommand('copy'); toast('Đã sao chép link.'); } catch (e2) {} } };
   var resp = Object.keys(S.invited).filter(function(k){ return S.regs[k]; }).length;
   $('dKpi').innerHTML = [['Đã mời', nInv, ''], ['Đã đăng ký', nReg + (p.capacity ? '<small>/' + p.capacity + '</small>' : ''), p.capacity ? 'Còn ' + Math.max(0, p.capacity - nReg) + ' chỗ' : ''],
