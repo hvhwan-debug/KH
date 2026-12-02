@@ -82,10 +82,14 @@ async function checkScan(context, req, b, label) {
 const mkPass = (kind, p, c) => session.sign({ k: kind, p: p.id, c: P.up(c.code), n: c.name || "", exp: Date.now() + PASS_TTL });
 const readPass = (kind, token, p) => { const t = session.verify(String(token || "").slice(0, 1200)); return t && t.k === kind && t.p === p.id && t.c ? t : null; };
 
-async function registerResult(req, context, p, c, via, extra) {
+async function registerResult(req, context, p, c, via, extra, answerBody) {
   const code = P.up(c.code);
   const r = await P.act(p.id, code, "join", { ua: ((req.headers && req.headers["user-agent"]) || ""), via, name: c.name || "", email: c.email || "" });
   if (r.error) return reply(context, r.status || 400, { ok: false, error: r.error });
+  // Lưu kỳ vọng/tình huống SAU khi P.act() đã chốt đăng ký (c.regs[k] chắc chắn đã có) — answer() yêu cầu đã đăng ký mới nhận.
+  if (answerBody && (answerBody.opts.length || answerBody.expect.trim() || answerBody.story.trim())) {
+    try { await P.answer(p.id, code, answerBody); } catch (e) { /* không chặn đăng ký nếu lưu chia sẻ lỗi */ }
+  }
   await log(req, c, true, (r.already ? "join:already" : "join:" + r.state) + ":" + via, p.title);
   const R = await P.regs(p.id);
   return reply(context, 200, Object.assign({ ok: true, state: r.state, already: !!r.already, name: c.name || "", code, regAt: (R.regs[code] || {}).at || 0, stateText: STATE_TXT[r.state] || "",
@@ -196,11 +200,10 @@ module.exports = async function (context, req) {
       if (!P.eligible(p, c)) return reply(context, 403, { ok: false, notEligible: true, error: notEligibleMsg(p) });
       const st = P.stateOf(p, await P.regs(p.id), t.c);
       if (st !== "open" && st !== "registered") return reply(context, 400, { ok: false, error: STATE_TXT[st] || "Chương trình hiện không nhận đăng ký." });
-      if (p.ask !== false) {
-        const opts = Array.isArray(b.opts) ? b.opts : [], expect = typeof b.expect === "string" ? b.expect : "", story = typeof b.story === "string" ? b.story : "";
-        if (opts.length || expect.trim() || story.trim()) { try { await P.answer(p.id, t.c, { opts, expect, story }); } catch (e) { /* không chặn đăng ký */ } }
-      }
-      return registerResult(req, context, p, c, "face");
+      // Lưu kỳ vọng/tình huống SAU khi registerResult() đã chốt đăng ký (xem bên trong registerResult), không lưu trước ở đây
+      // vì lúc này người này có thể CHƯA có trong c.regs — answer() sẽ yêu cầu "đăng ký trước khi chia sẻ" và lưu thất bại.
+      const answerBody = p.ask !== false ? { opts: Array.isArray(b.opts) ? b.opts : [], expect: typeof b.expect === "string" ? b.expect : "", story: typeof b.story === "string" ? b.story : "" } : null;
+      return registerResult(req, context, p, c, "face", null, answerBody);
     }
 
     // ---- Nhân viên MỚI, chưa có trong hệ thống: nộp thông tin + khuôn mặt, chờ quản trị viên duyệt (xem kt-admin) ----

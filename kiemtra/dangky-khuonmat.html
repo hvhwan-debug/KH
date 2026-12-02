@@ -194,14 +194,15 @@ function showConfirm(j){
   var enrolled = !!j.enrolled, askHtml = '';
   if (j.ask) {
     askHtml = '<div class="prog ask" style="margin-top:16px">' +
-      '<div class="q">' + esc(j.ask.q1) + '</div>' +
+      '<div class="q">' + esc(j.ask.q1) + ' <b style="color:var(--bad)">*</b></div>' +
       (j.ask.opts && j.ask.opts.length ? '<div class="chips" id="chips" style="margin-top:10px">' + j.ask.opts.map(function(o){ return '<button type="button" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '') +
-      '<textarea id="aExp" maxlength="600" placeholder="Hoặc viết thêm điều bạn mong muốn… (không bắt buộc)" style="margin-top:10px;min-height:64px"></textarea>' +
-      '<div class="q" style="margin-top:14px">' + esc(j.ask.q2) + '</div>' +
-      '<textarea id="aSto" maxlength="1500" placeholder="Tình huống thực tế bạn muốn chia sẻ… (không bắt buộc)" style="margin-top:8px;min-height:80px"></textarea>' +
+      '<textarea id="aExp" maxlength="600" placeholder="Hoặc viết thêm điều bạn mong muốn…" style="margin-top:10px;min-height:64px"></textarea>' +
+      '<div class="q" style="margin-top:14px">' + esc(j.ask.q2) + ' <b style="color:var(--bad)">*</b></div>' +
+      '<textarea id="aSto" maxlength="1500" placeholder="Tình huống thực tế bạn muốn chia sẻ…" style="margin-top:8px;min-height:80px"></textarea>' +
+      '<div class="err" id="askErr" style="display:none;margin-top:8px"></div>' +
       '</div>';
   }
-  box.innerHTML = head('face', 'Xác nhận đăng ký', 'Xin chào ' + esc(j.name || '') + '. Kiểm tra lại chương trình bên dưới' + (j.ask ? ' và cho biết thêm một chút (không bắt buộc)' : '') + ', rồi bấm xác nhận để hoàn tất đăng ký.' + (enrolled ? ' Khuôn mặt của bạn vừa được lưu để lần sau đăng ký nhanh hơn.' : '')) +
+  box.innerHTML = head('face', 'Xác nhận đăng ký', 'Xin chào ' + esc(j.name || '') + '. Kiểm tra lại chương trình bên dưới' + (j.ask ? ', cho biết kỳ vọng và tình huống của bạn (bắt buộc, giúp buổi học sát thực tế hơn)' : '') + ', rồi bấm xác nhận để hoàn tất đăng ký.' + (enrolled ? ' Khuôn mặt của bạn vừa được lưu để lần sau đăng ký nhanh hơn.' : '')) +
     progCard(j.program) + askHtml +
     '<button type="button" class="btn ok" id="confirmGo">Xác nhận đăng ký</button>' +
     '<button type="button" class="link" id="notMe">Không phải bạn?</button>';
@@ -209,7 +210,21 @@ function showConfirm(j){
   var ch = document.getElementById('chips'); if (ch) ch.addEventListener('click', function(e){ var btn = e.target.closest('button[data-o]'); if (!btn) return; var o = btn.dataset.o; if (sel[o]) delete sel[o]; else sel[o] = 1; btn.classList.toggle('on', !!sel[o]); });
   document.getElementById('notMe').onclick = function(){ identityForm(''); };
   document.getElementById('confirmGo').onclick = async function(){
-    var btn = this; btn.disabled = true; btn.textContent = 'Đang xử lý…';
+    var btn = this;
+    // Kỳ vọng & tình huống là BẮT BUỘC (nếu chương trình có bật câu hỏi này): phải chọn/viết ít nhất một điều cho mỗi câu mới cho xác nhận.
+    if (j.ask) {
+      var expectOk = Object.keys(sel).length || (document.getElementById('aExp').value || '').trim();
+      var storyOk = (document.getElementById('aSto').value || '').trim();
+      var err = document.getElementById('askErr');
+      if (!expectOk || !storyOk) {
+        err.style.display = 'block';
+        err.textContent = !expectOk ? 'Vui lòng chọn hoặc viết kỳ vọng của bạn trước khi xác nhận.' : 'Vui lòng chia sẻ tình huống thực tế trước khi xác nhận.';
+        err.scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+      }
+      err.style.display = 'none';
+    }
+    btn.disabled = true; btn.textContent = 'Đang xử lý…';
     var body = { op:'confirmJoin', p:PID, pass:j.pass };
     if (j.ask) { body.opts = Object.keys(sel); body.expect = (document.getElementById('aExp') || {}).value || ''; body.story = (document.getElementById('aSto') || {}).value || ''; }
     var r = await api('POST', body), res = r.j;

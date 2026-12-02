@@ -56,7 +56,7 @@ h1{margin:0 0 10px;font-size:clamp(22px,5vw,28px);font-weight:900;color:var(--na
 .link{margin-top:20px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .foot{padding:16px 24px;border-top:1px solid var(--line);font-size:12px;color:#94A0B8;text-align:center;background:#FBFCFE}
 .hide{display:none!important}
-/* chia sẻ kỳ vọng / tình huống (không bắt buộc) */
+/* chia sẻ kỳ vọng / tình huống: hiện NGAY dưới dạng popup giữa màn hình (bắt buộc điền trước khi đóng), không còn là khối phụ cuộn xuống mới thấy */
 .ask{margin:24px 0 0;text-align:left;border:1.5px solid #D8E6FB;border-radius:20px;background:linear-gradient(180deg,#F5F9FF,#FFFFFF 55%);padding:20px 20px 18px;box-shadow:0 1px 0 #fff inset}
 .ask .h{display:flex;align-items:center;gap:10px}
 .ask .h b{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--navy)}
@@ -85,6 +85,14 @@ h1{margin:0 0 10px;font-size:clamp(22px,5vw,28px);font-weight:900;color:var(--na
 .toast.show{transform:scale(1);opacity:1}
 .toast .ti{flex:none;width:58px;height:58px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
 .toast .ti svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* popup GIỮA MÀN HÌNH bắt buộc điền kỳ vọng/tình huống: giống .toast-wrap nhưng không tự tắt, không bấm nền để đóng — chỉ đóng khi gửi xong */
+.ask-wrap{position:fixed;inset:0;z-index:998;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.ask-bg{position:fixed;inset:0;background:rgba(10,20,45,0);transition:background .3s}
+.ask-bg.show{background:rgba(10,20,45,.45)}
+.ask-wrap .ask{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 36px);overflow:auto;transform:scale(.92);opacity:0;transition:transform .32s cubic-bezier(.2,1.5,.35,1),opacity .24s;margin:0}
+.ask-wrap .ask.show{transform:scale(1);opacity:1}
+.ask .req{color:var(--bad);font-weight:800}
+.ask .err{display:none;margin-top:10px;font-size:13px;color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
@@ -146,30 +154,43 @@ function show(kind, title, lead, extra){
   box.innerHTML = '<div class="ic ' + kind + '">' + (IC[kind] || IC.info) + '</div><h1>' + title + '</h1>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + (extra || '');
 }
 function who(){ return D && D.name ? ' <b>' + esc(D.name) + '</b>' : ''; }
-// Khung chia sẻ kỳ vọng + tình huống: chỉ hiện SAU khi đã đăng ký, không bắt buộc (đăng ký đã xong từ trước)
-function mountAsk(j){
+// Khung chia sẻ kỳ vọng + tình huống: hiện ra NGAY thành popup giữa màn hình ngay sau khi đăng ký, BẮT BUỘC điền
+// (opts/expect và story) mới đóng được popup — không bấm ra ngoài để tắt, không có nút bỏ qua.
+function openAskModal(j){
+  if (document.querySelector('.ask-wrap')) return; // đã mở sẵn thì thôi
   var a = j.ask, ans = j.answer || { opts:[], expect:'', story:'' }, sel = {};
   (ans.opts || []).forEach(function(o){ sel[o] = 1; });
+  var wrap = document.createElement('div'); wrap.className = 'ask-wrap';
+  var bg = document.createElement('div'); bg.className = 'ask-bg';
   var box = document.createElement('div'); box.className = 'ask'; box.id = 'ask';
-  box.innerHTML = '<div class="h"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9 9 0 0 1-3.6-.8L3 20l1-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> Giúp buổi học sát với bạn hơn</b><span>Không bắt buộc</span></div>' +
-    '<p class="sub">' + (j.answer ? 'Bạn đã chia sẻ. Có thể sửa lại bất cứ lúc nào trước buổi học.' : 'Người chia sẻ sẽ dựa vào đây để chuẩn bị nội dung và ví dụ sát thực tế của bạn.') + '</p>' +
-    '<label class="q">' + esc(a.q1) + '</label>' +
+  box.innerHTML = '<div class="h"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9 9 0 0 1-3.6-.8L3 20l1-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> Giúp buổi học sát với bạn hơn</b><span>Bắt buộc</span></div>' +
+    '<p class="sub">Vui lòng cho biết kỳ vọng và tình huống của bạn trước khi hoàn tất — người chia sẻ sẽ dựa vào đây để chuẩn bị nội dung và ví dụ sát thực tế.</p>' +
+    '<label class="q">' + esc(a.q1) + ' <span class="req">*</span></label>' +
     (a.opts && a.opts.length ? '<div class="chips" id="chips">' + a.opts.map(function(o){ return '<button type="button" data-o="' + esc(o) + '" class="' + (sel[o] ? 'on' : '') + '" aria-pressed="' + !!sel[o] + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '') +
     '<textarea id="aExp" maxlength="600" placeholder="Hoặc viết thêm điều bạn mong muốn…" style="margin-top:10px">' + esc(ans.expect) + '</textarea>' +
-    '<label class="q">' + esc(a.q2) + '</label>' +
+    '<label class="q">' + esc(a.q2) + ' <span class="req">*</span></label>' +
     '<textarea id="aSto" maxlength="1500" placeholder="Ví dụ: Khách chê máy lọc đắt hơn bên khác 1 triệu, em chưa biết trả lời thế nào cho thuyết phục…" style="min-height:96px">' + esc(ans.story) + '</textarea><div class="cnt" id="aCnt"></div>' +
+    '<div class="err" id="askErr"></div>' +
     '<div class="go"><button type="button" id="aSend">' + (j.answer ? 'Cập nhật chia sẻ' : 'Gửi chia sẻ') + '</button><span class="m" id="aMsg"></span></div>';
-  var p = box; var anchor = document.querySelector('#box .prog'); anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  wrap.appendChild(bg); wrap.appendChild(box); document.body.appendChild(wrap);
+  requestAnimationFrame(function(){ bg.classList.add('show'); box.classList.add('show'); });
   var cnt = function(){ document.getElementById('aCnt').textContent = document.getElementById('aSto').value.length + ' / 1500'; }; cnt();
   document.getElementById('aSto').addEventListener('input', cnt);
   var ch = document.getElementById('chips'); if (ch) ch.addEventListener('click', function(e){ var b = e.target.closest('button[data-o]'); if (!b) return; var o = b.dataset.o; if (sel[o]) delete sel[o]; else sel[o] = 1; b.classList.toggle('on', !!sel[o]); b.setAttribute('aria-pressed', String(!!sel[o])); });
+  function closeModal(){ bg.classList.remove('show'); box.classList.remove('show'); setTimeout(function(){ wrap.remove(); }, 260); }
   document.getElementById('aSend').onclick = function(){
-    var btn = this, m = document.getElementById('aMsg'), body = { op:'answer', opts: Object.keys(sel), expect: document.getElementById('aExp').value.trim(), story: document.getElementById('aSto').value.trim() };
-    if (!body.opts.length && !body.expect && !body.story){ m.className = 'm bad'; m.textContent = 'Hãy chọn hoặc viết ít nhất một điều nhé.'; return; }
+    var btn = this, m = document.getElementById('aMsg'), err = document.getElementById('askErr'),
+      opts = Object.keys(sel), expect = document.getElementById('aExp').value.trim(), story = document.getElementById('aSto').value.trim();
+    var expectOk = opts.length || expect, storyOk = story;
+    if (!expectOk || !storyOk){ err.style.display = 'block'; err.textContent = !expectOk ? 'Vui lòng chọn hoặc viết kỳ vọng của bạn.' : 'Vui lòng chia sẻ tình huống thực tế.'; err.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    err.style.display = 'none';
     btn.disabled = true; m.className = 'm'; m.textContent = 'Đang gửi…';
-    api('POST', body).then(function(r){ btn.disabled = false;
+    api('POST', { op:'answer', opts:opts, expect:expect, story:story }).then(function(r){ btn.disabled = false;
       if (!r.ok){ m.className = 'm bad'; m.textContent = r.error || 'Chưa gửi được, vui lòng thử lại.'; return; }
-      D.answer = r.answer; btn.textContent = 'Cập nhật chia sẻ'; m.className = 'm ok'; m.textContent = '✓ Cảm ơn bạn! Đã gửi tới người chia sẻ.'; });
+      D.answer = r.answer; m.className = 'm ok'; m.textContent = '✓ Đã gửi, cảm ơn bạn!';
+      setTimeout(closeModal, 700);
+      var edit = document.getElementById('askEditLink'); if (edit) edit.textContent = 'Xem lại / sửa chia sẻ của bạn';
+    });
   };
 }
 function render(j, fresh){
@@ -178,9 +199,12 @@ function render(j, fresh){
   if (j.state === 'registered'){
     if (fresh && !j.already) toast('✓ Đăng ký thành công! Cảm ơn' + who() + '.');
     show('ok', 'Bạn đã đăng ký rồi',
-      'Hệ thống đã ghi nhận' + who() + ' đăng ký' + (j.regAt ? ' lúc ' + vn(j.regAt) : '') + '. Không cần làm gì thêm.',
-      progBox(p) + (j.locked ? '<p class="lead" style="margin-top:14px;font-size:13px">Đã hết hạn đăng ký nên không thể tự huỷ. Cần thay đổi, vui lòng liên hệ người gửi thư mời.</p>' : '<button type="button" class="link" id="bCancel">Tôi không thể tham gia, huỷ đăng ký</button>'));
-    if (j.ask) mountAsk(j);
+      'Hệ thống đã ghi nhận' + who() + ' đăng ký' + (j.regAt ? ' lúc ' + vn(j.regAt) : '') + '.' + (j.ask && !j.answer ? ' Vui lòng cho biết kỳ vọng của bạn ở popup bên dưới để hoàn tất.' : ' Không cần làm gì thêm.'),
+      progBox(p) + (j.ask ? '<button type="button" class="link" id="askEditLink">' + (j.answer ? 'Xem lại / sửa chia sẻ của bạn' : 'Chia sẻ kỳ vọng & tình huống') + '</button>' : '') + (j.locked ? '<p class="lead" style="margin-top:14px;font-size:13px">Đã hết hạn đăng ký nên không thể tự huỷ. Cần thay đổi, vui lòng liên hệ người gửi thư mời.</p>' : '<button type="button" class="link" id="bCancel">Tôi không thể tham gia, huỷ đăng ký</button>'));
+    if (j.ask){
+      var ael = document.getElementById('askEditLink'); if (ael) ael.onclick = function(){ openAskModal(j); };
+      if (!j.answer) openAskModal(j); // bắt buộc: popup tự bật ngay, không chờ bấm
+    }
     var c = document.getElementById('bCancel'); if (c) c.onclick = function(){ if (confirm('Huỷ đăng ký chương trình "' + p.title + '"?')){ c.disabled = true; api('POST', { op:'cancel' }).then(function(r){ if (r.ok) toast('Đã huỷ đăng ký.'); render(r); }); } };
     return;
   }
