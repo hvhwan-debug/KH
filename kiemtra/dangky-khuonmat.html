@@ -98,7 +98,7 @@ function intro(){
   var st = PROG.state;
   box.innerHTML = head('face', 'Đăng ký bằng khuôn mặt', 'Bạn chỉ cần nhìn vào máy ảnh. Hệ thống tự nhận ra bạn và ghi tên bạn vào danh sách chương trình.') + progCard(PROG) +
     (STATE_TXT[st] ? '<div class="err">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
-    '<p class="note">Ảnh chỉ dùng để nhận diện tại thời điểm này và không được lưu lại. Chỉ nhân viên thuộc đối tượng của chương trình mới đăng ký được.</p>' +
+    '<p class="note">Nếu hệ thống đã nhận ra bạn, ảnh chỉ dùng để xác thực ngay lúc này. Nếu đây là lần đầu bạn đăng ký bằng khuôn mặt, dữ liệu khuôn mặt sẽ được lưu lại để xác thực, đối chiếu cho các lần sau (thi, điểm danh...). Chỉ nhân viên thuộc đối tượng của chương trình mới đăng ký được.</p>' +
     (FROMLIST ? '<button type="button" class="link" id="back">Chọn chương trình khác</button>' : '');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
   var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
