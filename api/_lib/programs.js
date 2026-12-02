@@ -547,7 +547,7 @@ async function attendMail(p, cand) {
   const introText = String(p.attendIntro || "").trim() || "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.";
   const intro = esc(introText) + '<br>' +
     esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
-  const closing = "Rất mong nhận được sự tham gia và đồng hành của " + esc(np.call) + "!";
+  const closing = "Chân thành cảm ơn và hẹn gặp lại" + (when.main ? " ngày " + esc(when.main) : "") + "!";
   const noteItems = (Array.isArray(p.attendNotes) && p.attendNotes.length ? p.attendNotes : [
     "Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ.",
     "Chuẩn bị các điều kiện cần thiết theo hình thức tổ chức.",
