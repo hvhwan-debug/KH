@@ -482,6 +482,8 @@ async function successMail(p, cand, opts) {
 
 // ---------- thông báo cho quản trị viên: việc nhân viên tự đăng ký / huỷ đăng ký chương trình (không cần duyệt, nhưng vẫn nên biết) ----------
 // Gộp theo chương trình trong 7 ngày gần nhất (giống cách "xác nhận điểm" gộp số người/đợt), chỉ để biết, không cần xử lý.
+// Một thông báo riêng cho TỪNG NGƯỜI đăng ký/huỷ (không gộp chung "N người..." theo chương trình nữa),
+// để quản trị viên biết chính xác ai vừa đăng ký/huỷ chương trình nào.
 async function notifications() {
   const out = [], week = Date.now() - 7 * 864e5;
   const all = (await list()).slice(0, 40);
@@ -489,12 +491,14 @@ async function notifications() {
   docs.forEach((d) => {
     if (!d) return;
     const { p, r } = d;
-    let nReg = 0, lastReg = 0;
-    Object.keys(r.regs || {}).forEach((k) => { const x = r.regs[k]; if (x && x.at >= week) { nReg++; if (x.at > lastReg) lastReg = x.at; } });
-    if (nReg) out.push({ kind: "pgReg", act: false, id: "pgreg:" + p.id, at: lastReg, title: nReg + " người đã đăng ký chương trình", sub: p.title, programId: p.id, n: nReg });
-    let nCan = 0, lastCan = 0;
-    Object.keys(r.cancels || {}).forEach((k) => { const x = r.cancels[k]; if (x && x.at >= week) { nCan++; if (x.at > lastCan) lastCan = x.at; } });
-    if (nCan) out.push({ kind: "pgCancel", act: false, id: "pgcancel:" + p.id, at: lastCan, title: nCan + " người đã huỷ đăng ký chương trình", sub: p.title, programId: p.id, n: nCan });
+    Object.keys(r.regs || {}).forEach((k) => {
+      const x = r.regs[k]; if (!x || x.at < week) return;
+      out.push({ kind: "pgReg", act: false, id: "pgreg:" + p.id + ":" + k, at: x.at, title: (x.name || k) + " đã đăng ký chương trình", sub: p.title, programId: p.id, code: k, name: x.name || "" });
+    });
+    Object.keys(r.cancels || {}).forEach((k) => {
+      const x = r.cancels[k]; if (!x || x.at < week) return;
+      out.push({ kind: "pgCancel", act: false, id: "pgcancel:" + p.id + ":" + k + ":" + x.at, at: x.at, title: (x.name || k) + " đã huỷ đăng ký chương trình", sub: p.title, programId: p.id, code: k, name: x.name || "" });
+    });
   });
   return out;
 }

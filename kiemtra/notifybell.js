@@ -58,6 +58,9 @@
     var n = count(), el = document.getElementById('ntfN'), b = document.getElementById('ntfBell'); if (!el || !b) return;
     el.hidden = !n; el.textContent = n > 99 ? '99+' : String(n);
     b.setAttribute('aria-label', 'Thông báo hệ thống' + (n ? ', ' + n + ' thông báo mới' : ''));
+    // Còn thông báo chưa xem: chuông tự lắc lại định kì (không chỉ lắc một lần lúc vừa có) để không bị bỏ sót.
+    if (n && !N.pulseTimer) N.pulseTimer = setInterval(function () { var bb = document.getElementById('ntfBell'); if (!bb) return; bb.classList.remove('ring'); void bb.offsetWidth; bb.classList.add('ring'); }, 5000);
+    if (!n && N.pulseTimer) { clearInterval(N.pulseTimer); N.pulseTimer = null; }
   }
   function render() {
     var p = document.getElementById('ntfPn'), s = N.panelSeen != null ? N.panelSeen : seenGet();
