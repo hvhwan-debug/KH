@@ -95,6 +95,27 @@ const handler = async function (context, req) {
       if (sent.length) await P.markInvited(p.id, sent);
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
+    if (b.op === "resend") { // gửi LẠI thư xác nhận (kèm link Meet mới nhất nếu có) cho những người ĐÃ đăng ký rồi
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
+      const codes = (Array.isArray(b.codes) ? b.codes : []).map(P.up).filter(Boolean);
+      if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người nhận." });
+      if (codes.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
+      const R = await P.regs(p.id);
+      const sent = [], failed = [];
+      for (const code of codes) {
+        const person = R.regs[code];
+        if (!person) { failed.push({ code, reason: "Người này chưa đăng ký (hoặc đã huỷ)" }); continue; }
+        if (!person.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
+        try {
+          const m = await P.successMail(p, { name: person.name, email: person.email, code }, { regAt: person.at });
+          const ok = await mail.send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+          if (ok) sent.push({ code, name: person.name || "", email: person.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
+        } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
+      }
+      return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
     return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });
   } catch (e) {
     context.log.error(e);
