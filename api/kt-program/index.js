@@ -44,6 +44,12 @@ const handler = async function (context, req) {
         const R = await P.regs(p.id), m = await P.inviteMail(p, { code: "T000000000", name: "Nguyễn Văn An" }, { taken: Object.keys(R.regs).length });
         return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
       }
+      if (op === "previewAttend") { // xem trước thư MỜI THAM GIA ĐÀO TẠO với một người mẫu (không gửi thật)
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const m = await P.attendMail(p, { code: "T000000000", name: "Nguyễn Văn An" });
+        return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
+      }
       return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });
     }
 
