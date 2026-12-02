@@ -386,12 +386,13 @@ async function successMail(p, cand, opts) {
       '</td></tr></table></td></tr></table></td></tr>' : '') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + ').</div></td></tr>' +
+      'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình " : " cảm ơn " + honor + " đã đăng ký tham gia chương trình ") + "“" + p.title + "”" + (whenReg ? " vào lúc " + whenReg : "") + ".\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
-    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org;
+    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
+    "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
   let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
