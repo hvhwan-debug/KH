@@ -553,12 +553,12 @@ async function attendMail(p, cand) {
     "Chuẩn bị các điều kiện cần thiết theo hình thức tổ chức.",
     "Tích cực trao đổi, tương tác và tham gia các hoạt động trong chương trình."
   ]);
-  const sectionLabel = (t) => '<div style="margin:6px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">' + esc(t) + '</div>';
+  const sectionLabel = (t) => '<div style="margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">' + esc(t) + '</div>';
   const contactName = p.contact || org;
   const zaloNum = String(p.zalo || "").trim() || ZALO_DEFAULT;
   const zaloUrl = String(p.zalo || "").trim() ? "https://zalo.me/" + zaloNum.replace(/\D/g, "") : ZALO_URL_DEFAULT;
   // Link Google Meet lấy TRỰC TIẾP từ thông tin chương trình hiện tại (p.gcalMeetLink) — luôn là link mới nhất tại thời điểm gửi.
-  const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:6px 36px 0">' + sectionLabel("Tham gia chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+  const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Tham gia chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' +
     '<tr><td style="background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
     '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
     '</td></tr></table></td></tr>' : '';
@@ -571,7 +571,7 @@ async function attendMail(p, cand) {
     '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Mời tham gia đào tạo: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DBEAFE;color:#1D4ED8;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">MỜI THAM GIA ĐÀO TẠO</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
     '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Chào ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
-    (tiles.length ? '<tr><td class="pad" style="padding:16px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + tiles.join("") + '</table></td></tr>' : '') +
+    (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
       '<ul style="margin:6px 0 0;padding-left:20px">' + noteItems.map((n) => '<li style="margin-bottom:4px">' + esc(n) + '</li>').join("") + '</ul></td></tr>' +
