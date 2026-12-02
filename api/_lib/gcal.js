@@ -3,6 +3,12 @@
 // Dùng CHUNG tài khoản dịch vụ (service account) với Google Drive (GOOGLE_SERVICE_ACCOUNT_JSON) — chỉ cần quản trị viên
 // CHIA SẺ lịch đích (GCAL_CALENDAR_ID) cho email của tài khoản dịch vụ đó, quyền "Thực hiện thay đổi đối với sự kiện".
 // Không bắt buộc: nếu chưa cấu hình, hệ thống bỏ qua phần lịch (không chặn đăng ký/huỷ).
+//
+// GIỚI HẠN CỦA GOOGLE (không phải lỗi code): một service account THUẦN TUÝ (không "giả danh" ai) có thể tạo/sửa sự kiện
+// lịch bình thường, nhưng KHÔNG thể tự tạo link Google Meet — Google trả lỗi "Invalid conference type value". Để tạo được
+// Meet, service account phải được cấp "domain-wide delegation" (Google Workspace Admin > Bảo mật > Kiểm soát API > Uỷ
+// quyền trên toàn miền) với phạm vi scope ở trên, RỒI đặt biến môi trường GCAL_IMPERSONATE = email một người dùng Google
+// Workspace thật (vd: admin hoặc người phụ trách) để tài khoản dịch vụ "đóng vai" người đó khi gọi API tạo Meet.
 const crypto = require("crypto");
 
 const SCOPE = "https://www.googleapis.com/auth/calendar";
@@ -21,6 +27,7 @@ function loadKey() {
   } catch (e) { return null; }
 }
 function calendarId() { return String(process.env.GCAL_CALENDAR_ID || "").trim(); }
+function impersonate() { return String(process.env.GCAL_IMPERSONATE || "").trim(); } // email thật để "giả danh" khi tạo Meet (xem ghi chú phía trên)
 function ready() { return !!(loadKey() && calendarId()); }
 function serviceEmail() { const k = loadKey(); return k ? k.email : ""; }
 
@@ -30,8 +37,9 @@ async function getToken() {
   if (cached.token && cached.exp - 60 > now) return cached.token;
   const k = loadKey();
   if (!k) throw new Error("Chưa cấu hình GOOGLE_SERVICE_ACCOUNT_JSON.");
+  const sub = impersonate();
   const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = b64u(JSON.stringify({ iss: k.email, scope: SCOPE, aud: k.tokenUri, iat: now, exp: now + 3600 }));
+  const claim = b64u(JSON.stringify(Object.assign({ iss: k.email, scope: SCOPE, aud: k.tokenUri, iat: now, exp: now + 3600 }, sub ? { sub } : {})));
   const sig = b64u(crypto.createSign("RSA-SHA256").update(head + "." + claim).sign(k.key));
   const r = await fetch(k.tokenUri, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + head + "." + claim + "." + sig });
@@ -45,6 +53,8 @@ async function apiErr(r) {
   const e = (j && j.error) || {}, msg = e.message || ("HTTP " + r.status);
   if (r.status === 404) return "Không thấy lịch (kiểm tra GCAL_CALENDAR_ID).";
   if (r.status === 403) return "Chưa có quyền ghi vào lịch này (" + msg + "). Hãy chia sẻ lịch cho " + serviceEmail() + ", quyền \"Thực hiện thay đổi đối với sự kiện\".";
+  // Lỗi đặc trưng khi tài khoản dịch vụ chưa được "uỷ quyền trên toàn miền" (domain-wide delegation) để tạo Google Meet.
+  if (/invalid conference type/i.test(msg)) return "Google từ chối tạo Meet (" + msg + "). Tài khoản dịch vụ cần được cấp \"domain-wide delegation\" trong Google Workspace Admin" + (impersonate() ? "" : ", và cần đặt biến môi trường GCAL_IMPERSONATE = email một người dùng Workspace thật để giả danh khi gọi API") + ".";
   return msg;
 }
 function evTime(ms) { return { dateTime: new Date(ms).toISOString(), timeZone: TZ }; }
