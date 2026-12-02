@@ -1,0 +1,107 @@
+// Google Calendar: tự tạo 1 sự kiện trên lịch chung của công ty cho MỖI chương trình đào tạo (gcalEventId lưu trên chính
+// chương trình, xem programs.js), rồi thêm/bớt người tham gia làm khách mời khi họ đăng ký/huỷ đăng ký.
+// Dùng CHUNG tài khoản dịch vụ (service account) với Google Drive (GOOGLE_SERVICE_ACCOUNT_JSON) — chỉ cần quản trị viên
+// CHIA SẺ lịch đích (GCAL_CALENDAR_ID) cho email của tài khoản dịch vụ đó, quyền "Thực hiện thay đổi đối với sự kiện".
+// Không bắt buộc: nếu chưa cấu hình, hệ thống bỏ qua phần lịch (không chặn đăng ký/huỷ).
+const crypto = require("crypto");
+
+const SCOPE = "https://www.googleapis.com/auth/calendar";
+const TZ = "Asia/Ho_Chi_Minh";
+let cached = { token: "", exp: 0 };
+
+function loadKey() {
+  const raw = String(process.env.GOOGLE_SERVICE_ACCOUNT_JSON || "").trim();
+  if (!raw) return null;
+  let txt = raw;
+  if (raw[0] !== "{") { try { txt = Buffer.from(raw, "base64").toString("utf8"); } catch (e) { return null; } }
+  try {
+    const k = JSON.parse(txt);
+    if (!k.client_email || !k.private_key) return null;
+    return { email: k.client_email, key: String(k.private_key).replace(/\\n/g, "\n"), tokenUri: k.token_uri || "https://oauth2.googleapis.com/token" };
+  } catch (e) { return null; }
+}
+function calendarId() { return String(process.env.GCAL_CALENDAR_ID || "").trim(); }
+function ready() { return !!(loadKey() && calendarId()); }
+function serviceEmail() { const k = loadKey(); return k ? k.email : ""; }
+
+const b64u = (b) => Buffer.from(b).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+async function getToken() {
+  const now = Math.floor(Date.now() / 1000);
+  if (cached.token && cached.exp - 60 > now) return cached.token;
+  const k = loadKey();
+  if (!k) throw new Error("Chưa cấu hình GOOGLE_SERVICE_ACCOUNT_JSON.");
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64u(JSON.stringify({ iss: k.email, scope: SCOPE, aud: k.tokenUri, iat: now, exp: now + 3600 }));
+  const sig = b64u(crypto.createSign("RSA-SHA256").update(head + "." + claim).sign(k.key));
+  const r = await fetch(k.tokenUri, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + head + "." + claim + "." + sig });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error("Không xác thực được với Google Calendar (" + (j.error_description || j.error || r.status) + ").");
+  cached = { token: j.access_token, exp: now + (j.expires_in || 3600) };
+  return cached.token;
+}
+async function apiErr(r) {
+  const j = await r.json().catch(() => ({}));
+  const e = (j && j.error) || {}, msg = e.message || ("HTTP " + r.status);
+  if (r.status === 404) return "Không thấy lịch (kiểm tra GCAL_CALENDAR_ID).";
+  if (r.status === 403) return "Chưa có quyền ghi vào lịch này (" + msg + "). Hãy chia sẻ lịch cho " + serviceEmail() + ", quyền \"Thực hiện thay đổi đối với sự kiện\".";
+  return msg;
+}
+function evTime(ms) { return { dateTime: new Date(ms).toISOString(), timeZone: TZ }; }
+
+// Tạo sự kiện mới (chưa có khách mời) cho MỘT chương trình — gọi một lần, lưu eventId lại để dùng cho các lần đăng ký sau.
+async function createEvent({ summary, description, location, start, end }) {
+  const t = await getToken(), calId = calendarId();
+  const body = { summary: String(summary || "").slice(0, 500), description: String(description || "").slice(0, 3000), location: String(location || "").slice(0, 300),
+    start: evTime(start), end: evTime(end || start + 90 * 60000), guestsCanInviteOthers: false, guestsCanSeeOtherGuests: false };
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=none",
+    { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(await apiErr(r));
+  const ev = await r.json();
+  return { id: ev.id, htmlLink: ev.htmlLink || "" };
+}
+async function getEvent(eventId) {
+  const t = await getToken(), calId = calendarId();
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId), { headers: { Authorization: "Bearer " + t } });
+  if (r.status === 404 || r.status === 410) return null; // sự kiện đã bị xoá trên Google (ai đó xoá tay) — nơi gọi sẽ tạo lại
+  if (!r.ok) throw new Error(await apiErr(r));
+  return r.json();
+}
+async function patchAttendees(eventId, attendees) {
+  const t = await getToken(), calId = calendarId();
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId) + "?sendUpdates=none",
+    { method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ attendees }) });
+  if (!r.ok) throw new Error(await apiErr(r));
+  return r.json();
+}
+// Thêm một người làm khách mời (không trùng theo email, không xoá người khác đã có)
+async function addAttendee(eventId, email, name) {
+  const ev = await getEvent(eventId);
+  if (!ev) return null;
+  const list = Array.isArray(ev.attendees) ? ev.attendees.slice() : [];
+  const e = String(email || "").toLowerCase();
+  if (!e || list.some((a) => String(a.email || "").toLowerCase() === e)) return ev;
+  list.push({ email: e, displayName: String(name || "").slice(0, 100) || undefined });
+  return patchAttendees(eventId, list);
+}
+// Bỏ một người khỏi danh sách khách mời (khi họ huỷ đăng ký)
+async function removeAttendee(eventId, email) {
+  const ev = await getEvent(eventId);
+  if (!ev) return null;
+  const e = String(email || "").toLowerCase();
+  const list = (Array.isArray(ev.attendees) ? ev.attendees : []).filter((a) => String(a.email || "").toLowerCase() !== e);
+  return patchAttendees(eventId, list);
+}
+async function status() {
+  if (!loadKey()) return { configured: false, error: "Chưa cấu hình GOOGLE_SERVICE_ACCOUNT_JSON (có thể dùng chung với Google Drive)." };
+  if (!calendarId()) return { configured: false, error: "Chưa cấu hình GCAL_CALENDAR_ID (ID của lịch Google dùng chung)." };
+  try {
+    const t = await getToken();
+    const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId()), { headers: { Authorization: "Bearer " + t } });
+    if (!r.ok) return { configured: true, ok: false, error: await apiErr(r), serviceAccount: serviceEmail() };
+    const c = await r.json();
+    return { configured: true, ok: true, calendar: { id: c.id, name: c.summary || c.id }, serviceAccount: serviceEmail() };
+  } catch (e) { return { configured: true, ok: false, error: String((e && e.message) || e), serviceAccount: serviceEmail() }; }
+}
+
+module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, _reset: () => { cached = { token: "", exp: 0 }; } };

@@ -103,6 +103,31 @@ async function syncExam(p, code, add) {
   if (add) codes.push(k);
   await quiz.upsertExam({ id: ex.id, asgMode: "pick", codes });
 }
+// ---- Đồng bộ MỘT sự kiện trên lịch Google chung của công ty cho mỗi chương trình (tuỳ chọn, xem gcal.js) ----
+// Sự kiện tạo MỘT LẦN (lưu lại gcalEventId trên chính chương trình), rồi mỗi lượt đăng ký/huỷ chỉ thêm/bớt khách mời.
+async function ensureCalendarEvent(p) {
+  if (p.gcalEventId) return p.gcalEventId;
+  if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
+  const gcal = require("./gcal");
+  const ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: p.where || "", start: p.startAt, end: p.endAt });
+  if (!ev || !ev.id) return "";
+  await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; } return c; });
+  p.gcalEventId = ev.id; p.gcalLink = ev.htmlLink || "";
+  return ev.id;
+}
+async function syncCalendar(p, person, add) {
+  const gcal = require("./gcal");
+  if (!p || !(await gcal.ready()) || !person || !person.email) return;
+  let eventId = p.gcalEventId;
+  if (add) {
+    if (!eventId) eventId = await ensureCalendarEvent(p);
+    if (!eventId) return;
+    await gcal.addAttendee(eventId, person.email, person.name);
+  } else {
+    if (!eventId) return;
+    await gcal.removeAttendee(eventId, person.email);
+  }
+}
 async function remove(id) {
   let gone = false;
   await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; c.list = c.list.filter((x) => { if (x.id === id) { gone = true; return false; } return true; }); return c; });
@@ -188,6 +213,17 @@ async function act(id, code, op, meta) {
   });
   try { if (res && res.state === "registered" && !res.already && op === "join") await syncExam(p, k, true); else if (res && res.cancelled) await syncExam(p, k, false); } catch (e) { /* không chặn đăng ký */ }
   const R = await regs(id);
+  try { if (res && res.state === "registered" && !res.already && op === "join") await syncCalendar(p, R.regs[k], true); else if (res && res.cancelled) await syncCalendar(p, R.cancels[k], false); } catch (e) { /* không chặn đăng ký/huỷ */ }
+  // Email xác nhận đăng ký thành công (chỉ gửi lần đầu đăng ký, không gửi lại khi "đã đăng ký rồi"); không chặn đăng ký nếu gửi lỗi.
+  try {
+    if (res && res.state === "registered" && !res.already && op === "join") {
+      const person = R.regs[k];
+      if (person && person.email) {
+        const m = await successMail(p, { name: person.name, email: person.email, code: k }, { regAt: person.at });
+        await require("./mail").send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+      }
+    }
+  } catch (e) { /* không chặn đăng ký */ }
   return Object.assign({ program: p, taken: Object.keys(R.regs).length }, res);
 }
 
@@ -394,7 +430,17 @@ async function successMail(p, cand, opts) {
     ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
     "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
-  let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
+  // Đính kèm file .ics: bấm mở là lịch của người nhận (Google/Outlook/Apple) tự thêm sự kiện — không cần quyền Google gì.
+  if (p.startAt && cand.email) {
+    try {
+      const ics = require("./ics").build({
+        uid: "pg-" + p.id + "@kh.io.vn", title: p.title, description: "Đăng ký qua hệ thống kiểm tra đánh giá trực tuyến.", location: [where.main, where.sub].filter(Boolean).join(" · "),
+        start: p.startAt, end: p.endAt, organizerName: org, organizerEmail: p.email || undefined, attendeeName: cand.name, attendeeEmail: cand.email
+      });
+      atts.push({ filename: "su-kien.ics", content: ics, contentType: "text/calendar; charset=utf-8; method=REQUEST" });
+    } catch (e) { /* không bắt buộc, lỗi thì bỏ qua file đính kèm */ }
+  }
+  let previewHtml = html; atts.forEach((a) => { if (a.cid) previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
 }
 
