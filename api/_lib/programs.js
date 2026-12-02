@@ -114,21 +114,27 @@ async function ensureCalendarEvent(p) {
   const gcal = require("./gcal");
   // Chỉ xin Google tự sinh link Google Meet khi hình thức có chữ "trực tuyến"/"online"/"zoom" — buổi offline thì không cần.
   const withMeet = /trực tuyến|truc tuyen|online|zoom|meet\b/i.test(String(p.where || ""));
+  // Ghi lại lý do cụ thể khi không gắn được link Meet (thay vì nuốt lỗi âm thầm như trước) để admin biết chính xác vì sao —
+  // ví dụ tài khoản dịch vụ chưa đủ quyền tạo Meet (cần bật "domain-wide delegation" phía Google Workspace).
+  const setMeetErr = async (msg) => { p.gcalMeetError = msg; try { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) x.gcalMeetError = msg; return c; }); } catch (e) { /* bỏ qua */ } };
   if (p.gcalEventId) {
     // Sự kiện đã có từ trước (vd: tạo trước khi có tính năng Meet) nhưng chưa có link Meet — gắn bổ sung, không tạo sự kiện mới.
     if (withMeet && !p.gcalMeetLink) {
       try {
         const link = await gcal.addMeet(p.gcalEventId);
-        if (link) { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) x.gcalMeetLink = link; return c; }); p.gcalMeetLink = link; }
-      } catch (e) { /* không chặn đăng ký nếu gắn Meet lỗi */ }
+        if (link) { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalMeetLink = link; x.gcalMeetError = ""; } return c; }); p.gcalMeetLink = link; p.gcalMeetError = ""; }
+        else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin).");
+      } catch (e) { await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200)); }
     }
     return p.gcalEventId;
   }
   if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
   const whereP = splitPipe(p.where); // dùng dấu "·" thay vì giữ nguyên dấu "|" (rà soát: trước đó hiện nguyên "A | B" trong ô địa điểm của sự kiện Google)
-  const ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet });
+  let ev; try { ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet }); }
+  catch (e) { await setMeetErr("Lỗi khi tạo sự kiện lịch: " + String((e && e.message) || e).slice(0, 200)); return ""; }
   if (!ev || !ev.id) return "";
-  await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; x.gcalMeetLink = ev.meetLink || ""; } return c; });
+  if (withMeet && !ev.meetLink) await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin).");
+  await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; x.gcalMeetLink = ev.meetLink || ""; if (ev.meetLink) x.gcalMeetError = ""; } return c; });
   p.gcalEventId = ev.id; p.gcalLink = ev.htmlLink || ""; p.gcalMeetLink = ev.meetLink || "";
   return ev.id;
 }
