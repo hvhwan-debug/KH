@@ -395,7 +395,9 @@ async function successMail(p, cand, opts) {
   const honor = require("./honorific").honorific(cand.name, true) || "bạn";
   const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
   const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
-  const heroP = Object.assign({}, p, { label: "ĐÃ ĐĂNG KÝ THÀNH CÔNG", tagline: "Hẹn gặp bạn tại chương trình — cùng học, cùng bứt phá doanh số", script: ["Cảm ơn", "bạn đã", "đăng ký"] });
+  // Không ép tagline riêng ở đây: giữ nguyên tagline admin đã đặt cho CHƯƠNG TRÌNH này (hoặc câu mặc định chung của inviteart.js nếu
+  // chương trình chưa đặt) — tránh lặp lại lỗi gắn cứng câu mang tính bán hàng ("bứt phá doanh số") vào chương trình không liên quan.
+  const heroP = Object.assign({}, p, { label: "ĐÃ ĐĂNG KÝ THÀNH CÔNG", script: ["Cảm ơn", "bạn đã", "đăng ký"] });
   const atts = [], cid = (k) => "cid:pg-" + k;
   let hero = null, I = null;
   // Ảnh đầu thư tạo MỘT LẦN lúc gửi (không "sống" như thư mời): nhãn "ĐÃ ĐĂNG KÝ THÀNH CÔNG" chỉ đúng tại đây, không nên tải lại ảnh mỗi lần mở thư.
