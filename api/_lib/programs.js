@@ -341,4 +341,60 @@ async function inviteMail(p, cand, stats) {
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
 }
 
-module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, vnTime, up };
+// ---- email xác nhận "Đăng ký thành công" (cùng bố cục/hình ảnh với thư mời, đổi nhãn + nội dung) ----
+// Dùng khi người nhận TỰ đăng ký xong (qua link thư mời hoặc quét khuôn mặt) — không phải thư mời nữa nên không có nút "Đăng ký ngay".
+async function successMail(p, cand, opts) {
+  const np = nameParts(cand.name), org = p.org || ORG_DEFAULT;
+  const honor = require("./honorific").honorific(cand.name, true) || "bạn";
+  const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
+  const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
+  const heroP = Object.assign({}, p, { label: "ĐÃ ĐĂNG KÝ THÀNH CÔNG", tagline: "Hẹn gặp bạn tại chương trình — cùng học, cùng bứt phá doanh số", script: ["Cảm ơn", "bạn đã", "đăng ký"] });
+  const atts = [], cid = (k) => "cid:pg-" + k;
+  let hero = null, I = null;
+  // Ảnh đầu thư tạo MỘT LẦN lúc gửi (không "sống" như thư mời): nhãn "ĐÃ ĐĂNG KÝ THÀNH CÔNG" chỉ đúng tại đây, không nên tải lại ảnh mỗi lần mở thư.
+  try { const A = require("./inviteart"); hero = await A.hero(heroP); I = await A.icons(); } catch (e) { hero = null; I = null; }
+  if (hero) atts.push({ filename: "xac-nhan.jpg", content: hero, contentType: "image/jpeg", cid: "pg-hero" });
+  const heroSrc = cid("hero");
+  const used = {};
+  const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
+  const when = splitPipe(p.when), where = splitPipe(p.where);
+  // Mỗi mục một hàng riêng, full-width (không chia 2 cột): tránh 2 ô cao thấp lệch nhau khi nội dung dài ngắn khác nhau (Outlook/Gmail không tự co giãn cho bằng nhau được).
+  const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
+    '<td width="64" valign="top" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="top" style="padding:18px 20px 16px 14px">' +
+    '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
+    '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
+    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
+  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
+  const already = !!(opts && opts.already);
+  const whenReg = opts && opts.regAt ? (function (ms) { const d = new Date(ms + 7 * 3600e3), pd = (n) => String(n).padStart(2, "0"); return pd(d.getUTCHours()) + ":" + pd(d.getUTCMinutes()) + ", ngày " + pd(d.getUTCDate()) + "/" + pd(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear(); })(opts.regAt) : "";
+  const intro = esc(org) + (already ? ' xác nhận: ' + esc(honor) + ' đã có tên trong danh sách chương trình ' : ' cảm ơn ' + esc(honor) + ' đã đăng ký tham gia chương trình ') +
+    '“' + esc(p.title) + '”' + (whenReg ? ' vào lúc ' + whenReg : '') + '.';
+  const contactName = p.contact || org;
+  const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
+    '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.ft td{display:block!important}}</style></head>' +
+    '<body style="margin:0;padding:0;background:#EEF3FA">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' xác nhận ' + esc(np.call) + ' đã đăng ký thành công "' + esc(p.title) + '".&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
+    '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Đăng ký thành công: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
+      : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DCFCE7;color:#15803D;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">ĐÃ ĐĂNG KÝ THÀNH CÔNG</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '">Chào ' + esc(np.call) + ',<br>' + intro + '</td></tr>' +
+    (tiles.length ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + tiles.join("") + '</table></td></tr>' : '') +
+    ((p.phone || p.email || p.contact) ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
+      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
+      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', p.email ? 'Email: <a href="mailto:' + esc(p.email) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email) + '</a>' : ''].filter(Boolean).join(' &nbsp;|&nbsp; ') +
+      '</td></tr></table></td></tr></table></td></tr>' : '') +
+    '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
+    '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
+      'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + ').</div></td></tr>' +
+    '</table></td></tr></table></body></html>';
+  if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
+  const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình " : " cảm ơn " + honor + " đã đăng ký tham gia chương trình ") + "“" + p.title + "”" + (whenReg ? " vào lúc " + whenReg : "") + ".\n\n" +
+    [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
+    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org;
+  const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
+  let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
+  return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
+}
+
+module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, successMail, vnTime, up };
