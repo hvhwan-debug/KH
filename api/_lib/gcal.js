@@ -78,15 +78,28 @@ async function readMeetLink(eventId) { return meetLinkOf(await getEvent(eventId)
 // withMeet=true: xin Google tự sinh kèm link Google Meet (conferenceData) — dùng cho chương trình đào tạo trực tuyến.
 async function createEvent({ summary, description, location, start, end, withMeet }) {
   const t = await getToken(), calId = calendarId();
-  const body = { summary: String(summary || "").slice(0, 500), description: String(description || "").slice(0, 3000), location: String(location || "").slice(0, 300),
-    start: evTime(start), end: evTime(end || start + 90 * 60000), guestsCanInviteOthers: false, guestsCanSeeOtherGuests: false };
-  if (withMeet) body.conferenceData = { createRequest: { requestId: "pg-" + Date.now() + "-" + Math.random().toString(36).slice(2), conferenceSolutionKey: { type: "hangoutsMeet" } } };
-  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=none" + (withMeet ? "&conferenceDataVersion=1" : ""),
-    { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(await apiErr(r));
-  const ev = await r.json();
-  const meetLink = withMeet ? await waitMeetLink(ev.id, ev) : "";
-  return { id: ev.id, htmlLink: ev.htmlLink || "", meetLink };
+  const baseBody = () => ({ summary: String(summary || "").slice(0, 500), description: String(description || "").slice(0, 3000), location: String(location || "").slice(0, 300),
+    start: evTime(start), end: evTime(end || start + 90 * 60000), guestsCanInviteOthers: false, guestsCanSeeOtherGuests: false });
+  async function insert(withConf) {
+    const body = baseBody();
+    if (withConf) body.conferenceData = { createRequest: { requestId: "pg-" + Date.now() + "-" + Math.random().toString(36).slice(2), conferenceSolutionKey: { type: "hangoutsMeet" } } };
+    const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=none" + (withConf ? "&conferenceDataVersion=1" : ""),
+      { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(await apiErr(r));
+    return r.json();
+  }
+  let ev, meetError = "";
+  if (withMeet) {
+    // Google có thể từ chối NGUYÊN CẢ YÊU CẦU tạo sự kiện khi kèm conferenceData mà tài khoản dịch vụ chưa đủ quyền
+    // (lỗi "Invalid conference type value") — nếu để vậy, sự kiện sẽ KHÔNG được tạo luôn chứ không phải chỉ thiếu Meet.
+    // Nên khi lần thử có Meet thất bại, thử lại NGAY một lần KHÔNG kèm Meet để sự kiện vẫn chắc chắn lên lịch.
+    try { ev = await insert(true); }
+    catch (e) { meetError = String((e && e.message) || e); ev = await insert(false); }
+  } else {
+    ev = await insert(false);
+  }
+  const meetLink = (withMeet && !meetError) ? await waitMeetLink(ev.id, ev) : "";
+  return { id: ev.id, htmlLink: ev.htmlLink || "", meetLink, meetError: meetError || (withMeet && !meetLink ? "Google không cấp link Meet." : "") };
 }
 async function getEvent(eventId) {
   const t = await getToken(), calId = calendarId();
