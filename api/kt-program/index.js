@@ -23,11 +23,17 @@ const handler = async function (context, req) {
         try { await P.seedPlan(String(u.email).toLowerCase()); } catch (e) { context.log.error("seedPlan", e && e.message); }
         const L = await P.list();
         const out = await Promise.all(L.map(async (p) => Object.assign({}, p, counts(await P.regs(p.id)))));
+        // Chương trình CŨ (tạo trước khi có đồng bộ lịch lúc lưu) chưa có sự kiện: tự bổ sung dần ở ngầm, không chờ (không làm chậm trang danh sách).
+        // Chỉ xử lý chương trình còn sắp diễn ra (startAt ở tương lai) để tránh gọi Google API cho những buổi đã qua không còn ý nghĩa.
+        const now = Date.now();
+        L.filter((p) => p.startAt && p.startAt > now && (!p.gcalEventId || !p.gcalMeetLink)).forEach((p) => { P.ensureCalendarEvent(p).catch((e) => context.log.error("backfill gcal", p.id, e && e.message)); });
         return reply(context, 200, { ok: true, programs: out.sort((a, b) => b.createdAt - a.createdAt), mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       if (op === "detail") {
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        // Mở trang chi tiết: nếu chương trình này chưa có sự kiện lịch (hoặc chưa có link Meet) thì đồng bộ ngay để admin thấy luôn, không cần đợi.
+        if (p.startAt && (!p.gcalEventId || !p.gcalMeetLink)) { try { await P.ensureCalendarEvent(p); } catch (e) { /* không chặn việc xem chi tiết */ } }
         const R = await P.regs(p.id);
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
         return reply(context, 200, { ok: true, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });

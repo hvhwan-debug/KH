@@ -499,4 +499,4 @@ async function notifications() {
   return out;
 }
 
-module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, successMail, vnTime, up, notifications };
+module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, successMail, vnTime, up, notifications };
