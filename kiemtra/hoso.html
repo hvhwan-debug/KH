@@ -1289,9 +1289,7 @@ function bmRender(){
     h += '<div class="bm-t">' + esc(t.name) + ' · ' + g.length + '</div>' + g.map(function(x){
       return '<div class="bm-it ' + x.status + '"><div class="hh"><div><div class="m">' + esc(x.metric) + '</div><div class="v">' + esc(x.value) + '</div></div><div class="bm-ch">' + bmChips(x) + '<span class="bm-c ' + (x.status === 'pending' ? 'pd' : 'st') + '">' + BMST[x.status] + '</span></div></div>' +
         '<div class="meta">' + esc(x.scope || '') + (x.year ? ' · năm ' + x.year : ' · không rõ năm') + ' · ' + (x.source.url ? '<a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">' + esc(x.source.publisher || x.source.title || x.source.url) + '</a>' : esc(x.source.publisher || '')) + (x.alt_sources && x.alt_sources.length ? ' · nguồn khác: ' + x.alt_sources.map(function(a){ return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.publisher) + '</a>'; }).join(', ') : '') + '</div>' +
-        (x.implication ? '<div class="imp"><b>Hàm ý đào tạo:</b> ' + esc(x.implication) + '</div>' : '') +
-        '<details><summary>Vì sao có nhãn này · nguồn &amp; trích dẫn</summary><ul>' + (x.relWhy || []).map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '<li>Độ phù hợp: ' + esc(x.fitWhy || '–') + '</li>' + (x.method ? '<li>Phương pháp: ' + esc(x.method) + '</li>' : '') + (x.quote ? '<li>Trích dẫn để đối chiếu: “' + esc(x.quote) + '”' + (x.verified ? ' (đã khớp nội dung nguồn)' : ' (chưa đối chiếu được)') + '</li>' : '') + '<li>Thêm bởi: ' + esc(x.addedBy || '–') + (x.reviewedBy ? ' · duyệt bởi ' + esc(x.reviewedBy) : '') + '</li></ul></details>' +
-        '<div class="bm-ac">' + (x.status !== 'approved' ? '<button class="btn sm pri" type="button" data-bmset="approved" data-id="' + esc(x.id) + '">Duyệt</button>' : '') + (x.status !== 'rejected' ? '<button class="btn sm" type="button" data-bmset="rejected" data-id="' + esc(x.id) + '">Loại</button>' : '') + (x.status !== 'pending' ? '<button class="btn sm" type="button" data-bmset="pending" data-id="' + esc(x.id) + '">Chuyển về chờ duyệt</button>' : '') + '<button class="btn sm dng" type="button" data-bmdel="' + esc(x.id) + '">Xoá</button></div></div>';
+        (x.implication ? '<div class="imp"><b>Hàm ý đào tạo:</b> ' + esc(x.implication) + '</div>' : '') + '</div>';
     }).join('');
   });
   $('bmBody').innerHTML = h;
@@ -1309,8 +1307,6 @@ async function bmRun(){
   toast(errs.length && !added ? errs[0] : 'Đã thêm ' + added + ' mục chờ duyệt' + (errs.length ? ' (' + errs.length + ' chủ đề lỗi)' : ''));
   BM.f.st = added ? 'pending' : BM.f.st; await bmLoad();
 }
-async function bmSet(id, st){ var r = await api('POST', '/api/kt-admin', { op:'benchSet', id:id, status:st }); if (!r.j.ok){ toast(r.j.error || 'Lỗi'); return; } var i = BM.d.items.findIndex(function(x){ return x.id === id; }); if (i >= 0) BM.d.items[i] = r.j.item; bmRender(); }
-async function bmDel(id){ if (!confirm('Xoá hẳn mục benchmark này?')) return; var r = await api('POST', '/api/kt-admin', { op:'benchDelete', id:id }); if (!r.j.ok){ toast(r.j.error || 'Lỗi'); return; } BM.d.items = BM.d.items.filter(function(x){ return x.id !== id; }); bmRender(); }
 function bmAddForm(){
   var tp = BM.d ? BM.d.topics : []; var o = function(v, l){ return '<option value="' + v + '">' + l + '</option>'; };
   $('bmDesignBody').innerHTML = '<div class="bm-it" style="margin-top:12px"><div class="m">Thêm benchmark thủ công</div><div class="small">Dùng cho số liệu từ báo cáo trả phí, nhà phân phối, khảo sát nội bộ của hãng… Nhãn tin cậy vẫn do hệ thống chấm theo thông tin bạn khai.</div>' +
@@ -1345,7 +1341,6 @@ async function bmDesign(ai){
   box.innerHTML = h + '</div>';
 }
 document.addEventListener('change', function(e){ var t = e.target; if (t && t.getAttribute && t.getAttribute('data-bmf')){ BM.f[t.getAttribute('data-bmf')] = t.value; bmRender(); } });
-document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-bmset],[data-bmdel]'); if (!b) return; if (b.hasAttribute('data-bmdel')) bmDel(b.getAttribute('data-bmdel')); else bmSet(b.getAttribute('data-id'), b.getAttribute('data-bmset')); });
 /* --- Nhận định đa chiều (máy chủ: _lib/person360.js): 7 góc nhìn, so với đồng nghiệp / đội / xu hướng / bán hàng --- */
 var P3L = { good:'Điểm sáng', ok:'Ổn', watch:'Cần chú ý', risk:'Rủi ro', na:'Thiếu dữ liệu' };
 async function p360Load(refresh){
