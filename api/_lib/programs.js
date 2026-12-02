@@ -544,9 +544,9 @@ async function attendMail(p, cand) {
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
   // để trống thì dùng nội dung mặc định bên dưới.
-  const introText = String(p.attendIntro || "").trim() || "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.";
+  const introText = String(p.attendIntro || "").trim() || ("Nhằm hỗ trợ " + np.call + " cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc từ đó tăng thu nhập.");
   const intro = esc(introText) + '<br>' +
-    esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
+    esc(org) + ' mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
   const closing = "Chân thành cảm ơn và hẹn gặp lại" + (when.main ? " ngày " + esc(when.main) : "") + "!";
   const noteItems = (Array.isArray(p.attendNotes) && p.attendNotes.length ? p.attendNotes : [
     "Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ.",
@@ -587,7 +587,7 @@ async function attendMail(p, cand) {
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Chào " + np.call + ",\n" +
     introText + "\n" +
-    org + " trân trọng mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
+    org + " mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
