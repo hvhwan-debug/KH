@@ -657,7 +657,7 @@ function renderDetail(){
   else xrows.push(['link', 'Link Google Meet', '<span style="color:var(--muted)">Chưa tạo</span>']);
   if ((p.target || []).length) xrows.push(['group', 'Đối tượng (theo chức danh)', '<b>' + esc(p.target.join(', ')) + '</b>']);
   if (p.speaker) xrows.push(['group', 'Người chia sẻ', '<b>' + esc(p.speaker) + '</b>']);
-  var contact = [p.contact, p.phone, p.email].filter(Boolean).join(' · '); if (contact) xrows.push(['info', 'Liên hệ', '<b>' + esc(contact) + '</b>']);
+  var contact = [p.contact, p.phone, p.email].filter(Boolean).join(' · '); if (contact) xrows.push(['info', 'Liên hệ', '<span>Thông tin về chương trình vui lòng liên hệ: </span><b>' + esc(contact) + '</b>']);
   var cExtra = '<div class="card"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Thông tin bổ sung</b></div><div class="dcard-b">' +
     xrows.map(function(x){ return '<div class="xrow"><i>' + dico(x[0], 14) + '</i><div class="b"><span>' + x[1] + '</span>' + x[2] + '</div></div>'; }).join('') + '</div></div>';
   $('dCards').innerHTML = cIntro + cGains + cExtra;
