@@ -747,7 +747,6 @@ function renderAns(){
   if (!l.length){ $('pAns').innerHTML = '<div class="state"><div><b>Chưa có ai chia sẻ</b>Sau khi đăng ký, học viên được mời trả lời: “' + esc(p.q1) + '” và “' + esc(p.q2) + '”.</div></div>'; return; }
   var cnt = {}; (p.opts || []).forEach(function(o){ cnt[o] = 0; }); l.forEach(function(x){ (x.a.opts || []).forEach(function(o){ cnt[o] = (cnt[o] || 0) + 1; }); });
   var keys = Object.keys(cnt).filter(function(k){ return cnt[k] > 0; }).sort(function(a, b){ return cnt[b] - cnt[a]; }), mx = Math.max(1, Math.max.apply(null, keys.map(function(k){ return cnt[k]; })));
-  var stories = l.filter(function(x){ return x.a.story; }), expects = l.filter(function(x){ return x.a.expect; });
   // Bảng danh sách: cols = [{h:tiêu đề, f:function(x)->html td}] — mỗi người một dòng, mỗi thông tin một cột riêng
   // (trước đây gộp tên + mã/chức danh/quản lí vào chung 1 ô 2 dòng, tách riêng cho rõ và dễ quét theo cột).
   var tbl = function(items, cols, maxh){ return '<div class="tw"' + (maxh ? ' style="max-height:' + maxh + 'px;overflow:auto"' : '') + '><table class="t"><thead><tr>' + cols.map(function(c){ return '<th>' + c.h + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -755,15 +754,13 @@ function renderAns(){
   var cName = { h:'Họ tên', f: function(x){ return '<b class="nm" style="cursor:default">' + esc(x.name) + '</b>'; } };
   var cWhen = { h:'Thời gian', f: function(x){ return esc(vn(x.a.at)); } };
   var cWho2 = { h:'Đối tượng', f: function(x){ return esc([x.code, x.title, x.manager].filter(Boolean).join(' · ')); } };
-  // Có lựa chọn nhanh (opts) và có người bấm chọn thì vẽ biểu đồ thanh; ngược lại (học viên chỉ viết tự do) thì hiện bảng
-  // danh sách các câu "Kỳ vọng" đã viết, tránh để trống một khối không có gì hiển thị.
-  var leftBody = keys.length
-    ? '<div class="bars">' + keys.map(function(k){ return '<div class="br"><span>' + esc(k) + '</span><span class="tk"><i style="width:' + Math.round(cnt[k] / mx * 100) + '%"></i></span><b>' + cnt[k] + '</b></div>'; }).join('') + '</div>'
-    : (expects.length ? tbl(expects, [cName, cWhen, cWho2, { h:'Kỳ vọng', f: function(x){ return esc(x.a.expect); } }], 320) : '<div class="small" style="color:var(--muted)">Chưa có ai viết câu trả lời.</div>');
-  $('pAns').innerHTML = '<div class="ansum"><div class="card"><div class="card-b"><b style="color:var(--navy)">' + esc(p.q1) + '</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">' + l.length + ' / ' + nReg + ' người đã đăng ký có chia sẻ</div>' + leftBody + '</div></div>' +
-    '<div class="card"><div class="card-b"><b style="color:var(--navy)">Tình huống được gửi (' + stories.length + ')</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">Nguồn ví dụ thực tế cho người chia sẻ</div>' +
-      (stories.length ? tbl(stories, [cName, cWhen, cWho2, { h:'Tình huống', f: function(x){ return esc(x.a.story); } }], 320) : '<div class="small" style="color:var(--muted)">Chưa có tình huống nào.</div>') + '</div></div></div>' +
-    '<div class="fbar2"><b style="color:var(--navy)">Tất cả chia sẻ</b><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bAnsCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải CSV chia sẻ</button></div>' +
+  // Chỉ còn 1 bảng "Tất cả chia sẻ" duy nhất (đủ cả Kỳ vọng + Tình huống của từng người), bỏ 2 khối thẻ phía trên
+  // vì chúng chỉ lặp lại đúng nội dung đã có trong bảng này — thừa. Riêng biểu đồ thanh (khi chương trình có cấu
+  // hình "lựa chọn nhanh" và có người bấm chọn) vẫn giữ lại vì đó là số liệu tổng hợp, bảng bên dưới không có.
+  var statBox = keys.length ? '<div class="card" style="margin-bottom:14px"><div class="card-b"><b style="color:var(--navy)">' + esc(p.q1) + '</b><div class="small" style="color:var(--muted);font-size:12.5px;margin:2px 0 8px">' + l.length + ' / ' + nReg + ' người đã đăng ký có chia sẻ</div>' +
+    '<div class="bars">' + keys.map(function(k){ return '<div class="br"><span>' + esc(k) + '</span><span class="tk"><i style="width:' + Math.round(cnt[k] / mx * 100) + '%"></i></span><b>' + cnt[k] + '</b></div>'; }).join('') + '</div></div></div>' : '';
+  $('pAns').innerHTML = statBox +
+    '<div class="fbar2"><b style="color:var(--navy)">Tất cả chia sẻ (' + l.length + ' / ' + nReg + ')</b><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bAnsCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải CSV chia sẻ</button></div>' +
     tbl(l, [cName, cWhen, cWho2,
       { h:'Lựa chọn nhanh', f: function(x){ return (x.a.opts || []).length ? x.a.opts.map(function(o){ return '<span style="display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#EAF2FF;color:#1B5FC4;margin:2px 4px 2px 0">' + esc(o) + '</span>'; }).join('') : ''; } },
       { h:'Kỳ vọng', f: function(x){ return esc(x.a.expect || ''); } },
