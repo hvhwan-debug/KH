@@ -36,7 +36,7 @@ const handler = async function (context, req) {
         if (p.startAt && (!p.gcalEventId || !p.gcalMeetLink)) { try { await P.ensureCalendarEvent(p); } catch (e) { /* không chặn việc xem chi tiết */ } }
         const R = await P.regs(p.id);
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
-        return reply(context, 200, { ok: true, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+        return reply(context, 200, { ok: true, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       if (op === "preview") { // xem trước email mời với một người mẫu
         const p = await P.get(String(q.id || ""));
@@ -114,6 +114,29 @@ const handler = async function (context, req) {
           if (ok) sent.push({ code, name: person.name || "", email: person.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
         } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
+      return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
+    if (b.op === "attend") { // Thư MỜI THAM GIA ĐÀO TẠO (khác hẳn email xác nhận đăng ký) — chỉ quản trị viên chủ động gửi,
+      // dành cho người ĐÃ đăng ký, nhắc lịch học + link Meet mới nhất lấy từ chính thông tin chương trình.
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
+      const codes = (Array.isArray(b.codes) ? b.codes : []).map(P.up).filter(Boolean);
+      if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người nhận." });
+      if (codes.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
+      const R = await P.regs(p.id);
+      const sent = [], failed = [];
+      for (const code of codes) {
+        const person = R.regs[code];
+        if (!person) { failed.push({ code, reason: "Người này chưa đăng ký (hoặc đã huỷ) — không gửi nhầm." }); continue; }
+        if (!person.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
+        try {
+          const m = await P.attendMail(p, { name: person.name, email: person.email, code });
+          const ok = await mail.send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+          if (ok) sent.push({ code, name: person.name || "", email: person.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
+        } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
+      }
+      await P.markAttendMail(p.id, sent, failed.filter((f) => R.regs[f.code])); // chỉ ghi trạng thái lỗi cho người ĐÃ đăng ký (không ghi người bị loại vì chưa đăng ký)
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
     return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });

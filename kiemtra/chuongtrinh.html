@@ -526,7 +526,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
       </div>
       <div id="pAns" class="hide"></div>
       <div id="pReg" class="hide">
-        <div class="fbar2"><input type="search" id="rq" placeholder="Tìm trong danh sách đăng ký…" autocomplete="off"><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bResendAll" title="Gửi lại thư xác nhận (kèm link Meet mới nhất nếu có) cho TẤT CẢ người đang đăng ký">Gửi lại thư xác nhận cho tất cả</button><button class="btn sm" type="button" id="bCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải CSV</button></div>
+        <div class="fbar2"><input type="search" id="rq" placeholder="Tìm trong danh sách đăng ký…" autocomplete="off"><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bResendAll" title="Gửi lại ĐÚNG email xác nhận đã đăng ký (không phải thư mời tham gia đào tạo)">Gửi lại xác nhận đăng ký (tất cả)</button><button class="btn sm pri" type="button" id="bAttendAll" title="Thư MỜI THAM GIA ĐÀO TẠO — nhắc lịch học + link Meet mới nhất, khác email xác nhận đăng ký">Mời tham gia đào tạo (tất cả)</button><button class="btn sm" type="button" id="bCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải CSV</button></div>
         <div class="tw"><table class="t" id="regT"></table></div>
       </div>
     </div></div>
@@ -586,7 +586,7 @@ async function api(method, path, body){
   return { s:r.status, j:j };
 }
 function state(which, msg){ ['stLoading','stDenied','stError','vList','vDetail'].forEach(function(id){ $(id).classList.add('hide'); }); $(which).classList.remove('hide'); if (msg) $('errM').textContent = msg; }
-var S = { answers:{}, askDefault:null, list:[], mail:true, cur:null, invited:{}, regs:{}, cancels:{}, cands:[], sel:{}, sending:false, editId:'' };
+var S = { answers:{}, attend:{}, askDefault:null, list:[], mail:true, cur:null, invited:{}, regs:{}, cancels:{}, cands:[], sel:{}, sending:false, editId:'' };
 
 function stLabel(p){
   if (p.status === 'closed') return ['Đã đóng đăng ký','none'];
@@ -619,7 +619,7 @@ async function loadList(){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -720,10 +720,17 @@ function renderReg(){
   var l = Object.keys(S.regs).map(function(k){ var r = S.regs[k], c = byC[k] || {}; return { code:k, name: r.name || c.name || '', email: r.email || c.email || '', title: c.title || '', manager: c.manager || '', at: r.at }; })
     .filter(function(x){ return !q || fold(x.code + ' ' + x.name + ' ' + x.email + ' ' + x.manager).indexOf(q) >= 0; }).sort(function(a, b){ return a.at - b.at; });
   var cs = Object.keys(S.cancels).map(function(k){ var r = S.cancels[k]; return { code:k, name:r.name || (byC[k] || {}).name || '', at:r.at, admin:r.byAdmin }; }).sort(function(a, b){ return b.at - a.at; });
-  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Đăng ký lúc</th><th></th></tr></thead><tbody>' +
-    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại thư</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button></td></tr>'; }).join('')
-      : '<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
-    (cs.length ? '<tbody><tr><td colspan="8" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td></tr>'; }).join('') + '</tbody>' : '');
+  var attBadge = function(code){
+    var a = S.attend[code]; if (!a) return '<span style="color:var(--muted);font-size:12px">Chưa gửi</span>';
+    return a.ok ? '<span class="chip g" title="Đã gửi lúc ' + esc(vn(a.at)) + (a.n > 1 ? ', ' + a.n + ' lần' : '') + '">Đã mời' + (a.n > 1 ? ' ×' + a.n : '') + '</span>'
+      : '<span class="chip r" title="' + esc(a.error || '') + '">Lỗi gửi</span>';
+  };
+  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Đăng ký lúc</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' +
+      '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
+      '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button></td></tr>'; }).join('')
+      : '<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
+    (cs.length ? '<tbody><tr><td colspan="9" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
 }
 /* ---------- kỳ vọng & tình huống ---------- */
 function renderAns(){
@@ -836,16 +843,36 @@ async function resendConfirm(codes){
   }
   toast('Đã gửi lại ' + ok + ' thư xác nhận.' + (fail.length ? ' ' + fail.length + ' người gửi lỗi.' : ''));
 }
+async function sendAttend(codes){
+  if (!codes.length) return;
+  if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
+  var ok = 0, fail = [];
+  for (var i = 0; i < codes.length; i += 20){
+    var part = codes.slice(i, i + 20), r = await api('POST', '/api/kt-program', { op:'attend', id:S.cur.id, codes:part });
+    if (!r.j.ok){ part.forEach(function(c){ fail.push({ code:c, reason: r.j.error || 'Lỗi máy chủ' }); }); if (r.s === 400) break; }
+    else { ok += r.j.sent; fail = fail.concat(r.j.failed || []); }
+  }
+  toast('Đã gửi ' + ok + ' thư mời tham gia đào tạo.' + (fail.length ? ' ' + fail.length + ' người gửi lỗi.' : ''));
+  await openDetail(S.cur.id);
+}
 $('regT').addEventListener('click', async function(e){
+  var ab = e.target.closest('[data-attend]');
+  if (ab){ if (!confirm('Gửi THƯ MỜI THAM GIA ĐÀO TẠO (nhắc lịch học + link Meet mới nhất) cho ' + ab.dataset.attend + '?')) return; await sendAttend([ab.dataset.attend]); return; }
   var rb = e.target.closest('[data-resend]');
-  if (rb){ if (!confirm('Gửi lại thư xác nhận (kèm link Meet mới nhất nếu có) cho ' + rb.dataset.resend + '?')) return; await resendConfirm([rb.dataset.resend]); return; }
+  if (rb){ if (!confirm('Gửi lại ĐÚNG email xác nhận đăng ký cho ' + rb.dataset.resend + '?')) return; await resendConfirm([rb.dataset.resend]); return; }
   var b = e.target.closest('[data-rm]'); if (!b || !confirm('Gỡ ' + b.dataset.rm + ' khỏi danh sách đăng ký?')) return; var r = await api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:b.dataset.rm }); if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.');
 });
 $('bResendAll').addEventListener('click', async function(){
   var codes = Object.keys(S.regs).filter(function(k){ return S.regs[k].email; });
   if (!codes.length) return toast('Chưa có ai đăng ký (có email) để gửi.');
-  if (!confirm('Gửi lại thư xác nhận (kèm link Meet mới nhất nếu có) cho TẤT CẢ ' + codes.length + ' người đang đăng ký?')) return;
+  if (!confirm('Gửi lại ĐÚNG email xác nhận đăng ký cho TẤT CẢ ' + codes.length + ' người đang đăng ký?')) return;
   await resendConfirm(codes);
+});
+$('bAttendAll').addEventListener('click', async function(){
+  var codes = Object.keys(S.regs).filter(function(k){ return S.regs[k].email; });
+  if (!codes.length) return toast('Chưa có ai đăng ký (có email) để gửi.');
+  if (!confirm('Gửi THƯ MỜI THAM GIA ĐÀO TẠO cho TẤT CẢ ' + codes.length + ' người đang đăng ký?')) return;
+  await sendAttend(codes);
 });
 $('bCsv').addEventListener('click', function(){
   var byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
