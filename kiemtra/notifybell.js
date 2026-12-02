@@ -1,9 +1,11 @@
 /* Chuông thông báo hệ thống (trang quản trị): báo khi nhân viên có yêu cầu hoặc thay đổi cần biết.
-   Gồm: thắc mắc về điểm (cần xử lý), yêu cầu điều chỉnh thông tin (cần xử lý), nhân viên mới xác nhận điểm (chỉ để biết).
+   Gồm: thắc mắc về điểm (cần xử lý), yêu cầu điều chỉnh thông tin (cần xử lý), nhân viên mới xác nhận điểm (chỉ để biết),
+   đăng ký / huỷ đăng ký chương trình (nhân viên tự làm bên ngoài, không cần duyệt nhưng vẫn nên hiện để biết).
    Dùng các hàm có sẵn của trang quản trị: api(), esc(), switchTab(). Tự cập nhật mỗi phút khi đang mở trang. */
 (function () {
   'use strict';
-  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'] };
+  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'],
+    pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'] };
   var N = { items: [], shown: false, open: false, busy: false };
 
   function seenGet() { try { var v = +localStorage.getItem('ntf.seen'); if (v) return v; v = Date.now(); localStorage.setItem('ntf.seen', String(v)); return v; } catch (e) { return N.seen || (N.seen = Date.now()); } }
@@ -60,11 +62,12 @@
   function render() {
     var p = document.getElementById('ntfPn'), s = N.panelSeen != null ? N.panelSeen : seenGet();
     var head = '<div class="ntf-h"><b>Thông báo hệ thống</b><button type="button" data-ntf="seen">Đánh dấu đã xem</button></div>';
-    if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi nhân viên gửi thắc mắc, yêu cầu hoặc xác nhận điểm, bạn sẽ thấy ở đây.</div>'; return; }
+    if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi nhân viên gửi thắc mắc, yêu cầu, xác nhận điểm, đăng ký hoặc huỷ đăng ký chương trình, bạn sẽ thấy ở đây.</div>'; return; }
     p.innerHTML = head + N.items.map(function (it) {
       var k = KIND[it.kind] || KIND.confirm, un = unread(it, s);
       var acts = it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
         : it.kind === 'request' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem yêu cầu</button>'
+        : (it.kind === 'pgReg' || it.kind === 'pgCancel') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem chương trình</button>'
         : '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem</button>';
       return '<div class="ntf-it' + (un ? ' un' : '') + '"><span class="ntf-dot" style="background:' + k[0] + '"></span><div class="ntf-b"><div class="ntf-t">' + esc(it.title) + '</div>' +
         (it.detail ? '<div class="ntf-d">' + esc(it.detail) + '</div>' : '') +
@@ -80,6 +83,7 @@
     if (!it) return;
     if (act === 'view') {
       close();
+      if (it.kind === 'pgReg' || it.kind === 'pgCancel') { window.open('/kiemtra/chuongtrinh.html#p/' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'request') { switchTab('candidates'); setTimeout(function () { var c = document.getElementById('candReqCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
       else { switchTab('notify'); setTimeout(function () { if (window.scOpenStatus) window.scOpenStatus(it.batchId, it.kind === 'dispute' ? 'disputed' : 'all'); }, 250); }
       return;

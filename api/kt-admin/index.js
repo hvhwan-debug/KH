@@ -347,6 +347,8 @@ const handler = async function (context, req) {
         faceApps.forEach((r) => items.push({ kind: "faceApply", act: true, id: "fa:" + r.id, at: r.at || 0, code: r.code,
           title: (r.name || r.email) + " đăng ký bằng khuôn mặt (nhân viên mới, chờ duyệt)",
           detail: [r.title, r.phone, r.email, "chương trình: " + r.programTitle].filter(Boolean).join(" · ") }));
+        // Đăng ký / huỷ đăng ký chương trình (nhân viên tự làm bên ngoài, không cần duyệt nhưng vẫn nên hiện để quản trị viên biết)
+        try { items = items.concat(await require("../_lib/programs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
         items.sort((a, b) => (b.act - a.act) || (b.at - a.at));
         return reply(context, 200, { ok: true, items: items.slice(0, 60), actionable: items.filter((i) => i.act).length });
       }

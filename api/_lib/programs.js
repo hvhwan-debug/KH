@@ -419,20 +419,11 @@ async function successMail(p, cand, opts) {
   const D = splitDesc(p.desc);
   const note = D.intro.length ? D.intro.join(' ') : 'Hãy sẵn sàng tham gia đầy đủ và đúng giờ để không bỏ lỡ nội dung quan trọng.';
   const contactName = p.contact || org;
-  // Nút "+ Thêm vào Google Calendar" hiện rõ trong thư (không chỉ đính kèm .ics ngầm) — bấm là Google Calendar tự mở sẵn form thêm sự kiện.
-  const gcalAddUrl = (function () {
-    if (!p.startAt) return "";
-    const iso = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    const details = ["Đăng ký qua hệ thống kiểm tra đánh giá trực tuyến."].join("\n");
-    const qs = ["action=TEMPLATE", "text=" + encodeURIComponent(p.title || ""), "dates=" + iso(p.startAt) + "/" + iso(p.endAt || p.startAt + 90 * 60000),
-      "details=" + encodeURIComponent(details), "location=" + encodeURIComponent([where.main, where.sub].filter(Boolean).join(" · ")), "ctz=Asia/Ho_Chi_Minh"].join("&");
-    return "https://calendar.google.com/calendar/render?" + qs;
-  })();
-  const gcalBtn = gcalAddUrl ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
-    '<td style="border-radius:10px;background:' + C.brand + '"><a href="' + gcalAddUrl + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">+ Thêm vào Google Calendar</a></td>' +
-    (p.gcalMeetLink ? '<td style="width:10px"></td><td style="border-radius:10px;background:#1B8E57"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">Tham gia Google Meet</a></td>' : '') +
-    '</tr></table></td></tr>' : (p.gcalMeetLink ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#1B8E57">' +
-    '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">Tham gia Google Meet</a></td></tr></table></td></tr>' : '');
+  // Nút "Tham gia Google Meet": full-width, hoà vào bố cục khung thông tin (không còn nút "Thêm vào lịch" cạnh nó).
+  const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:6px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    '<tr><td style="background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
+    '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
+    '</td></tr></table></td></tr>' : '';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.ft td{display:block!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
@@ -457,7 +448,6 @@ async function successMail(p, cand, opts) {
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
-    (gcalAddUrl ? "\n\n+ Thêm vào Google Calendar: " + gcalAddUrl : "") +
     (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
     (!already ? "\n\n" + note + "\n\nCảm ơn " + honor + " đã đồng hành cùng các chương trình đào tạo của " + org + ". Hẹn gặp " + honor + " tại khóa học!" : "") +
     ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
@@ -479,4 +469,23 @@ async function successMail(p, cand, opts) {
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
 }
 
-module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, successMail, vnTime, up };
+// ---------- thông báo cho quản trị viên: việc nhân viên tự đăng ký / huỷ đăng ký chương trình (không cần duyệt, nhưng vẫn nên biết) ----------
+// Gộp theo chương trình trong 7 ngày gần nhất (giống cách "xác nhận điểm" gộp số người/đợt), chỉ để biết, không cần xử lý.
+async function notifications() {
+  const out = [], week = Date.now() - 7 * 864e5;
+  const all = (await list()).slice(0, 40);
+  const docs = await Promise.all(all.map((p) => regs(p.id).then((r) => ({ p, r })).catch(() => null)));
+  docs.forEach((d) => {
+    if (!d) return;
+    const { p, r } = d;
+    let nReg = 0, lastReg = 0;
+    Object.keys(r.regs || {}).forEach((k) => { const x = r.regs[k]; if (x && x.at >= week) { nReg++; if (x.at > lastReg) lastReg = x.at; } });
+    if (nReg) out.push({ kind: "pgReg", act: false, id: "pgreg:" + p.id, at: lastReg, title: nReg + " người đã đăng ký chương trình", sub: p.title, programId: p.id, n: nReg });
+    let nCan = 0, lastCan = 0;
+    Object.keys(r.cancels || {}).forEach((k) => { const x = r.cancels[k]; if (x && x.at >= week) { nCan++; if (x.at > lastCan) lastCan = x.at; } });
+    if (nCan) out.push({ kind: "pgCancel", act: false, id: "pgcancel:" + p.id, at: lastCan, title: nCan + " người đã huỷ đăng ký chương trình", sub: p.title, programId: p.id, n: nCan });
+  });
+  return out;
+}
+
+module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, successMail, vnTime, up, notifications };
