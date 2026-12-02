@@ -20,6 +20,7 @@ const handler = async function (context, req) {
     if (req.method === "GET") {
       const q = req.query || {}, op = q.op || "list";
       if (op === "list") {
+        try { await P.seedPlan(String(u.email).toLowerCase()); } catch (e) { context.log.error("seedPlan", e && e.message); }
         const L = await P.list();
         const out = await Promise.all(L.map(async (p) => Object.assign({}, p, counts(await P.regs(p.id)))));
         return reply(context, 200, { ok: true, programs: out.sort((a, b) => b.createdAt - a.createdAt), mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
