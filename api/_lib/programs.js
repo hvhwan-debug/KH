@@ -295,7 +295,9 @@ function splitDesc(desc) {
 }
 // ---- email mời theo mẫu "Thư mời tham gia" (Đào tạo Kinh doanh GT) ----
 // Ảnh đầu thư + biểu tượng do inviteart.js dựng (PNG/JPEG gắn nội tuyến). Bố cục bảng + CSS nội tuyến cho Outlook/Gmail.
-const REASONS_DEFAULT = ["Cập nhật kiến thức sản phẩm mới nhất", "Nâng cao kỹ năng tư vấn và xử lý tình huống thực tế", "Giao lưu, chia sẻ kinh nghiệm cùng đồng nghiệp", "Ứng dụng ngay vào công việc để tăng hiệu quả bán hàng"];
+// Câu mặc định khi chương trình chưa tự viết phần "vì sao nên tham gia" (gạch đầu dòng trong mô tả) — giữ chung chung,
+// không gắn cứng ngữ cảnh bán hàng/tư vấn để phù hợp với MỌI loại chương trình đào tạo.
+const REASONS_DEFAULT = ["Cập nhật kiến thức", "Phát triển năng lực", "Kết nối & chia sẻ", "Ứng dụng thực tiễn"];
 const ORG_DEFAULT = "Đào tạo Kinh doanh GT";
 const splitPipe = (s) => { const x = String(s || "").split("|").map((v) => v.trim()).filter(Boolean); return { main: x[0] || "", sub: x.slice(1).join(" · ") }; };
 function dateVN(ms) { const d = new Date(ms + 7 * 3600e3), p = (n) => String(n).padStart(2, "0"); return p(d.getUTCDate()) + "/" + p(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear(); }
