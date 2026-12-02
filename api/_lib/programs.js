@@ -112,14 +112,15 @@ async function remove(id) {
 
 
 // ---- Kế hoạch đào tạo 12/2026: tạo sẵn các chương trình theo bảng kế hoạch (chạy MỘT lần khi quản trị viên mở trang Chương trình học) ----
+const at = (d, h, m) => Date.UTC(2026, 11, d, h, m) - 7 * 3600e3; // giờ Việt Nam
 const PLAN_1226 = [
-  { title: "Kỷ luật thực thi & chủ động", audience: "SR Ngành 2", target: ["SR2"], when: "Ngày 17/12/2026 | 90 phút", where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
+  { title: "Kỷ luật thực thi & chủ động", audience: "SR Ngành 2", target: ["SR2"], startAt: at(17, 13, 15), endAt: at(17, 14, 45), where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
     desc: "Mục tiêu: Nhân viên tham gia có tư duy về kỷ luật và chủ động.\n\nNội dung chính:\n- Tư duy kỷ luật và trách nhiệm trong công việc.\n- Lập kế hoạch và quản lý thời gian hiệu quả.\n- Kỷ luật thực thi hoạt động bán hàng tại điểm bán.\n- Chủ động phát hiện cơ hội và giải quyết vấn đề kinh doanh.\n- Tự giám sát, đánh giá và cam kết hoàn thành mục tiêu." },
-  { title: "Kỹ năng xử lý từ chối Ngành 1", audience: "SR Ngành 1", target: ["SR1"], when: "Ngày 11/12/2026 | 90 phút", where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
+  { title: "Kỹ năng xử lý từ chối Ngành 1", audience: "SR Ngành 1", target: ["SR1"], startAt: at(11, 13, 15), endAt: at(11, 14, 45), where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
     desc: "Mục tiêu: SR nắm được các nguyên tắc tiếp cận và kỹ thuật hóa giải lời từ chối trong mục tiêu tư vấn và chuyển đổi điểm bán.\n\nNội dung chính:\n- Tâm lý & Nguyên tắc tiếp cận điểm bán đối thủ.\n- Hóa giải 5 lời từ chối kinh điển.\n- Chiến thuật đàm phán \"Cặp đôi hoàn hảo\".\n- Kỹ thuật chốt hạ & Triệt tiêu rủi ro." },
-  { title: "Kỹ năng tư vấn bán hàng bằng lợi ích", audience: "PC", target: ["PC"], when: "Ngày 08/12/2026 | 90 phút", where: "Đào tạo trực tuyến", speaker: "ĐTKD",
+  { title: "Kỹ năng tư vấn bán hàng bằng lợi ích", audience: "PC", target: ["PC"], startAt: at(8, 13, 15), endAt: at(8, 14, 45), where: "Đào tạo trực tuyến", speaker: "ĐTKD",
     desc: "Mục tiêu: PC biết phân biệt tính năng thông số và lợi ích, từ đó nhận diện nhu cầu và tư vấn giá trị lợi ích phù hợp với nhu cầu của khách hàng.\n\nNội dung chính:\n- Phân biệt đặc tính, tính năng sản phẩm và lợi ích khách hàng nhận được.\n- Kỹ năng chuyển đổi thông tin sản phẩm thành lợi ích thiết thực theo nhu cầu khách hàng.\n- Kỹ thuật khai thác nhu cầu và lựa chọn lợi ích phù hợp với từng nhóm khách hàng.\n- Phương pháp tư vấn theo cấu trúc FAB (Tính năng – Ưu điểm – Lợi ích).\n- Thực hành tình huống tư vấn, thuyết phục và chốt bán dựa trên lợi ích sản phẩm." },
-  { title: "Kỹ năng đàm phán, thương lượng", audience: "Tất cả nhân viên (kỹ năng chung / toàn ngành)", target: [], when: "Ngày 24/12/2026 | 90 phút", where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
+  { title: "Kỹ năng đàm phán, thương lượng", audience: "Tất cả nhân viên (kỹ năng chung / toàn ngành)", target: [], startAt: at(24, 13, 15), endAt: at(24, 14, 45), where: "Đào tạo trực tuyến | Giải case", speaker: "ĐTKD",
     desc: "Mục tiêu: Nhân viên nắm vững tư duy đàm phán Win-Win, biết khai phá lợi ích ẩn, sử dụng các công cụ (ZOPA, BATNA, Trade-off, L.E.A.R.N) để xử lý từ chối và chốt thỏa thuận hiệu quả mà vẫn bảo vệ biên lợi nhuận công ty.\n\nNội dung chính:\n- Bản chất Đàm phán Win-Win: phân biệt đàm phán & mặc cả, kiến tạo giá trị, nhận diện tâm lý B2B & 3 bẫy nhận thức (Mỏ neo, Zero-sum, Giả định ngầm).\n- Tảng băng chìm (Vị thế vs Lợi ích) & ZOPA: khai phá động cơ/nỗi sợ ẩn sau đòi hỏi bề nổi; mở rộng vùng thỏa thuận bằng giá trị gia tăng (POSM, trưng bày, giao hàng, CTKM).\n- Công cụ & Chiến thuật cốt lõi: Mô hình Harvard, BATNA (phương án thay thế), nghệ thuật nhượng bộ có điều kiện (Trade-off \"If... Then...\"), đặt câu hỏi mở & công thức L.E.A.R.N.\n- Ứng dụng thực chiến & Ngôn ngữ cơ thể: kịch bản xử lý từ chối (gói tích lũy đối thủ, sợ rủi ro hàng mới, trì hoãn); đọc vị tín hiệu mua hàng, kỹ thuật Gương soi (Mirroring) & 4 Quy tắc Vàng." }
 ];
 async function seedPlan(by) {
@@ -128,6 +129,12 @@ async function seedPlan(by) {
   await store.put(KEY, { at: Date.now(), by }); // đặt dấu trước để hai người mở trang cùng lúc không tạo trùng
   let n = 0; const have = (await list()).map((p) => p.title);
   for (const b of PLAN_1226) { if (have.indexOf(b.title) >= 0) continue; const r = await save(Object.assign({}, b), by); if (r && r.program) n++; }
+  // Chương trình đã tạo từ lần chạy trước mà chưa có giờ: bổ sung giờ 13:15 – 14:45 (chạy một lần)
+  const KEY2 = "kt/programs-seed-1226-time.json";
+  if (!(await store.get(KEY2))) {
+    await store.put(KEY2, { at: Date.now(), by });
+    for (const b of PLAN_1226) { const p = (await list()).find((x) => x.title === b.title); if (p && !p.startAt && p.by === by) await save(Object.assign({}, p, { startAt: b.startAt, endAt: b.endAt, whenNote: "" }), p.by); }
+  }
   return n;
 }
 
