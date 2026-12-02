@@ -67,6 +67,13 @@ form.f label{display:block;margin:14px 0 6px;font-size:13.5px;font-weight:700;co
 form.f input{width:100%;height:50px;border:1.5px solid #D3E1F5;border-radius:13px;padding:0 15px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
 form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(21,89,196,.15)}
 .err{margin:16px auto 0;max-width:420px;padding:11px 15px;border-radius:13px;background:var(--badbg);color:var(--bad);font-size:14px;font-weight:600;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid #D3E1F5;background:#fff;color:#33507F;border-radius:99px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.chips button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:var(--brand);color:#fff;box-shadow:0 8px 16px -8px rgba(21,89,196,.55)}
+.chips button.on::before{content:"✓ "}
+.ask textarea{width:100%;border:1.5px solid #D3E1F5;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink)}
+.ask textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(21,89,196,.15)}
+.ask .q{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35}
 @media (max-width:380px){.main{padding:28px 20px 22px}.prog{padding:16px}}
 </style>
 </head>
@@ -148,7 +155,7 @@ function intro(){
 function scan(){
   FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Đăng ký bằng khuôn mặt', target: PROG.title,
     verify: function(photo, live){ return api('POST', { op:'scan', p:PID, photo:photo, live:live || undefined }).then(function(r){ return r.j; }); },
-    done: function(j){ result(j); },
+    done: function(j){ if (j && j.confirm) showConfirm(j); else result(j); },
     fail: function(j){
       if (j && j.notFound) { FaceHUD.close(); identityForm(''); return false; }
       if (j && j.notEligible) { FaceHUD.close(); denied(j); return false; }
@@ -161,12 +168,49 @@ function denied(j){
   document.getElementById('bk').onclick = intro;
 }
 
+/* ---------- Màn xác nhận trước khi CHỐT đăng ký: dùng chung cho cả "nhận diện ngay" (scan) lẫn "vừa lưu khuôn mặt xong" (enrol) ---------- */
+function showConfirm(j){
+  var enrolled = !!j.enrolled, askHtml = '';
+  if (j.ask) {
+    askHtml = '<div class="prog ask" style="margin-top:16px">' +
+      '<div class="q">' + esc(j.ask.q1) + '</div>' +
+      (j.ask.opts && j.ask.opts.length ? '<div class="chips" id="chips" style="margin-top:10px">' + j.ask.opts.map(function(o){ return '<button type="button" data-o="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '') +
+      '<textarea id="aExp" maxlength="600" placeholder="Hoặc viết thêm điều bạn mong muốn… (không bắt buộc)" style="margin-top:10px;min-height:64px"></textarea>' +
+      '<div class="q" style="margin-top:14px">' + esc(j.ask.q2) + '</div>' +
+      '<textarea id="aSto" maxlength="1500" placeholder="Tình huống thực tế bạn muốn chia sẻ… (không bắt buộc)" style="margin-top:8px;min-height:80px"></textarea>' +
+      '</div>';
+  }
+  box.innerHTML = head('face', 'Xác nhận đăng ký', 'Xin chào ' + esc(j.name || '') + '. Kiểm tra lại chương trình bên dưới' + (j.ask ? ' và cho biết thêm một chút (không bắt buộc)' : '') + ', rồi bấm xác nhận để hoàn tất đăng ký.' + (enrolled ? ' Khuôn mặt của bạn vừa được lưu để lần sau đăng ký nhanh hơn.' : '')) +
+    progCard(j.program) + askHtml +
+    '<button type="button" class="btn ok" id="confirmGo">Xác nhận đăng ký</button>' +
+    '<button type="button" class="link" id="notMe">Không phải bạn?</button>';
+  var sel = {};
+  var ch = document.getElementById('chips'); if (ch) ch.addEventListener('click', function(e){ var btn = e.target.closest('button[data-o]'); if (!btn) return; var o = btn.dataset.o; if (sel[o]) delete sel[o]; else sel[o] = 1; btn.classList.toggle('on', !!sel[o]); });
+  document.getElementById('notMe').onclick = function(){ identityForm(''); };
+  document.getElementById('confirmGo').onclick = async function(){
+    var btn = this; btn.disabled = true; btn.textContent = 'Đang xử lý…';
+    var body = { op:'confirmJoin', p:PID, pass:j.pass };
+    if (j.ask) { body.opts = Object.keys(sel); body.expect = (document.getElementById('aExp') || {}).value || ''; body.story = (document.getElementById('aSto') || {}).value || ''; }
+    var r = await api('POST', body), res = r.j;
+    if (!res.ok) {
+      btn.disabled = false; btn.textContent = 'Xác nhận đăng ký';
+      if (res.notEligible) { denied(res); return; }
+      box.insertAdjacentHTML('beforeend', '<div class="err">' + esc(res.error || 'Chưa đăng ký được, vui lòng thử lại.') + '</div>');
+      return;
+    }
+    res.enrolled = enrolled; result(res);
+  };
+}
+
 /* ---------- Chưa có dữ liệu khuôn mặt: nhập mã NV + email, xác nhận thông tin, quét lưu khuôn mặt ---------- */
 function identityForm(err){
   box.innerHTML = head('warn', 'Chưa có dữ liệu khuôn mặt của bạn', 'Hãy nhập mã nhân viên và email đã đăng ký với công ty. Hệ thống sẽ hiện thông tin để bạn xác nhận, sau đó lưu khuôn mặt và đăng ký giúp bạn.') +
     '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
-    (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<div style="text-align:center"><button type="submit" class="btn" id="idGo">Tiếp tục</button></div></form><button type="button" class="link" id="bk">Quay lại</button>';
+    (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<div style="text-align:center"><button type="submit" class="btn" id="idGo">Tiếp tục</button></div></form>' +
+    (err ? '<button type="button" class="link" id="isNew">Tôi là nhân viên mới, công ty chưa có dữ liệu của tôi</button>' : '') +
+    '<button type="button" class="link" id="bk">Quay lại</button>';
   document.getElementById('bk').onclick = intro;
+  var nw = document.getElementById('isNew'); if (nw) nw.onclick = function(){ newApplyForm(); };
   document.getElementById('idf').addEventListener('submit', async function(e){
     e.preventDefault(); var b = document.getElementById('idGo'); b.disabled = true; b.textContent = 'Đang kiểm tra…';
     var r = await api('POST', { op:'identity', p:PID, code:document.getElementById('inCode').value.trim(), email:document.getElementById('inEmail').value.trim() }), j = r.j;
@@ -174,6 +218,37 @@ function identityForm(err){
     if (j.notEligible) { denied(j); return; }
     identityForm(j.error || 'Chưa kiểm tra được, vui lòng thử lại.');
   });
+}
+
+/* ---------- Mã/email không có trong hệ thống: nhân viên mới nộp thông tin + khuôn mặt, chờ quản trị viên duyệt ---------- */
+function newApplyForm(err, prefill){
+  prefill = prefill || {};
+  box.innerHTML = head('face', 'Đăng ký nhân viên mới', 'Bạn chưa có trong hệ thống. Điền thông tin bên dưới rồi quét khuôn mặt — quản trị viên sẽ xem và duyệt, sau đó bạn sẽ được ghi danh vào chương trình này.') +
+    '<form class="f" id="naf" autocomplete="off">' +
+    '<label for="naName">Họ và tên</label><input id="naName" required maxlength="100" value="' + esc(prefill.name || '') + '">' +
+    '<label for="naPhone">Số điện thoại</label><input id="naPhone" required maxlength="20" inputmode="tel" value="' + esc(prefill.phone || '') + '">' +
+    '<label for="naEmail">Email</label><input id="naEmail" type="email" required maxlength="120" inputmode="email" value="' + esc(prefill.email || '') + '">' +
+    '<label for="naTitle">Chức danh / bộ phận</label><input id="naTitle" required maxlength="100" value="' + esc(prefill.title || '') + '">' +
+    '<label for="naCode">Mã nhân viên (nếu công ty đã cấp, không bắt buộc)</label><input id="naCode" maxlength="30" autocapitalize="characters" value="' + esc(prefill.code || '') + '">' +
+    (err ? '<div class="err">' + esc(err) + '</div>' : '') +
+    '<div style="text-align:center"><button type="submit" class="btn" id="naGo">Tiếp tục, quét khuôn mặt</button></div></form>' +
+    '<button type="button" class="link" id="bk">Quay lại</button>';
+  document.getElementById('bk').onclick = function(){ identityForm(''); };
+  document.getElementById('naf').addEventListener('submit', function(e){
+    e.preventDefault();
+    var vals = { name: document.getElementById('naName').value.trim(), phone: document.getElementById('naPhone').value.trim(),
+      email: document.getElementById('naEmail').value.trim(), title: document.getElementById('naTitle').value.trim(), code: document.getElementById('naCode').value.trim() };
+    if (!vals.name || !vals.phone || !vals.email || !vals.title) { newApplyForm('Vui lòng điền đủ họ tên, số điện thoại, email và chức danh / bộ phận.', vals); return; }
+    FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Đăng ký nhân viên mới', target: PROG.title,
+      verify: function(photo, live){ return api('POST', Object.assign({ op:'applyNew', p:PID, photo:photo, live:live || undefined }, vals)).then(function(r){ return r.j; }); },
+      done: function(j){ applySuccess(j, vals); },
+      fail: function(r){ FaceHUD.close(); newApplyForm((r && r.error) || 'Chưa gửi được, vui lòng thử lại.', vals); return false; }
+    });
+  });
+}
+function applySuccess(j, vals){
+  box.innerHTML = head('ok', 'Đã gửi yêu cầu đăng ký', 'Cảm ơn ' + esc(vals.name) + '! Thông tin và khuôn mặt của bạn đã được gửi tới quản trị viên để xét duyệt. Sau khi được duyệt, bạn sẽ được ghi danh vào chương trình "' + esc(PROG.title) + '" và có thể quét khuôn mặt để đăng ký các lần sau.') +
+    '<p class="note">Nếu cần gấp, vui lòng liên hệ người phụ trách chương trình để được duyệt sớm.</p>';
 }
 function confirmInfo(j){
   var i = j.info;
@@ -186,7 +261,7 @@ function confirmInfo(j){
   document.getElementById('yes').onclick = function(){
     FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Lưu khuôn mặt và đăng ký', target: PROG.title,
       verify: function(photo, live){ return api('POST', { op:'enrol', p:PID, pass:j.enrolPass, photo:photo, live:live || undefined }).then(function(r){ return r.j; }); },
-      done: function(r){ result(r); },
+      done: function(r){ if (r && r.confirm) showConfirm(r); else result(r); },
       fail: function(r){
         if (r && (r.expired || r.notEligible)) { FaceHUD.close(); if (r.notEligible) denied(r); else identityForm(r.error); return false; }
         if (r && r.mismatch) return { note:'Bạn có thể quét lại, hoặc liên hệ quản trị viên để cập nhật dữ liệu khuôn mặt.' };
