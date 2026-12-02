@@ -78,6 +78,7 @@ const handler = async function (context, req) {
         const c = byCode[code];
         if (!c) { failed.push({ code, reason: "Không có trong danh sách nhân sự" }); continue; }
         if (!c.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
+        if (!P.eligible(p, c)) { failed.push({ code, reason: "Không thuộc đối tượng chương trình (" + P.targetText(p) + ")" }); continue; }
         const m = await P.inviteMail(p, { code, name: c.name || "" }, { taken });
         try {
           const ok = await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });

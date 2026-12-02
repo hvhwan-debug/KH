@@ -121,6 +121,10 @@ async function act(id, code, op, meta) {
   const p = await get(id);
   if (!p) return { error: "Chương trình này không còn tồn tại.", status: 404 };
   const k = up(code); let res = null;
+  if (op === "join" && (p.target || []).length) { // chương trình giới hạn đối tượng: chỉ đúng chức danh mới đăng ký được (mọi đường: link email, quét khuôn mặt)
+    const quiz = require("./quiz"), cand = (await quiz.getCandidates()).find((x) => up(x.code) === k) || (await quiz.findTestByCode(k));
+    if (!cand || !eligible(p, cand)) return { error: "Bạn không thuộc đối tượng được tham gia chương trình này (dành cho: " + targetText(p) + ").", status: 403, notEligible: true };
+  }
   await store.update(regKey(id), (cur) => {
     const c = cur && typeof cur === "object" && !cur.deleted ? cur : {};
     c.invited = c.invited || {}; c.regs = c.regs || {}; c.cancels = c.cancels || {};
