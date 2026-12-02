@@ -48,6 +48,17 @@ async function apiErr(r) {
   return msg;
 }
 function evTime(ms) { return { dateTime: new Date(ms).toISOString(), timeZone: TZ }; }
+// Google tạo link Meet KHÔNG đồng bộ: ngay sau khi gửi yêu cầu, sự kiện trả về có thể đang ở trạng thái
+// conferenceData.createRequest.status.statusCode = "pending" (chưa có hangoutLink/entryPoints). Đọc kết quả ngay lúc đó
+// gần như luôn ra chuỗi rỗng dù không có lỗi gì. Hàm này đợi và đọc lại sự kiện vài lần cho tới khi Google cấp xong link.
+function meetLinkOf(ev) { return (ev && (ev.hangoutLink || ((ev.conferenceData && ev.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video") || {}).uri)) || ""; }
+function pendingConf(ev) { return !!(ev && ev.conferenceData && ev.conferenceData.createRequest && ev.conferenceData.createRequest.status && ev.conferenceData.createRequest.status.statusCode === "pending"); }
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+async function waitMeetLink(eventId, ev) {
+  let link = meetLinkOf(ev);
+  for (let i = 0; !link && pendingConf(ev) && i < 4; i++) { await sleep(1200); ev = await getEvent(eventId); link = meetLinkOf(ev); }
+  return link;
+}
 
 // Tạo sự kiện mới (chưa có khách mời) cho MỘT chương trình — gọi một lần, lưu eventId lại để dùng cho các lần đăng ký sau.
 // withMeet=true: xin Google tự sinh kèm link Google Meet (conferenceData) — dùng cho chương trình đào tạo trực tuyến.
@@ -60,7 +71,7 @@ async function createEvent({ summary, description, location, start, end, withMee
     { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await apiErr(r));
   const ev = await r.json();
-  const meetLink = ev.hangoutLink || ((ev.conferenceData && ev.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video") || {}).uri || "";
+  const meetLink = withMeet ? await waitMeetLink(ev.id, ev) : "";
   return { id: ev.id, htmlLink: ev.htmlLink || "", meetLink };
 }
 async function getEvent(eventId) {
@@ -85,7 +96,7 @@ async function addMeet(eventId) {
     { method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await apiErr(r));
   const ev = await r.json();
-  return ev.hangoutLink || ((ev.conferenceData && ev.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video") || {}).uri || "";
+  return waitMeetLink(eventId, ev);
 }
 // Thêm một người làm khách mời (không trùng theo email, không xoá người khác đã có)
 async function addAttendee(eventId, email, name) {
