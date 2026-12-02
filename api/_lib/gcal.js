@@ -103,7 +103,10 @@ async function createEvent({ summary, description, location, start, end, withMee
 }
 async function getEvent(eventId) {
   const t = await getToken(), calId = calendarId();
-  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId), { headers: { Authorization: "Bearer " + t } });
+  // QUAN TRỌNG: phải kèm conferenceDataVersion=1 khi ĐỌC sự kiện, không riêng lúc tạo/sửa — thiếu tham số này thì Google
+  // lược bỏ hẳn trường conferenceData khỏi kết quả trả về, nên dù sự kiện đã có link Meet (kể cả do ai đó tự thêm tay
+  // trên Google Calendar) hệ thống vẫn đọc ra rỗng, tưởng là chưa có.
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId) + "?conferenceDataVersion=1", { headers: { Authorization: "Bearer " + t } });
   if (r.status === 404 || r.status === 410) return null; // sự kiện đã bị xoá trên Google (ai đó xoá tay) — nơi gọi sẽ tạo lại
   if (!r.ok) throw new Error(await apiErr(r));
   return r.json();
