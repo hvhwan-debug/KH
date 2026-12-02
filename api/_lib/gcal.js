@@ -50,15 +50,18 @@ async function apiErr(r) {
 function evTime(ms) { return { dateTime: new Date(ms).toISOString(), timeZone: TZ }; }
 
 // Tạo sự kiện mới (chưa có khách mời) cho MỘT chương trình — gọi một lần, lưu eventId lại để dùng cho các lần đăng ký sau.
-async function createEvent({ summary, description, location, start, end }) {
+// withMeet=true: xin Google tự sinh kèm link Google Meet (conferenceData) — dùng cho chương trình đào tạo trực tuyến.
+async function createEvent({ summary, description, location, start, end, withMeet }) {
   const t = await getToken(), calId = calendarId();
   const body = { summary: String(summary || "").slice(0, 500), description: String(description || "").slice(0, 3000), location: String(location || "").slice(0, 300),
     start: evTime(start), end: evTime(end || start + 90 * 60000), guestsCanInviteOthers: false, guestsCanSeeOtherGuests: false };
-  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=none",
+  if (withMeet) body.conferenceData = { createRequest: { requestId: "pg-" + Date.now() + "-" + Math.random().toString(36).slice(2), conferenceSolutionKey: { type: "hangoutsMeet" } } };
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=none" + (withMeet ? "&conferenceDataVersion=1" : ""),
     { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await apiErr(r));
   const ev = await r.json();
-  return { id: ev.id, htmlLink: ev.htmlLink || "" };
+  const meetLink = ev.hangoutLink || ((ev.conferenceData && ev.conferenceData.entryPoints || []).find((e) => e.entryPointType === "video") || {}).uri || "";
+  return { id: ev.id, htmlLink: ev.htmlLink || "", meetLink };
 }
 async function getEvent(eventId) {
   const t = await getToken(), calId = calendarId();
