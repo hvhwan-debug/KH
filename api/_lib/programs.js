@@ -120,11 +120,19 @@ async function ensureCalendarEvent(p) {
   if (p.gcalEventId) {
     // Sự kiện đã có từ trước (vd: tạo trước khi có tính năng Meet) nhưng chưa có link Meet — gắn bổ sung, không tạo sự kiện mới.
     if (withMeet && !p.gcalMeetLink) {
-      try {
-        const link = await gcal.addMeet(p.gcalEventId);
-        if (link) { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalMeetLink = link; x.gcalMeetError = ""; } return c; }); p.gcalMeetLink = link; p.gcalMeetError = ""; }
-        else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin).");
-      } catch (e) { await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200)); }
+      const saveLink = async (link) => { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalMeetLink = link; x.gcalMeetError = ""; } return c; }); p.gcalMeetLink = link; p.gcalMeetError = ""; };
+      // Trước tiên chỉ ĐỌC xem sự kiện đã có link Meet chưa — trường hợp quản trị viên TỰ TAY bấm "Thêm Google Meet"
+      // ngay trên sự kiện đó trong Google Calendar (không bị giới hạn như service account), hệ thống tự nhặt lại link
+      // đó mà không cần tạo gì cả (đọc sự kiện không đòi hỏi quyền "domain-wide delegation" như việc tự tạo Meet).
+      let link = ""; try { link = await gcal.readMeetLink(p.gcalEventId); } catch (e) { /* bỏ qua, thử tạo tự động bên dưới */ }
+      if (link) { await saveLink(link); }
+      else {
+        try {
+          link = await gcal.addMeet(p.gcalEventId);
+          if (link) await saveLink(link);
+          else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin, hoặc tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar).");
+        } catch (e) { await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200) + " (có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar, hệ thống sẽ tự nhận link đó)."); }
+      }
     }
     return p.gcalEventId;
   }
@@ -133,7 +141,7 @@ async function ensureCalendarEvent(p) {
   let ev; try { ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet }); }
   catch (e) { await setMeetErr("Lỗi khi tạo sự kiện lịch: " + String((e && e.message) || e).slice(0, 200)); return ""; }
   if (!ev || !ev.id) return "";
-  if (withMeet && !ev.meetLink) await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin).");
+  if (withMeet && !ev.meetLink) await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin, hoặc tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar — hệ thống sẽ tự nhận link đó ở lần mở trang sau).");
   await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; x.gcalMeetLink = ev.meetLink || ""; if (ev.meetLink) x.gcalMeetError = ""; } return c; });
   p.gcalEventId = ev.id; p.gcalLink = ev.htmlLink || ""; p.gcalMeetLink = ev.meetLink || "";
   return ev.id;

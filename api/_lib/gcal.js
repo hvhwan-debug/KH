@@ -69,6 +69,10 @@ async function waitMeetLink(eventId, ev) {
   for (let i = 0; !link && pendingConf(ev) && i < 4; i++) { await sleep(1200); ev = await getEvent(eventId); link = meetLinkOf(ev); }
   return link;
 }
+// Chỉ ĐỌC (không yêu cầu tạo gì) xem sự kiện đã có sẵn link Meet chưa — dùng khi quản trị viên TỰ TAY bấm
+// "Thêm Google Meet" ngay trên sự kiện đó trong Google Calendar (tài khoản người dùng thật không bị giới hạn
+// như service account chưa có domain-wide delegation). Đọc sự kiện không cần quyền đặc biệt gì thêm.
+async function readMeetLink(eventId) { return meetLinkOf(await getEvent(eventId)); }
 
 // Tạo sự kiện mới (chưa có khách mời) cho MỘT chương trình — gọi một lần, lưu eventId lại để dùng cho các lần đăng ký sau.
 // withMeet=true: xin Google tự sinh kèm link Google Meet (conferenceData) — dùng cho chương trình đào tạo trực tuyến.
@@ -138,4 +142,4 @@ async function status() {
   } catch (e) { return { configured: true, ok: false, error: String((e && e.message) || e), serviceAccount: serviceEmail() }; }
 }
 
-module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, _reset: () => { cached = { token: "", exp: 0 }; } };
+module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, readMeetLink, _reset: () => { cached = { token: "", exp: 0 }; } };
