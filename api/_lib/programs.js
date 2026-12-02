@@ -82,6 +82,11 @@ async function save(b, by) {
     try { const ex = await ensureExam(out.program); if (ex) { out.program.examId = ex; await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === out.program.id); if (x) x.examId = ex; return c; }); } }
     catch (e) { /* không chặn việc tạo chương trình; lần lưu sau sẽ thử lại */ }
   }
+  // Tạo (hoặc bổ sung link Meet cho) sự kiện lịch Google NGAY khi lưu chương trình — không chờ có người đăng ký đầu tiên,
+  // để admin thấy link họp ngay trên trang chi tiết dù chưa ai đăng ký.
+  if (out && out.program && out.program.startAt) {
+    try { await ensureCalendarEvent(out.program); } catch (e) { /* không chặn việc lưu chương trình; lần đăng ký/lưu sau sẽ thử lại */ }
+  }
   return out;
 }
 // Bài kiểm tra đi kèm chương trình: mã "ct-<mã chương trình>", chỉ những người ĐÃ ĐĂNG KÝ chương trình mới được vào làm
