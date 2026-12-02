@@ -361,7 +361,7 @@ async function inviteMail(p, cand, stats) {
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where);
   const tile = (ic, label, v) => '<td class="tl" width="50%" valign="top" style="padding:0 6px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
-    '<td width="64" valign="top" style="padding:20px 0 18px 20px">' + img(ic, 44) + '</td><td valign="top" style="padding:20px 18px 18px 14px">' +
+    '<td width="64" valign="middle" style="padding:20px 0 18px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:20px 18px 18px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td>';
@@ -456,7 +456,7 @@ async function successMail(p, cand, opts) {
   const when = splitPipe(p.when), where = splitPipe(p.where);
   // Mỗi mục một hàng riêng, full-width (không chia 2 cột): tránh 2 ô cao thấp lệch nhau khi nội dung dài ngắn khác nhau (Outlook/Gmail không tự co giãn cho bằng nhau được).
   const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
-    '<td width="64" valign="top" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="top" style="padding:18px 20px 16px 14px">' +
+    '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
@@ -536,7 +536,7 @@ async function attendMail(p, cand) {
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where);
   const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
-    '<td width="64" valign="top" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="top" style="padding:18px 20px 16px 14px">' +
+    '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
