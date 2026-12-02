@@ -120,7 +120,8 @@ async function ensureCalendarEvent(p) {
     return p.gcalEventId;
   }
   if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
-  const ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: p.where || "", start: p.startAt, end: p.endAt, withMeet });
+  const whereP = splitPipe(p.where); // dùng dấu "·" thay vì giữ nguyên dấu "|" (rà soát: trước đó hiện nguyên "A | B" trong ô địa điểm của sự kiện Google)
+  const ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet });
   if (!ev || !ev.id) return "";
   await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ev.id; x.gcalLink = ev.htmlLink || ""; x.gcalMeetLink = ev.meetLink || ""; } return c; });
   p.gcalEventId = ev.id; p.gcalLink = ev.htmlLink || ""; p.gcalMeetLink = ev.meetLink || "";
