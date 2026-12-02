@@ -53,7 +53,9 @@ function clean(b, old) {
     title, desc: clip(b.desc, 2000), startAt: sAt, endAt: eAt, whenNote: clip(b.whenNote, 120), when: fmtWhen(sAt, eAt, clip(b.whenNote, 120)) || clip(b.when, 200), where: clip(b.where, 200),
     contact: clip(b.contact, 200), speaker: clip(b.speaker, 150),
     live: b.live === false ? false : true,
-    org: clip(b.org, 120), tagline: clip(b.tagline, 140), audience: clip(b.audience, 200), phone: clip(b.phone, 40), email: clip(b.email, 120),
+    org: clip(b.org, 120), tagline: clip(b.tagline, 140), audience: clip(b.audience, 200), phone: clip(b.phone, 40), email: clip(b.email, 120), zalo: clip(b.zalo, 40),
+    attendIntro: clip(b.attendIntro, 500),
+    attendNotes: (Array.isArray(b.attendNotes) ? b.attendNotes : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 10),
     ask: b.ask === false ? false : true,
     q1: clip(b.q1, 200) || ASK_DEFAULT.q1, q2: clip(b.q2, 200) || ASK_DEFAULT.q2,
     opts: (Array.isArray(b.opts) ? b.opts : ASK_DEFAULT.opts).map((x) => clip(x, 60)).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 10),
@@ -540,16 +542,21 @@ async function attendMail(p, cand) {
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
   const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
-  const intro = 'Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.<br>' +
+  // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
+  // để trống thì dùng nội dung mặc định bên dưới.
+  const introText = String(p.attendIntro || "").trim() || "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.";
+  const intro = esc(introText) + '<br>' +
     esc(org) + ' trân trọng mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
   const closing = "Rất mong nhận được sự tham gia và đồng hành của " + esc(np.call) + "!";
-  const noteItems = [
+  const noteItems = (Array.isArray(p.attendNotes) && p.attendNotes.length ? p.attendNotes : [
     "Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ.",
     "Chuẩn bị các điều kiện cần thiết theo hình thức tổ chức.",
     "Tích cực trao đổi, tương tác và tham gia các hoạt động trong chương trình."
-  ];
+  ]);
   const sectionLabel = (t) => '<div style="margin:6px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">' + esc(t) + '</div>';
   const contactName = p.contact || org;
+  const zaloNum = String(p.zalo || "").trim() || ZALO_DEFAULT;
+  const zaloUrl = String(p.zalo || "").trim() ? "https://zalo.me/" + zaloNum.replace(/\D/g, "") : ZALO_URL_DEFAULT;
   // Link Google Meet lấy TRỰC TIẾP từ thông tin chương trình hiện tại (p.gcalMeetLink) — luôn là link mới nhất tại thời điểm gửi.
   const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:6px 36px 0">' + sectionLabel("Tham gia chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
     '<tr><td style="background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
@@ -571,7 +578,7 @@ async function attendMail(p, cand) {
     '<tr><td class="pad" style="padding:18px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + closing + '</td></tr>' +
     ('<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
       '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
-      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(ZALO_URL_DEFAULT) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(ZALO_DEFAULT) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
+      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(zaloUrl) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(zaloNum) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
       '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
@@ -579,7 +586,7 @@ async function attendMail(p, cand) {
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Chào " + np.call + ",\n" +
-    "Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc.\n" +
+    introText + "\n" +
     org + " trân trọng mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
@@ -587,7 +594,7 @@ async function attendMail(p, cand) {
     "\n\nMỘT SỐ LƯU Ý\n" + noteItems.map((n) => "- " + n).join("\n") +
     "\n\n" + closing.replace(/<\/?[^>]+>/g, "") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
-      [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + ZALO_DEFAULT].join("") +
+      [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + zaloNum].join("") +
     "\n\nTrân trọng,\n" + org +
     "\n\n---\nThư mời này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "), người đã đăng ký chương trình. Vui lòng không trả lời email này.";
   const subject = "Thư mời tham gia đào tạo: " + p.title;
