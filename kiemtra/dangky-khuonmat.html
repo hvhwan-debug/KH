@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Đăng ký khoá học bằng khuôn mặt</title>
+<link rel="icon" href="/kiemtra/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#1559C4;--navy:#0A1F44;--ink:#101B33;--body:#3B465C;--muted:#6B7690;--line:#E3E8F1;--ok:#16A34A;--okbg:#E7F7EE;--warn:#B45309;--warnbg:#FFF4DE;--bad:#B6372E;--badbg:#FDECEA}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--body);background:radial-gradient(80% 60% at 10% 0%,#DCEBFF 0%,transparent 60%),radial-gradient(70% 60% at 100% 100%,#E8F0FF 0%,transparent 60%),#EEF3FA;display:flex;justify-content:center;align-items:flex-start;padding:24px 14px;min-height:100vh}
+.card{width:min(600px,100%);background:#fff;border-radius:24px;box-shadow:0 30px 70px -30px rgba(10,40,100,.35);border:1px solid #E6EDF7;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--navy)}
+.top img{width:28px;height:28px;border-radius:8px}
+.main{padding:28px 26px 24px;text-align:center}
+h1{margin:0 0 8px;font-size:clamp(21px,5vw,26px);font-weight:900;color:var(--navy);letter-spacing:-.4px;line-height:1.25}
+.lead{margin:0 auto;max-width:460px;font-size:15px;line-height:1.6}
+.ic{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ic.ok{background:var(--okbg);color:var(--ok)}.ic.warn{background:var(--warnbg);color:var(--warn)}.ic.bad{background:var(--badbg);color:var(--bad)}.ic.face{background:#EAF2FF;color:var(--brand)}
+.prog{margin:20px 0 0;text-align:left;background:#F6F9FE;border:1px solid #E1EAF7;border-radius:16px;padding:16px 18px}
+.prog .t{font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.35}
+.prog .d{margin:6px 0 0;font-size:14px;line-height:1.6;white-space:pre-line}
+.prog dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:14px}
+.prog dt{color:var(--muted)}.prog dd{margin:0;font-weight:600;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 28px;margin-top:20px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.btn.ok{background:var(--ok)}.btn:disabled{opacity:.6;cursor:default}
+.link{margin-top:16px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.list{display:grid;gap:10px;margin-top:18px;text-align:left}
+.item{display:block;width:100%;text-align:left;border:1.5px solid #D3E1F5;background:#fff;border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer}
+.item:hover{border-color:var(--brand)}.item b{display:block;font-size:15.5px;color:var(--ink)}.item span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.cam{position:relative;margin:18px auto 0;width:min(420px,100%);aspect-ratio:4/3;background:#06142C;border-radius:20px;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .ring{position:absolute;left:25%;top:6%;width:50%;height:80%;border-radius:50%;border:3px solid rgba(255,255,255,.95);box-shadow:0 0 0 2000px rgba(6,20,44,.5)}
+.cam.go .ring{border-color:#4ADE80}
+.say{margin:14px 0 0;font-size:17px;font-weight:800;color:var(--navy);min-height:26px}
+.pills{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.pills li{list-style:none;font-size:12px;font-weight:800;padding:4px 12px;border-radius:99px;background:#EEF2F8;color:var(--muted)}
+.pills li.cur{background:var(--brand);color:#fff}.pills li.done{background:var(--okbg);color:var(--ok)}
+.bar{height:6px;border-radius:99px;background:#E6EDF8;margin:12px auto 0;width:min(420px,100%);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .12s}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid #CFE0FA;border-top-color:var(--brand);animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{margin:16px auto 0;max-width:460px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.foot{padding:14px 22px;border-top:1px solid var(--line);font-size:12px;color:#94A0B8;text-align:center}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="card" role="main">
+  <div class="top"><img src="/kiemtra/logo-mark.png" alt=""><span>Hệ thống kiểm tra đánh giá trực tuyến · Đăng ký khoá học</span></div>
+  <div class="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
+  <div class="foot">Có thắc mắc về khoá học, vui lòng liên hệ người phụ trách chương trình.</div>
+</div>
+<canvas id="cv" class="hide"></canvas>
+<script>
+(function(){
+'use strict';
+var box = document.getElementById('box'), FROMLIST = false, PID = '', PROG = null, SCAN = null, STREAM = null, RUN = 0, FACE = { p:null };
+try { PID = (new URLSearchParams(location.search).get('p') || '').slice(0, 60); } catch (e) {}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function vn(ms){ if (!ms) return ''; var d = new Date(ms + 7 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' ngày ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+var IC = { ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', warn:'<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>', bad:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  face:'<svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1.5M15 10v1.5M12 10v3.5h-1M9 16c1.7 1.4 4.3 1.4 6 0"/></svg>' };
+function head(kind, title, lead){ return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : ''); }
+function progCard(p){
+  var rows = [];
+  if (p.when) rows.push(['Thời gian', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]);
+  if (p.deadline) rows.push(['Hạn đăng ký', vn(p.deadline)]); if (p.left != null) rows.push(['Số chỗ còn lại', String(p.left)]); if (p.contact) rows.push(['Liên hệ', p.contact]);
+  return '<div class="prog"><div class="t">' + esc(p.title) + '</div>' + (p.desc ? '<p class="d">' + esc(p.desc) + '</p>' : '') +
+    (rows.length ? '<dl>' + rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' : '') + '</div>';
+}
+async function api(method, body, q){
+  var r, j = null;
+  try { r = await fetch('/api/program-facejoin' + (q || ''), { method:method, headers:{'Content-Type':'application/json','X-Requested-With':'livotec'}, credentials:'same-origin', body: method === 'POST' ? JSON.stringify(body || {}) : undefined }); }
+  catch (e) { return { s:0, j:{ ok:false, error:'Không kết nối được máy chủ, vui lòng thử lại.' } }; }
+  try { j = await r.json(); } catch (e) {}
+  return { s:r.status, j:j || { ok:false, error:'Máy chủ không trả lời đúng.' } };
+}
+var STATE_TXT = { closed:'Khoá học đã đóng đăng ký.', expired:'Đã hết hạn đăng ký khoá học này.', full:'Khoá học đã đủ số lượng đăng ký.' };
+
+/* ---------- Bước 1: chọn khoá học ---------- */
+async function home(){
+  stopCam();
+  var r = await api('GET', null, PID ? '?p=' + encodeURIComponent(PID) : '');
+  if (!r.j.ok) { box.innerHTML = head('bad', 'Không mở được trang', r.j.error); return; }
+  if (r.j.face === false) { box.innerHTML = head('warn', 'Đăng ký bằng khuôn mặt đang tắt', 'Vui lòng đăng ký bằng liên kết trong email mời.'); return; }
+  if (PID) { PROG = r.j.program; intro(); return; }
+  var list = r.j.programs || [];
+  if (!list.length) { box.innerHTML = head('warn', 'Hiện chưa có khoá học nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
+  box.innerHTML = head('face', 'Đăng ký khoá học bằng khuôn mặt', 'Chọn khoá học bạn muốn tham gia.') + '<div class="list">' + list.map(function(p, i){
+    return '<button type="button" class="item" data-i="' + i + '"><b>' + esc(p.title) + '</b><span>' + esc([p.when, p.where].filter(Boolean).join(' · ')) + (p.left != null ? ' · còn ' + p.left + ' chỗ' : '') + '</span></button>'; }).join('') + '</div>';
+  [].forEach.call(box.querySelectorAll('.item'), function(b){ b.addEventListener('click', function(){ PROG = list[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
+}
+function intro(){
+  var st = PROG.state;
+  box.innerHTML = head('face', 'Đăng ký khoá học bằng khuôn mặt', 'Bạn chỉ cần nhìn vào máy ảnh. Hệ thống tự nhận ra bạn, không cần nhập mã nhân viên hay email.') + progCard(PROG) +
+    (STATE_TXT[st] ? '<p class="note" style="color:var(--bad);font-weight:700">' + esc(STATE_TXT[st]) + '</p>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
+    '<p class="note">Ảnh chỉ dùng để nhận diện lúc này và không được lưu lại. Hệ thống dùng dữ liệu khuôn mặt đã có từ các lần làm bài kiểm tra trước. Nếu chưa có hoặc quét không được, hãy đăng ký bằng liên kết trong email mời.</p>' +
+    (FROMLIST ? '<button type="button" class="link" id="back">Chọn khoá học khác</button>' : '');
+  var g = document.getElementById('go'); if (g) g.addEventListener('click', startScan);
+  var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
+}
+
+/* ---------- Bước 2: máy ảnh + thử thách quay mặt (dùng lại bộ face-api và /api/kt-live của hệ thống kiểm tra) ---------- */
+function loadFaceAI(){
+  if (FACE.p) return FACE.p;
+  FACE.p = new Promise(function(res, rej){
+    var sc = document.createElement('script'); sc.src = '/kiemtra/vendor/face-api/face-api.js';
+    sc.onload = async function(){
+      try {
+        var tf = window.faceapi.tf, ok = false, isIOS = (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+        if (!isIOS) { try { ok = await tf.setBackend('webgl'); } catch (e) {} }
+        if (!ok) await tf.setBackend('cpu');
+        await tf.ready();
+        await window.faceapi.nets.tinyFaceDetector.loadFromUri('/kiemtra/vendor/face-api/model');
+        await window.faceapi.nets.faceLandmark68Net.loadFromUri('/kiemtra/vendor/face-api/model');
+        res(window.faceapi);
+      } catch (e) { rej(e); }
+    };
+    sc.onerror = function(){ rej(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+  FACE.p.catch(function(){ FACE.p = null; });
+  return FACE.p;
+}
+function yawOf(pts){ var L = pts[0], R = pts[16], N = pts[30], ux = R.x - L.x, uy = R.y - L.y, uu = ux * ux + uy * uy; return uu ? ((N.x - L.x) * ux + (N.y - L.y) * uy) / uu - 0.5 : null; }
+function poseOk(p, y, w, off){ if (w < .18 || w > .78) return false; if (p === 'front') return Math.abs(y) <= .07 && off < .22; if (p === 'left') return y >= .15; return y <= -.15; }
+var SAY = { front:'Nhìn thẳng vào máy ảnh', left:'Từ từ quay mặt sang TRÁI', right:'Từ từ quay mặt sang PHẢI' }, NAME = { front:'CHÍNH DIỆN', left:'QUAY TRÁI', right:'QUAY PHẢI' };
+function stopCam(){ RUN++; if (STREAM) { STREAM.getTracks().forEach(function(t){ t.stop(); }); STREAM = null; } }
+function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+async function startScan(){
+  var my = ++RUN;
+  box.innerHTML = head('face', 'Đang mở máy ảnh…', 'Nếu trình duyệt hỏi, hãy bấm Cho phép.');
+  var fa;
+  try { fa = await loadFaceAI(); } catch (e) { box.innerHTML = head('bad', 'Thiết bị chưa hỗ trợ quét mặt', 'Hãy thử bằng Chrome hoặc Safari, hoặc đăng ký bằng liên kết trong email mời.') + '<button class="btn" id="re">Thử lại</button>'; document.getElementById('re').onclick = intro; return; }
+  var cr; try { var rr = await fetch('/api/kt-live', { method:'POST', headers:{'Content-Type':'application/json','X-Requested-With':'livotec'}, credentials:'same-origin', body:'{}' }); cr = await rr.json(); } catch (e) { cr = null; }
+  var seq, token = '';
+  if (cr && cr.ok && cr.mode !== 'off' && cr.token && cr.seq && cr.seq.length === 3) { seq = cr.seq; token = cr.token; } else seq = ['front'];
+  if (my !== RUN) return;
+  box.innerHTML = '<h1>Quét khuôn mặt</h1><div class="cam" id="cam"><video id="vd" autoplay playsinline muted></video><div class="ring"></div></div><div class="bar"><i id="hold"></i></div><p class="say" id="say" aria-live="polite">Đang mở máy ảnh…</p><ul class="pills" id="pills"></ul><button type="button" class="link" id="cancel">Huỷ</button>';
+  document.getElementById('cancel').onclick = function(){ stopCam(); intro(); };
+  var v = document.getElementById('vd'), cam = document.getElementById('cam'), say = document.getElementById('say'), hold = document.getElementById('hold'), pills = document.getElementById('pills');
+  try { STREAM = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:480}, height:{ideal:360} }, audio:false }); v.srcObject = STREAM; try { await v.play(); } catch (e) {} }
+  catch (e) { box.innerHTML = head('bad', 'Không mở được máy ảnh', 'Hãy cho phép trình duyệt dùng máy ảnh (hoặc kiểm tra thiết bị có máy ảnh) rồi thử lại.') + '<button class="btn" id="re">Thử lại</button>'; document.getElementById('re').onclick = startScan; return; }
+  if (my !== RUN) { stopCam(); return; }
+  var i = 0, holdN = 0, NEED = 3, frames = [], front = null, frontBox = null, lockUntil = Date.now() + 700, t0 = Date.now();
+  function paint(){ say.textContent = SAY[seq[i]] || ''; pills.innerHTML = seq.length === 3 ? seq.map(function(p, k){ return '<li class="' + (k < i ? 'done' : k === i ? 'cur' : '') + '">' + (k < i ? '✓ ' : '') + NAME[p] + '</li>'; }).join('') : ''; hold.style.width = '0'; }
+  paint();
+  (async function tick(){
+    if (my !== RUN) return;
+    var good = false;
+    try {
+      if (v.videoWidth && v.readyState >= 2) {
+        var res = await fa.detectAllFaces(v, new fa.TinyFaceDetectorOptions({ inputSize:224, scoreThreshold:.5 })).withFaceLandmarks();
+        if (my !== RUN) return;
+        var big = res.filter(function(r){ return r.detection.box.width / v.videoWidth >= .08; }), p = seq[i];
+        if (big.length === 1) {
+          var bx = big[0].detection.box, w = bx.width / v.videoWidth, off = Math.hypot((bx.x + bx.width / 2) / v.videoWidth - .5, (bx.y + bx.height / 2) / v.videoHeight - .42), y = yawOf(big[0].landmarks.positions);
+          good = Date.now() >= lockUntil && y != null && poseOk(p, y, w, off);
+          say.textContent = SAY[p] + (Date.now() - t0 > 12000 ? ' — hãy quay chậm hơn, giữ mặt trong khung' : '');
+        } else say.textContent = big.length > 1 ? 'Chỉ một người trong khung hình' : SAY[p];
+        holdN = good ? holdN + 1 : 0; hold.style.width = Math.min(100, holdN / NEED * 100) + '%'; cam.classList.toggle('go', good);
+        if (holdN >= NEED) {
+          if (p === 'front') { var c = document.getElementById('cv'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); front = c; var b0 = big[0].detection.box; frontBox = { x:b0.x, y:b0.y, width:b0.width, height:b0.height }; }
+          else { var t = document.createElement('canvas'), k = 320 / v.videoWidth; t.width = 320; t.height = Math.round(v.videoHeight * k); t.getContext('2d').drawImage(v, 0, 0, t.width, t.height); frames.push({ pose:p, img:t.toDataURL('image/jpeg', .72) }); }
+          i++; holdN = 0; lockUntil = Date.now() + 700; t0 = Date.now(); cam.classList.remove('go');
+          if (i >= seq.length) { stopCam(); finishScan(my, fa, front, frontBox, token ? { token:token, frames:frames } : undefined); return; }
+          paint();
+        }
+      }
+    } catch (e) { /* đo lại ở vòng sau */ }
+    setTimeout(tick, 90);
+  })();
+}
+function cropToFace(canvas, b){
+  var padX = b.width * .7, padTop = b.height * .8, padBot = b.height * 1.1, sx = Math.max(0, b.x - padX), sy = Math.max(0, b.y - padTop), ex = Math.min(canvas.width, b.x + b.width + padX), ey = Math.min(canvas.height, b.y + b.height + padBot), sw = ex - sx, sh = ey - sy;
+  if (!(sw > 0 && sh > 0)) return canvas;
+  var cc = document.createElement('canvas'); cc.width = Math.round(sw); cc.height = Math.round(sh); cc.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, cc.width, cc.height); return cc;
+}
+async function finishScan(my, fa, front, frontBox, live){
+  box.innerHTML = '<div class="spin" aria-hidden="true"></div><h1 style="margin-top:14px">Đang nhận diện…</h1><p class="lead">Vui lòng chờ trong giây lát.</p>';
+  // Kiểm tra ảnh nhìn thẳng trên máy (giống màn làm bài): đúng một khuôn mặt, đủ lớn
+  var all = await fa.detectAllFaces(front, new fa.TinyFaceDetectorOptions({ inputSize:416, scoreThreshold:.35 })), det = all.filter(function(d){ return d.box.width / front.width >= .08; }).sort(function(a, b){ return b.score - a.score; });
+  var face = { status:'ok', faces:1 };
+  if (!det.length || det[0].score < .5) face = { status:'noface', faces:0 }; else if (det.length > 1) face = { status:'multi', faces:det.length };
+  else { var w = det[0].box.width / front.width; face = { status: w < .15 ? 'small' : 'ok', faces:1, score:Math.round(det[0].score * 100) / 100, width:Math.round(w * 100) / 100 }; frontBox = { x:det[0].box.x, y:det[0].box.y, width:det[0].box.width, height:det[0].box.height }; face.box = frontBox; }
+  var MSG = { noface:'Không thấy rõ khuôn mặt. Hãy nhìn thẳng vào máy ảnh, đủ sáng rồi quét lại.', multi:'Có nhiều hơn một người trong ảnh. Chỉ người đăng ký được có mặt trong khung hình.', small:'Khuôn mặt quá nhỏ hoặc ở quá xa. Hãy lại gần máy ảnh hơn.' };
+  if (face.status !== 'ok') { fail(MSG[face.status] || 'Ảnh chưa đạt, hãy quét lại.'); return; }
+  var photo = cropToFace(front, frontBox).toDataURL('image/jpeg', .8);
+  var r = await api('POST', { op:'scan', p:PID, photo:photo, face:face, live:live });
+  var j = r.j;
+  if (j.ok) { SCAN = j; result(); return; }
+  fail(j.error || 'Quét không thành công, vui lòng thử lại.', !!j.notFound);
+}
+function fail(text, notFound){
+  box.innerHTML = head(notFound ? 'warn' : 'bad', notFound ? 'Chưa nhận diện được bạn' : 'Quét chưa thành công', text) + '<button type="button" class="btn" id="re">Quét lại</button><button type="button" class="link" id="bk">Quay lại</button>';
+  document.getElementById('re').onclick = startScan; document.getElementById('bk').onclick = intro;
+}
+
+/* ---------- Bước 3: xác nhận ---------- */
+function result(){
+  var s = SCAN, st = s.state, p = s.program || PROG;
+  if (st === 'registered') {
+    box.innerHTML = head('ok', 'Bạn đã đăng ký rồi', 'Xin chào ' + s.name + ', bạn đã có tên trong danh sách khoá học này' + (s.regAt ? ' (đăng ký lúc ' + vn(s.regAt) + ')' : '') + '.') + progCard(p) +
+      '<button type="button" class="link" id="cx">Huỷ đăng ký của tôi</button>';
+    document.getElementById('cx').onclick = function(){ if (confirm('Bạn muốn huỷ đăng ký khoá học này?')) act('cancel'); };
+    return;
+  }
+  if (st !== 'open') { box.innerHTML = head('warn', 'Chưa đăng ký được', STATE_TXT[st] || 'Khoá học hiện không nhận đăng ký.') + progCard(p); return; }
+  box.innerHTML = head('face', 'Xin chào ' + (s.name || s.code) + '!', 'Mã nhân viên ' + s.code + '. Bấm nút bên dưới để đăng ký khoá học này.') + progCard(p) +
+    '<button type="button" class="btn ok" id="jn">Xác nhận đăng ký</button><button type="button" class="link" id="no">Không phải tôi / Quét lại</button>';
+  document.getElementById('jn').onclick = function(){ act('join'); };
+  document.getElementById('no').onclick = function(){ SCAN = null; startScan(); };
+}
+async function act(op){
+  var btn = document.getElementById('jn'); if (btn) { btn.disabled = true; btn.textContent = 'Đang xử lý…'; }
+  var r = await api('POST', { op:op, p:PID, pass:SCAN && SCAN.pass }), j = r.j;
+  if (!j.ok) { box.innerHTML = head(j.expired ? 'warn' : 'bad', j.expired ? 'Phiên quét đã hết hạn' : 'Chưa thực hiện được', j.error) + (j.expired ? '<button type="button" class="btn" id="re">Quét lại</button>' : '<button type="button" class="link" id="bk">Quay lại</button>'); var e1 = document.getElementById('re'), e2 = document.getElementById('bk'); if (e1) e1.onclick = startScan; if (e2) e2.onclick = result; return; }
+  var p = (SCAN && SCAN.program) || PROG;
+  if (j.cancelled) { box.innerHTML = head('ok', 'Đã huỷ đăng ký', 'Bạn đã được bỏ khỏi danh sách khoá học này.') + progCard(p); SCAN = null; return; }
+  if (j.state === 'registered') { box.innerHTML = head('ok', j.already ? 'Bạn đã đăng ký rồi' : 'Đăng ký thành công!', 'Cảm ơn ' + (j.name || (SCAN && SCAN.name) || 'bạn') + ', tên bạn đã có trong danh sách khoá học.') + progCard(p); SCAN = null; return; }
+  SCAN.state = j.state; result();
+}
+window.addEventListener('pagehide', stopCam);
+home();
+})();
+</script>
+</body>
+</html>

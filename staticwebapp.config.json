@@ -127,6 +127,14 @@
       }
     },
     {
+      "route": "/kiemtra/dangky-khuonmat.html",
+      "headers": {
+        "cache-control": "no-cache",
+        "x-robots-tag": "noindex",
+        "permissions-policy": "camera=(self)"
+      }
+    },
+    {
       "route": "/kiemtra/dangky.html",
       "headers": {
         "cache-control": "no-cache",
