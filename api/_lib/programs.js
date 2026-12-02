@@ -65,6 +65,10 @@ function clean(b, old) {
     // Đối tượng được đăng ký (theo chức danh, ví dụ SR1, SR2, PC). Rỗng = mọi nhân viên. Dùng cho đăng ký bằng khuôn mặt.
     target: (Array.isArray(b.target) ? b.target : []).map(titleKey).filter((x) => /^[A-Z0-9]{1,12}$/.test(x)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 12),
     examId: (old && old.examId) || "",
+    // Giữ nguyên thông tin sự kiện Google Calendar đã có (nếu không, mỗi lần "Sửa" rồi Lưu sẽ bị coi như chưa từng có
+    // sự kiện, khiến ensureCalendarEvent() tạo MỘT sự kiện lịch MỚI — bỏ rơi sự kiện cũ (và link Meet đã có, nếu có) — rồi
+    // lần tạo mới lại dính đúng giới hạn "domain-wide delegation" nên báo lỗi y như chưa từng cấu hình).
+    gcalEventId: (old && old.gcalEventId) || "", gcalLink: (old && old.gcalLink) || "", gcalMeetLink: (old && old.gcalMeetLink) || "", gcalMeetError: (old && old.gcalMeetError) || "",
     createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now(), by: (old && old.by) || clip(b.by, 120)
   };
   return { program: p };
