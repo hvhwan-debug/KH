@@ -60,6 +60,7 @@ const handler = async function (context, req) {
       const id = String(b.id || ""), k = P.up(b.code); let found = false;
       await store.update("kt/program/" + id + ".json", (cur) => { const c = cur || {}; c.regs = c.regs || {}; c.cancels = c.cancels || {};
         if (c.regs[k]) { found = true; c.cancels[k] = Object.assign({}, c.regs[k], { at: Date.now(), regAt: c.regs[k].at, byAdmin: String(u.email).toLowerCase() }); delete c.regs[k]; } return c; });
+      if (found) { try { await P.syncExam(await P.get(id), k, false); } catch (e) { /* không chặn */ } }
       return found ? reply(context, 200, { ok: true }) : reply(context, 404, { ok: false, error: "Người này chưa đăng ký." });
     }
     if (b.op === "send") {

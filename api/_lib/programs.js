@@ -26,6 +26,12 @@ async function regs(id) {
   return { invited: d.invited || {}, regs: d.regs || {}, cancels: d.cancels || {}, answers: d.answers || {} };
 }
 
+// Chức danh -> khoá so khớp đối tượng: bỏ khoảng trắng, in hoa ("SR 1" -> "SR1")
+const titleKey = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCase();
+// Nhân viên có thuộc đối tượng của chương trình không (target rỗng = mọi người)
+function eligible(p, cand) { const t = (p && p.target) || []; return !t.length || t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
+const targetText = (p) => ((p && p.target) || []).join(", ");
+
 function clean(b, old) {
   const title = clip(b.title, 150);
   if (!title) return { error: "Vui lòng nhập tên chương trình." };
@@ -42,6 +48,9 @@ function clean(b, old) {
     deadline: n(b.deadline) > 1e12 ? n(b.deadline) : 0,
     capacity: Math.min(n(b.capacity), 100000),
     status: b.status === "closed" ? "closed" : "open",
+    // Đối tượng được đăng ký (theo chức danh, ví dụ SR1, SR2, PC). Rỗng = mọi nhân viên. Dùng cho đăng ký bằng khuôn mặt.
+    target: (Array.isArray(b.target) ? b.target : []).map(titleKey).filter((x) => /^[A-Z0-9]{1,12}$/.test(x)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 12),
+    examId: (old && old.examId) || "",
     createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now(), by: (old && old.by) || clip(b.by, 120)
   };
   return { program: p };
@@ -57,7 +66,30 @@ async function save(b, by) {
     if (old) c.list[c.list.indexOf(old)] = r.program; else c.list.push(r.program);
     out = r; return c;
   });
+  if (out && out.program && !out.program.examId) { // chương trình mới: tự sinh bài kiểm tra đi kèm (chưa có câu hỏi, quản trị viên tự thêm sau)
+    try { const ex = await ensureExam(out.program); if (ex) { out.program.examId = ex; await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === out.program.id); if (x) x.examId = ex; return c; }); } }
+    catch (e) { /* không chặn việc tạo chương trình; lần lưu sau sẽ thử lại */ }
+  }
   return out;
+}
+// Bài kiểm tra đi kèm chương trình: mã "ct-<mã chương trình>", chỉ những người ĐÃ ĐĂNG KÝ chương trình mới được vào làm
+// (asgMode "pick" + danh sách mã nhân viên tự cập nhật khi đăng ký / huỷ). Chưa có câu hỏi nào: quản trị viên thêm vào ngân hàng câu hỏi của đề này.
+async function ensureExam(p) {
+  const quiz = require("./quiz"), id = "ct-" + p.id;
+  const R = await regs(p.id);
+  const r = await quiz.upsertExam({ id, title: "Kiểm tra: " + p.title, description: ("Bài kiểm tra sau chương trình đào tạo: " + p.title).slice(0, 500), asgMode: "pick", codes: Object.keys(R.regs).map((k) => k.toLowerCase()), inviteOff: true });
+  return r && r.ok ? id : "";
+}
+// Thêm / bỏ một nhân viên khỏi danh sách được làm bài của đề đi kèm
+async function syncExam(p, code, add) {
+  if (!p || !p.examId) return;
+  const quiz = require("./quiz"), k = quiz.normCode(code), exams = await quiz.getExams(), ex = exams.find((e) => e.id === p.examId);
+  if (!ex) return;
+  const had = (ex.codes || []).indexOf(k) >= 0;
+  if (had === !!add && (ex.asgMode || "") === "pick") return;
+  const codes = (ex.codes || []).filter((x) => x !== k);
+  if (add) codes.push(k);
+  await quiz.upsertExam({ id: ex.id, asgMode: "pick", codes });
 }
 async function remove(id) {
   let gone = false;
@@ -97,7 +129,7 @@ async function act(id, code, op, meta) {
       if (c.regs[k]) { res = { state: "registered", already: true }; return c; }
       const st = stateOf(p, c, k);
       if (st !== "open") { res = { state: st }; return c; }
-      c.regs[k] = { at: Date.now(), name: inv.name || "", email: inv.email || "", ua: clip(meta && meta.ua, 160) };
+      c.regs[k] = { at: Date.now(), name: inv.name || (meta && meta.name) || "", email: inv.email || (meta && meta.email) || "", ua: clip(meta && meta.ua, 160), via: clip(meta && meta.via, 20) };
       delete c.cancels[k];
       res = { state: "registered" }; return c;
     }
@@ -110,6 +142,7 @@ async function act(id, code, op, meta) {
     }
     res = { error: "Thao tác không hợp lệ.", status: 400 }; return c;
   });
+  try { if (res && res.state === "registered" && !res.already && op === "join") await syncExam(p, k, true); else if (res && res.cancelled) await syncExam(p, k, false); } catch (e) { /* không chặn đăng ký */ }
   const R = await regs(id);
   return Object.assign({ program: p, taken: Object.keys(R.regs).length }, res);
 }
@@ -264,4 +297,4 @@ async function inviteMail(p, cand, stats) {
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
 }
 
-module.exports = { ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, vnTime, up };
+module.exports = { eligible, targetText, titleKey, syncExam, ensureExam, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, vnTime, up };
