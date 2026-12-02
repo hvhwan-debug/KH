@@ -335,6 +335,8 @@ function splitDesc(desc) {
 // không gắn cứng ngữ cảnh bán hàng/tư vấn để phù hợp với MỌI loại chương trình đào tạo.
 const REASONS_DEFAULT = ["Cập nhật kiến thức", "Phát triển năng lực", "Kết nối & chia sẻ", "Ứng dụng thực tiễn"];
 const ORG_DEFAULT = "Đào tạo Kinh doanh GT";
+const EMAIL_DEFAULT = "hoan.hoang@karofi.vn";
+const ZALO_DEFAULT = "0846 993 993", ZALO_URL_DEFAULT = "https://zalo.me/0846993993";
 const splitPipe = (s) => { const x = String(s || "").split("|").map((v) => v.trim()).filter(Boolean); return { main: x[0] || "", sub: x.slice(1).join(" · ") }; };
 function dateVN(ms) { const d = new Date(ms + 7 * 3600e3), p = (n) => String(n).padStart(2, "0"); return p(d.getUTCDate()) + "/" + p(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear(); }
 async function inviteMail(p, cand, stats) {
@@ -567,10 +569,10 @@ async function attendMail(p, cand) {
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
       '<ul style="margin:6px 0 0;padding-left:20px">' + noteItems.map((n) => '<li style="margin-bottom:4px">' + esc(n) + '</li>').join("") + '</ul></td></tr>' +
     '<tr><td class="pad" style="padding:18px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + closing + '</td></tr>' +
-    ((p.phone || p.email || p.contact) ? '<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
-      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
-      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', p.email ? 'Email: <a href="mailto:' + esc(p.email) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email) + '</a>' : ''].filter(Boolean).join(' &nbsp;|&nbsp; ') +
-      '</td></tr></table></td></tr></table></td></tr>' : '') +
+    ('<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
+      '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
+      [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(ZALO_URL_DEFAULT) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(ZALO_DEFAULT) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
+      '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
       'Thư mời này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
@@ -584,7 +586,9 @@ async function attendMail(p, cand) {
     (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
     "\n\nMỘT SỐ LƯU Ý\n" + noteItems.map((n) => "- " + n).join("\n") +
     "\n\n" + closing.replace(/<\/?[^>]+>/g, "") +
-    ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
+    "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
+      [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + ZALO_DEFAULT].join("") +
+    "\n\nTrân trọng,\n" + org +
     "\n\n---\nThư mời này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "), người đã đăng ký chương trình. Vui lòng không trả lời email này.";
   const subject = "Thư mời tham gia đào tạo: " + p.title;
   if (p.startAt && cand.email) {
