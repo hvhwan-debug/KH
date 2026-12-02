@@ -77,6 +77,12 @@ h1{margin:0 0 10px;font-size:clamp(22px,5vw,28px);font-weight:900;color:var(--na
 .ask .go .m.ok{color:var(--ok);font-weight:700}
 .ask .go .m.bad{color:var(--bad)}
 @media (max-width:380px){.main{padding:28px 20px 22px}.prog{padding:16px}.ask{padding:16px}}
+/* thông báo nổi (toast): báo "vừa xong" trong chốc lát, không chiếm hẳn màn hình như trước */
+.toast-wrap{position:fixed;left:0;right:0;top:max(16px,env(safe-area-inset-top,0px));display:flex;justify-content:center;z-index:999;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;max-width:min(460px,92vw);background:var(--navy);color:#fff;border-radius:14px;padding:13px 18px;font-size:14.5px;font-weight:700;box-shadow:0 20px 40px -16px rgba(10,30,70,.5);transform:translateY(-16px);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast .ti{flex:none;width:22px;height:22px;border-radius:99px;background:var(--ok);display:grid;place-items:center}
+.toast .ti svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -98,6 +104,16 @@ var box = document.getElementById('box'), D = null;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function vn(ms){ if (!ms) return ''; var d = new Date(ms + 7 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' ngày ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+// Thông báo nổi ngắn gọn (vd "Đăng ký thành công!") thay vì chiếm hẳn màn hình — tự biến mất sau vài giây.
+function toast(msg){
+  var wrap = document.querySelector('.toast-wrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.className = 'toast-wrap'; document.body.appendChild(wrap); }
+  var el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = '<span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>' + esc(msg) + '</span>';
+  wrap.appendChild(el);
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 350); }, 3800);
+}
 var IC = { ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', warn:'<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>', bad:'<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>', info:'<svg viewBox="0 0 24 24"><path d="M12 11v6M12 7h.01"/><circle cx="12" cy="12" r="9.5"/></svg>' };
 // Icon nhỏ cho từng dòng thông tin chương trình (chỉ để trang trí, không ảnh hưởng dữ liệu)
 var ROWICON = {
@@ -154,11 +170,12 @@ function render(j, fresh){
   if (!j.ok){ show('bad', 'Chưa đăng ký được', esc(j.error || 'Đã có lỗi xảy ra.')); return; }
   D = j; var p = j.program;
   if (j.state === 'registered'){
-    show('ok', (j.already || !fresh) ? 'Bạn đã đăng ký rồi' : 'Đăng ký thành công!',
-      ((j.already || !fresh) ? 'Hệ thống đã ghi nhận' + who() + ' đăng ký' + (j.regAt ? ' lúc ' + vn(j.regAt) : '') + '.' : 'Cảm ơn' + who() + '! Bạn đã có tên trong danh sách tham gia.') + ' Không cần làm gì thêm.',
+    if (fresh && !j.already) toast('✓ Đăng ký thành công! Cảm ơn' + who() + '.');
+    show('ok', 'Bạn đã đăng ký rồi',
+      'Hệ thống đã ghi nhận' + who() + ' đăng ký' + (j.regAt ? ' lúc ' + vn(j.regAt) : '') + '. Không cần làm gì thêm.',
       progBox(p) + (j.locked ? '<p class="lead" style="margin-top:14px;font-size:13px">Đã hết hạn đăng ký nên không thể tự huỷ. Cần thay đổi, vui lòng liên hệ người gửi thư mời.</p>' : '<button type="button" class="link" id="bCancel">Tôi không thể tham gia, huỷ đăng ký</button>'));
     if (j.ask) mountAsk(j);
-    var c = document.getElementById('bCancel'); if (c) c.onclick = function(){ if (confirm('Huỷ đăng ký chương trình "' + p.title + '"?')){ c.disabled = true; api('POST', { op:'cancel' }).then(function(r){ render(r); }); } };
+    var c = document.getElementById('bCancel'); if (c) c.onclick = function(){ if (confirm('Huỷ đăng ký chương trình "' + p.title + '"?')){ c.disabled = true; api('POST', { op:'cancel' }).then(function(r){ if (r.ok) toast('Đã huỷ đăng ký.'); render(r); }); } };
     return;
   }
   var again = '<button type="button" class="btn" id="bJoin"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 6 9 17l-5-5"/></svg> Đăng ký tham gia</button>';
