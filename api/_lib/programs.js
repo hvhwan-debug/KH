@@ -328,8 +328,9 @@ async function inviteMail(p, cand, stats) {
   const reason = (g, i) => '<td class="rs" width="' + Math.floor(100 / gains.length) + '%" valign="top" align="center" style="padding:6px 10px 4px;' + (i ? 'border-left:1px solid #D5E1F2;' : '') + '">' +
     '<div style="width:46px;margin:0 auto">' + img(gIc[i], 46) + '</div><div style="margin-top:12px;font-size:14px;line-height:1.5;color:' + C.ink + '">' + esc(g) + '</div></td>';
   const named = /^(chương trình|khoá|khóa|lớp|buổi|hội thảo|workshop)(?=\s|$)/i.test(String(p.title).normalize("NFC").trim()); // (\b không dùng được với chữ có dấu) // tên đã nói rõ loại: không lặp "chương trình"
-  const intro = esc(org) + ' trân trọng mời ' + esc(np.call) + (live ? ' đăng ký tham gia chương trình đào tạo dưới đây.' : ' đăng ký tham gia ' + (named ? '' : 'chương trình ') + '<b style="color:' + C.navy + '">' + esc(p.title) + '</b>.') +
-    (D.intro.length ? '<br>' + D.intro.map(esc).join('<br>') : '');
+  // Đảo thứ tự: đoạn giới thiệu/mô tả (D.intro) IN NGHIÊNG lên trước, câu mời chính thức IN THƯỜNG xuống sau.
+  const introPlain = esc(org) + ' trân trọng mời ' + esc(np.call) + (live ? ' đăng ký tham gia chương trình đào tạo dưới đây.' : ' đăng ký tham gia ' + (named ? '' : 'chương trình ') + '<b style="color:' + C.navy + '">' + esc(p.title) + '</b>.');
+  const intro = (D.intro.length ? '<i>' + D.intro.map(esc).join('<br>') + '</i><br><br>' : '') + introPlain;
   const seats = p.capacity ? (left > 0 ? (left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? '🔥 Chỉ còn <b style="color:#C2410C">' + left + ' chỗ</b>' : 'Còn <b style="color:' + C.navy + '">' + left + '/' + p.capacity + ' chỗ</b>') : '<b>Đã đủ chỗ</b>') + (taken ? ' · ' + taken + ' đồng nghiệp đã đăng ký' : '')
     : (taken ? taken + ' đồng nghiệp đã đăng ký' : '');
   const contactName = p.contact || org;
@@ -377,7 +378,7 @@ async function inviteMail(p, cand, stats) {
     '</table></td></tr></table></body></html>';
   // chỉ gắn biểu tượng THỰC SỰ có trong thư (các ô thời gian / địa điểm / liên hệ đã nằm trong thẻ thông tin thì không gắn nữa)
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n" + (D.intro.length ? D.intro.join("\n") + "\n" : "") + "\n" +
+  const text = "Chào " + np.call + ",\n" + (D.intro.length ? D.intro.join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng", p.audience], ["Người chia sẻ", p.speaker], ["Hạn đăng ký", p.deadline ? "trước " + vnTime(p.deadline) : ""]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     "\n\nĐĂNG KÝ THAM GIA NGAY (chỉ 1 lần bấm):\n" + url + "\n\nVì sao nên tham gia?\n" + gains.map((g) => "  • " + g).join("\n") +
     ((p.phone || p.email) ? "\n\nLiên hệ: " + contactName + [p.phone ? " · ĐT " + p.phone : "", p.email ? " · " + p.email : ""].join("") : "") + "\n\nTrân trọng,\n" + org +
