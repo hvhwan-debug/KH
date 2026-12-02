@@ -117,6 +117,7 @@ async function ensureCalendarEvent(p) {
   // Ghi lại lý do cụ thể khi không gắn được link Meet (thay vì nuốt lỗi âm thầm như trước) để admin biết chính xác vì sao —
   // ví dụ tài khoản dịch vụ chưa đủ quyền tạo Meet (cần bật "domain-wide delegation" phía Google Workspace).
   const setMeetErr = async (msg) => { p.gcalMeetError = msg; try { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) x.gcalMeetError = msg; return c; }); } catch (e) { /* bỏ qua */ } };
+  const clearEvent = async () => { await store.update(LIST, (cur) => { const c = cur && Array.isArray(cur.list) ? cur : { list: [] }; const x = c.list.find((q) => q.id === p.id); if (x) { x.gcalEventId = ""; x.gcalLink = ""; x.gcalMeetLink = ""; x.gcalMeetError = ""; } return c; }); p.gcalEventId = ""; p.gcalLink = ""; p.gcalMeetLink = ""; p.gcalMeetError = ""; };
   if (p.gcalEventId) {
     // Sự kiện đã có từ trước (vd: tạo trước khi có tính năng Meet) nhưng chưa có link Meet — gắn bổ sung, không tạo sự kiện mới.
     if (withMeet && !p.gcalMeetLink) {
@@ -128,19 +129,29 @@ async function ensureCalendarEvent(p) {
       // conferenceData Google trả về — đính kèm vào thông báo lỗi để biết chính xác Google có đang báo cáo gì về Meet
       // trên sự kiện này hay không (chẩn đoán khi admin đã tự bấm "Thêm Google Meet" mà hệ thống vẫn chưa thấy).
       let ev2 = null, link = ""; try { ev2 = await gcal.getEvent(p.gcalEventId); link = gcal.meetLinkOf(ev2); } catch (e) { /* bỏ qua, thử tạo tự động bên dưới */ }
-      if (link) { await saveLink(link); }
-      else {
-        try {
-          link = await gcal.addMeet(p.gcalEventId);
-          if (link) await saveLink(link);
-          else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin, hoặc tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar).");
-        } catch (e) {
-          const diag = ev2 ? " [debug conferenceData: " + JSON.stringify(ev2.conferenceData || null).slice(0, 250) + "]" : " [debug: không đọc được sự kiện để chẩn đoán]";
-          await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200) + " (có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar, hệ thống sẽ tự nhận link đó)." + diag);
+      if (ev2 === null) {
+        // getEvent trả về null nghĩa là sự kiện đã bị XOÁ bên Google (ai đó lỡ tay bấm xoá trực tiếp trên Calendar) —
+        // coi như chưa từng có sự kiện, rơi xuống phần tạo mới bên dưới để tự tạo lại, không báo lỗi suông.
+        await clearEvent();
+      } else {
+        if (link) { await saveLink(link); }
+        else {
+          try {
+            link = await gcal.addMeet(p.gcalEventId);
+            if (link) await saveLink(link);
+            else await setMeetErr("Google không cấp link Meet (có thể do tài khoản dịch vụ chưa được cấp quyền tạo Google Meet — cần bật \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin, hoặc tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar).");
+          } catch (e) {
+            const diag = " [debug conferenceData: " + JSON.stringify(ev2.conferenceData || null).slice(0, 250) + "]";
+            await setMeetErr("Lỗi khi gắn link Meet: " + String((e && e.message) || e).slice(0, 200) + " (có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar, hệ thống sẽ tự nhận link đó)." + diag);
+          }
         }
+        return p.gcalEventId;
       }
+    } else {
+      // Không cần Meet (hoặc đã có Meet rồi) thì không tốn thêm 1 lượt gọi API chỉ để kiểm tra còn tồn tại hay không —
+      // trường hợp sự kiện bị xoá tay sẽ được phát hiện ở lần đăng ký/huỷ đăng ký kế tiếp (syncCalendar) thay vì ở đây.
+      return p.gcalEventId;
     }
-    return p.gcalEventId;
   }
   if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
   const whereP = splitPipe(p.where); // dùng dấu "·" thay vì giữ nguyên dấu "|" (rà soát: trước đó hiện nguyên "A | B" trong ô địa điểm của sự kiện Google)
