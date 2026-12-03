@@ -122,6 +122,10 @@ svg.i{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-wi
   .gate-card{order:2}
 }
 .gate .th-alt{margin-top:16px}
+.exam{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:2px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px}
+.ex-l{display:grid;gap:2px;min-width:0}.ex-l b{color:var(--ink);font-size:13px}.ex-l span{color:var(--muted);font-size:12.5px}
+.ex-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ex-pct{font-weight:800;font-size:18px;color:var(--brand)}
+.ex-go{display:inline-block;padding:9px 16px;border-radius:99px;background:linear-gradient(100deg,#0869df,#08b9d4);color:#fff;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
 .invite{margin:14px auto 4px;max-width:520px;padding:16px 18px;border-radius:18px;background:#EAF3FF;border:1px solid #CFE2FB;text-align:center;display:grid;gap:8px;justify-items:center}
 .invite b{color:#0B3F94;font-size:15px}.invite span{font-size:13px;color:#33507F;line-height:1.5}.invite .th-go{margin-top:6px;width:auto;padding:0 26px}
 </style>
@@ -230,6 +234,20 @@ function identityForm(err){
 
 intro();
 
+function examHtml(x){
+  if (!x) return '';
+  var t = '<div class="exam">';
+  if (x.state === 'done') {
+    t += '<span class="ex-l"><b>Bài kiểm tra</b><span>Đã làm ' + esc(vn(x.at)) + (x.tries > 1 ? ' · ' + x.tries + ' lượt' : '') + '</span></span>' +
+      '<span class="ex-r"><span class="ex-pct">' + x.pct + '%</span>' + (x.passed === true ? '<span class="badge registered">Đạt</span>' : x.passed === false ? '<span class="badge cancelled">Chưa đạt</span>' : '') +
+      (x.canRetake ? '<a class="ex-go" href="' + esc(x.url) + '">Làm lại ›</a>' : '') + '</span>';
+  } else if (x.state === 'todo') {
+    t += '<span class="ex-l"><b>Bài kiểm tra</b><span>Bạn chưa làm bài kiểm tra của chương trình này.</span></span><span class="ex-r"><a class="ex-go" href="' + esc(x.url) + '">Làm bài kiểm tra ›</a></span>';
+  } else {
+    t += '<span class="ex-l"><b>Bài kiểm tra</b><span>' + esc(x.msg || 'Chưa mở.') + '</span></span>';
+  }
+  return t + '</div>';
+}
 function renderResult(j){
   var items = j.items || [];
   var listHtml = !items.length ? '<p class="empty">Bạn chưa đăng ký chương trình đào tạo nào.</p>' : '<div class="list">' + items.map(function(it){
@@ -237,7 +255,7 @@ function renderResult(j){
     var cls = it.status === 'registered' ? 'registered' : 'cancelled';
     return '<div class="item"><span class="ic2"><b>' + esc(it.title) + '</b>' + (when ? '<span class="mrow">' + esc(when) + '</span>' : '') +
       (it.at ? '<span class="mrow">Cập nhật lúc ' + esc(vn(it.at)) + '</span>' : '') + '</span>' +
-      '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span></div>'; }).join('') + '</div>';
+      '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span>' + examHtml(it.exam) + '</div>'; }).join('') + '</div>';
   showBox();
   var invite = j.enrolPass ? '<div class="invite"><b>Bạn chưa có khuôn mặt trên hệ thống</b><span>Quét và lưu khuôn mặt một lần để lần sau xem lịch sử ngay, không cần nhập mã nhân viên.</span><button type="button" class="th-go" id="enrolGo">Quét và lưu khuôn mặt</button></div>' : '';
   box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +

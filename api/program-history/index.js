@@ -108,11 +108,24 @@ module.exports = async function (context, req) {
     }
 
     const code = P.up(c.code), items = [];
+    let idx = null;
     for (const p of await P.list()) {
       const R = await P.regs(p.id);
       const reg = R.regs[code], can = R.cancels[code];
       if (!reg && !can) continue;
+      let exam = null;
+      if (reg && p.examId) {
+        try {
+          if (!idx) idx = await quiz.getIndexAll();
+          const st = await quiz.getExamSettings(p.examId), exams0 = await quiz.getExams(), ex = exams0.find((e) => e.id === p.examId);
+          const done = quiz.submittedOf(idx, code, p.examId), best = done.reduce((bst, r) => (quiz.betterResult(r, bst) ? r : bst), null);
+          const url = "/kiemtra/?exam=" + encodeURIComponent(p.examId);
+          if (best) exam = { state: "done", pct: Math.round(best.pct || 0), passed: quiz.passState(best.pct || 0, st), passScore: quiz.passScoreOf(st), at: best.submittedAt || 0, tries: done.length, canRetake: done.length < quiz.attemptLimit(st), url };
+          else if (ex) { const err = quiz.examAccessError(st, c, Date.now()); exam = err ? { state: "locked", msg: err } : { state: "todo", url }; }
+        } catch (e) { exam = null; }
+      }
       items.push({
+        exam,
         id: p.id, title: p.title, when: p.when, where: p.where,
         status: reg ? "registered" : "cancelled",
         at: (reg || can).at || 0,
