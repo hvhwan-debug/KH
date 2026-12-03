@@ -175,6 +175,7 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
 .ls-gt{font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px;color:#10265f}
 .ls-opt{display:flex;align-items:center;gap:10px;margin:10px 0;color:#263e6e;cursor:pointer;font-size:14px}
 .ls-opt input{accent-color:#0872e8;width:17px;height:17px;margin:0}
+.ls-day{display:block;margin:12px 0 2px;font-size:13px;color:#52638a;font-weight:700}.ls-day input{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid #cfe0f7;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:#10265f;background:#fff}.ls-day input:focus{outline:2px solid #bcd9ff;border-color:#3e91f4}
 .ls-reset{width:100%;border:1px solid #3e91f4;background:#fff;color:#075fca;border-radius:14px;padding:12px;font:inherit;font-weight:800;cursor:pointer;margin-top:16px}
 .ls-reset:hover{background:#f1f7ff}
 .ls-main{min-width:0}
@@ -643,13 +644,16 @@ function lsFiltered(){
   var sel = [].slice.call(document.querySelectorAll('.ls-f:checked')).map(function(x){ return x.value; });
   var auds = sel.filter(function(x){ return LS_AUD.indexOf(x) >= 0; }), modes = sel.filter(function(x){ return LS_AUD.indexOf(x) < 0; });
   var tm = (document.querySelector('input[name="lsTime"]:checked') || {}).value || 'all', now = new Date();
+  var dv = (document.getElementById('lsDay') || {}).value, dayv = dv ? new Date(+dv.slice(0,4), +dv.slice(5,7) - 1, +dv.slice(8,10)) : null;
   var wk0 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), wk1 = new Date(wk0.getTime() + 7 * 86400e3);
   return ALLPROGS.filter(function(p){
     if (q && String(p.title || '').toLowerCase().indexOf(q) < 0) return false;
     if (auds.length && !auds.some(function(a){ return lsAud(p, a); })) return false;
     if (modes.length && modes.indexOf(lsMode(p)) < 0) return false;
     if (LS_ST !== 'all' && lsKey(p) !== LS_ST) return false;
-    if (tm !== 'all') { var d = lsDate(p); if (!d) return false; if (tm === 'week' ? !(d >= wk0 && d < wk1) : !(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())) return false; }
+    if (dayv) { var dd = lsDate(p); if (!dd || dd.getFullYear() !== dayv.getFullYear() || dd.getMonth() !== dayv.getMonth() || dd.getDate() !== dayv.getDate()) return false; }
+    else if (tm === 'next') { var dn = lsDate(p), nm = new Date(now.getFullYear(), now.getMonth() + 1, 1); if (!dn || dn.getFullYear() !== nm.getFullYear() || dn.getMonth() !== nm.getMonth()) return false; }
+    else if (tm !== 'all') { var d = lsDate(p); if (!d) return false; if (tm === 'week' ? !(d >= wk0 && d < wk1) : !(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())) return false; }
     return true;
   });
 }
@@ -672,7 +676,7 @@ async function home(){
     '<div class="ls-content"><aside class="ls-filters"><div class="ls-ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Lọc chương trình</div>' +
     '<div class="ls-fg"><div class="ls-gt">♙ &nbsp; Đối tượng</div>' + LS_AUD.map(opt).join('') + '</div>' +
     '<div class="ls-fg"><div class="ls-gt">▣ &nbsp; Hình thức</div>' + ['Trực tuyến', 'Trực tiếp'].map(opt).join('') + '</div>' +
-    '<div class="ls-fg"><div class="ls-gt">◷ &nbsp; Thời gian</div><label class="ls-opt"><input type="radio" name="lsTime" value="all" checked>Tất cả</label><label class="ls-opt"><input type="radio" name="lsTime" value="week">Trong tuần này</label><label class="ls-opt"><input type="radio" name="lsTime" value="month">Trong tháng này</label></div>' +
+    '<div class="ls-fg"><div class="ls-gt">◷ &nbsp; Thời gian</div><label class="ls-opt"><input type="radio" name="lsTime" value="all" checked>Tất cả</label><label class="ls-opt"><input type="radio" name="lsTime" value="week">Trong tuần này</label><label class="ls-opt"><input type="radio" name="lsTime" value="month">Trong tháng này</label><label class="ls-opt"><input type="radio" name="lsTime" value="next">Tháng sau</label><label class="ls-day"><span>Chọn ngày trên lịch</span><input type="date" id="lsDay"></label></div>' +
     '<button type="button" class="ls-reset" id="lsReset">↻ &nbsp; Đặt lại bộ lọc</button><button type="button" class="ls-apply" id="lsApply">Lọc · <span id="lsApplyN">0</span> chương trình</button></aside>' +
     '<main class="ls-main"><div class="ls-head"><div class="ls-count"><b id="lsCount">0</b>chương trình</div><div class="ls-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="lsSearch" placeholder="Tìm theo tên chương trình..." maxlength="150"></div><button type="button" class="ls-mft" id="lsMft" aria-expanded="false">☷ &nbsp; Bộ lọc</button></div>' +
     '<div class="ls-tabs" role="group" aria-label="Lọc theo trạng thái">' + [['all', 'Tất cả'], ['open', 'Còn chỗ'], ['soon', 'Sắp hết hạn'], ['full', 'Hết chỗ']].map(function(t){ return '<button type="button" class="ls-tab' + (t[0] === 'all' ? ' on' : '') + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
@@ -683,13 +687,14 @@ async function home(){
     LS_ST = t.dataset.st; [].forEach.call(document.querySelectorAll('.ls-tab'), function(x){ x.classList.toggle('on', x === t); }); renderGrid(); }); });
   document.getElementById('lsMft').addEventListener('click', function(){
     var o = document.querySelector('.ls-filters').classList.toggle('open'); this.setAttribute('aria-expanded', o); this.innerHTML = o ? '✕ &nbsp; Đóng bộ lọc' : '☷ &nbsp; Bộ lọc'; });
-  [].forEach.call(document.querySelectorAll('.ls-f,input[name="lsTime"]'), function(x){ x.addEventListener('change', renderGrid); });
+  [].forEach.call(document.querySelectorAll('.ls-f,input[name="lsTime"]'), function(x){ x.addEventListener('change', function(){ if (x.name === 'lsTime') document.getElementById('lsDay').value = ''; renderGrid(); }); });
+  document.getElementById('lsDay').addEventListener('change', function(){ if (this.value) { var a = document.querySelector('input[name="lsTime"]:checked'); if (a) a.checked = false; } else document.querySelector('input[name="lsTime"][value="all"]').checked = true; renderGrid(); });
   document.getElementById('lsApply').addEventListener('click', function(){
     document.querySelector('.ls-filters').classList.remove('open'); var m = document.getElementById('lsMft'); m.setAttribute('aria-expanded', 'false'); m.innerHTML = '☷ &nbsp; Bộ lọc';
     document.getElementById('gridArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   document.getElementById('lsReset').addEventListener('click', function(){
     [].forEach.call(document.querySelectorAll('.ls-f'), function(x){ x.checked = false; });
-    document.querySelector('input[name="lsTime"][value="all"]').checked = true; document.getElementById('lsSearch').value = ''; LS_ST = 'all';
+    document.querySelector('input[name="lsTime"][value="all"]').checked = true; document.getElementById('lsDay').value = ''; document.getElementById('lsSearch').value = ''; LS_ST = 'all';
     [].forEach.call(document.querySelectorAll('.ls-tab'), function(x){ x.classList.toggle('on', x.dataset.st === 'all'); }); renderGrid();
   });
   renderGrid();
