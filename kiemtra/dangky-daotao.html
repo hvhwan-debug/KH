@@ -362,6 +362,20 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 .toast.show{transform:scale(1);opacity:1}
 .toast .ti{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
 .toast .ti svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* hộp thông báo kết quả đăng ký: nằm giữa màn hình, KHÔNG tự tắt — phải bấm "Đã hiểu" để chắc chắn nhân viên đã đọc */
+.nt-wrap{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(10,20,45,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:ntIn .2s ease}
+@keyframes ntIn{from{opacity:0}to{opacity:1}}@keyframes ntPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.nt{width:min(400px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:22px;padding:28px 24px 22px;text-align:center;box-shadow:0 28px 70px -18px rgba(10,30,70,.45);animation:ntPop .3s cubic-bezier(.2,1.3,.35,1)}
+.nt .ni{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center}
+.nt .ni svg{width:30px;height:30px;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nt.ok .ni{background:#E3F6EC}.nt.ok .ni svg{stroke:#12A150}
+.nt.bad .ni{background:#FBE7E4}.nt.bad .ni svg{stroke:#C0392B}
+.nt.warn .ni{background:#FFF1D6}.nt.warn .ni svg{stroke:#C77700}
+.nt h2{margin:0 0 8px;font-size:20px;line-height:1.3;color:var(--ink);font-weight:800}
+.nt p{margin:0;font-size:15px;line-height:1.6;color:#4A5B78;font-weight:500}
+.nt p b{color:var(--ink)}
+.nt button{display:block;width:100%;margin-top:20px;min-height:48px;border:0;border-radius:99px;background:linear-gradient(100deg,#0869df,#08b9d4);color:#fff;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;outline:none}
+.nt button:focus-visible{box-shadow:0 0 0 3px rgba(31,102,224,.35)}
 </style>
 </head>
 <body>
@@ -394,6 +408,17 @@ function toast(msg){
   bg.addEventListener('click', hide); // bấm ra ngoài để tắt sớm nếu muốn
   requestAnimationFrame(function(){ bg.classList.add('show'); el.classList.add('show'); });
   setTimeout(hide, 2800);
+}
+// Hộp thông báo kết quả (thành công / không thành công): hiện ngay giữa màn hình, nằm lại đến khi bấm "Đã hiểu".
+function notice(kind, title, msg){
+  var old = document.querySelector('.nt-wrap'); if (old) old.remove();
+  var w = document.createElement('div'); w.className = 'nt-wrap'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', title);
+  w.innerHTML = '<div class="nt ' + kind + '"><div class="ni">' + IC[kind] + '</div><h2>' + esc(title) + '</h2>' + (msg ? '<p>' + msg + '</p>' : '') + '<button type="button">Đã hiểu</button></div>';
+  function close(){ document.removeEventListener('keydown', key); w.remove(); }
+  function key(e){ if (e.key === 'Escape') close(); }
+  w.querySelector('button').onclick = close; document.addEventListener('keydown', key);
+  document.body.appendChild(w);
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'ok' ? 40 : [60, 40, 60]); } catch (e) {}
 }
 var IC = { ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', warn:'<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>', bad:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   face:'<svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1.5M15 10v1.5M12 10v3.5h-1M9 16c1.7 1.4 4.3 1.4 6 0"/></svg>',
@@ -626,6 +651,7 @@ function scan(){
   });
 }
 function denied(j){
+  notice('bad', 'Chưa đăng ký được', esc(j.error || 'Bạn không thuộc đối tượng đăng ký chương trình này.'));
   box.innerHTML = head('bad', 'Không thuộc đối tượng đăng ký', j.error) + progCard(PROG) + '<button type="button" class="link" id="bk">Quay lại</button>';
   document.getElementById('bk').onclick = intro;
 }
@@ -674,6 +700,7 @@ function showConfirm(j){
     if (!res.ok) {
       btn.disabled = false; btn.textContent = 'Xác nhận đăng ký';
       if (res.notEligible) { denied(res); return; }
+      notice('bad', 'Chưa đăng ký được', esc(res.error || 'Chưa đăng ký được, vui lòng thử lại.'));
       box.insertAdjacentHTML('beforeend', '<div class="err">' + esc(res.error || 'Chưa đăng ký được, vui lòng thử lại.') + '</div>');
       return;
     }
@@ -753,19 +780,22 @@ function confirmInfo(j){
 function result(j){
   LAST = j; var p = j.program || PROG;
   if (j.state === 'registered') {
-    if (!j.already) toast('✓ Đăng ký thành công!' + (j.enrolled ? ' Khuôn mặt của bạn đã được lưu để lần sau nhanh hơn.' : ''));
+    var pn = p && p.title ? '<b>' + esc(p.title) + '</b>' : 'chương trình này';
+    if (j.already) notice('ok', 'Bạn đã đăng ký rồi', 'Bạn đã có tên trong danh sách ' + pn + '. Không cần đăng ký lại.');
+    else notice('ok', 'Đăng ký thành công!', 'Bạn đã được ghi tên vào ' + pn + '.' + (j.enrolled ? '<br>Khuôn mặt của bạn đã được lưu để lần sau nhanh hơn.' : ''));
     box.innerHTML = head('ok', 'Bạn đã đăng ký rồi', 'Xin chào ' + (j.name || j.code) + ', bạn đã có tên trong danh sách chương trình này' + (j.regAt ? ' (đăng ký lúc ' + vn(j.regAt) + ')' : '') + '.') + progCard(p) +
       '<p class="note">Bài kiểm tra của chương trình sẽ được mở cho bạn khi có đủ nội dung. Bạn sẽ được thông báo theo kế hoạch của chương trình.</p><button type="button" class="link" id="cx">Huỷ đăng ký của tôi</button>';
     document.getElementById('cx').onclick = cancel; return;
   }
+  notice('bad', 'Chưa đăng ký được', esc(j.stateText || 'Chương trình hiện không nhận đăng ký.'));
   box.innerHTML = head('warn', 'Chưa đăng ký được', j.stateText || 'Chương trình hiện không nhận đăng ký.') + progCard(p);
 }
 async function cancel(){
   if (!confirm('Bạn muốn huỷ đăng ký chương trình này?')) return;
   var r = await api('POST', { op:'cancel', p:PID, pass:LAST && LAST.pass }), j = r.j;
-  if (!j.ok) { box.insertAdjacentHTML('beforeend', '<div class="err">' + esc(j.error || 'Chưa huỷ được.') + '</div>'); return; }
-  if (j.locked) { box.insertAdjacentHTML('beforeend', '<div class="err">Chương trình đã đóng hoặc hết hạn nên không huỷ được. Vui lòng liên hệ người phụ trách.</div>'); return; }
-  toast('Đã huỷ đăng ký.');
+  if (!j.ok) { notice('bad', 'Chưa huỷ được', esc(j.error || 'Chưa huỷ được, vui lòng thử lại.')); box.insertAdjacentHTML('beforeend', '<div class="err">' + esc(j.error || 'Chưa huỷ được.') + '</div>'); return; }
+  if (j.locked) { notice('warn', 'Không huỷ được', 'Chương trình đã đóng hoặc hết hạn nên không huỷ được. Vui lòng liên hệ người phụ trách.'); box.insertAdjacentHTML('beforeend', '<div class="err">Chương trình đã đóng hoặc hết hạn nên không huỷ được. Vui lòng liên hệ người phụ trách.</div>'); return; }
+  notice('ok', 'Đã huỷ đăng ký', 'Bạn đã được bỏ khỏi danh sách chương trình này.');
   box.innerHTML = head('ok', 'Đã huỷ đăng ký', 'Bạn đã được bỏ khỏi danh sách chương trình này.') + progCard(PROG); LAST = null;
 }
 home();
