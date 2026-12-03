@@ -37,7 +37,7 @@
   + '.kt-burger:hover,.kt-bar.open .kt-burger{background:rgba(27,120,232,.1)}'
   + '.kt-burger svg{width:24px;height:24px}.kt-burger .x{display:none}.kt-bar.open .kt-burger .x{display:block}.kt-bar.open .kt-burger .m{display:none}'
   + '@media(min-width:861px) and (max-width:1180px){.kt-nav svg{display:none}.kt-nav a,.kt-nav button{padding:8px 10px;font-size:13.5px}.kt-nav a.cur{padding:8px 16px}}'
-  + '@media(max-width:860px){.kt-logo{height:42px}.kt-bar{height:66px;padding:0 4vw;gap:10px}.kt-brand{font-size:14px;gap:10px;line-height:1.2}.kt-name{white-space:normal}.kt-mark{width:38px;height:38px;border-radius:12px}.kt-nav a,.kt-nav button{padding:8px 9px;font-size:13px}.kt-nav svg{display:none}}'
+  + '@media(max-width:860px){.kt-logo{height:36px}.kt-bar{height:66px;padding:0 4vw;gap:10px}.kt-brand{font-size:14px;gap:10px;line-height:1.2}.kt-name{white-space:normal}.kt-mark{width:38px;height:38px;border-radius:12px}.kt-nav a,.kt-nav button{padding:8px 9px;font-size:13px}.kt-nav svg{display:none}}'
   + '@media(max-width:560px){.kt-bar{height:60px;padding:0 14px}.kt-mark{width:36px;height:36px}'
   +   '.kt-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.25}'
   +   '.kt-burger{display:grid}'
@@ -48,7 +48,7 @@
   + 'html{scroll-padding-top:84px}@media(max-width:860px){html{scroll-padding-top:72px}}@media print{.kt-bar{display:none}}';
   var st = document.createElement('style'); st.id = 'ktBarCss'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
   var bar = document.createElement('header'); bar.className = 'kt-bar'; bar.id = 'ktBar';
-  bar.innerHTML = '<a class="kt-brand" href="/kiemtra/"><img class="kt-logo" src="/kiemtra/logo-kh.png?v=1" alt="Knowledge Hub - Nền tảng kiểm tra đánh giá trực tuyến"></a>'
+  bar.innerHTML = '<a class="kt-brand" href="/kiemtra/"><img class="kt-logo" src="/kiemtra/logo-kh.png?v=3" alt="Knowledge Hub - Nền tảng kiểm tra đánh giá trực tuyến"></a>'
     + '<button type="button" class="kt-burger" id="ktBurger" aria-label="Mở menu" aria-expanded="false" aria-controls="ktNav">' + BURGER + '</button>'
     + '<nav class="kt-nav" id="ktNav" aria-label="Điều hướng">' + ITEMS.map(function(it){
         var c = it[0] === cur ? ' class="cur" aria-current="page"' : '';
