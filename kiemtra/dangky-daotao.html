@@ -447,6 +447,17 @@ body.rg .wrap.regwide{position:relative;z-index:1}
 .rg-visual{border-radius:22px 22px 0 0}
 .rg-panel{box-shadow:0 14px 40px rgba(26,82,150,.16)}
 }
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+@media(max-width:820px){
+.ls-content{grid-template-columns:minmax(0,1fr)}
+.ls-content>*,.ls-main,.ls-main>*,.ls-grid>*,#gridArea,#gridArea>*{min-width:0;max-width:100%}
+.rg-layout{grid-template-columns:minmax(0,1fr)}
+.rg-layout>*{min-width:0}
+.pcb,.pcb *{min-width:0}
+.pcb-t,.pcb h3,.pcb-title{overflow-wrap:anywhere}
+.ls-tabs{max-width:100%}
+}
 </style>
 </head>
 <body>
