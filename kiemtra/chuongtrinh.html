@@ -507,7 +507,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
     <div class="pg-head"><div>
       <div class="crumb-row"><a href="#" id="back"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a><span class="sep">›</span><span class="cur">Chi tiết chương trình</span></div>
       <div class="dttl-row"><h1 class="pg" id="dTitle" style="margin:0"></h1><div id="dChips"></div></div></div>
-      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPrev" title="Xem trước thư mời ĐĂNG KÝ (gửi cho người chưa đăng ký) — khác thư mời tham gia đào tạo">Xem trước thư mời đăng ký</button><button class="btn" type="button" id="bPrevAttend" title="Xem trước thư MỜI THAM GIA ĐÀO TẠO (gửi cho người đã đăng ký) — khác thư mời đăng ký">Xem trước thư mời tham gia đào tạo</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
+      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPrev" title="Xem trước thư mời ĐĂNG KÝ (gửi cho người chưa đăng ký) — khác thư mời tham gia đào tạo">Xem trước thư mời đăng ký</button><button class="btn" type="button" id="bPrevAttend" title="Xem trước thư MỜI THAM GIA ĐÀO TẠO (gửi cho người đã đăng ký) — khác thư mời đăng ký">Xem trước thư mời tham gia đào tạo</button><button class="btn" type="button" id="bPrevRemind" title="Xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (gửi cho người đã mời nhưng chưa đăng ký)">Xem trước thư nhắc nhở đăng ký</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
     <div class="card"><div class="card-b"><div class="dstrip" id="dStrip"></div></div></div>
     <div class="dgrid3" id="dCards"></div>
     <div class="card" style="margin-top:14px"><div class="card-b"><div class="kpis4" id="dKpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
@@ -521,7 +521,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
           <label class="ck"><input type="checkbox" id="fHideReg" checked> Ẩn người đã đăng ký</label>
         </div>
         <div class="tw"><table class="t" id="invT"></table></div>
-        <div class="sendbar"><b id="selN">Chưa chọn ai</b><div class="prog hide" id="prog"><i id="progI"></i></div><span class="sp"></span><span class="small" id="sendS" style="color:var(--muted);font-size:12.5px"></span><button class="btn pri" type="button" id="bSend" disabled><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg> Gửi email mời</button></div>
+        <div class="sendbar"><b id="selN">Chưa chọn ai</b><div class="prog hide" id="prog"><i id="progI"></i></div><span class="sp"></span><span class="small" id="sendS" style="color:var(--muted);font-size:12.5px"></span><button class="btn" type="button" id="bRemind" disabled title="Nhắc những người đã chọn (chưa đăng ký) hoàn tất đăng ký">Gửi nhắc nhở</button><button class="btn pri" type="button" id="bSend" disabled><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg> Gửi email mời</button></div>
         <div id="sendMsg"></div>
       </div>
       <div id="pAns" class="hide"></div>
@@ -747,6 +747,7 @@ function updSel(){
   $('sendS').textContent = again ? again + ' người đã được mời trước đó sẽ nhận lại email' : '';
   $('bSend').disabled = !n || S.sending || S.cur.status === 'closed' || !S.mail;
   $('bSend').title = S.cur.status === 'closed' ? 'Chương trình đang đóng đăng ký' : !S.mail ? 'Máy chủ chưa cấu hình gửi email' : '';
+  $('bRemind').disabled = !n || S.sending || S.cur.status === 'closed' || !S.mail;
 }
 function renderReg(){
   var q = fold($('rq').value), byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
@@ -814,6 +815,23 @@ async function sendNow(codes){
   $('sendMsg').innerHTML = '<div class="msg ' + (fail.length ? 'w' : 'ok') + '">Đã gửi ' + ok + ' email mời.' + (fail.length ? ' ' + fail.length + ' người chưa gửi được (vẫn được chọn để gửi lại):<br>' + fail.slice(0, 12).map(function(f){ return esc(f.code) + ': ' + esc(f.reason); }).join('<br>') : '') + '</div>';
   await openDetail(S.cur.id);
 }
+function remind(){
+  var codes = selList(); if (!codes.length) return;
+  previewBeforeSend('previewRemind', 'Xem trước thư nhắc nhở đăng ký', codes[0], codes.length, function(){ return remindNow(codes); });
+}
+async function remindNow(codes){
+  var ok = 0, fail = [];
+  for (var i = 0; i < codes.length; i += 20){
+    var part = codes.slice(i, i + 20), r = await api('POST', '/api/kt-program', { op:'remind', id:S.cur.id, codes:part });
+    if (!r.j.ok){ part.forEach(function(c){ fail.push({ code:c, reason: r.j.error || 'Lỗi máy chủ' }); }); if (r.s === 400) break; }
+    else { ok += r.j.sent; fail = fail.concat(r.j.failed || []); }
+    $('progI').style.width = Math.round(Math.min(codes.length, i + 20) / codes.length * 100) + '%';
+  }
+  S.sending = false; $('prog').classList.add('hide'); $('progI').style.width = '0';
+  S.sel = {}; fail.forEach(function(f){ S.sel[f.code] = 1; });
+  $('sendMsg').innerHTML = '<div class="msg ' + (fail.length ? 'w' : 'ok') + '">Đã gửi ' + ok + ' email nhắc nhở.' + (fail.length ? ' ' + fail.length + ' người chưa gửi được (vẫn được chọn để gửi lại):<br>' + fail.slice(0, 12).map(function(f){ return esc(f.code) + ': ' + esc(f.reason); }).join('<br>') : '') + '</div>';
+  await openDetail(S.cur.id);
+}
 /* ---------- form ---------- */
 function openForm(p){
   S.editId = p ? p.id : ''; $('dlgT').textContent = p ? 'Sửa chương trình' : 'Tạo chương trình học'; $('dlgMsg').innerHTML = '';
@@ -864,6 +882,7 @@ async function openPreview(op, title){
 }
 $('bPrev').addEventListener('click', function(){ openPreview('preview', 'Xem trước thư mời đăng ký'); });
 $('bPrevAttend').addEventListener('click', function(){ openPreview('previewAttend', 'Xem trước thư mời tham gia đào tạo'); });
+$('bPrevRemind').addEventListener('click', function(){ openPreview('previewRemind', 'Xem trước thư nhắc nhở đăng ký'); });
 // Mở hộp xem trước TRƯỚC KHI GỬI THẬT: admin bấm "Gửi mời học" / "Gửi lại xác nhận" (từng người hoặc cả loạt) đều dừng
 // lại ở đây trước — xem đúng nội dung (render bằng dữ liệu thật của firstCode, người đầu tiên trong đợt) rồi mới bấm
 // "Gửi" trong hộp xem trước để gửi thật cho đúng danh sách (allCount) người đã chọn, tránh gửi nhầm nội dung.
@@ -893,6 +912,7 @@ $('invT').addEventListener('change', function(e){
   if (t.dataset.c){ if (t.checked) S.sel[t.dataset.c] = 1; else delete S.sel[t.dataset.c]; updSel(); }
 });
 $('bSend').addEventListener('click', send);
+$('bRemind').addEventListener('click', remind);
 $('fAsk').addEventListener('change', function(){ $('askW').classList.toggle('off', !this.checked); });
 $('pAns').addEventListener('click', function(e){
   if (e.target.id !== 'bAnsCsv') return;

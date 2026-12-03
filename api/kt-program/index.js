@@ -53,6 +53,16 @@ const handler = async function (context, req) {
         const m = await P.inviteMail(p, cand, { taken: Object.keys(R.regs).length });
         return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
       }
+      if (op === "previewRemind") { // xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (remindMail) — dùng trước khi "Gửi nhắc nhở"
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const R = await P.regs(p.id);
+        const code = P.up(q.code || "");
+        let cand = { code: "T000000000", name: "Nguyễn Văn An" };
+        if (code) { const c = (await quiz.getCandidates()).find((x) => P.up(x.code) === code); if (c) cand = { code, name: c.name || "" }; }
+        const m = await P.remindMail(p, cand, { taken: Object.keys(R.regs).length });
+        return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
+      }
       if (op === "previewConfirm") { // xem trước thư XÁC NHẬN ĐĂNG KÝ (successMail) — dùng trước khi "Gửi lại xác nhận"
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
@@ -122,6 +132,33 @@ const handler = async function (context, req) {
         } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
       if (sent.length) await P.markInvited(p.id, sent);
+      return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
+    if (b.op === "remind") { // Thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ — dành cho người ĐÃ ĐƯỢC MỜI nhưng CHƯA đăng ký (giống "send" ở trên,
+      // chỉ khác nội dung thư + không gửi nhầm cho người đã đăng ký rồi).
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (p.status === "closed") return reply(context, 400, { ok: false, error: "Chương trình đang đóng đăng ký, hãy mở lại trước khi gửi nhắc nhở." });
+      if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
+      const codes = (Array.isArray(b.codes) ? b.codes : []).map(P.up).filter(Boolean);
+      if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người nhận." });
+      if (codes.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
+      const byCode = {}; (await quiz.getCandidates()).forEach((c) => { byCode[P.up(c.code)] = c; });
+      const R0 = await P.regs(p.id), taken = Object.keys(R0.regs).length;
+      const sent = [], failed = [];
+      for (const code of codes) {
+        const c = byCode[code];
+        if (!c) { failed.push({ code, reason: "Không có trong danh sách nhân sự" }); continue; }
+        if (!c.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
+        if (R0.regs[code]) { failed.push({ code, reason: "Người này đã đăng ký rồi — không cần nhắc nhở" }); continue; }
+        if (!P.eligible(p, c)) { failed.push({ code, reason: "Không thuộc đối tượng chương trình (" + P.targetText(p) + ")" }); continue; }
+        const m = await P.remindMail(p, { code, name: c.name || "" }, { taken });
+        try {
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+          if (ok) sent.push({ code, name: c.name || "", email: c.email }); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
+        } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
+      }
+      if (sent.length) await P.markInvited(p.id, sent); // tính chung với "đã mời" (nhắc nhở cũng là một lượt mời lại)
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
     if (b.op === "resend") { // gửi LẠI thư xác nhận (kèm link Meet mới nhất nếu có) cho những người ĐÃ đăng ký rồi
