@@ -201,7 +201,7 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
 .ls-ml{display:flex;align-items:center;gap:9px;min-width:0}
 .ls-ml span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ls-ml svg{width:19px;height:19px;stroke:#0872e8;fill:none;stroke-width:2;flex:none}
-.ls-status{justify-self:center;white-space:nowrap;padding:8px 15px;border-radius:30px;font-size:13px;font-weight:800}
+.ls-sub{display:block;font-size:11px;font-weight:700;margin-top:1px}.ls-status{text-align:center;justify-self:center;white-space:nowrap;padding:8px 15px;border-radius:30px;font-size:13px;font-weight:800}
 .ls-open{background:#d8f6e5;color:#078849}.ls-soon{background:#fff0c9;color:#a45b00}.ls-full{background:#e8edf6;color:#425477}
 .ls-action{white-space:nowrap;justify-self:end;border:0;border-radius:24px;background:linear-gradient(100deg,#0870e5,#0877f5);color:#fff;font:inherit;font-weight:800;padding:12px 15px;min-width:145px;cursor:pointer;box-shadow:0 4px 10px #0872e833}
 .ls-action:hover{filter:brightness(1.06)}
@@ -255,6 +255,8 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
   .ls-ml{gap:5px}
   .ls-ml span{white-space:normal}
   .ls-ml svg{width:14px;height:14px}
+  .ls-sub::before{content:' · '}
+  .ls-sub{display:inline;font-size:inherit;font-weight:inherit;margin:0}
   .ls-course .ls-status{grid-column:1/-1;grid-row:3;justify-self:start;max-width:calc(100% - 128px);white-space:normal;line-height:1.25;align-self:center;padding:6px 9px;font-size:10px}
   .ls-course .ls-action{grid-column:2;grid-row:3;justify-self:end;align-self:center;min-width:118px;min-height:38px;padding:9px 11px;font-size:11px;border-radius:11px}
   .ls-empty{padding:22px 13px;font-size:12px}
@@ -529,7 +531,7 @@ function lsAud(p, a){ var t = String(p.target || '').toUpperCase(); return a ===
 function lsStatus(p){
   if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Đã đủ chỗ', true];
   if (p.state && STATE_TXT[p.state]) return ['ls-full', p.state === 'full' ? 'Đã đủ chỗ' : 'Đã đóng', true];
-  if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? ' · còn ' + p.left + ' chỗ' : ''), false];
+  if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? '<span class="ls-sub">còn ' + p.left + ' chỗ</span>' : ''), false];
   return ['ls-open', p.left != null && p.left > 0 ? 'Còn ' + p.left + ' chỗ' : 'Còn chỗ', false];
 }
 function pcardHtml(p, i){
