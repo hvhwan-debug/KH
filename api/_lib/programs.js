@@ -475,12 +475,14 @@ async function remindMail(p, cand, stats) {
   const left = p.capacity ? Math.max(0, p.capacity - taken) : null, org = p.org || ORG_DEFAULT;
   const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD", warnBg: "#FFF6E0", warnLine: "#F0D58A", warnInk: "#7A4B00" };
   const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
-  const heroP = Object.assign({}, p, { label: "NHẮC ĐĂNG KÝ ĐÀO TẠO", script: ["Đừng bỏ", "lỡ chương", "trình này"] });
+  // Ảnh đầu thư: ảnh banner cố định (mail-assets/remind-hero.jpg, phục vụ qua đường dẫn tĩnh của trang, giống cách
+  // assignmail.js/resultemail.js đã làm) — KHÔNG dùng ảnh vẽ động như inviteMail, vì banner "Nhắc đăng ký" này là
+  // thiết kế cố định do quản trị viên cung cấp, không cần đổi theo từng chương trình.
   const atts = [], cid = (k) => "cid:pg-" + k;
-  let hero = null, I = null;
-  try { const A = require("./inviteart"); hero = await A.hero(heroP); I = await A.icons(); } catch (e) { hero = null; I = null; }
-  if (hero) atts.push({ filename: "nhac-dang-ky.jpg", content: hero, contentType: "image/jpeg", cid: "pg-hero" });
-  const heroSrc = cid("hero");
+  const base = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "");
+  const heroSrc = base + "/mail-assets/remind-hero.jpg";
+  let I = null;
+  try { I = await require("./inviteart").icons(); } catch (e) { I = null; }
   const used = {};
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where);
@@ -503,8 +505,7 @@ async function remindMail(p, cand, stats) {
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' nhắc ' + esc(np.call) + ' hoàn tất đăng ký "' + esc(p.title) + '"' + (p.deadline ? ' · hạn đăng ký ' + dateVN(p.deadline) : '') + '.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
-    '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Nhắc đăng ký: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
-      : '<div style="padding:34px 32px"><div style="display:inline-block;background:#FFEAD1;color:#B45309;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">NHẮC ĐĂNG KÝ CHƯƠNG TRÌNH</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
+    '<tr><td style="padding:0;background:#EAF2FD"><img src="' + esc(heroSrc) + '" width="640" alt="Nhắc đăng ký: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>' +
     '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Xin chào ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     '<tr><td class="pad" style="padding:20px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.warnBg + ';border:1px solid ' + C.warnLine + ';border-radius:14px"><tr><td style="padding:16px 18px">' +
