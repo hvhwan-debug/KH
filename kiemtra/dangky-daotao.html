@@ -86,6 +86,17 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
   .hero-txt{max-width:none;padding:18px 18px 20px}
   .hero-txt p{font-size:13.5px}
 }
+/* Banner lớn phía trên thẻ chương trình ở màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình) — thẻ nổi
+   đè lên mép dưới banner (margin âm) để tạo cảm giác "marketing" như trang catalogue, đồng bộ phong cách
+   gradient/hoạ tiết với .hero ở trang danh sách nhưng tràn hết chiều ngang (ngoài .wrap). */
+.reg-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0E4AA8 0%,#0A2552 58%,#071530 100%);padding:34px 20px 100px;display:flex;justify-content:center}
+.reg-hero svg{display:block;width:100%;max-width:360px;height:auto;position:relative;z-index:1}
+.card.floaty{margin-top:-74px;position:relative;z-index:2;box-shadow:0 26px 56px -22px rgba(10,37,82,.4)}
+@media (max-width:640px){
+  .reg-hero{padding:26px 16px 80px}
+  .reg-hero svg{max-width:260px}
+  .card.floaty{margin-top:-58px}
+}
 /* Thanh công cụ: chip lọc + ô tìm kiếm */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
 .filter-wrap{position:relative}
@@ -165,6 +176,7 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 </head>
 <body>
 <header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><nav class="lp-nav" id="navSlot"></nav></div></header>
+<div id="regHero"></div>
 <div class="wrap" id="wrap">
   <div class="card" role="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
 </div>
@@ -252,8 +264,31 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
 })();
+// Banner minh hoạ cho màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): hoạ tiết vẽ tay (không dùng ảnh
+// chụp người thật) — người ngồi suy nghĩ trước laptop, cùng phong cách nét trắng/gradient với banner trang danh
+// sách, để đồng bộ nhận diện marketing trên toàn luồng đăng ký.
+var REG_HERO_SVG = '<svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">' +
+  '<defs><radialGradient id="rhGlow" cx="50%" cy="38%" r="60%"><stop offset="0%" stop-color="#5CE1FF" stop-opacity=".32"/><stop offset="100%" stop-color="#5CE1FF" stop-opacity="0"/></radialGradient>' +
+  '<pattern id="rhDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#fff" opacity=".12"/></pattern></defs>' +
+  '<rect width="400" height="230" fill="url(#rhDots)"/>' +
+  '<path d="M-20 190c70-30 150-30 220 0s150 30 220 0" stroke="#5CE1FF" stroke-opacity=".3" stroke-width="3" fill="none"/>' +
+  '<path d="M-20 210c70-26 150-26 220 0s150 26 220 0" stroke="#5CE1FF" stroke-opacity=".18" stroke-width="3" fill="none"/>' +
+  '<circle cx="200" cy="96" r="88" fill="url(#rhGlow)"/>' +
+  '<ellipse cx="200" cy="178" rx="96" ry="12" fill="#030A1C" opacity=".35"/>' +
+  '<g fill="none" stroke="#D8EFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+  '<rect x="150" y="124" width="100" height="54" rx="8" opacity=".9"/>' +
+  '<path d="M150 178h100l8 12h-116z" opacity=".9"/>' +
+  '<rect x="160" y="134" width="80" height="34" rx="3" fill="#0A2552" opacity=".5"/>' +
+  '<circle cx="200" cy="64" r="26"/>' +
+  '<path d="M178 64a22 22 0 0 1 44 0" opacity=".9"/>' +
+  '<path d="M172 98c6-10 16-15 28-15s22 5 28 15" opacity=".9"/>' +
+  '<path d="M224 56c6-3 10-1 10 5s-6 9-11 6" opacity=".9"/>' +
+  '<circle cx="246" cy="40" r="13" opacity=".85"/><path d="M246 30v6M246 46v4M238 40h4M250 40h4" opacity=".85"/>' +
+  '</g></svg>';
 function head(kind, title, lead){
   var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide');
+  var rh = document.getElementById('regHero'); if (rh) { rh.innerHTML = ''; rh.className = ''; }
+  var bx = document.getElementById('box'); if (bx) bx.classList.remove('floaty');
   return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
 function progCard(p){
@@ -345,6 +380,8 @@ function intro(){
   box.innerHTML = head('face', 'Đăng ký tham gia đào tạo', '') + progCard(PROG) +
     (STATE_TXT[st] ? '<div class="err">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
     (FROMLIST ? '<button type="button" class="link" id="back">Chọn chương trình khác</button>' : '');
+  var rh2 = document.getElementById('regHero'); rh2.className = 'reg-hero'; rh2.innerHTML = REG_HERO_SVG;
+  box.classList.add('floaty');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
   var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
 }
