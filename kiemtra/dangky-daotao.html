@@ -825,13 +825,13 @@ function renderGrid(){
   var shown = lsFiltered(), area = document.getElementById('gridArea'); if (!area) return;
   document.getElementById('lsCount').textContent = shown.length; var an = document.getElementById('lsApplyN'); if (an) an.textContent = shown.length;
   area.innerHTML = shown.length ? shown.map(function(p){ return pvardHtml(p, ALLPROGS.indexOf(p)); }).join('') : '<div class="ls-empty">Không tìm thấy chương trình phù hợp với bộ lọc.</div>';
-  [].forEach.call(area.querySelectorAll('.pcb'), function(b){ b.addEventListener('click', function(){ PROG = ALLPROGS[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
+  [].forEach.call(area.querySelectorAll('.pcb'), function(b){ b.addEventListener('click', function(){ var pr = ALLPROGS[+b.dataset.i]; try { sessionStorage.setItem('ktFromList', '1'); } catch (e) {} location.href = '/kiemtra/dangky-daotao.html?p=' + encodeURIComponent(pr.id); }); });
 }
 async function home(){
   var r = await api('GET', null, PID ? '?p=' + encodeURIComponent(PID) : '');
   if (!r.j.ok) { box.innerHTML = head('bad', 'Không mở được trang', r.j.error); return; }
   if (r.j.face === false) { box.innerHTML = head('warn', 'Đăng ký bằng khuôn mặt đang tắt', 'Vui lòng đăng ký bằng liên kết trong email mời.'); return; }
-  if (PID) { PROG = r.j.program; intro(); return; }
+  if (PID) { PROG = r.j.program; try { FROMLIST = sessionStorage.getItem('ktFromList') === '1'; } catch (e) {} intro(); return; }
   ALLPROGS = r.j.programs || []; pcAssign(ALLPROGS);
   if (!ALLPROGS.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
   document.getElementById('wrap').classList.add('listwide'); document.body.classList.add('lw');
@@ -873,7 +873,7 @@ function intro(){
     '</div></section></div>';
   document.getElementById('wrap').classList.remove('listwide'); document.body.classList.remove('lw', 'rg'); document.getElementById('wrap').classList.add('regwide'); document.body.classList.add('rg');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
-  var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
+  var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ try { sessionStorage.removeItem('ktFromList'); } catch (e) {} location.href = '/kiemtra/dangky-daotao.html'; });
 }
 
 /* ---------- Quét mặt (màn quét chung FaceHUD của toàn hệ thống) ---------- */
