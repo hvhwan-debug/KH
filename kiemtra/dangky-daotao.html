@@ -516,6 +516,9 @@ html,body{max-width:100%;overflow-x:clip}
 
 .pv-img img[src*="care"]{object-position:50% 26%}.pv-img img[src*="focus"]{object-position:50% 70%}
 .pv-img img[src*="consult"]{object-position:50% 35%}
+.pv-img img[src*="steps"]{object-position:80% 70%}
+.pv-on{position:absolute;right:9px;top:9px;display:inline-flex;align-items:center;gap:6px;background:#fffffff2;color:#0b57d0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 8px #0b1f4a22}
+.pv-on i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
 </style>
 </head>
 <body>
@@ -726,11 +729,13 @@ function cdTile(p, d){
 }
 setInterval(function(){ [].forEach.call(document.querySelectorAll('.cd[data-end]'), function(el){ var f = cdFmt(+el.dataset.end - Date.now()); el.innerHTML = f || 'Đã hết hạn'; }); }, 1000);
 // Hình minh hoạ 3D cho thẻ chương trình: chọn theo nội dung tên chương trình, không khớp thì luân phiên theo mã.
-var PC_ART = ['target', 'chat', 'rules', 'data', 'promo', 'idea', 'focus', 'care', 'puzzle', 'team', 'consult', 'study'];
+var PC_ART = ['target', 'chat', 'rules', 'data', 'promo', 'idea', 'focus', 'care', 'puzzle', 'team', 'consult', 'study', 'growth', 'steps'];
 function pcKw(p){
   var t = String(p.title || '').toLowerCase();
   if (/từ chối|tư vấn|giao tiếp|ngôn từ|lắng nghe|đàm phán|thương lượng/.test(t)) return 'chat';
   if (/tư vấn dịch vụ|tiếp đón|đón khách|bảo hành|bảo dưỡng|lễ tân|trải nghiệm khách/.test(t)) return 'consult';
+  if (/lộ trình|từng bước|cấp độ|thăng tiến|nâng cấp|bước đầu|nhập môn/.test(t)) return 'steps';
+  if (/vươn lên|bứt phá|đột phá|mục tiêu tăng|chinh phục|vượt chỉ tiêu/.test(t)) return 'growth';
   if (/tài liệu|học tập|đào tạo|sổ tay|cẩm nang|ôn tập|kiến thức nền/.test(t)) return 'study';
   if (/chăm sóc|hậu mãi|dịch vụ|hỗ trợ khách/.test(t)) return 'care';
   if (/phối hợp|đội nhóm|teamwork|gắn kết|hợp tác|nhóm/.test(t)) return 'team';
@@ -744,7 +749,7 @@ function pcKw(p){
   return '';
 }
 function pcPref(p){ var w = pcKw(p); if (w) return w; var h = 0, id = String(p.id || p.title || ''); for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0; return PC_ART[h % PC_ART.length]; }
-// Mỗi chương trình một hình khác nhau: ưu tiên hình hợp nội dung, đã dùng rồi thì lấy hình kế tiếp chưa dùng (chỉ lặp khi hơn 12 chương trình).
+// Mỗi chương trình một hình khác nhau: ưu tiên hình hợp nội dung, đã dùng rồi thì lấy hình kế tiếp chưa dùng (chỉ lặp khi hơn 14 chương trình).
 var PC_MAP = {};
 function pcAssign(list){
   PC_MAP = {}; var round = 0, rest = list.slice();
@@ -779,16 +784,19 @@ function pcardHtml(p, i){
 }
 
 // Thẻ kiểu "ảnh lớn phía trên" (mẫu 2): ảnh, giờ bắt đầu, nhãn nhóm, tên, ngày – đối tượng – đã đăng ký.
-var PV_TAG = { target: ['Kỹ năng bán hàng', 'b'], chat: ['Giao tiếp & tư vấn', 'o'], rules: ['Kỷ luật thực thi', 'g'], data: ['Phân tích & số liệu', 'p'], promo: ['Sản phẩm & thị trường', 't'], idea: ['Tư duy & phát triển', 'v'], focus: ['Mục tiêu & kết quả', 'b'], care: ['Chăm sóc khách hàng', 'o'], puzzle: ['Giải pháp tổng thể', 'v'], team: ['Làm việc nhóm', 'g'], consult: ['Tư vấn tại điểm bán', 'o'], study: ['Tài liệu & học tập', 'v'] };
+var PV_TAG = { target: ['Kỹ năng bán hàng', 'b'], chat: ['Giao tiếp & tư vấn', 'o'], rules: ['Kỷ luật thực thi', 'g'], data: ['Phân tích & số liệu', 'p'], promo: ['Sản phẩm & thị trường', 't'], idea: ['Tư duy & phát triển', 'v'], focus: ['Mục tiêu & kết quả', 'b'], care: ['Chăm sóc khách hàng', 'o'], puzzle: ['Giải pháp tổng thể', 'v'], team: ['Làm việc nhóm', 'g'], consult: ['Tư vấn tại điểm bán', 'o'], study: ['Tài liệu & học tập', 'v'], growth: ['Bứt phá mục tiêu', 'b'], steps: ['Lộ trình từng bước', 't'] };
 function pvardHtml(p, i){
   var st = lsStatus(p), full = st[2], art = pcArt(p), tag = PV_TAG[art] || PV_TAG.target, tl = String(p.title || '').toLowerCase();
   if (/từ chối/.test(tl)) tag = ['Xử lý từ chối', 'o']; else if (/đàm phán|thương lượng/.test(tl)) tag = ['Thương lượng', 'b']; else if (/tư vấn|bán hàng/.test(tl)) tag = ['Kỹ năng bán hàng', 'b'];
   var dm = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(p.when || '')), tm = /(\d{1,2}):(\d{2})/.exec(String(p.when || ''));
+  var dmin = 0, tr = /(\d{1,2}):(\d{2})\s*[–\-—]\s*(\d{1,2}):(\d{2})/.exec(String(p.when || ''));
+  if (p.startAt && p.endAt && p.endAt > p.startAt) dmin = Math.round((p.endAt - p.startAt) / 60000); else if (tr) dmin = (+tr[3] * 60 + +tr[4]) - (+tr[1] * 60 + +tr[2]);
+  var dur = dmin > 0 ? (dmin >= 60 ? (Math.floor(dmin / 60) + 'h' + (dmin % 60 ? ('0' + dmin % 60).slice(-2) : '')) : dmin + ' phút') : '';
   var date = dm ? (('0' + dm[1]).slice(-2) + '/' + ('0' + dm[2]).slice(-2) + '/' + dm[3]) : '';
   var taken = p.capacity && p.left != null ? Math.max(0, p.capacity - p.left) : null;
   var flag = st[0] === 'ls-soon' ? '<span class="pv-flag s">' + LS_B_STAR + 'Sắp hết hạn</span>' : full ? '<span class="pv-flag f">' + LS_B_LOCK + (st[1] === 'Hết chỗ' ? 'Hết chỗ' : 'Đã đóng') + '</span>' : '';
-  return '<article class="pcb pv ls-course-card" data-i="' + i + '"><div class="pv-img"><img src="/kiemtra/slide-art-' + art + '.webp" alt="" loading="lazy" decoding="async">' + flag +
-    (tm ? '<span class="pv-time"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>' + ('0' + tm[1]).slice(-2) + ':' + tm[2] + '</span>' : '') + '</div>' +
+  return '<article class="pcb pv ls-course-card" data-i="' + i + '"><div class="pv-img"><img src="/kiemtra/slide-art-' + art + '.webp" alt="" loading="lazy" decoding="async">' + flag + '<span class="pv-on"><i></i>Online</span>' +
+    (dur ? '<span class="pv-time"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>' + dur + '</span>' : '') + '</div>' +
     '<div class="pv-body"><span class="pv-tag ' + tag[1] + '">' + tag[0] + '</span><h3 class="pv-title">' + esc(p.title) + '</h3>' +
     '<div class="pv-meta">' + (date ? '<span>' + LS_CAL + date + '</span>' : '') + '<span>' + LS_GRP + esc(p.target || 'Tất cả') + '</span>' +
     (taken != null ? '<span class="' + (p.left <= 0 ? 'x' : p.left <= Math.max(3, Math.ceil(p.capacity * .2)) ? 'w' : '') + '"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>' + taken + '/' + p.capacity + '</span>' : '') + '</div>' +
