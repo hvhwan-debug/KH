@@ -248,6 +248,14 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .gate-card{border-radius:calc(var(--u)*28);padding:calc(var(--u)*40) calc(var(--u)*38)}.gate-ic{width:calc(var(--u)*68);height:calc(var(--u)*68);border-radius:calc(var(--u)*20);margin-bottom:calc(var(--u)*18)}.gate-ic svg.i{font-size:calc(var(--u)*34)}
 .gate-kick{font-size:calc(var(--u)*15)}.gate-card h1{font-size:calc(var(--u)*38);margin-bottom:calc(var(--u)*14)}.gate-card p.gate-desc{font-size:calc(var(--u)*14.5);margin-bottom:calc(var(--u)*20)}
 .gate-go{height:calc(var(--u)*56);font-size:calc(var(--u)*15.5)}.gate-feats{margin-top:calc(var(--u)*24);padding-top:calc(var(--u)*20)}.gate-feats li{font-size:calc(var(--u)*11.5)}.gate-feats .fi{width:calc(var(--u)*34);height:calc(var(--u)*34)}.gate-note{font-size:calc(var(--u)*12)}.wrap>.gate{align-items:stretch}.wrap>.gate .gate-in{padding-bottom:0;align-items:end}.gate-pic{align-self:end;margin-bottom:0}.gate-card{align-self:center;margin-bottom:calc(var(--u)*110)}.gate-pic{width:calc(var(--u)*680)}.gate-go svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22)}.gate-feats .fi svg{width:calc(var(--u)*17);height:calc(var(--u)*17)}}
+@media(max-width:980px){
+.wrap>.gate .gate-in{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 90px}
+.wrap>.gate{align-items:flex-start}
+.gate-pic{order:1;justify-self:center;width:min(78%,320px);margin-bottom:-2px;position:relative;z-index:2}.gate-pic img{filter:none}
+.gate-card{order:2;width:100%;box-sizing:border-box;min-width:0;padding:26px 20px}
+.gate-card h1{font-size:30px}
+.gate-feats{gap:6px}
+}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -604,6 +612,6 @@ req('/api/hoclieu?me=1').then(function(j){ if (j && j.ok) enter(j); }).catch(fun
 <script src="/kiemtra/snow.js?v=4" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
-<script src="/kiemtra/ai-helper.js?v=2" defer></script>
+<script src="/kiemtra/ai-helper.js?v=3" defer></script>
 </body>
 </html>
