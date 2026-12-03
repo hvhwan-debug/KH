@@ -847,7 +847,7 @@ async function remindNow(codes){
 function openForm(p){
   S.editId = p ? p.id : ''; $('dlgT').textContent = p ? 'Sửa chương trình' : 'Tạo chương trình học'; $('dlgMsg').innerHTML = '';
   $('fT').value = p ? p.title : ''; $('fD').value = p ? p.desc || '' : ''; $('fWs').value = p ? toLocal(p.startAt) : ''; $('fWe').value = p ? toLocal(p.endAt) : ''; $('fWn').value = p ? (p.startAt ? p.whenNote || '' : p.when || '') : ''; $('fP').value = p ? p.where || '' : '';
-  $('fDl').value = p ? toLocal(p.deadline) : ''; $('fC').value = p && p.capacity ? p.capacity : ''; $('fCt').value = p ? p.contact || '' : ''; $('fSp').value = p ? p.speaker || '' : '';
+  $('fDl').value = p ? toLocal(p.deadline) : ''; $('fDl').title = 'Mặc định tự đóng đăng ký 23:59 ngày cách ngày đào tạo 3 ngày (khi đã có thời gian bắt đầu).'; $('fC').value = p && p.capacity ? p.capacity : ''; $('fCt').value = p ? p.contact || '' : ''; $('fSp').value = p ? p.speaker || '' : '';
   $('fTg').value = p ? p.tagline || '' : ''; $('fAu').value = p ? p.audience || '' : ''; $('fOrg').value = p ? p.org || '' : ''; $('fPh').value = p ? p.phone || '' : ''; $('fEm').value = p ? p.email || '' : '';
   $('fZl').value = p ? p.zalo || '' : ''; $('fAInt').value = p ? p.attendIntro || '' : ''; $('fANote').value = ((p && p.attendNotes) || []).join('\n');
   $('fLive').checked = !(p && p.live === false); [].forEach.call(document.querySelectorAll('#fTarget input'), function(c){ c.checked = !!(p && (p.target || []).indexOf(c.value) >= 0); });

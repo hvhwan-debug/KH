@@ -19,7 +19,10 @@ const ASK_DEFAULT = {
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
 const up = (s) => String(s || "").trim().toUpperCase();
 
-async function list() { const d = (await store.get(LIST)) || {}; return Array.isArray(d.list) ? d.list : []; }
+// Mặc định MỌI chương trình: đóng đăng ký lúc 23:59:59 của ngày cách ngày đào tạo 3 ngày (giờ VN). Không có startAt thì giữ hạn cũ.
+function autoDeadline(sAt) { const D = 86400000, day = Math.floor((sAt + 7 * 3600000) / D) * D - 7 * 3600000; return day - 2 * D - 1000; }
+const withDeadline = (p) => (p && p.startAt ? Object.assign({}, p, { deadline: autoDeadline(p.startAt) }) : p);
+async function list() { const d = (await store.get(LIST)) || {}; return Array.isArray(d.list) ? d.list.map(withDeadline) : []; }
 async function get(id) { return (await list()).find((p) => p.id === id) || null; }
 async function regs(id) {
   const d = (await store.get(regKey(id))) || {};
@@ -59,7 +62,7 @@ function clean(b, old) {
     ask: b.ask === false ? false : true,
     q1: clip(b.q1, 200) || ASK_DEFAULT.q1, q2: clip(b.q2, 200) || ASK_DEFAULT.q2,
     opts: (Array.isArray(b.opts) ? b.opts : ASK_DEFAULT.opts).map((x) => clip(x, 60)).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 10),
-    deadline: n(b.deadline) > 1e12 ? n(b.deadline) : 0,
+    deadline: sAt ? autoDeadline(sAt) : (n(b.deadline) > 1e12 ? n(b.deadline) : 0),
     capacity: Math.min(n(b.capacity), 100000),
     status: b.status === "closed" ? "closed" : "open",
     // Đối tượng được đăng ký (theo chức danh, ví dụ SR1, SR2, PC). Rỗng = mọi nhân viên. Dùng cho đăng ký bằng khuôn mặt.
