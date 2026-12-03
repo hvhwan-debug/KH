@@ -69,16 +69,12 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
   <div class="card" role="main" id="box">
     <div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
     <h1>Lịch sử tham gia đào tạo</h1>
-    <p class="lead">Nhập mã nhân viên và email đã đăng ký với công ty để xem các chương trình bạn đã đăng ký hoặc đã huỷ.</p>
-    <form class="f" id="idf" autocomplete="off">
-      <label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters">
-      <label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">
-      <div id="errBox"></div>
-      <div style="text-align:center"><button type="submit" class="btn" id="go">Xem lịch sử</button></div>
-    </form>
+    <p class="lead">Quét khuôn mặt để xem ngay các chương trình bạn đã đăng ký hoặc đã huỷ, không cần nhập gì thêm.</p>
+    <button type="button" class="btn" id="scanGo">Quét khuôn mặt</button>
   </div>
 </div>
 <div class="foot">Nền tảng kiểm tra và đánh giá năng lực trực tuyến tích hợp AI dành cho đội ngũ Kinh doanh Kênh GT.</div>
+<script src="/kiemtra/facehud.js?v=13"></script>
 <script>
 (function(){
 'use strict';
@@ -93,18 +89,52 @@ var NAV_HTML = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist
   .map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'hist' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
 document.getElementById('navSlot').innerHTML = NAV_HTML;
 
-var idf = document.getElementById('idf'), errBox = document.getElementById('errBox'), wrap = document.getElementById('wrap'), box = document.getElementById('box');
-idf.addEventListener('submit', async function(e){
-  e.preventDefault();
-  var btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Đang kiểm tra…'; errBox.innerHTML = '';
-  var code = document.getElementById('inCode').value.trim(), email = document.getElementById('inEmail').value.trim();
+var wrap = document.getElementById('wrap'), box = document.getElementById('box');
+
+async function api(body){
   var r, j = null;
-  try { r = await fetch('/api/program-history', { method:'POST', headers:{'Content-Type':'application/json','X-Requested-With':'livotec'}, credentials:'same-origin', body: JSON.stringify({ code:code, email:email }) }); j = await r.json(); }
+  try { r = await fetch('/api/program-history', { method:'POST', headers:{'Content-Type':'application/json','X-Requested-With':'livotec'}, credentials:'same-origin', body: JSON.stringify(body) }); j = await r.json(); }
   catch (err) { j = { ok:false, error:'Không kết nối được máy chủ, vui lòng thử lại.' }; }
-  btn.disabled = false; btn.textContent = 'Xem lịch sử';
-  if (!j || !j.ok) { errBox.innerHTML = '<div class="err">' + esc((j && j.error) || 'Chưa kiểm tra được, vui lòng thử lại.') + '</div>'; return; }
-  renderResult(j);
-});
+  return j;
+}
+
+function intro(){
+  box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +
+    '<h1>Lịch sử tham gia đào tạo</h1><p class="lead">Quét khuôn mặt để xem ngay các chương trình bạn đã đăng ký hoặc đã huỷ, không cần nhập gì thêm.</p>' +
+    '<button type="button" class="btn" id="scanGo">Quét khuôn mặt</button>';
+  document.getElementById('scanGo').onclick = scan;
+}
+
+function scan(){
+  FaceHUD.open({ kicker:'AI FACE LOOKUP', title:'Tra lịch sử bằng khuôn mặt', target:'Lịch sử tham gia đào tạo',
+    verify: function(photo, live){ return api({ op:'scan', photo:photo, live:live || undefined }); },
+    done: function(j){ renderResult(j); },
+    fail: function(j){
+      if (j && j.notFound) { FaceHUD.close(); identityForm(''); return false; }
+      if (j && j.off) { FaceHUD.close(); identityForm(''); return false; }
+    }
+  });
+}
+
+function identityForm(err){
+  box.innerHTML = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>' +
+    '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử.</p>' +
+    '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
+    (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<div style="text-align:center"><button type="submit" class="btn" id="go">Xem lịch sử</button></div></form>' +
+    '<div><button type="button" class="link" id="tryFace">Thử quét khuôn mặt lại</button></div>';
+  document.getElementById('tryFace').onclick = scan;
+  var idf = document.getElementById('idf');
+  idf.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Đang kiểm tra…';
+    var code = document.getElementById('inCode').value.trim(), email = document.getElementById('inEmail').value.trim();
+    var j = await api({ op:'identity', code:code, email:email });
+    if (!j || !j.ok) { identityForm((j && j.error) || 'Chưa kiểm tra được, vui lòng thử lại.'); return; }
+    renderResult(j);
+  });
+}
+
+intro();
 
 function renderResult(j){
   var items = j.items || [];
@@ -116,8 +146,8 @@ function renderResult(j){
       '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span></div>'; }).join('') + '</div>';
   box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +
     '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + listHtml +
-    '<div style="text-align:center"><button type="button" class="link" id="back">Tra cứu mã khác</button></div>';
-  document.getElementById('back').onclick = function(){ location.reload(); };
+    '<div style="text-align:center"><button type="button" class="link" id="back">Tra cứu lại</button></div>';
+  document.getElementById('back').onclick = intro;
 }
 })();
 </script>

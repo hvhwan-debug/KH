@@ -147,7 +147,8 @@
       "route": "/kiemtra/lichsu.html",
       "headers": {
         "cache-control": "no-cache",
-        "x-robots-tag": "noindex"
+        "x-robots-tag": "noindex",
+        "permissions-policy": "camera=(self)"
       }
     },
     {
