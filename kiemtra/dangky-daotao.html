@@ -90,8 +90,7 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .pcard-top{position:relative;height:108px;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden}
 .pcard-top::before{content:"";position:absolute;top:-46px;right:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
 .pcard-top::after{content:"";position:absolute;bottom:-36px;left:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.1)}
-.pcard-top .pic{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-.pcard-top svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pcard-top svg{position:relative;z-index:1;width:148px;height:92px}
 .pcard-top .tag{position:absolute;z-index:1;top:10px;left:10px;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92)}
 .pcard-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .pcard-body b{font-size:15px;color:var(--ink);font-weight:700;line-height:1.35}
@@ -109,8 +108,7 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .pcta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pcta.full{background:#EEF1F6;color:var(--muted)}
 .pcard.brief .pcard-top{height:72px}
-.pcard.brief .pcard-top .pic{width:42px;height:42px}
-.pcard.brief .pcard-top svg{width:22px;height:22px}
+.pcard.brief .pcard-top svg{width:108px;height:62px}
 .empty-grid{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--muted);font-size:14px}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:sp .9s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -176,11 +174,12 @@ var IC = { ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
   cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 14.5l2 2 4.5-4.5"/></svg>' };
 // Icon + màu cho từng Ô chương trình trong danh sách (chỉ trang trí, chọn theo từ khoá tiêu đề cho sinh động và dễ
 // nhận ra chủ đề ngay từ danh sách — không ảnh hưởng dữ liệu; chương trình không khớp từ khoá nào dùng icon mặc định).
+// Minh hoạ nhỏ (không chỉ 1 icon trần) cho từng chủ đề, cùng phong cách nét trắng trên nền gradient như banner.
 var CATICON = {
-  target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
-  chart: '<svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 7-8"/><path d="M14 7h5v5"/></svg>',
-  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-  book: '<svg viewBox="0 0 24 24"><path d="M4 5.5c0-1.1.9-2 2-2h5.5v16H6c-1.1 0-2 .9-2 2z"/><path d="M20 5.5c0-1.1-.9-2-2-2h-5.5v16H18c1.1 0 2 .9 2 2z"/></svg>'
+  target: '<svg viewBox="0 0 160 100"><g fill="#fff"><path d="M18 30h58a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H46l-14 12v-12H18a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10Z" opacity=".25"/></g><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 16h67a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H97l-13 12V56H60a9 9 0 0 1-9-9V25a9 9 0 0 1 9-9Z"/><circle cx="78" cy="36" r="2.3" fill="#fff" stroke="none"/><circle cx="92" cy="36" r="2.3" fill="#fff" stroke="none"/><circle cx="106" cy="36" r="2.3" fill="#fff" stroke="none"/></g></svg>',
+  chart: '<svg viewBox="0 0 160 100"><circle cx="128" cy="26" r="20" fill="#fff" opacity=".18"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 76V56M38 76V42M58 76V50M78 76V26"/><path d="M90 52l15-15 11 10 20-22"/><path d="M122 17h14v14"/></g></svg>',
+  clock: '<svg viewBox="0 0 160 100"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="50" r="27"/><path d="M44 33v18l14 8"/><path d="M86 30h50M86 46h50M86 62h32"/><path d="m100 62 4 4 9-10" opacity=".95"/></g></svg>',
+  book: '<svg viewBox="0 0 160 100"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 26c0-3 2.4-5 5-5h21v42H31c-2.6 0-5 2-5 5z"/><path d="M92 21c0-3-2.4-5-5-5H66v42h21c2.6 0 5 2 5 5z"/><circle cx="128" cy="34" r="15"/><path d="M128 49v7M120 60h16"/><path d="M123 29a6.5 6.5 0 0 1 10.5 5c0 3.2-2 4.4-3.3 6.4"/></g></svg>'
 };
 var CATRULES = [
   { re: /đàm phán|thương lượng|thuyết phục|xử lý (tình huống|khiếu nại|từ chối)|giao tiếp/i, icon: 'target', bg: 'var(--brand-soft)', fg: 'var(--brand)', solid: 'var(--brand)', grad: 'linear-gradient(135deg,#1B78E8,#0B3F94)' },
@@ -267,7 +266,7 @@ function pcardHtml(p, i){
   var seats = brief ? '' : seatsHtml(p.left, p.capacity);
   var deadline = brief || !p.deadline ? '' : '<span class="mrow">' + ROWICON['Hạn đăng ký'] + '<span>Hạn đăng ký: ' + esc(vn(p.deadline)) + '</span></span>';
   return '<button type="button" class="pcard' + (brief ? ' brief' : '') + '" data-i="' + i + '">' +
-    '<div class="pcard-top" style="background:' + cm.grad + '">' + (brief ? '' : '<span class="tag" style="color:' + cm.fg + '">Sắp diễn ra</span>') + '<span class="pic">' + CATICON[cm.k] + '</span></div>' +
+    '<div class="pcard-top" style="background:' + cm.grad + '">' + (brief ? '' : '<span class="tag" style="color:' + cm.fg + '">Sắp diễn ra</span>') + CATICON[cm.k] + '</div>' +
     '<div class="pcard-body"><b>' + esc(p.title) + '</b>' +
     (meta || deadline ? '<div class="pmeta">' + meta + deadline + '</div>' : '') + seats +
     '<span class="pcta' + (full ? ' full' : '') + '">' + (brief ? 'Xem chi tiết' : full ? 'Đã đủ chỗ' : 'Đăng ký ngay') + '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>' +
