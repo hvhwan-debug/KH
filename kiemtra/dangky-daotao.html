@@ -17,13 +17,20 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Aria
 /* Thanh đầu trang: giống hoso.html/xacnhan.html (nền trắng phẳng, sticky, logo + tiêu đề) — KHÔNG dùng banner gradient
    như trước nữa, để đồng bộ với các trang còn lại trong kiemtra/ (index, hoso, tracuu, xacnhan...). */
 header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-.top-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.top-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;row-gap:6px}
 .top-in img{width:30px;height:30px;border-radius:8px;flex:none}
 .top-in .ttl{display:flex;flex-direction:column;line-height:1.3;min-width:0}
 .top-in .ttl b{font-size:14.5px;color:var(--ink);font-weight:800}
 .top-in .ttl span{font-size:11.5px;color:var(--muted);font-weight:600}
+/* Menu điều hướng nằm ngay trong thanh đầu trang (kiểu .lp-nav thật của kiemtra/index.html) thay vì 1 hàng pill
+   riêng bên dưới — để đồng bộ với trang chủ và hiện ở MỌI màn hình (kể cả màn quét mặt), không chỉ trang danh sách. */
+.lp-nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+.lp-nav a{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;letter-spacing:-.1px;color:#29466e;padding:9px 14px;border-radius:99px;text-decoration:none;transition:background .15s,color .15s;white-space:nowrap}
+.lp-nav a:hover{background:rgba(27,120,232,.1)}
+.lp-nav a[aria-current="page"]{color:#fff;font-weight:800;background:linear-gradient(100deg,#1B78E8,#0B5BD6);box-shadow:0 8px 18px -10px rgba(10,90,215,.85)}
+.lp-nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:600px;margin:0 auto;padding:20px 14px 60px}
-.wrap.wide{max-width:1040px}
+.wrap.wide{max-width:1180px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;text-align:center}
 /* Trang danh sách (wide): bỏ khung "hộp trong hộp" — nội dung nằm thẳng trên nền trang, chỉ từng chương trình mới
    có khung riêng (.item). Menu + banner + tiêu đề đều canh trái cùng 1 hàng cho liền mạch, không còn icon tròn
@@ -58,58 +65,49 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.6;cursor:default}
 .link{margin-top:18px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-/* Menu điều hướng 3 mục đầu trang (Đăng ký đào tạo / Lịch sử tham gia / Tài liệu) — tái dùng kiểu .tabs pill-button
-   đã có sẵn ở kiemtra/xacnhan.html để đồng bộ, thay vì kiểu pill-gradient tự nghĩ ra trước đây. */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.tabs a{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none}
-.tabs a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tabs a[aria-current="page"]{background:var(--brand);border-color:var(--brand);color:#fff}
-/* Ảnh minh hoạ đầu trang danh sách — ảnh thật của công ty, khung bo góc đơn giản, không tràn lề như kiểu banner cũ */
-.hero{margin:0 0 18px;border-radius:12px;overflow:hidden;line-height:0;border:1px solid var(--line)}
-.hero img{width:100%;height:auto;display:block;max-height:170px;object-fit:cover}
-.list{display:grid;gap:12px;margin-top:4px;text-align:left}
-.item{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:0;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0;font:inherit;cursor:pointer;transition:border-color .15s ease;overflow:hidden}
-.item:hover{border-color:var(--brand)}
-.item .ii{flex:none;width:86px;display:flex;align-items:center;justify-content:center;color:#fff}
-.item .ii svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.item .ic2{min-width:0;flex:1 1 220px;padding:16px 18px}
-.item .tag{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
-.item b{display:block;font-size:15.5px;color:var(--ink);font-weight:700;line-height:1.35}
-.item .meta{display:flex;flex-direction:column;gap:4px;margin-top:7px}
-.item .mrow{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--muted);line-height:1.5}
-.item .mrow svg{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;color:#9AA6BE}
-.item .side{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 18px 16px;padding-top:14px;border-top:1px solid var(--line)}
-.item .badges{display:flex;flex-wrap:wrap;gap:7px}
-.item .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:10px;white-space:nowrap}
-.item .badge svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.item .badge.deadline{background:none;padding:0;align-items:flex-start;color:var(--ink)}
-.item .badge.deadline svg{margin-top:2px;color:var(--brand)}
-.item .badge.deadline .lbl{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
-.item .badge.deadline .val{display:block;font-size:13px;font-weight:800;color:var(--ink)}
-.item .badge.seat.ok{background:var(--ok-soft);color:var(--ok)}
-.item .badge.seat.hot{background:var(--warn-soft);color:var(--warn)}
-.item .badge.seat.full{background:#EEF1F6;color:var(--muted)}
-.item .cta{flex:none;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;background:var(--brand);color:#fff;font-size:13.5px;font-weight:700}
-.item .cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.item .cta.full{background:#EEF1F6;color:var(--muted)}
-.item > .cta{margin:0 18px 16px}
-.item.brief{align-items:center}
-.item.brief .ii{width:60px}
-.item.brief .ii svg{width:26px;height:26px}
-.item.brief .ic2{padding-top:16px;padding-bottom:16px}
-.item.brief b{font-size:15px}
-.item.brief > .cta{background:none;color:var(--muted);padding:6px;margin:0 16px}
-.item.brief > .cta .ctxt{display:none}
-/* Máy tính: mỗi ô xếp thành 1 hàng ngang — icon trái, nội dung giữa, hạn đăng ký/số chỗ/nút bấm bên phải */
-@media (min-width:760px){
-  .item{flex-wrap:nowrap;align-items:stretch}
-  .item .ic2{padding:18px 22px}
-  .item .side{flex:none;width:auto;margin:18px 22px 18px 0;padding:0 0 0 22px;border-top:0;border-left:1px solid var(--line)}
-  .item .badges{flex-direction:column;align-items:flex-start;gap:6px}
-  .item > .cta{margin:auto 22px auto 0}
-  .item.brief > .cta{padding:10px 16px;border-radius:10px;background:#fff;color:var(--brand);border:1.5px solid var(--line)}
-  .item.brief > .cta .ctxt{display:inline}
-}
+/* Banner minh hoạ đầu trang danh sách: ảnh thật + chữ phủ lên trên (kiểu "hero" như các trang catalogue khoá học),
+   bo góc lớn đồng bộ với .r chung, không tràn lề. */
+.hero{position:relative;margin:0 0 18px;border-radius:var(--r);overflow:hidden;min-height:150px;display:flex;align-items:center}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,37,82,.78) 0%,rgba(10,37,82,.5) 45%,rgba(10,37,82,.1) 85%);z-index:1}
+.hero-txt{position:relative;z-index:2;padding:22px 26px;color:#fff}
+.hero-txt h1{color:#fff;margin:0 0 6px}
+.hero-txt p{margin:0;font-size:14px;color:rgba(255,255,255,.92);max-width:420px;line-height:1.6}
+/* Thanh công cụ: chip lọc + ô tìm kiếm */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.chipbar{display:flex;flex-wrap:wrap;gap:8px}
+.chipbar button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.chipbar button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chipbar button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.searchbox{flex:1 1 220px;max-width:320px;margin-left:auto;position:relative}
+.searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.searchbox input{width:100%;height:42px;border:1.5px solid var(--line);border-radius:99px;padding:0 14px 0 38px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+.searchbox input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(10,99,196,.15)}
+/* Lưới card chương trình */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:4px;text-align:left}
+.pcard{display:flex;flex-direction:column;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;font:inherit;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease;overflow:hidden}
+.pcard:hover{border-color:var(--brand);box-shadow:0 10px 24px -16px rgba(10,99,196,.4)}
+.pcard-top{position:relative;height:108px;display:flex;align-items:center;justify-content:center;color:#fff}
+.pcard-top svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.pcard-top .tag{position:absolute;top:10px;left:10px;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92)}
+.pcard-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pcard-body b{font-size:15px;color:var(--ink);font-weight:700;line-height:1.35}
+.pmeta{display:flex;flex-direction:column;gap:5px}
+.pmeta .mrow{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.pmeta .mrow svg{flex:none;width:14px;height:14px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;color:#9AA6BE}
+.pseats{margin-top:2px}
+.pseats .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:5px}
+.pseats .lbl em{font-style:normal;color:var(--muted);font-weight:600}
+.pbar{height:6px;border-radius:99px;background:#EEF1F6;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.pbar.hot i{background:var(--warn)}
+.pbar.full i{background:var(--muted)}
+.pcta{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:10px;background:var(--brand);color:#fff;font-size:13.5px;font-weight:700}
+.pcta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pcta.full{background:#EEF1F6;color:var(--muted)}
+.pcard.brief .pcard-top{height:72px}
+.pcard.brief .pcard-top svg{width:34px;height:34px}
+.empty-grid{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--muted);font-size:14px}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:sp .9s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .note{margin:18px auto 0;max-width:460px;font-size:12.5px;line-height:1.6;color:var(--muted)}
@@ -139,7 +137,7 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div></div></header>
+<header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><nav class="lp-nav" id="navSlot"></nav></div></header>
 <div class="wrap" id="wrap">
   <div class="card" role="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
 </div>
@@ -189,17 +187,15 @@ function catMeta(title){
   var t = String(title || ''), hit = CATRULES.filter(function (r) { return r.re.test(t); })[0];
   return { k: hit ? hit.icon : 'book', bg: hit ? hit.bg : 'var(--brand-soft)', fg: hit ? hit.fg : 'var(--brand)', solid: hit ? hit.solid : 'var(--brand)' };
 }
-// Ô đầy đủ: nền màu đặc theo chủ đề, icon trắng. Ô gọn (brief): tile nhỏ màu nhạt, icon đậm màu (giống hàng còn lại).
-function catIcon(m, brief){
-  return brief ? '<span class="ii" style="background:' + m.bg + ';color:' + m.fg + '">' + CATICON[m.k] + '</span>'
-    : '<span class="ii" style="background:' + m.solid + '">' + CATICON[m.k] + '</span>';
-}
-// Nhãn "Còn X/Y chỗ" + màu theo mức độ khan hiếm, cùng ngưỡng với email nhắc nhở (remindMail) để nhất quán.
-function seatBadge(left, capacity){
+// Thanh tiến trình "Còn X/Y chỗ" — cùng ngưỡng khan hiếm với email nhắc nhở (remindMail) để nhất quán.
+function seatsHtml(left, capacity){
   if (left == null) return '';
-  if (capacity && left <= 0) return '<span class="badge seat full">Đã đủ chỗ</span>';
-  var hot = capacity ? Math.max(3, Math.ceil(capacity * 0.2)) : 3, cls = capacity && left <= hot ? 'hot' : 'ok';
-  return '<span class="badge seat ' + cls + '">' + (cls === 'hot' ? '🔥 ' : '') + 'Còn ' + left + (capacity ? '/' + capacity : '') + ' chỗ</span>';
+  var full = capacity && left <= 0;
+  var hot = capacity ? Math.max(3, Math.ceil(capacity * 0.2)) : 3, cls = full ? 'full' : (capacity && left <= hot ? 'hot' : '');
+  var pct = capacity ? Math.max(4, Math.round((left / capacity) * 100)) : 100;
+  var txt = full ? 'Đã đủ chỗ' : 'Còn ' + left + (capacity ? '/' + capacity : '') + ' chỗ';
+  return '<div class="pseats"><div class="lbl"><span>' + (cls === 'hot' ? '🔥 ' : '') + esc(txt) + '</span>' + (capacity ? '<em>' + Math.round((1 - left / capacity) * 100) + '% đã đăng ký</em>' : '') + '</div>' +
+    (capacity ? '<div class="pbar ' + cls + '"><i style="width:' + pct + '%"></i></div>' : '') + '</div>';
 }
 // Icon nhỏ cho từng dòng thông tin (chỉ trang trí, không ảnh hưởng dữ liệu) — đồng bộ với kiemtra/dangky.html
 var ROWICON = {
@@ -218,20 +214,19 @@ var ROWICON = {
 };
 function rowsHtml(rows){ return rows.length ? '<div class="rows">' + rows.map(function(r){ return '<div class="row"><span class="ri">' + (ROWICON[r[0]] || '') + '</span><span class="rt">' + esc(r[0]) + ': <span class="rv">' + esc(r[1]) + '</span></span></div>'; }).join('') + '</div>' : '';
 }
-// Menu điều hướng 3 mục dùng chung cho các trang đào tạo công khai (chỉ hiện ở trang danh sách — các màn hình
-// dạng form như quét mặt/xác nhận vẫn giữ khung hẹp tập trung vào 1 việc, giống quy ước .auth của xacnhan.html).
+// Menu điều hướng dùng chung cho các trang đào tạo công khai — nằm NGAY TRONG thanh đầu trang (giống .lp-nav thật
+// của kiemtra/index.html) nên hiện ở MỌI màn hình (kể cả quét mặt/xác nhận), không chỉ trang danh sách.
 var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
-function navHtml(cur){
+(function initNav(){
   var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'], ['doc', 'Tài liệu', 'tailieu.html'] ];
-  return '<div class="tabs">' + items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === cur ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('') + '</div>';
-}
+  var slot = document.getElementById('navSlot'); if (!slot) return;
+  slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
+})();
 function head(kind, title, lead){
-  // Trang danh sách (kind 'cal') dùng khung rộng hơn (nhiều cột trên máy tính) + hiện menu điều hướng; các màn
-  // hình dạng form (đăng nhập/quét mặt/xác nhận...) vẫn giữ khung hẹp tập trung vào 1 việc, không có menu.
-  var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.toggle('wide', kind === 'cal');
-  return (kind === 'cal' ? navHtml('cal') : '') + '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
+  var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide');
+  return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
 function progCard(p){
   var rows = [];
@@ -249,35 +244,57 @@ async function api(method, body, q){
 var STATE_TXT = { closed:'Chương trình đã đóng đăng ký.', expired:'Đã hết hạn đăng ký chương trình này.', full:'Chương trình đã đủ số lượng đăng ký.' };
 
 /* ---------- Trang đầu: chọn / xem chương trình ---------- */
+// Chip lọc trên trang danh sách — tính trực tiếp từ dữ liệu đã có (không bịa trạng thái "đã tham gia" vì trang
+// công khai này chưa biết danh tính người xem; trạng thái đó chỉ biết được sau khi tra cứu ở trang Lịch sử tham gia).
+var FILTERS = [
+  { k:'all', label:'Tất cả chương trình', icon:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>', test:function(){ return true; } },
+  { k:'open', label:'Còn chỗ', icon:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', test:function(p){ return p.left == null || p.left > 0; } },
+  { k:'soon', label:'Sắp hết hạn', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>', test:function(p){ return p.deadline && p.deadline - Date.now() < 3 * 86400e3 && p.deadline > Date.now(); } },
+  { k:'full', label:'Đã đủ chỗ', icon:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', test:function(p){ return p.capacity && p.left != null && p.left <= 0; } }
+];
+var ALLPROGS = [], CURF = 'all', CURQ = '';
+function pcardHtml(p, i){
+  var meta = [
+    p.when ? '<span class="mrow">' + ROWICON['Thời gian'] + '<span>' + esc(p.when) + '</span></span>' : '',
+    p.where ? '<span class="mrow">' + ROWICON['Địa điểm'] + '<span>' + esc(p.where) + '</span></span>' : '',
+    p.target ? '<span class="mrow">' + ROWICON['Đối tượng'] + '<span>Đối tượng: ' + esc(p.target) + '</span></span>' : ''
+  ].filter(Boolean).join('');
+  var full = p.capacity && p.left != null && p.left <= 0, cm = catMeta(p.title), brief = !meta && !p.deadline;
+  var seats = brief ? '' : seatsHtml(p.left, p.capacity);
+  var deadline = brief || !p.deadline ? '' : '<span class="mrow">' + ROWICON['Hạn đăng ký'] + '<span>Hạn đăng ký: ' + esc(vn(p.deadline)) + '</span></span>';
+  return '<button type="button" class="pcard' + (brief ? ' brief' : '') + '" data-i="' + i + '">' +
+    '<div class="pcard-top" style="background:' + cm.solid + '">' + (brief ? '' : '<span class="tag" style="color:' + cm.fg + '">Sắp diễn ra</span>') + CATICON[cm.k] + '</div>' +
+    '<div class="pcard-body"><b>' + esc(p.title) + '</b>' +
+    (meta || deadline ? '<div class="pmeta">' + meta + deadline + '</div>' : '') + seats +
+    '<span class="pcta' + (full ? ' full' : '') + '">' + (brief ? 'Xem chi tiết' : full ? 'Đã đủ chỗ' : 'Đăng ký ngay') + '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>' +
+    '</div></button>';
+}
+function renderGrid(){
+  var q = CURQ.trim().toLowerCase();
+  var f = FILTERS.filter(function(x){ return x.k === CURF; })[0] || FILTERS[0];
+  var shown = ALLPROGS.filter(function(p){ return f.test(p) && (!q || String(p.title || '').toLowerCase().indexOf(q) >= 0); });
+  var area = document.getElementById('gridArea'); if (!area) return;
+  area.innerHTML = shown.length ? shown.map(function(p){ return pcardHtml(p, ALLPROGS.indexOf(p)); }).join('') : '<p class="empty-grid">Không có chương trình phù hợp với bộ lọc/tìm kiếm hiện tại.</p>';
+  [].forEach.call(area.querySelectorAll('.pcard'), function(b){ b.addEventListener('click', function(){ PROG = ALLPROGS[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
+}
 async function home(){
   var r = await api('GET', null, PID ? '?p=' + encodeURIComponent(PID) : '');
   if (!r.j.ok) { box.innerHTML = head('bad', 'Không mở được trang', r.j.error); return; }
   if (r.j.face === false) { box.innerHTML = head('warn', 'Đăng ký bằng khuôn mặt đang tắt', 'Vui lòng đăng ký bằng liên kết trong email mời.'); return; }
   if (PID) { PROG = r.j.program; intro(); return; }
-  var list = r.j.programs || [];
-  if (!list.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
-  // Mỗi ô chương trình hiện: icon theo chủ đề + nhãn "Sắp diễn ra", thời gian/địa điểm/đối tượng (mỗi mục 1 dòng kèm
-  // icon nhỏ — chỉ hiện mục nào thực sự có), rồi hạn đăng ký + số chỗ còn lại + nút "Đăng ký ngay" ở bên phải (máy
-  // tính) / bên dưới (điện thoại). Chương trình chưa có thông tin thời gian/địa điểm/đối tượng/hạn đăng ký nào (ví dụ
-  // mới tạo, đang chờ cập nhật lịch) thì hiện gọn 1 dòng + nút "Xem chi tiết" thay vì cả khối thông tin trống.
-  box.innerHTML = head('cal', 'Chương trình đào tạo sắp diễn ra', 'Chọn chương trình bạn muốn tham gia.') +
-    '<div class="hero"><img src="/kiemtra/training-hero.jpg" alt="" loading="lazy"></div>' + '<div class="list">' + list.map(function(p, i){
-    var meta = [
-      p.when ? '<span class="mrow">' + ROWICON['Thời gian'] + '<span>' + esc(p.when) + '</span></span>' : '',
-      p.where ? '<span class="mrow">' + ROWICON['Địa điểm'] + '<span>' + esc(p.where) + '</span></span>' : '',
-      p.target ? '<span class="mrow">' + ROWICON['Đối tượng'] + '<span>Đối tượng: ' + esc(p.target) + '</span></span>' : ''
-    ].filter(Boolean).join('');
-    var full = p.capacity && p.left != null && p.left <= 0, cm = catMeta(p.title), brief = !meta && !p.deadline;
-    var badges = brief ? '' : [
-      p.deadline ? '<span class="badge deadline">' + ROWICON['Hạn đăng ký'] + '<span><b class="lbl">Hạn đăng ký</b><b class="val">' + esc(vn(p.deadline)) + '</b></span></span>' : '',
-      seatBadge(p.left, p.capacity)
-    ].filter(Boolean).join('');
-    var cta = '<span class="cta' + (full ? ' full' : '') + '"><span class="ctxt">' + (brief ? 'Xem chi tiết' : full ? 'Đã đủ chỗ' : 'Đăng ký ngay') + '</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>';
-    return '<button type="button" class="item' + (brief ? ' brief' : '') + '" data-i="' + i + '">' + catIcon(cm) +
-      '<span class="ic2">' + (brief ? '' : '<span class="tag" style="background:' + cm.bg + ';color:' + cm.fg + '">Sắp diễn ra</span>') +
-      '<b>' + esc(p.title) + '</b>' + (meta ? '<span class="meta">' + meta + '</span>' : '') + '</span>' +
-      (badges || !brief ? '<span class="side">' + badges + cta + '</span>' : cta) + '</button>'; }).join('') + '</div>';
-  [].forEach.call(box.querySelectorAll('.item'), function(b){ b.addEventListener('click', function(){ PROG = list[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
+  ALLPROGS = r.j.programs || []; CURF = 'all'; CURQ = '';
+  if (!ALLPROGS.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
+  document.getElementById('wrap').classList.add('wide');
+  box.innerHTML = '<div class="hero"><img src="/kiemtra/training-hero.jpg" alt="" loading="lazy"><div class="hero-txt"><h1>Chương trình đào tạo</h1><p>Chọn chương trình đào tạo bạn muốn tham gia, lọc theo tình trạng chỗ hoặc tìm theo tên.</p></div></div>' +
+    '<div class="toolbar"><div class="chipbar" id="chipbar">' + FILTERS.map(function(f){ return '<button type="button" data-k="' + f.k + '" aria-pressed="' + (f.k === 'all') + '">' + f.icon + '<span>' + f.label + '</span></button>'; }).join('') + '</div>' +
+    '<div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="searchIn" placeholder="Tìm theo tên chương trình…" maxlength="150"></div></div>' +
+    '<div class="grid" id="gridArea"></div>';
+  document.getElementById('chipbar').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-k]'); if (!b) return;
+    CURF = b.dataset.k; [].forEach.call(document.querySelectorAll('#chipbar button'), function(x){ x.setAttribute('aria-pressed', x === b); }); renderGrid();
+  });
+  document.getElementById('searchIn').addEventListener('input', function(){ CURQ = this.value; renderGrid(); });
+  renderGrid();
 }
 function intro(){
   var st = PROG.state;
