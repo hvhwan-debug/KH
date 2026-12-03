@@ -38,16 +38,39 @@ const handler = async function (context, req) {
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
         return reply(context, 200, { ok: true, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
-      if (op === "preview") { // xem trước email mời với một người mẫu
+      // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi
+      // thật cho một người/một đợt cụ thể (xem trang quản trị — mọi nút gửi email đều mở xem trước trước khi gửi), hệ
+      // thống render đúng bằng dữ liệu thật của người đó (tên, thời điểm đăng ký...) thay vì người mẫu, để admin thấy
+      // chính xác nội dung sắp gửi. Không có "code" (hoặc không tìm thấy) thì vẫn trả về bản xem trước với người mẫu
+      // như trước đây (dùng cho các nút "Xem trước thư mời..." ở đầu trang, không gắn với người cụ thể nào).
+      if (op === "preview") { // xem trước thư MỜI ĐĂNG KÝ
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
-        const R = await P.regs(p.id), m = await P.inviteMail(p, { code: "T000000000", name: "Nguyễn Văn An" }, { taken: Object.keys(R.regs).length });
+        const R = await P.regs(p.id);
+        const code = P.up(q.code || "");
+        let cand = { code: "T000000000", name: "Nguyễn Văn An" };
+        if (code) { const c = (await quiz.getCandidates()).find((x) => P.up(x.code) === code); if (c) cand = { code, name: c.name || "" }; }
+        const m = await P.inviteMail(p, cand, { taken: Object.keys(R.regs).length });
         return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
       }
-      if (op === "previewAttend") { // xem trước thư MỜI THAM GIA ĐÀO TẠO với một người mẫu (không gửi thật)
+      if (op === "previewConfirm") { // xem trước thư XÁC NHẬN ĐĂNG KÝ (successMail) — dùng trước khi "Gửi lại xác nhận"
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
-        const m = await P.attendMail(p, { code: "T000000000", name: "Nguyễn Văn An" });
+        const R = await P.regs(p.id);
+        const code = P.up(q.code || "");
+        const person = code ? R.regs[code] : null;
+        const cand = person ? { code, name: person.name || "" } : { code: "T000000000", name: "Nguyễn Văn An" };
+        const m = await P.successMail(p, cand, { regAt: (person && person.at) || Date.now() });
+        return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
+      }
+      if (op === "previewAttend") { // xem trước thư MỜI THAM GIA ĐÀO TẠO (attendMail)
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const R = await P.regs(p.id);
+        const code = P.up(q.code || "");
+        const person = code ? R.regs[code] : null;
+        const cand = person ? { code, name: person.name || "" } : { code: "T000000000", name: "Nguyễn Văn An" };
+        const m = await P.attendMail(p, cand);
         return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
       }
       return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });

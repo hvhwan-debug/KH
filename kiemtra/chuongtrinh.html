@@ -571,7 +571,7 @@ Chủ động sắp xếp công việc để tham gia đầy đủ và đúng gi
   <div id="dlgMsg"></div>
   <div class="ov-f"><button class="btn" type="button" id="dlgNo">Huỷ</button><button class="btn pri" type="button" id="dlgOk">Lưu</button></div>
 </div></div>
-<div id="pv" class="ov hide" role="dialog" aria-modal="true"><div class="ov-box" style="max-width:760px"><h3 id="pvT">Xem trước thư mời đăng ký</h3><div id="pvS" style="font-size:13px;color:var(--muted);margin:-6px 0 10px"></div><iframe class="pv-frame" id="pvF" title="Xem trước email" sandbox="allow-same-origin"></iframe><div class="ov-f"><button class="btn" type="button" id="pvX">Đóng</button></div></div></div>
+<div id="pv" class="ov hide" role="dialog" aria-modal="true"><div class="ov-box" style="max-width:760px"><h3 id="pvT">Xem trước thư mời đăng ký</h3><div id="pvS" style="font-size:13px;color:var(--muted);margin:-6px 0 10px"></div><iframe class="pv-frame" id="pvF" title="Xem trước email" sandbox="allow-same-origin"></iframe><div class="ov-f"><button class="btn" type="button" id="pvX">Đóng</button><button class="btn pri hide" type="button" id="pvSend">Gửi</button></div></div></div>
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
 <script>
 (function(){
@@ -768,10 +768,11 @@ function renderAns(){
     ]);
 }
 /* ---------- gửi email theo đợt ---------- */
-async function send(){
+function send(){
   var codes = selList(); if (!codes.length) return;
-  if (!confirm('Gửi email mời tham gia "' + S.cur.title + '" cho ' + codes.length + ' người?')) return;
-  S.sending = true; updSel(); $('prog').classList.remove('hide'); $('sendMsg').innerHTML = '';
+  previewBeforeSend('preview', 'Xem trước thư mời đăng ký', codes[0], codes.length, function(){ return sendNow(codes); });
+}
+async function sendNow(codes){
   var ok = 0, fail = [];
   for (var i = 0; i < codes.length; i += 20){
     var part = codes.slice(i, i + 20), r = await api('POST', '/api/kt-program', { op:'send', id:S.cur.id, codes:part });
@@ -826,9 +827,33 @@ $('plist').addEventListener('click', function(e){ var b = e.target.closest('[dat
 $('bToggle').addEventListener('click', async function(){ var r = await api('POST', '/api/kt-program', { op:'setStatus', id:S.cur.id, status: S.cur.status === 'closed' ? 'open' : 'closed' }); if (r.j.ok){ toast(r.j.program.status === 'closed' ? 'Đã đóng đăng ký.' : 'Đã mở lại đăng ký.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
 $('bDel').addEventListener('click', async function(){ if (!confirm('Xoá chương trình "' + S.cur.title + '" và toàn bộ danh sách đăng ký? Liên kết trong các email đã gửi sẽ không dùng được nữa.')) return; var r = await api('POST', '/api/kt-program', { op:'delete', id:S.cur.id }); if (r.j.ok){ toast('Đã xoá chương trình.'); location.hash = ''; } else toast(r.j.error || 'Lỗi.'); });
 function fitPvFrame(){ try { var f = $('pvF'), doc = f.contentWindow && f.contentWindow.document; if (!doc || !doc.body) return; var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight); f.style.height = Math.min(h + 4, Math.round(window.innerHeight * 0.8)) + 'px'; } catch (e) {} }
-$('bPrev').addEventListener('click', async function(){ var r = await api('GET', '/api/kt-program?op=preview&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.'); $('pvT').textContent = 'Xem trước thư mời đăng ký'; $('pvF').srcdoc = r.j.html; $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>'; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame; });
-$('bPrevAttend').addEventListener('click', async function(){ var r = await api('GET', '/api/kt-program?op=previewAttend&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.'); $('pvT').textContent = 'Xem trước thư mời tham gia đào tạo'; $('pvF').srcdoc = r.j.html; $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>'; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame; });
-$('pvX').addEventListener('click', function(){ $('pv').classList.add('hide'); });
+// Mở hộp xem trước THUẦN (không gửi gì) — dùng cho 2 nút "Xem trước thư mời..." ở đầu trang.
+async function openPreview(op, title){
+  var r = await api('GET', '/api/kt-program?op=' + op + '&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
+  $('pvT').textContent = title; $('pvF').srcdoc = r.j.html; $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>';
+  $('pvSend').classList.add('hide'); S.pvOnSend = null; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame;
+}
+$('bPrev').addEventListener('click', function(){ openPreview('preview', 'Xem trước thư mời đăng ký'); });
+$('bPrevAttend').addEventListener('click', function(){ openPreview('previewAttend', 'Xem trước thư mời tham gia đào tạo'); });
+// Mở hộp xem trước TRƯỚC KHI GỬI THẬT: admin bấm "Gửi mời học" / "Gửi lại xác nhận" (từng người hoặc cả loạt) đều dừng
+// lại ở đây trước — xem đúng nội dung (render bằng dữ liệu thật của firstCode, người đầu tiên trong đợt) rồi mới bấm
+// "Gửi" trong hộp xem trước để gửi thật cho đúng danh sách (allCount) người đã chọn, tránh gửi nhầm nội dung.
+function previewBeforeSend(op, title, firstCode, allCount, onSend){
+  (async function(){
+    var url = '/api/kt-program?op=' + op + '&id=' + encodeURIComponent(S.cur.id) + (firstCode ? '&code=' + encodeURIComponent(firstCode) : '');
+    var r = await api('GET', url); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
+    $('pvT').textContent = title; $('pvF').srcdoc = r.j.html;
+    $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>' +
+      (allCount > 1 ? '<br>Xem trước nội dung sẽ gửi cho <b style="color:var(--ink)">' + esc(firstCode) + '</b> (đại diện) — bấm "Gửi" để gửi cho toàn bộ <b style="color:var(--ink)">' + allCount + '</b> người đã chọn.' : '');
+    $('pvSend').classList.remove('hide'); S.pvOnSend = onSend; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame;
+  })();
+}
+$('pvSend').addEventListener('click', async function(){
+  var fn = S.pvOnSend; if (!fn) return;
+  $('pvSend').disabled = true; try { await fn(); } finally { $('pvSend').disabled = false; }
+  S.pvOnSend = null; $('pv').classList.add('hide');
+});
+$('pvX').addEventListener('click', function(){ $('pv').classList.add('hide'); S.pvOnSend = null; $('pvSend').classList.add('hide'); });
 document.querySelector('.tabs2').addEventListener('click', function(e){ var b = e.target.closest('button[data-t]'); if (!b) return; document.querySelectorAll('.tabs2 button').forEach(function(x){ x.classList.toggle('on', x === b); }); $('pInv').classList.toggle('hide', b.dataset.t !== 'inv'); $('pReg').classList.toggle('hide', b.dataset.t !== 'reg'); $('pAns').classList.toggle('hide', b.dataset.t !== 'ans'); });
 ['fq'].forEach(function(id){ $(id).addEventListener('input', renderInv); });
 ['fTitle','fMgr','fHideInv','fHideReg'].forEach(function(id){ $(id).addEventListener('change', renderInv); });
@@ -870,24 +895,22 @@ async function sendAttend(codes){
   toast('Đã gửi ' + ok + ' thư mời tham gia đào tạo.' + (fail.length ? ' ' + fail.length + ' người gửi lỗi.' : ''));
   await openDetail(S.cur.id);
 }
-$('regT').addEventListener('click', async function(e){
+$('regT').addEventListener('click', function(e){
   var ab = e.target.closest('[data-attend]');
-  if (ab){ if (!confirm('Gửi THƯ MỜI THAM GIA ĐÀO TẠO (nhắc lịch học + link Meet mới nhất) cho ' + ab.dataset.attend + '?')) return; await sendAttend([ab.dataset.attend]); return; }
+  if (ab){ var c1 = ab.dataset.attend; previewBeforeSend('previewAttend', 'Xem trước thư mời tham gia đào tạo', c1, 1, function(){ return sendAttend([c1]); }); return; }
   var rb = e.target.closest('[data-resend]');
-  if (rb){ if (!confirm('Gửi lại ĐÚNG email xác nhận đăng ký cho ' + rb.dataset.resend + '?')) return; await resendConfirm([rb.dataset.resend]); return; }
-  var b = e.target.closest('[data-rm]'); if (!b || !confirm('Gỡ ' + b.dataset.rm + ' khỏi danh sách đăng ký?')) return; var r = await api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:b.dataset.rm }); if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.');
+  if (rb){ var c2 = rb.dataset.resend; previewBeforeSend('previewConfirm', 'Xem trước thư xác nhận đăng ký', c2, 1, function(){ return resendConfirm([c2]); }); return; }
+  var b = e.target.closest('[data-rm]'); if (!b || !confirm('Gỡ ' + b.dataset.rm + ' khỏi danh sách đăng ký?')) return; api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:b.dataset.rm }).then(function(r){ if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
 });
-$('bResendAll').addEventListener('click', async function(){
+$('bResendAll').addEventListener('click', function(){
   var codes = Object.keys(S.regs).filter(function(k){ return S.regs[k].email; });
   if (!codes.length) return toast('Chưa có ai đăng ký (có email) để gửi.');
-  if (!confirm('Gửi lại ĐÚNG email xác nhận đăng ký cho TẤT CẢ ' + codes.length + ' người đang đăng ký?')) return;
-  await resendConfirm(codes);
+  previewBeforeSend('previewConfirm', 'Xem trước thư xác nhận đăng ký', codes[0], codes.length, function(){ return resendConfirm(codes); });
 });
-$('bAttendAll').addEventListener('click', async function(){
+$('bAttendAll').addEventListener('click', function(){
   var codes = Object.keys(S.regs).filter(function(k){ return S.regs[k].email; });
   if (!codes.length) return toast('Chưa có ai đăng ký (có email) để gửi.');
-  if (!confirm('Gửi THƯ MỜI THAM GIA ĐÀO TẠO cho TẤT CẢ ' + codes.length + ' người đang đăng ký?')) return;
-  await sendAttend(codes);
+  previewBeforeSend('previewAttend', 'Xem trước thư mời tham gia đào tạo', codes[0], codes.length, function(){ return sendAttend(codes); });
 });
 $('bCsv').addEventListener('click', function(){
   var byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
