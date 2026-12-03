@@ -7,6 +7,14 @@
   var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'],
     pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'] };
   var N = { items: [], shown: false, open: false, busy: false };
+  // Chuông dùng chung cho mọi trang quản trị: trang nào chưa có sẵn api()/esc()/switchTab() thì dùng bản dự phòng ở đây.
+  var esc = typeof window.esc === 'function' ? window.esc : function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var api = typeof window.api === 'function' ? window.api : async function (method, path, body) {
+    var r = await fetch(path, { method: method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'livotec' }, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined });
+    var j = null; try { j = await r.json(); } catch (e) { /* không phải JSON */ } return { s: r.status, j: j || {} };
+  };
+  // Ở trang quản trị chính thì chuyển tab tại chỗ; ở trang khác thì mở trang quản trị đúng tab.
+  var switchTab = typeof window.switchTab === 'function' ? window.switchTab : function (t) { location.href = '/kiemtra/admin.html#' + encodeURIComponent(t); };
 
   function seenGet() { try { var v = +localStorage.getItem('ntf.seen'); if (v) return v; v = Date.now(); localStorage.setItem('ntf.seen', String(v)); return v; } catch (e) { return N.seen || (N.seen = Date.now()); } }
   function seenSet(v) { N.seen = v; try { localStorage.setItem('ntf.seen', String(v)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } }
