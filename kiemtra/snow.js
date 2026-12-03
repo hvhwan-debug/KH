@@ -30,11 +30,12 @@
     var S = 24, c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d');
     g.shadowColor = 'rgba(90,150,225,.9)'; g.shadowBlur = 4; g.fillStyle = '#fff'; g.beginPath(); g.arc(S / 2, S / 2, 5, 0, 6.2832); g.fill(); return c;
   }
-  function count(){ return Math.max(24, Math.min(70, Math.round(W / 24))); }
+  function count(){ return W < 640 ? 16 : Math.max(24, Math.min(70, Math.round(W / 24))); }
+  function scale(){ return W < 640 ? .62 : 1; }
   function make(init){
     var dot = Math.random() < .4;
     return { x: Math.random() * W, y: init ? Math.random() * H : -20 - Math.random() * 40, dot: dot, k: (Math.random() * 3) | 0,
-      r: dot ? 2 + Math.random() * 2.2 : 6 + Math.random() * 6, v: 24 + Math.random() * 40, sw: 8 + Math.random() * 22, ph: Math.random() * 6.28, sp: .4 + Math.random() * .9,
+      r: (dot ? 2 + Math.random() * 2.2 : 6 + Math.random() * 6) * scale(), v: 24 + Math.random() * 40, sw: 8 + Math.random() * 22, ph: Math.random() * 6.28, sp: .4 + Math.random() * .9,
       rot: Math.random() * 6.28, rs: (Math.random() - .5) * .9, o: .7 + Math.random() * .3 };
   }
   function resize(){
