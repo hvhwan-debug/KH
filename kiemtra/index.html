@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/kiemtra/favicon-16.png?v=3">
 <link rel="apple-touch-icon" href="/kiemtra/apple-touch-icon.png?v=3">
 <title>Hệ thống kiểm tra đánh giá trực tuyến</title>
-<link rel="preload" as="image" href="/kiemtra/hero-woman.webp" fetchpriority="high"><!-- ảnh người dùng trang chủ: tải sớm để không hiện chữ trước, ảnh sau --><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="/kiemtra/home-duo.webp" fetchpriority="high"><!-- ảnh người dùng trang chủ: tải sớm để không hiện chữ trước, ảnh sau --><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -2581,6 +2581,37 @@ body[data-scr="exam"] .lnd-cards{margin-top:calc(var(--u)*52);gap:calc(var(--u)*
 body[data-scr="exam"] .foot{font-size:calc(var(--u)*12.5);margin-top:calc(var(--u)*10)}
 }
 @media(min-width:861px){body[data-scr="exam"] .foot{color:#6B7FA3;text-shadow:none;font-size:12.5px}body[data-scr="exam"] .foot a{color:#1B6FD8}}
+/* Trang chủ theo thiết kế mới (2 người + nền sóng xanh) */
+@media(min-width:861px){
+body[data-scr="exam"].introbg{background:#e6f1ff url(/kiemtra/home-bg.webp) center bottom/cover no-repeat fixed}
+body[data-scr="exam"].introbg::before{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[data-scr="exam"] .lnd-art{grid-column:1;grid-row:1 / span 2;justify-self:start;align-self:start;width:calc(100% + clamp(24px,3vw,48px));max-width:none;margin:0 0 0 calc(-1 * clamp(24px,3vw,48px));z-index:1;filter:drop-shadow(0 22px 34px rgba(30,90,180,.18))}
+body[data-scr="exam"] .lnd-hi{color:#0B2A66;font-style:normal;letter-spacing:0;text-transform:none;font-weight:600}
+body[data-scr="exam"] .lnd-h{color:#0B1F4B;text-shadow:none}
+body[data-scr="exam"] .lnd-h span{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 11C60 3 190 1 298 6' fill='none' stroke='%23FFC21A' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+body[data-scr="exam"] .lnd-h span::after{display:none}
+body[data-scr="exam"] .lnd-feats{color:#0B2A66}
+body[data-scr="exam"] .lnd-feats li{color:#0B2A66;font-weight:600}
+body[data-scr="exam"] .lnd-feats li+li{border-left:1.5px solid rgba(11,42,102,.16)}
+body[data-scr="exam"] .lnd-feats svg{color:#1366E0;filter:none}
+}
+@media(min-width:861px){
+body[data-scr="exam"].introbg #app{grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:clamp(8px,1vw,24px)}
+body[data-scr="exam"] .lnd-art{grid-column:1;grid-row:1 / span 3;align-self:end;margin-top:0}
+body[data-scr="exam"] .lnd-title{grid-column:2;grid-row:1;align-self:end;padding-top:0}
+body[data-scr="exam"] .lnd-sub{display:none}
+body[data-scr="exam"] .lnd-feats{grid-column:2;grid-row:2;justify-self:start;justify-content:flex-start;margin:clamp(14px,1.6vw,26px) 0 0}
+body[data-scr="exam"] .lnd-feats li{padding:4px clamp(12px,1.5vw,26px);font-size:clamp(13px,1.05vw,17px)}
+body[data-scr="exam"] .lnd-feats li:first-child{padding-left:0}
+body[data-scr="exam"].introbg .stage{grid-column:2;grid-row:3;justify-self:stretch;width:100%;margin:clamp(14px,1.8vw,28px) 0 0}
+body[data-scr="exam"] .lnd-cards{grid-row:4}
+}
+@media(min-width:861px){
+body[data-scr="exam"] #scrExam{flex-wrap:nowrap;padding:10px;gap:0}
+body[data-scr="exam"] #scrExam .field{flex:1 1 auto;min-width:0}
+body[data-scr="exam"] #scrExam .field input{height:clamp(54px,4vw,64px)}
+body[data-scr="exam"] #scrExam .btn,body[data-scr="exam"] #scrExam button[type=submit]{flex:0 0 auto;width:auto;min-width:clamp(220px,17vw,290px);margin:0 0 0 12px;white-space:nowrap}
+}
 </style>
 </head>
 <body class="introbg" data-scr="check">
@@ -2628,7 +2659,8 @@ body[data-scr="exam"] .foot{font-size:calc(var(--u)*12.5);margin-top:calc(var(--
 
   <div class="lnd-title" aria-hidden="true"><p class="lnd-hi">Chào mừng bạn đến với</p><p class="lnd-h">Hệ thống kiểm tra &amp;<br>đánh giá <span>trực tuyến</span></p><p class="lnd-sub">Kiểm tra kiến thức – Đánh giá năng lực – Nâng cao hiệu quả công việc.</p>
   </div>
-  <img class="lnd-art" src="/kiemtra/hero-woman.webp" alt="" aria-hidden="true" width="900" height="822" decoding="async" fetchpriority="high" loading="eager">
+  <ul class="lnd-feats" aria-hidden="true"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m9 13 2 2 4-4"/></svg><span>Kiểm tra<br>kiến thức</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Đánh giá<br>năng lực</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="m4 8 6-5 6 6"/></svg><span>Nâng cao hiệu quả<br>công việc</span></li></ul>
+  <img class="lnd-art" src="/kiemtra/home-duo.webp" alt="" aria-hidden="true" width="1536" height="1013" decoding="async" fetchpriority="high" loading="eager">
   <div class="stage nohero">
     <aside class="hero" aria-label="Giới thiệu">
       <div>
