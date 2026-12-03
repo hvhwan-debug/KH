@@ -47,12 +47,14 @@
   +   '.kt-nav a:hover,.kt-nav button:hover{background:#EEF4FB}.kt-nav svg{display:block;width:20px;height:20px;color:#0A63C4}.kt-nav a.cur svg{color:#fff}}'
   + 'html{scroll-padding-top:84px}@media(max-width:860px){html{scroll-padding-top:72px}}@media print{.kt-bar{display:none}}';
   var st = document.createElement('style'); st.id = 'ktBarCss'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
-  // Logo có mũ Giáng sinh đến hết 25/12/2026 (giờ VN); sau đó tự quay lại logo thường.
-  var XMAS = Date.now() < Date.UTC(2026, 11, 25, 17, 0, 0), LOGO = XMAS ? '/kiemtra/logo-kh-xmas.png?v=1' : '/kiemtra/logo-kh.png?v=4';
-  if (XMAS) {
-    var swap = function(r){ [].forEach.call((r || document).querySelectorAll('img[src*="logo-kh.png"]'), function(i){ i.src = '/kiemtra/logo-kh-xmas.png?v=1'; }); };
+  // Logo theo mùa (giờ VN): mũ Giáng sinh đến hết 25/12/2026; hoa đào từ 26/12/2026 đến hết 20/02/2027; ngoài ra logo thường.
+  var NOW = Date.now(), XMAS = NOW < Date.UTC(2026, 11, 25, 17, 0, 0), TET = !XMAS && NOW < Date.UTC(2027, 1, 20, 17, 0, 0), SEASON = XMAS || TET;
+  var LOGO = XMAS ? '/kiemtra/logo-kh-xmas.png?v=1' : TET ? '/kiemtra/logo-kh-tet.png?v=1' : '/kiemtra/logo-kh.png?v=4';
+  if (SEASON) {
+    var swap = function(r){ [].forEach.call((r || document).querySelectorAll('img[src*="logo-kh.png"]'), function(i){ i.src = LOGO; }); };
     swap(); document.addEventListener('DOMContentLoaded', function(){ swap(); try { new MutationObserver(function(){ swap(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} });
   }
+  var XMAS_OR_TET = SEASON; XMAS = SEASON;
   var bar = document.createElement('header'); bar.className = 'kt-bar'; bar.id = 'ktBar';
   bar.innerHTML = '<a class="kt-brand" href="/kiemtra/"><img class="kt-logo" src="/kiemtra/logo-kh.png?v=4" alt="Knowledge Hub - Nền tảng kiểm tra đánh giá trực tuyến"></a>'
     + '<button type="button" class="kt-burger" id="ktBurger" aria-label="Mở menu" aria-expanded="false" aria-controls="ktNav">' + BURGER + '</button>'
