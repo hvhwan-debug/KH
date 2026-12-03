@@ -9,8 +9,8 @@
 <meta property="og:title" content="Phiếu khảo sát">
 <meta property="og:description" content="Dành vài phút để chia sẻ ý kiến của bạn.">
 <meta property="og:image" content="https://kh.io.vn/kiemtra/bg-login-sm.jpg">
-<link rel="icon" href="/kiemtra/favicon-32.png">
-<link rel="apple-touch-icon" href="/kiemtra/apple-touch-icon.png">
+<link rel="icon" href="/kiemtra/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/kiemtra/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -165,7 +165,7 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
 </head>
 <body>
 <noscript><div class="msg"><h1>Cần bật JavaScript</h1><p>Hãy bật JavaScript trong trình duyệt để làm khảo sát.</p></div></noscript>
-<header class="top" id="top" hidden><div class="in"><img src="/kiemtra/logo-mark.png" alt="" onerror="this.remove()"><span class="tt" id="topT"></span><span class="ct" id="progT"></span></div><div class="bar" id="prog"><i id="progB"></i></div></header>
+<header class="top" id="top" hidden><div class="in"><img src="/kiemtra/logo-mark.png?v=3" alt="" onerror="this.remove()"><span class="tt" id="topT"></span><span class="ct" id="progT"></span></div><div class="bar" id="prog"><i id="progB"></i></div></header>
 <div id="app"><div class="msg"><p>Đang tải phiếu khảo sát…</p></div></div>
 <footer class="dock" id="dock" hidden><div class="in"><button type="button" class="btn" id="back" aria-label="Quay lại câu trước"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg></button><button type="submit" form="f" class="btn primary big" id="next">Tiếp tục</button></div></footer>
 <script>
@@ -178,7 +178,7 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
   function ic(p,s){return '<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
   var I={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',no:'<path d="M6 6l12 12M18 6 6 18"/>'};
   function stop(){$('top').hidden=true;$('dock').hidden=true}
-  function msg(t,h){stop();app.innerHTML='<div class="wrap"><div class="msg"><img src="/kiemtra/logo-mark.png" alt="" onerror="this.remove()">'+(h?'<h1>'+esc(h)+'</h1>':'')+'<p>'+esc(t)+'</p></div></div>'}
+  function msg(t,h){stop();app.innerHTML='<div class="wrap"><div class="msg"><img src="/kiemtra/logo-mark.png?v=3" alt="" onerror="this.remove()">'+(h?'<h1>'+esc(h)+'</h1>':'')+'<p>'+esc(t)+'</p></div></div>'}
   function code(){var m=location.pathname.match(/ks=([^\/?#]+)/i);if(m)return decodeURIComponent(m[1]).toLowerCase();var q=new URLSearchParams(location.search).get('ks');return q?q.toLowerCase():''}
   var C=code(); preview=new URLSearchParams(location.search).get('preview')==='1';
   if(!C){msg('Liên kết thiếu mã khảo sát. Dạng đúng: /kiemtra/ks=mã-khảo-sát','Không tìm thấy phiếu');return}
@@ -235,7 +235,7 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
   function init(){
     document.title=S.title;
     var d=S.identity==='roster'?null:(preview?null:loadDraft());
-    var h='<section class="hero"><div class="in"><img class="mark" src="/kiemtra/logo-mark.png" alt="" onerror="this.remove()">'
+    var h='<section class="hero"><div class="in"><img class="mark" src="/kiemtra/logo-mark.png?v=3" alt="" onerror="this.remove()">'
       +'<h1>'+esc(S.title)+'</h1>'+(S.description?'<p class="lead">'+esc(S.description)+'</p>':'')
       +'<ul class="chips"><li>'+ic(I.clock,16)+'Khoảng '+estMinutes()+' phút</li><li>'+ic(I.list,16)+countQ()+' câu hỏi</li>'
       +'<li>'+ic(S.identity==='none'?I.lock:I.user,16)+(S.identity==='none'?'Ẩn danh':'Ghi kèm tên bạn')+'</li></ul></div></section>';
@@ -506,7 +506,7 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
     app.innerHTML='<div class="wrap"><div class="thanks"><svg viewBox="0 0 104 104" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A63C4"/><stop offset="1" stop-color="#12B5C9"/></linearGradient></defs>'
       +'<circle class="c" cx="52" cy="52" r="46" transform="rotate(-90 52 52)"/><path class="t" d="M31 54l15 15 28-31"/></svg>'
       +'<h1>Cảm ơn bạn!</h1>'+(nm?'<div class="nm">'+nm+'</div>':'')+'<p>'+esc(S.thanks||'Bạn đã hoàn thành khảo sát. Ý kiến của bạn rất có giá trị với chúng tôi.')+'</p>'
-      +'<div class="brand"><img src="/kiemtra/logo-mark.png" alt="" onerror="this.remove()"><span>Bạn có thể đóng trang này.</span></div></div></div>';
+      +'<div class="brand"><img src="/kiemtra/logo-mark.png?v=3" alt="" onerror="this.remove()"><span>Bạn có thể đóng trang này.</span></div></div></div>';
     window.scrollTo(0,0);
   }
   function submit(){

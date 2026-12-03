@@ -234,7 +234,7 @@ function newCanvas(w, h){ var c = document.createElement('canvas'); c.width = w;
 var logoP = null;
 function loadLogo(){
   if (logoP) return logoP;
-  logoP = new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = '/kiemtra/logo-mark.png'; });
+  logoP = new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = '/kiemtra/logo-mark.png?v=3'; });
   return logoP;
 }
 async function ensureFonts(){
