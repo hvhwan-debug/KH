@@ -13,6 +13,7 @@
   '.aia-tw{overflow-x:auto;margin:6px 0 10px;border:1px solid #dce9fb;border-radius:12px}.aia-tw table{border-collapse:collapse;width:100%;min-width:100%;table-layout:auto;font-size:12.5px;background:#fff}.aia-tw th,.aia-tw td{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;text-transform:none!important;letter-spacing:0!important}.aia-tw th:first-child,.aia-tw td:first-child{min-width:150px;max-width:230px;white-space:normal}.aia-tw td{min-width:48px}.aia-tw th{background:#eaf3ff;color:#10265f;font-weight:800;text-align:left;padding:8px 8px;white-space:normal;vertical-align:bottom;line-height:1.25}.aia-tw td{padding:7px 8px;border-top:1px solid #e8f0fb;color:#263e6e;vertical-align:top}.aia-tw tr:nth-child(even) td{background:#f8fbff}' + '@media print{.aia-fab,.aia-box{display:none!important}}';
   css += '.aia-pc{background:#fff;border:1px solid #bcd6f7;border-radius:14px;padding:12px;margin-top:8px;font-size:13px}.aia-pc h5{margin:0 0 8px;font-size:13px;color:#0a4fb8}.aia-pc table{width:100%;border-collapse:collapse}.aia-pc td{padding:5px 6px;border-top:1px solid #edf3fc;vertical-align:top}.aia-pc td:first-child{width:34%;color:#5b6f8f;font-weight:700}.aia-pc s{color:#a3adbd;margin-right:6px}.aia-pc .go{margin-top:10px;display:flex;gap:8px}.aia-pc button{border:0;border-radius:10px;padding:9px 16px;font:800 13px inherit;font-family:inherit;cursor:pointer}.aia-pc .ok{background:linear-gradient(110deg,#0560d8,#1a8cff);color:#fff}.aia-pc .no{background:#eef3fb;color:#44566f}.aia-pc button:disabled{opacity:.6;cursor:default}';
   css += '@media(max-width:700px){.aia-box{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;height:calc(100vh - 110px)!important;height:calc(100dvh - 110px)!important;bottom:80px!important}.aia-box *{min-width:0}.aia-m{max-width:94%!important}.aia-f{gap:6px}.aia-f textarea{min-width:0;width:100%;font-size:16px}.aia-f button{flex:0 0 auto}.aia-bar{padding:8px}}';
+  css += '.aia-dk textarea{width:100%;box-sizing:border-box;min-height:200px;max-height:340px;resize:vertical;border:1px solid #cfe0f7;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;line-height:1.5;color:#10265f;margin:6px 0}.aia-dk .hint{color:#6b7c93;font-size:12px}.aia-dk ol{margin:6px 0 4px;padding-left:20px}.aia-dk .go{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.aia-dk .go button,.aia-dk .go a{border:0;border-radius:999px;padding:9px 16px;font:800 13px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}.aia-dk .go .ok,.aia-dk .go a{background:#0872e8;color:#fff}.aia-dk .go .no{background:#eef3fb;color:#41546f}.aia-dk button:disabled{opacity:.6}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'aia-fab';
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Phân tích AI';
@@ -69,6 +70,35 @@
     };
     log.scrollTop = log.scrollHeight;
   }
+
+  var API = function(path, body){ return fetch(path, { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify(body) }).then(function(r){ return r.json().catch(function(){ return null; }); }).catch(function(){ return null; }); };
+  // Soạn bài giảng 3 bước: outline (admin sửa được) -> slide (xem trước) -> lưu và mở. Chưa lưu gì cho tới khi bấm "Lưu".
+  async function deckFlow(j){
+    var d = add('a', j.message || 'Tôi sẽ soạn outline trước, bạn xem và sửa rồi tôi mới tạo slide.', false), w = add('t', 'Đang soạn outline...');
+    var o = await API('/api/ai-deck', { op:'outline', id: j.id, topic: j.topic, minutes: j.minutes, audience: j.audience }); w.remove();
+    if (!o || !o.ok) { add('a e', (o && o.error) || 'Không soạn được outline, thử lại.'); return; }
+    var c = document.createElement('div'); c.className = 'aia-pc aia-dk';
+    c.innerHTML = '<h5>Outline: ' + esc(o.title) + (o.name && o.name !== o.title ? ' (' + esc(o.name) + ')' : '') + '</h5><div class="hint">Dòng bắt đầu bằng # là tên phần, dòng bắt đầu bằng - là ý chính. Bạn sửa trực tiếp rồi bấm tạo slide.</div><textarea spellcheck="false"></textarea><div class="go"><button type="button" class="ok">Tạo slide từ outline</button><button type="button" class="no">Bỏ qua</button></div>';
+    c.querySelector('textarea').value = o.text; d.appendChild(c); log.scrollTop = log.scrollHeight;
+    var ok = c.querySelector('.ok'), no = c.querySelector('.no'), go = c.querySelector('.go');
+    no.onclick = function(){ go.innerHTML = '<span style="color:#8a98ad">Đã bỏ qua.</span>'; };
+    ok.onclick = async function(){
+      ok.disabled = no.disabled = true; ok.textContent = 'Đang viết slide (khoảng 30-60 giây)...';
+      var s = await API('/api/ai-deck', { op:'slides', id: j.id, topic: j.topic, audience: j.audience, minutes: j.minutes, title: o.title, text: c.querySelector('textarea').value });
+      if (!s || !s.ok) { ok.disabled = no.disabled = false; ok.textContent = 'Tạo slide từ outline'; add('a e', (s && s.error) || 'Không tạo được slide, thử lại.'); return; }
+      var deck = s.deck, titles = deck.slides.filter(function(x){ return x.type === 'section' || x.type === 'title'; }).map(function(x){ return esc(x.title); });
+      c.querySelector('textarea').style.display = 'none'; c.querySelector('.hint').innerHTML = 'Đã soạn <b>' + deck.slides.length + ' slide</b>. Các phần: ';
+      var ol = document.createElement('ol'); ol.innerHTML = deck.slides.filter(function(x){ return x.type === 'section'; }).map(function(x){ return '<li>' + esc(x.title) + '</li>'; }).join(''); c.insertBefore(ol, go);
+      go.innerHTML = '<button type="button" class="ok">Lưu và mở slide</button><button type="button" class="no">Bỏ qua</button>';
+      go.querySelector('.no').onclick = function(){ go.innerHTML = '<span style="color:#8a98ad">Chưa lưu slide.</span>'; };
+      go.querySelector('.ok').onclick = async function(){
+        var b = go.querySelector('.ok'); b.disabled = true; b.textContent = 'Đang lưu...';
+        var k = await API('/api/ai-deck', { op:'save', id: j.id, deck: deck });
+        go.innerHTML = k && k.ok ? '<a href="/kiemtra/slides.html?id=' + encodeURIComponent(k.id) + '" target="_blank" rel="noopener">▶ Mở trình chiếu</a><span style="color:#128a4a;align-self:center;font-weight:700">✓ Đã lưu ' + k.slides + ' slide</span>' : '<span style="color:#c0392b">' + esc((k && k.error) || 'Không lưu được.') + '</span>';
+      };
+      log.scrollTop = log.scrollHeight;
+    };
+  }
   async function progAsk(q){
     if (busy) return; busy = true; btn.disabled = true;
     add('u', q); var w = add('t', 'Đang soạn...');
@@ -76,7 +106,7 @@
       var r = await fetch('/api/ai-program', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify({ question: q, history: hist }) });
       var j = null; try { j = await r.json(); } catch(e){}
       w.remove();
-      if (j && j.ok) { if (j.changes && j.changes.length) card(j); else add('a', j.message || ''); hist.push({ role:'user', content:q }, { role:'assistant', content: j.message || '' }); hist = hist.slice(-8); }
+      if (j && j.ok) { if (j.action === 'deck') deckFlow(j); else if (j.changes && j.changes.length) card(j); else add('a', j.message || ''); hist.push({ role:'user', content:q }, { role:'assistant', content: j.message || '' }); hist = hist.slice(-8); }
       else add('a e', (j && j.error) || 'Không soạn được, thử lại.');
     } catch(e){ w.remove(); add('a e', 'Không kết nối được máy chủ.'); }
     busy = false; btn.disabled = false;
@@ -95,7 +125,7 @@
   }
   fab.addEventListener('click', function(){ box.classList.toggle('on'); if (box.classList.contains('on')) ta.focus(); });
   box.querySelector('.aia-x').addEventListener('click', function(){ box.classList.remove('on'); });
-  [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; ta.placeholder = scope === 'prog' ? 'Ví dụ: Tạo khoá Kỹ năng thuyết trình 14h thứ Sáu tuần sau, 30 chỗ...' : 'Hỏi về số liệu...'; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
+  [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; ta.placeholder = scope === 'prog' ? 'Ví dụ: Tạo khoá Kỹ năng thuyết trình 14h thứ Sáu tuần sau, 30 chỗ. Hoặc: Soạn outline và slide về xử lý từ chối, 60 phút...' : 'Hỏi về số liệu...'; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
   box.querySelector('.aia-chip[data-a]').addEventListener('click', function(){ ask({ mode:'analyze' }, '✨ Phân tích trang này'); });
   box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; if (scope === 'prog') progAsk(q); else ask({ question: q }, q); });
   ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('form').requestSubmit(); } });

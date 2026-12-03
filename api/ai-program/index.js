@@ -23,8 +23,8 @@ function norm(f) {
 const show = (k, v, p) => k === "startAt" || k === "endAt" ? (v ? vn(v).replace(/^(\d{4})-(\d\d)-(\d\d)/, "$3/$2/$1") : "") : k === "target" ? (v || []).join(", ") || "tất cả" : k === "capacity" ? (v ? String(v) : "không giới hạn") : k === "status" ? (v === "closed" ? "Đã đóng" : "Đang mở") : String(v == null ? "" : v);
 
 const SYSTEM = "Bạn giúp quản trị viên lập hoặc sửa chương trình đào tạo nội bộ từ lệnh tiếng Việt. CHỈ trả về MỘT đối tượng JSON, không văn bản khác, dạng: " +
-  '{"action":"create|update|none","id":"mã chương trình khi sửa","fields":{"title":"","startAt":"YYYY-MM-DD HH:mm","endAt":"YYYY-MM-DD HH:mm","where":"","capacity":0,"audience":"","target":["SR1"],"speaker":"","tagline":"","desc":"","status":"open|closed"},"message":"1-2 câu tiếng Việt, lịch sự, nói bạn định làm gì hoặc hỏi lại điều còn thiếu"}. ' +
-  "Chỉ đưa vào fields những trường được yêu cầu (khi sửa: chỉ trường thay đổi). Giờ theo múi giờ Việt Nam, 24 giờ. Tính ngày tương đối (thứ Sáu tuần sau, ngày mai...) từ HÔM NAY. Khi sửa phải dùng đúng id trong danh sách; nếu không rõ chương trình nào hoặc thiếu tên/giờ bắt đầu khi tạo mới thì action là none và hỏi lại trong message. Không tự bịa người giảng, địa điểm hay số chỗ nếu không được nói. Có thể viết mô tả (desc) ngắn 2-4 câu khi được yêu cầu. Hạn đăng ký hệ thống tự đặt, không cần điền.";
+  '{"action":"create|update|deck|none","id":"mã chương trình khi sửa","fields":{"title":"","startAt":"YYYY-MM-DD HH:mm","endAt":"YYYY-MM-DD HH:mm","where":"","capacity":0,"audience":"","target":["SR1"],"speaker":"","tagline":"","desc":"","status":"open|closed"},"message":"1-2 câu tiếng Việt, lịch sự, nói bạn định làm gì hoặc hỏi lại điều còn thiếu"}. ' +
+  "Chỉ đưa vào fields những trường được yêu cầu (khi sửa: chỉ trường thay đổi). Giờ theo múi giờ Việt Nam, 24 giờ. Tính ngày tương đối (thứ Sáu tuần sau, ngày mai...) từ HÔM NAY. Khi sửa phải dùng đúng id trong danh sách; nếu không rõ chương trình nào hoặc thiếu tên/giờ bắt đầu khi tạo mới thì action là none và hỏi lại trong message. Không tự bịa người giảng, địa điểm hay số chỗ nếu không được nói. Có thể viết mô tả (desc) ngắn 2-4 câu khi được yêu cầu. Hạn đăng ký hệ thống tự đặt, không cần điền. Khi người dùng muốn soạn outline, giáo án, nội dung bài giảng hoặc slide: action là deck, thêm \"deck\":{\"topic\":\"chủ đề/yêu cầu nêu trong lệnh\",\"minutes\":60,\"audience\":\"\"} và id của chương trình nếu lệnh nhắc đến chương trình có trong danh sách (không có thì để id rỗng); không cần điền fields.";
 
 module.exports = async function (context, req) {
   try {
@@ -65,6 +65,12 @@ module.exports = async function (context, req) {
     let j = null; try { const m = /\{[\s\S]*\}/.exec(text); j = m && JSON.parse(m[0]); } catch (e) { j = null; }
     if (!j) return reply(context, 200, { ok: true, action: "none", message: "Xin lỗi, tôi chưa hiểu rõ lệnh. Bạn nói lại giúp tôi, ví dụ: \"Tạo khoá Kỹ năng thuyết trình 14h thứ Sáu tuần sau, 30 chỗ\"." });
     const fields = norm(j.fields), message = String(j.message || "").slice(0, 400);
+    if (j.action === "deck") {
+      const d = j.deck && typeof j.deck === "object" ? j.deck : {}, pg = list.find((p) => p.id === String(j.id || ""));
+      const topic = String(d.topic || "").trim().slice(0, 300);
+      if (!pg && !topic) return reply(context, 200, { ok: true, action: "none", message: message || "Bạn muốn soạn slide cho khoá nào, hoặc về chủ đề gì ạ?" });
+      return reply(context, 200, { ok: true, action: "deck", id: pg ? pg.id : "", name: pg ? pg.title : "", topic, minutes: Math.max(10, Math.min(480, Math.round(Number(d.minutes)) || 60)), audience: String(d.audience || "").trim().slice(0, 200), message });
+    }
     if (j.action === "update") {
       const old = list.find((p) => p.id === String(j.id || ""));
       if (!old) return reply(context, 200, { ok: true, action: "none", message: message || "Bạn muốn sửa chương trình nào ạ?" });
