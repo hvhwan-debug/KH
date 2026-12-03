@@ -393,9 +393,9 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 .ls-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:stretch}
 .pcb{display:flex;flex-direction:column;background:#fff;border:1px solid #dce9fb;border-radius:20px;padding:18px 18px 16px;box-shadow:0 6px 18px -12px rgba(16,60,130,.25);transition:transform .15s,box-shadow .15s,border-color .15s}
 .pcb:hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(16,60,130,.35);border-color:#c5ddfb}
-.pcb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.pcb-title{margin:0;font-size:17px;font-weight:850;line-height:1.3;color:#10265f;min-width:0}
-.pcb-badge{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.pcb-top{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.pcb-title{margin:0;width:100%;font-size:18px;font-weight:850;line-height:1.3;color:#10265f;min-width:0}
+.pcb-badge{order:-1;flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
 .pcb-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pcb-badge.ls-open{background:#E3F6EC;color:#12844A}.pcb-badge.ls-soon{background:#FFF1D6;color:#B86A00}.pcb-badge.ls-full{background:#EEF1F6;color:#6B7A96}
 .pcb-rows{margin:12px 0 0;display:grid;gap:7px;font-size:13.5px;color:#3A5078}
@@ -405,10 +405,10 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 .pcb-t{background:#F3F6FB;border-radius:12px;padding:10px 10px 9px;min-width:0}
 .pcb-t b{display:block;font-size:20px;font-weight:850;color:#10265f;line-height:1.1}.pcb-t b small{font-size:12px;font-weight:700;color:#6B7A96}
 .pcb-t span{display:block;margin-top:4px;font-size:12px;color:#6B7A96;line-height:1.25}
-.pcb-t.g b{color:#12844A}.pcb-t.o b{color:#B86A00}
+.pcb-t b.cd{font-size:18px;white-space:nowrap;letter-spacing:-.2px}.pcb-t.g b{color:#12844A}.pcb-t.o b{color:#B86A00}
 .pcb-bar{margin:12px 0 0;height:7px;border-radius:99px;background:#E7EDF6;overflow:hidden}.pcb-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1AA566,#0872e8)}
 .pcb-bar.hot i{background:linear-gradient(90deg,#F59E0B,#E5484D)}.pcb-bar.fullb i{background:#9AA8BF}
-.pcb .ls-action{margin-top:auto;width:100%;min-height:46px;margin-top:16px;grid-column:auto;grid-row:auto}
+.pcb .ls-action{width:100%;min-height:46px;margin:0;grid-column:auto;grid-row:auto}
 @media(max-width:600px){.ls-list{grid-template-columns:1fr;gap:12px}.pcb{padding:16px 15px 14px}}
 </style>
 </head>
@@ -592,6 +592,22 @@ function lsStatus(p){
   if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? '<span class="ls-sub">còn ' + p.left + ' chỗ</span>' : ''), false];
   return ['ls-open', p.left != null && p.left > 0 ? 'Còn ' + p.left + ' chỗ' : 'Còn chỗ', false];
 }
+// Ô đếm ngược: đến HẠN ĐĂNG KÝ (nếu có), không có hạn thì đến giờ bắt đầu buổi học (lấy từ ngày + giờ đầu tiên trong "Thời gian").
+function cdEnd(p, d){
+  if (p.deadline) return { t: p.deadline, label: 'Hết hạn sau' };
+  if (!d) return null; var m = /(\d{1,2}):(\d{2})/.exec(String(p.when || '')), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), m ? +m[1] : 0, m ? +m[2] : 0).getTime();
+  return { t: t, label: 'Đến giờ học' };
+}
+function cdFmt(ms){
+  if (ms <= 0) return null; var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+  return dd > 0 ? dd + '<small>n </small>' + h + '<small>g</small>' : pad(h) + ':' + pad(mi) + ':' + pad(se);
+}
+function cdTile(p, d){
+  var e = cdEnd(p, d); if (!e) return '<div class="pcb-t"><b>—</b><span>Không giới hạn</span></div>';
+  var f = cdFmt(e.t - Date.now()), urgent = e.t - Date.now() < 86400e3;
+  return '<div class="pcb-t' + (f ? (urgent ? ' o' : '') : '') + '"><b class="cd" data-end="' + e.t + '">' + (f || 'Đã hết hạn') + '</b><span>' + (f ? e.label : (p.deadline ? 'Hạn đăng ký' : 'Buổi học')) + '</span></div>';
+}
+setInterval(function(){ [].forEach.call(document.querySelectorAll('.cd[data-end]'), function(el){ var f = cdFmt(+el.dataset.end - Date.now()); el.innerHTML = f || 'Đã hết hạn'; }); }, 1000);
 function pcardHtml(p, i){
   var st = lsStatus(p), d = lsDate(p), mode = lsMode(p), full = st[2];
   var when = String(p.when || '').replace(/\s*\|\s*/g, ' · '), where = String(p.where || '').replace(/\s*\|\s*/g, ' · ');
@@ -605,11 +621,11 @@ function pcardHtml(p, i){
     var taken = Math.max(0, p.capacity - p.left), pct = Math.min(100, Math.round(taken * 100 / p.capacity)), low = p.left > 0 && p.left <= Math.max(3, Math.ceil(p.capacity * .2));
     tiles = '<div class="pcb-tiles"><div class="pcb-t ' + (p.left <= 0 ? '' : low ? 'o' : 'g') + '"><b>' + Math.max(0, p.left) + '</b><span>Chỗ còn lại</span></div>' +
       '<div class="pcb-t"><b>' + taken + '<small>/' + p.capacity + '</small></b><span>Đã đăng ký</span></div>' +
-      '<div class="pcb-t"><b>' + pct + '<small>%</small></b><span>Đã đầy</span></div></div>' +
+      cdTile(p, d) + '</div>' +
       '<div class="pcb-bar' + (p.left <= 0 ? ' fullb' : low ? ' hot' : '') + '"><i style="width:' + pct + '%"></i></div>';
   }
   return '<article class="pcb ls-course-card" data-i="' + i + '"><div class="pcb-top"><h3 class="pcb-title">' + esc(p.title) + '</h3><span class="pcb-badge ' + st[0] + '">' + badge + '</span></div>' +
-    '<div class="pcb-rows">' + rows + '</div>' + tiles +
+    '<div class="pcb-rows">' + rows + '</div>' + tiles + '<div style="flex:1;min-height:16px"></div>' +
     '<button type="button" class="ls-action' + (full ? ' off' : '') + '">' + (full ? 'Xem chi tiết' : 'Đăng ký ngay') + '&nbsp; ›</button></article>';
 }
 function lsKey(p){ return lsStatus(p)[0].replace('ls-', ''); }
