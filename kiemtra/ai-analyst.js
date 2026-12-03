@@ -11,12 +11,13 @@
   '.aia-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e4edf9;background:#fff}.aia-f textarea{flex:1;resize:none;border:1px solid #cfe0f7;border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;height:40px;max-height:90px}.aia-f textarea:focus{outline:2px solid #bcd9ff}.aia-f button{border:0;border-radius:12px;background:#0872e8;color:#fff;font-weight:800;padding:0 16px;cursor:pointer}.aia-f button:disabled{opacity:.5}' +
   '.aia-m.a:not(.t):not(.e){white-space:normal;max-width:96%}.aia-m p{margin:0 0 8px}.aia-m p:last-child,.aia-m ul:last-child,.aia-m ol:last-child{margin-bottom:0}.aia-m ul,.aia-m ol{margin:0 0 8px;padding-left:20px}.aia-m li{margin:3px 0}.aia-m h4{margin:6px 0 6px;font-size:14px;color:#10265f}.aia-m code{background:#eef4fb;border-radius:4px;padding:0 4px;font-size:12.5px}' +
   '.aia-tw{overflow-x:auto;margin:6px 0 10px;border:1px solid #dce9fb;border-radius:12px}.aia-tw table{border-collapse:collapse;width:100%;min-width:100%;table-layout:auto;font-size:12.5px;background:#fff}.aia-tw th,.aia-tw td{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;text-transform:none!important;letter-spacing:0!important}.aia-tw th:first-child,.aia-tw td:first-child{min-width:150px;max-width:230px;white-space:normal}.aia-tw td{min-width:48px}.aia-tw th{background:#eaf3ff;color:#10265f;font-weight:800;text-align:left;padding:8px 8px;white-space:normal;vertical-align:bottom;line-height:1.25}.aia-tw td{padding:7px 8px;border-top:1px solid #e8f0fb;color:#263e6e;vertical-align:top}.aia-tw tr:nth-child(even) td{background:#f8fbff}' + '@media print{.aia-fab,.aia-box{display:none!important}}';
+  css += '.aia-pc{background:#fff;border:1px solid #bcd6f7;border-radius:14px;padding:12px;margin-top:8px;font-size:13px}.aia-pc h5{margin:0 0 8px;font-size:13px;color:#0a4fb8}.aia-pc table{width:100%;border-collapse:collapse}.aia-pc td{padding:5px 6px;border-top:1px solid #edf3fc;vertical-align:top}.aia-pc td:first-child{width:34%;color:#5b6f8f;font-weight:700}.aia-pc s{color:#a3adbd;margin-right:6px}.aia-pc .go{margin-top:10px;display:flex;gap:8px}.aia-pc button{border:0;border-radius:10px;padding:9px 16px;font:800 13px inherit;font-family:inherit;cursor:pointer}.aia-pc .ok{background:linear-gradient(110deg,#0560d8,#1a8cff);color:#fff}.aia-pc .no{background:#eef3fb;color:#44566f}.aia-pc button:disabled{opacity:.6;cursor:default}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'aia-fab';
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Phân tích AI';
   var box = document.createElement('div'); box.className = 'aia-box';
   box.innerHTML = '<div class="aia-h"><div><b>Trợ lý phân tích AI</b><small>Đọc số liệu tổng hợp, không đọc dữ liệu cá nhân</small></div><button type="button" class="aia-x" aria-label="Đóng">×</button></div>' +
-    '<div class="aia-bar"><button type="button" class="aia-chip" data-a="analyze">✨ Phân tích trang này</button><button type="button" class="aia-chip on" data-s="page">Trang này</button><button type="button" class="aia-chip" data-s="web">Toàn web</button></div>' +
+    '<div class="aia-bar"><button type="button" class="aia-chip" data-a="analyze">✨ Phân tích trang này</button><button type="button" class="aia-chip on" data-s="page">Trang này</button><button type="button" class="aia-chip" data-s="web">Toàn web</button><button type="button" class="aia-chip" data-s="prog">🗓️ Lập/sửa khóa học</button></div>' +
     '<div class="aia-log"><div class="aia-m a">Xin chào! Bấm "Phân tích trang này" hoặc hỏi tôi bất kỳ điều gì về số liệu, ví dụ: "Chương trình nào sắp hết chỗ?", "Nhóm nào điểm thấp nhất?".</div></div>' +
     '<form class="aia-f"><textarea rows="1" placeholder="Hỏi về số liệu..." maxlength="800"></textarea><button type="submit">Gửi</button></form>';
   document.body.appendChild(box); document.body.appendChild(fab);
@@ -50,6 +51,35 @@
     return out.join('');
   }
   function add(cls, text, rich){ var d = document.createElement('div'); d.className = 'aia-m ' + cls; if (rich) d.innerHTML = md(text); else d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function card(j){
+    var d = add('a', j.message || '', false);
+    var c = document.createElement('div'); c.className = 'aia-pc';
+    c.innerHTML = '<h5>' + (j.action === 'create' ? 'Khóa học mới' : 'Sửa: ' + esc(j.name || '')) + '</h5><table>' + j.changes.map(function(x){ return '<tr><td>' + esc(x.label) + '</td><td>' + (x.from ? '<s>' + esc(x.from) + '</s>' : '') + '<b>' + esc(x.to) + '</b></td></tr>'; }).join('') + '</table><div class="go"><button type="button" class="ok">Áp dụng</button><button type="button" class="no">Bỏ qua</button></div>';
+    d.appendChild(c);
+    var ok = c.querySelector('.ok'), no = c.querySelector('.no');
+    no.onclick = function(){ c.querySelector('.go').innerHTML = '<span style="color:#8a98ad">Đã bỏ qua.</span>'; };
+    ok.onclick = async function(){
+      ok.disabled = no.disabled = true; ok.textContent = 'Đang lưu...';
+      try {
+        var r = await fetch('/api/ai-program', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify({ op:'apply', action: j.action, id: j.id, fields: j.fields }) });
+        var k = null; try { k = await r.json(); } catch(e){}
+        c.querySelector('.go').innerHTML = k && k.ok ? '<b style="color:#128a4a">✓ Đã áp dụng: ' + esc(k.program.title) + '. Tải lại trang để thấy thay đổi.</b>' : '<span style="color:#c0392b">' + esc((k && k.error) || 'Không lưu được.') + '</span>';
+      } catch(e){ c.querySelector('.go').innerHTML = '<span style="color:#c0392b">Không kết nối được máy chủ.</span>'; }
+    };
+    log.scrollTop = log.scrollHeight;
+  }
+  async function progAsk(q){
+    if (busy) return; busy = true; btn.disabled = true;
+    add('u', q); var w = add('t', 'Đang soạn...');
+    try {
+      var r = await fetch('/api/ai-program', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify({ question: q, history: hist }) });
+      var j = null; try { j = await r.json(); } catch(e){}
+      w.remove();
+      if (j && j.ok) { if (j.changes && j.changes.length) card(j); else add('a', j.message || ''); hist.push({ role:'user', content:q }, { role:'assistant', content: j.message || '' }); hist = hist.slice(-8); }
+      else add('a e', (j && j.error) || 'Không soạn được, thử lại.');
+    } catch(e){ w.remove(); add('a e', 'Không kết nối được máy chủ.'); }
+    busy = false; btn.disabled = false;
+  }
   async function ask(payload, shown){
     if (busy) return; busy = true; btn.disabled = true;
     add('u', shown); var w = add('t', 'Đang phân tích...');
@@ -64,8 +94,8 @@
   }
   fab.addEventListener('click', function(){ box.classList.toggle('on'); if (box.classList.contains('on')) ta.focus(); });
   box.querySelector('.aia-x').addEventListener('click', function(){ box.classList.remove('on'); });
-  [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
+  [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; ta.placeholder = scope === 'prog' ? 'Ví dụ: Tạo khoá Kỹ năng thuyết trình 14h thứ Sáu tuần sau, 30 chỗ...' : 'Hỏi về số liệu...'; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
   box.querySelector('.aia-chip[data-a]').addEventListener('click', function(){ ask({ mode:'analyze' }, '✨ Phân tích trang này'); });
-  box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; ask({ question: q }, q); });
+  box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; if (scope === 'prog') progAsk(q); else ask({ question: q }, q); });
   ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('form').requestSubmit(); } });
 })();
