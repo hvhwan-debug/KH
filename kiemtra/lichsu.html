@@ -80,12 +80,79 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 .th-alt:hover{background:#F2F7FF}
 .foot{max-width:1040px;margin:0 auto;padding:16px 24px;font-size:12px;color:#94A0B8;text-align:center}
 @media (max-width:380px){.card{padding:20px 16px}}
+/* cổng xác thực: dùng giao diện của trang Học liệu */
+.gate{--ink2:#3a5278}
+svg.i{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* cổng xác thực khuôn mặt trước khi vào trang: ảnh người dùng bên trái, thẻ xác thực bên phải */
+.wrap>.gate:first-child{margin-top:calc(-1 * clamp(12px,1.6vw,22px))} /* màn quét: nền xanh nối liền thanh menu, không chừa dải trống */
+.gate{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:0;overflow:hidden;background:linear-gradient(180deg,#EDF5FF 0%,#DCEBFD 55%,#EAF4FF 100%)}
+.gate::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(14vw,120px);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C260 20 520 110 800 58C980 24 1180 8 1400 0V120H0Z' fill='%23BFDCFB' fill-opacity='.55'/%3E%3Cpath d='M0 92C320 46 660 118 1400 56V120H0Z' fill='%23D7E9FC'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat}
+.gate-in{position:relative;z-index:1;max-width:1480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,500px);gap:clamp(24px,4.4vw,70px);align-items:center;padding:clamp(28px,5vw,60px) clamp(20px,4.5vw,56px) clamp(74px,9vw,116px)}
+.gate-pic{position:relative;justify-self:center;width:min(100%,540px)}
+.gate-pic img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 44px rgba(10,60,160,.22))}
+.gp-frame{position:absolute;top:16%;left:18%;width:46%;height:56%;border:2px solid rgba(255,255,255,.95);border-radius:18px;transform:rotate(-4deg);box-shadow:0 0 0 2000px rgba(235,246,255,0),inset 0 0 30px rgba(255,255,255,.25);background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(170,215,255,.06))}
+.gp-ic{position:absolute;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 14px 28px -14px rgba(10,60,160,.4);color:#1B78E8}
+.gp-ic.a{top:24%;right:6%;width:68px;height:68px}.gp-ic.a svg{width:34px;height:34px}
+.gp-ic.b{top:46%;right:-2%;width:52px;height:52px;color:#16A34A}.gp-ic.b svg{width:26px;height:26px}
+.gp-note{position:absolute;top:18%;left:-8%;max-width:160px;font-weight:800;font-size:15px;line-height:1.35;color:#1B4FA0;transform:rotate(-6deg);text-align:center}
+.gp-note svg{display:block;width:40px;height:30px;margin:4px auto 0;color:#1B4FA0}
+@media(max-width:1180px){.gp-note{display:none}}
+.gate-card{background:#fff;border-radius:28px;text-align:center;padding:clamp(26px,3vw,42px) clamp(22px,3vw,40px);box-shadow:0 34px 70px -30px rgba(10,50,130,.4);border:1px solid rgba(255,255,255,.9)}
+.gate-ic{width:68px;height:68px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#1B78E8,#0B55C9);color:#fff;box-shadow:0 14px 28px -12px rgba(10,80,210,.6)}
+.gate-ic svg.i{font-size:34px}
+.gate-kick{margin:0;font-size:15px;font-weight:600;color:#33507F}
+.gate-card h1{margin:2px 0 14px;font-size:clamp(26px,2.8vw,36px);font-weight:900;color:#1366E0;line-height:1.2}
+.gate-card p.gate-desc{margin:0 0 20px;font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.gate-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;padding:0 24px;border:0;border-radius:99px;background:linear-gradient(100deg,#0869df,#08b9d4);color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 16px 30px -14px rgba(8,140,232,.7)}
+.gate-go svg.i{font-size:20px}
+.gate-go .go-ar{margin-left:auto;font-size:18px}
+.gate-go:hover{filter:brightness(1.05)}
+.gate-feats{list-style:none;display:flex;justify-content:space-between;gap:8px;margin:24px 0 0;padding:20px 0 0;border-top:1px solid #E3ECFA}
+.gate-feats li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#1E3F73;line-height:1.3}
+.gate-feats .fi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#EAF2FF;color:#1B78E8}
+.gate-feats li:nth-child(2) .fi{background:#FFF3DF;color:#E08A1E}
+.gate-feats li:nth-child(3) .fi{background:#FDEBF1;color:#E0457A}
+.gate-feats svg{width:18px;height:18px}
+.gate-note{margin:14px 0 0;font-size:11.5px;color:var(--muted)}
+#gMsg:empty{display:none}
+#gMsg .pmsg{margin:0 0 14px;padding:11px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;background:rgba(255,76,76,.12);color:#B42020;border:1px solid rgba(255,76,76,.35);text-align:left}
+@media(max-width:980px){
+  .gate-in{grid-template-columns:1fr;padding-top:clamp(24px,6vw,40px)}
+  .gate-pic{order:1;width:min(78%,340px)}
+  .gate-card{order:2}
+}
+.gate .th-alt{margin-top:16px}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Lịch sử tham gia đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><nav class="lp-nav" id="navSlot"></nav></div></header>
 <div class="wrap wide" id="wrap">
-  <div class="card" role="main" id="box">
+  <section class="gate" id="gateView">
+    <div class="gate-in">
+      <div class="gate-pic" aria-hidden="true">
+        <img src="/kiemtra/hero-woman.webp" alt="" width="900" height="822" decoding="async" fetchpriority="high" loading="eager">
+        <span class="gp-frame"></span>
+        <span class="gp-ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3"/><path d="M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"/></svg></span>
+        <span class="gp-ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7"/></svg></span>
+        <span class="gp-note">Chỉ mất vài giây<br>để xác thực!<svg viewBox="0 0 40 30" fill="none"><path d="M4 4c10 2 16 10 14 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 22 14 28 20 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="gate-card">
+        <div class="gate-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3"/><path d="M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"/></svg></div>
+        <p class="gate-kick">Xác thực khuôn mặt để xem</p>
+        <h1>Lịch sử tham gia</h1>
+        <p class="gate-desc">Quét khuôn mặt để xem ngay các chương trình bạn đã đăng ký hoặc đã huỷ, không cần nhập gì thêm.</p>
+            <button type="button" class="gate-go" id="scanGo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2l1-1.5h7l1 1.5h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span>Quét khuôn mặt để xem</span><svg class="i go-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <ul class="gate-feats">
+          <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9.3 12 1.8 1.8 3.6-3.6"/></svg></span><span>Bảo mật<br>thông tin</span></li>
+          <li><span class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 11-14h-7z"/></svg></span><span>Nhanh chóng<br>thuận tiện</span></li>
+          <li><span class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.3 8 2 4.5 5.4 4 7.8 3.6 9.8 4.7 12 7c2.2-2.3 4.2-3.4 6.6-3 3.4.5 5.1 4 3.4 7.7C19.5 16.4 12 21 12 21z"/></svg></span><span>Chỉ dành cho<br>nhân sự nội bộ</span></li>
+        </ul>
+        <button type="button" class="th-alt" id="toCode"><span>Chưa nhận diện được khuôn mặt?</span><em>Dùng mã nhân viên <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></em></button>
+        <p class="gate-note">Khuôn mặt chỉ dùng để tra cứu lịch sử của bạn, không dùng cho mục đích khác.</p>
+      </div>
+    </div>
+  </section>
+  <div class="card" role="main" id="box" style="display:none">
     <div class="th-scan" aria-hidden="true"><span class="r r1"></span><span class="r r2"></span><span class="ic"><svg viewBox="0 0 48 48"><path d="M6 17v-6a5 5 0 0 1 5-5h6M31 6h6a5 5 0 0 1 5 5v6M42 31v6a5 5 0 0 1-5 5h-6M17 42h-6a5 5 0 0 1-5-5v-6"/><circle cx="24" cy="19" r="6"/><path d="M12.5 36c1.6-6 6.2-8.6 11.5-8.6S33.9 30 35.5 36"/></svg></span></div>
     <h1>Lịch sử tham gia đào tạo</h1>
     <p class="lead">Quét khuôn mặt để xem ngay các chương trình bạn đã đăng ký hoặc đã huỷ, không cần nhập gì thêm.</p>
@@ -123,18 +190,11 @@ async function api(body){
   return j;
 }
 
-function intro(){
-  box.innerHTML = '<div class="th-scan" aria-hidden="true"><span class="r r1"></span><span class="r r2"></span><span class="ic"><svg viewBox="0 0 48 48"><path d="M6 17v-6a5 5 0 0 1 5-5h6M31 6h6a5 5 0 0 1 5 5v6M42 31v6a5 5 0 0 1-5 5h-6M17 42h-6a5 5 0 0 1-5-5v-6"/><circle cx="24" cy="19" r="6"/><path d="M12.5 36c1.6-6 6.2-8.6 11.5-8.6S33.9 30 35.5 36"/></svg></span></div>' +
-    '<h1>Lịch sử tham gia đào tạo</h1><p class="lead">Quét khuôn mặt để xem ngay các chương trình bạn đã đăng ký hoặc đã huỷ, không cần nhập gì thêm.</p>' +
-    '<button type="button" class="th-go" id="scanGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Quét khuôn mặt để xem</span></button>' +
-    '<ul class="th-feat" aria-label="Bạn sẽ xem được">' +
-    '<li><svg viewBox="0 0 32 32"><rect x="3.5" y="5" width="25" height="24" rx="4"/><path d="M11 3v5M21 3v5M3.5 13h25"/></svg><span>Chương trình<br>đã đăng ký</span></li>' +
-    '<li><svg viewBox="0 0 32 32"><path d="M6 28V16M13 28V8M20 28V13M27 28V4"/></svg><span>Trạng thái<br>hiện tại</span></li>' +
-    '<li><svg viewBox="0 0 32 32"><path d="M8 3h11l6 6v20H8z"/><path d="M19 3v6h6"/><path d="m12.5 18 3.2 3.2 6-6.7"/></svg><span>Không cần<br>nhập mã NV</span></li></ul>' +
-    '<button type="button" class="th-alt" id="toCode"><span>Chưa nhận diện được khuôn mặt?</span><em>Dùng mã nhân viên <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></em></button>';
-  document.getElementById('scanGo').onclick = scan;
-  document.getElementById('toCode').onclick = function(){ identityForm(''); };
-}
+var gate = document.getElementById('gateView');
+function showBox(){ gate.style.display = 'none'; box.style.display = ''; }
+function intro(){ box.style.display = 'none'; gate.style.display = ''; window.scrollTo(0, 0); }
+document.getElementById('scanGo').onclick = scan;
+document.getElementById('toCode').onclick = function(){ identityForm(''); };
 
 function scan(){
   FaceHUD.open({ kicker:'AI FACE LOOKUP', title:'Tra lịch sử bằng khuôn mặt', target:'Lịch sử tham gia đào tạo',
@@ -148,6 +208,7 @@ function scan(){
 }
 
 function identityForm(err){
+  showBox();
   box.innerHTML = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>' +
     '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử.</p>' +
     '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
@@ -175,6 +236,7 @@ function renderResult(j){
     return '<div class="item"><span class="ic2"><b>' + esc(it.title) + '</b>' + (when ? '<span class="mrow">' + esc(when) + '</span>' : '') +
       (it.at ? '<span class="mrow">Cập nhật lúc ' + esc(vn(it.at)) + '</span>' : '') + '</span>' +
       '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span></div>'; }).join('') + '</div>';
+  showBox();
   box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +
     '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + listHtml +
     '<div style="text-align:center"><button type="button" class="link" id="back">Tra cứu lại</button></div>';
