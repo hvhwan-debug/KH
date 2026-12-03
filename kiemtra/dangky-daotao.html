@@ -86,44 +86,70 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
   .hero-txt{max-width:none;padding:18px 18px 20px}
   .hero-txt p{font-size:13.5px}
 }
-/* Màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): ảnh thật làm NỀN tràn kín cả khối (người + nền xanh
-   sẵn trong ảnh lấp đầy toàn bộ chiều rộng), thẻ trắng nổi lên trên lệch về bên phải (chừa bên trái lộ rõ người
-   trong ảnh) — đúng theo mẫu marketing đã chọn. */
-.wrap.regwide{max-width:1180px;margin:26px auto 60px}
-.regstage{position:relative;border:0;text-align:left;border-radius:28px;overflow:hidden;background:#0A2552 url(/kiemtra/reg-hero.jpg) 18% 35%/cover no-repeat;display:flex;justify-content:flex-end;align-items:center;padding:44px 46px;min-height:520px}
-.regcard{width:100%;max-width:660px;text-align:left;background:#fff;border:0;padding:30px 32px 26px;overflow:visible;border-radius:22px;box-shadow:0 30px 60px -26px rgba(5,15,38,.5)}
-.regcard .ic{margin:0 auto 14px}
-.regcard h1{text-align:center}
-.reg-split{display:flex;gap:24px;padding-top:20px;align-items:flex-start}
-.reg-info{flex:1 1 auto;min-width:0}
-.reg-info .ttl{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;color:var(--brand);margin:0 0 10px;line-height:1.35}
-.reg-info .ttl svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.reg-info .d{margin:0 0 16px;font-size:14px;line-height:1.65;color:var(--muted);white-space:pre-line}
-.reg-stat-col{flex:0 0 190px;display:flex;flex-direction:column;gap:14px}
-.reg-stat-box{background:var(--brand-soft);border-radius:14px;padding:16px}
-.reg-stat-box .lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--brand)}
-.reg-stat-box .lbl svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.reg-stat-box .num{margin:10px 0 8px;font-size:30px;font-weight:900;color:var(--ink);line-height:1}
-.reg-stat-box .num small{font-size:15px;font-weight:700;color:var(--muted)}
-.reg-feat{display:flex;flex-direction:column;gap:10px}
-.reg-feat div{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink)}
-.reg-feat svg{flex:none;width:20px;height:20px;padding:4px;box-sizing:border-box;border-radius:50%;background:var(--ok-soft);color:var(--ok);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.reg-bottom{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:22px}
-.reg-bottom .btn{margin-top:0}
-.reg-bottom .link{margin-top:0}
-@media (max-width:780px){
-  .wrap.regwide{margin:14px auto 40px}
-  .regstage{padding:0;min-height:0;border-radius:22px;background-position:20% 60%;flex-direction:column;align-items:stretch;justify-content:flex-start}
-  .regstage::before{content:"";display:block;height:220px;flex:none}
-  .regcard{max-width:none;width:auto;margin:0 14px 14px;border-radius:18px;padding:22px 16px 18px}
-  .reg-split{flex-direction:column;padding-top:16px}
-  .reg-stat-col{flex-direction:row}
-  .reg-stat-box{flex:1}
-  .reg-feat{flex:1;justify-content:center}
-  .reg-bottom{padding-top:18px}
+/* Màn "Đăng ký tham gia đào tạo": dùng ĐÚNG file thiết kế người dùng gửi (dang_ky_khoa_hoc.html) — ảnh bên trái 34%,
+   bảng thông tin bên phải 66%. Chỉ đổi tiền tố class thành rg- để không đụng phần còn lại của trang. */
+.wrap.regwide{max-width:1240px;margin:0 auto;padding:34px 4% 44px}
+.wrap.regwide #box{background:none;border:0;padding:0;border-radius:0;text-align:left}
+.rg-layout{width:100%;min-height:650px;display:grid;grid-template-columns:34% 66%;align-items:stretch}
+.rg-visual{position:relative;overflow:hidden;border-radius:24px 0 0 24px;min-height:650px;background:#d9eaff}
+.rg-visual img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.rg-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(5,40,90,.12))}
+.rg-panel{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:0 24px 24px 0;padding:32px 38px 28px;box-shadow:0 18px 55px rgba(26,82,150,.14);display:flex;flex-direction:column}
+.rg-face{width:70px;height:70px;border-radius:20px;background:#e8f2ff;color:#0868d9;display:grid;place-items:center;margin:0 auto 10px}
+.rg-face svg{width:42px;height:42px}
+.rg-panel h1{text-align:center;font-size:29px;line-height:1.2;margin:0 0 26px;font-weight:850;letter-spacing:-.5px;color:#102b5b}
+.rg-panel h1:after{content:"";display:block;width:112px;height:4px;border-radius:4px;background:linear-gradient(90deg,#8cc4ff,#0868d9);margin:13px auto 0}
+.rg-course{background:linear-gradient(115deg,#f1f6ff,#eaf2ff);border-radius:18px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:24px;flex:1}
+.rg-main{min-width:0}
+.rg-ctitle{display:flex;align-items:center;gap:13px;color:#075bc5;font-size:22px;font-weight:800;margin-bottom:14px}
+.rg-ctitle svg{width:34px;height:34px;flex:none}
+.rg-desc{font-size:15px;line-height:1.6;color:#415574;margin:0 0 20px;white-space:pre-line}
+.rg-details{display:grid;gap:12px}
+.rg-detail{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35;color:#102b5b}
+.rg-detail svg{width:21px;height:21px;color:#1671d8;flex:none}
+.rg-detail strong{color:#142f5e}
+.rg-aside{border-left:1px solid #cbdcf2;padding-left:24px;display:flex;flex-direction:column;justify-content:center}
+.rg-cap{background:#fff;border-radius:16px;padding:18px 17px;margin-bottom:20px}
+.rg-cap-l{display:flex;align-items:center;gap:10px;font-size:14px;color:#435675}
+.rg-cap-l svg{width:24px;color:#0868d9}
+.rg-cap-n{font-size:42px;font-weight:850;color:#0870e8;margin:8px 0 7px}
+.rg-cap-n small{font-size:20px;color:#94a3b8;font-weight:700}
+.rg-prog{height:10px;background:#d7e2f1;border-radius:20px;overflow:hidden}
+.rg-prog span{display:block;height:100%;background:linear-gradient(90deg,#0870e8,#25a0ff);border-radius:20px}
+.rg-ben{display:grid;gap:13px;font-size:14px;color:#425675}
+.rg-b{display:flex;align-items:center;gap:9px}
+.rg-ck{width:19px;height:19px;border-radius:50%;background:#42c78a;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.rg-actions{display:flex;align-items:center;justify-content:center;gap:38px;padding:24px 0 0}
+.rg-primary{border:0;background:linear-gradient(100deg,#0864d5,#0875ed);color:#fff;font:inherit;font-size:17px;font-weight:800;padding:18px 34px;border-radius:17px;min-width:390px;box-shadow:0 6px 0 #064bb2,0 10px 18px #0864d533;cursor:pointer}
+.rg-primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.rg-secondary{color:#075bc5;text-decoration:underline;font-size:14px;white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
+.rg-err{background:#FBE3E0;color:#B3261E;border-radius:14px;padding:14px 22px;font-weight:700;font-size:15px}
+@media(max-width:1000px){
+ .wrap.regwide{padding:22px 18px}
+ .rg-layout{grid-template-columns:30% 70%}
+ .rg-panel{padding:26px 22px}
+ .rg-course{grid-template-columns:1fr 165px;padding:18px;gap:15px}
+ .rg-primary{min-width:0;flex:1}
+ .rg-actions{gap:20px}
 }
-@media (max-width:460px){
-  .reg-stat-col{flex-direction:column}
+@media(max-width:700px){
+ .wrap.regwide{padding:18px 12px 28px}
+ .rg-layout{display:flex;flex-direction:column;min-height:0}
+ .rg-visual{height:210px;min-height:0;border-radius:20px 20px 0 0}
+ .rg-visual img{object-position:center 35%}
+ .rg-panel{border-radius:0 0 20px 20px;padding:22px 16px}
+ .rg-face{width:54px;height:54px}
+ .rg-face svg{width:32px;height:32px}
+ .rg-panel h1{font-size:22px;margin-bottom:20px}
+ .rg-course{display:flex;flex-direction:column;padding:16px;gap:18px}
+ .rg-ctitle{font-size:18px;align-items:flex-start}
+ .rg-desc{font-size:14px}
+ .rg-detail{font-size:13px;align-items:flex-start}
+ .rg-aside{border-left:0;border-top:1px solid #cbdcf2;padding:16px 0 0}
+ .rg-cap{margin-bottom:14px}
+ .rg-ben{gap:9px;font-size:13px}
+ .rg-actions{flex-direction:column;gap:15px;padding-top:20px}
+ .rg-primary{width:100%;min-width:0;padding:16px 12px;font-size:15px}
 }
 /* Thanh công cụ: chip lọc + ô tìm kiếm */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
@@ -296,25 +322,33 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
 // sách, để đồng bộ nhận diện marketing trên toàn luồng đăng ký.
 function head(kind, title, lead){
   var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide', 'regwide');
-  var bx = document.getElementById('box'); if (bx) bx.classList.remove('regstage');
+  var bx = document.getElementById('box'); 
   return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
-// Icon nhỏ trước tên chương trình ở màn đăng ký (chỉ trang trí).
-var REG_TTL_ICON = '<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>';
-// Phần nội dung (không gồm ảnh, không gồm icon/tiêu đề đầu trang) của màn đăng ký "to" theo đúng mẫu marketing
-// đã chọn: thông tin chương trình ở giữa, số chỗ còn lại + vài điểm nổi bật bên phải.
+// Icon theo đúng file thiết kế người dùng gửi.
+var RG_I = {
+  book:'<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c5-2 9-1 14 2v22c-5-3-9-4-14-2V7ZM32 7c-5-2-9-1-14 2v22c5-3 9-4 14-2V7Z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg>',
+  one:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>',
+  grp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6M17 5a3 3 0 0 1 0 6M18 14c2 .5 3 2 3 5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  face:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V9h8M31 9h8v8M39 31v8h-8M17 39H9v-8"/><circle cx="24" cy="20" r="5"/><path d="M14 34c1.7-5 5-7 10-7s8.3 2 10 7"/></svg>'
+};
 function regBodyHtml(p){
   var rows = [];
-  if (p.when) rows.push(['Thời gian', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]); if (p.target) rows.push(['Đối tượng', p.target]);
-  if (p.deadline) rows.push(['Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['Liên hệ', p.contact]);
-  var seats = p.left != null ? '<div class="reg-stat-box"><div class="lbl">' + ROWICON['Số chỗ còn lại'] + '<span>Số chỗ còn lại</span></div>' +
-    '<div class="num">' + p.left + (p.capacity ? '<small> / ' + p.capacity + '</small>' : '') + '</div>' +
-    (p.capacity ? '<div class="pbar"><i style="width:' + Math.max(4, Math.round((p.left / p.capacity) * 100)) + '%"></i></div>' : '') + '</div>' : '';
-  var feats = ['Đăng ký chỉ 30 giây', 'Xác thực bằng khuôn mặt', 'Nhận email xác nhận ngay'];
-  return '<div class="reg-split">' +
-    '<div class="reg-info"><div class="ttl">' + REG_TTL_ICON + '<span>' + esc(p.title) + '</span></div>' + (p.desc ? '<p class="d">' + esc(p.desc) + '</p>' : '') + rowsHtml(rows) + '</div>' +
-    '<div class="reg-stat-col">' + seats + '<div class="reg-feat">' + feats.map(function(f){ return '<div>' + IC.ok + '<span>' + esc(f) + '</span></div>'; }).join('') + '</div></div>' +
-    '</div>';
+  if (p.when) rows.push(['cal', 'Thời gian', p.when]); if (p.where) rows.push(['pc', 'Địa điểm', p.where]); if (p.speaker) rows.push(['one', 'Giảng viên', p.speaker]); if (p.target) rows.push(['grp', 'Đối tượng', p.target]);
+  if (p.deadline) rows.push(['clock', 'Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['phone', 'Liên hệ', p.contact]);
+  var pct = (p.left != null && p.capacity) ? Math.max(4, Math.min(100, Math.round(((p.capacity - p.left) / p.capacity) * 100))) : 0;
+  var seats = p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
+    '<div class="rg-cap-n">' + p.left + (p.capacity ? ' <small>/ ' + p.capacity + '</small>' : '') + '</div>' +
+    (p.capacity ? '<div class="rg-prog"><span style="width:' + pct + '%"></span></div>' : '') + '</div>' : '';
+  var feats = ['Nội dung thực tiễn', 'Có bài kiểm tra đánh giá', 'Cấp chứng nhận hoàn thành'];
+  return '<div class="rg-course"><div class="rg-main"><div class="rg-ctitle">' + RG_I.book + '<span>' + esc(p.title) + '</span></div>' +
+    (p.desc ? '<p class="rg-desc">' + esc(p.desc) + '</p>' : '') +
+    '<div class="rg-details">' + rows.map(function(r){ return '<div class="rg-detail">' + RG_I[r[0]] + '<span>' + r[1] + ': <strong>' + esc(r[2]) + '</strong></span></div>'; }).join('') + '</div></div>' +
+    '<aside class="rg-aside">' + seats + '<div class="rg-ben">' + feats.map(function(f){ return '<div class="rg-b"><span class="rg-ck">✓</span>' + esc(f) + '</div>'; }).join('') + '</div></aside></div>';
 }
 function progCard(p){
   var cm = catMeta(p.title);
@@ -402,13 +436,13 @@ async function home(){
 }
 function intro(){
   var st = PROG.state;
-  box.innerHTML = '<div class="regcard">' + head('face', 'Đăng ký tham gia đào tạo', '') + regBodyHtml(PROG) +
-    '<div class="reg-bottom">' +
-    (STATE_TXT[st] ? '<div class="err" style="margin:0">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
-    (FROMLIST ? '<button type="button" class="link" id="back">Chọn chương trình khác</button>' : '') +
-    '</div></div>';
+  box.innerHTML = '<div class="rg-layout"><section class="rg-visual" aria-label="Nhân sự học tập"><img src="/kiemtra/reg-visual.jpg" alt=""></section>' +
+    '<section class="rg-panel"><div class="rg-face">' + RG_I.face + '</div><h1>Đăng ký tham gia đào tạo</h1>' + regBodyHtml(PROG) +
+    '<div class="rg-actions">' +
+    (STATE_TXT[st] ? '<div class="rg-err">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="rg-primary" id="go">◎ &nbsp; Quét khuôn mặt để đăng ký</button>') +
+    (FROMLIST ? '<button type="button" class="rg-secondary" id="back">Chọn chương trình khác</button>' : '') +
+    '</div></section></div>';
   document.getElementById('wrap').classList.add('regwide');
-  box.classList.add('regstage');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
   var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
 }
