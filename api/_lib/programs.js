@@ -602,11 +602,8 @@ async function successMail(p, cand, opts) {
   // đọc trong thư xác nhận ĐÃ đăng ký thì lạc chủ đề, vd lẫn đoạn mô tả bán hàng/khách hàng của chương trình "Kỹ năng tư vấn...").
   const note = "Hãy sẵn sàng tham gia đầy đủ và đúng giờ để không bỏ lỡ nội dung quan trọng.";
   const contactName = p.contact || org;
-  // Nút "Tham gia Google Meet": full-width, hoà vào bố cục khung thông tin (không còn nút "Thêm vào lịch" cạnh nó).
-  const gcalBtn = p.gcalMeetLink ? '<tr><td class="pad" style="padding:6px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    '<tr><td style="background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
-    '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
-    '</td></tr></table></td></tr>' : '';
+  // Thư XÁC NHẬN đăng ký KHÔNG kèm đường dẫn tham gia (Google Meet…): link chỉ có trong thư MỜI THAM GIA (attendMail) gửi sau.
+  const gcalBtn = '';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
@@ -631,7 +628,6 @@ async function successMail(p, cand, opts) {
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
-    (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
     (!already ? "\n\n" + note + "\n\nCảm ơn " + honor + " đã đồng hành cùng các chương trình đào tạo của " + org + ". Hẹn gặp " + honor + " tại khóa học!" : "") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + (String(p.zalo || "").trim() || ZALO_DEFAULT)].join("") +
@@ -643,8 +639,8 @@ async function successMail(p, cand, opts) {
     try {
       const ics = require("./ics").build({
         uid: "pg-" + p.id + "@kh.io.vn", title: p.title,
-        description: "Đăng ký qua hệ thống kiểm tra đánh giá trực tuyến." + (p.gcalMeetLink ? "\nGoogle Meet: " + p.gcalMeetLink : ""),
-        location: p.gcalMeetLink || [where.main, where.sub].filter(Boolean).join(" · "),
+        description: "Đăng ký qua hệ thống kiểm tra đánh giá trực tuyến.",
+        location: [where.main, where.sub].filter(Boolean).join(" · "),
         start: p.startAt, end: p.endAt, organizerName: org, organizerEmail: p.email || undefined, attendeeName: cand.name, attendeeEmail: cand.email
       });
       atts.push({ filename: "su-kien.ics", content: ics, contentType: "text/calendar; charset=utf-8; method=REQUEST" });
