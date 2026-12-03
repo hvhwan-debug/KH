@@ -82,10 +82,22 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 }
 /* Thanh công cụ: chip lọc + ô tìm kiếm */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.filter-wrap{position:relative}
 .chipbar{display:flex;flex-wrap:wrap;gap:8px}
 .chipbar button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
 .chipbar button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .chipbar button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.filter-trigger{display:none}
+@media (max-width:640px){
+  .filter-trigger{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+  .filter-trigger svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .filter-trigger .chev{width:13px;height:13px;color:var(--muted);transition:transform .15s}
+  .filter-trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .chipbar{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:7;flex-direction:column;flex-wrap:nowrap;gap:2px;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 18px 34px -16px rgba(10,37,82,.35)}
+  .chipbar.open{display:flex}
+  .chipbar button{width:100%;border:0;border-radius:10px;justify-content:flex-start}
+  .chipbar button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand)}
+}
 .searchbox{flex:1 1 220px;max-width:320px;margin-left:auto;position:relative}
 .searchbox svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .searchbox input{width:100%;height:42px;border:1.5px solid var(--line);border-radius:99px;padding:0 14px 0 38px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
@@ -296,12 +308,25 @@ async function home(){
   if (!ALLPROGS.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
   document.getElementById('wrap').classList.add('wide');
   box.innerHTML = '<div class="hero"><img src="/kiemtra/training-hero.svg" alt="" loading="lazy"><div class="hero-txt"><h1>Chương trình đào tạo</h1><p>Chọn chương trình đào tạo bạn muốn tham gia, lọc theo tình trạng chỗ hoặc tìm theo tên.</p></div></div>' +
-    '<div class="toolbar"><div class="chipbar" id="chipbar">' + FILTERS.map(function(f){ return '<button type="button" data-k="' + f.k + '" aria-pressed="' + (f.k === 'all') + '">' + f.icon + '<span>' + f.label + '</span></button>'; }).join('') + '</div>' +
+    '<div class="toolbar"><div class="filter-wrap">' +
+    '<button type="button" class="filter-trigger" id="filterTrigger" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filterLabel">' + FILTERS[0].label + '</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>' +
+    '<div class="chipbar" id="chipbar">' + FILTERS.map(function(f){ return '<button type="button" data-k="' + f.k + '" aria-pressed="' + (f.k === 'all') + '">' + f.icon + '<span>' + f.label + '</span></button>'; }).join('') + '</div></div>' +
     '<div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="searchIn" placeholder="Tìm theo tên chương trình…" maxlength="150"></div></div>' +
     '<div class="grid" id="gridArea"></div>';
-  document.getElementById('chipbar').addEventListener('click', function(e){
+  var chipbarEl = document.getElementById('chipbar'), triggerEl = document.getElementById('filterTrigger');
+  triggerEl.addEventListener('click', function(e){
+    e.stopPropagation();
+    var open = chipbarEl.classList.toggle('open'); triggerEl.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', function(e){
+    if (chipbarEl.classList.contains('open') && !chipbarEl.contains(e.target) && e.target !== triggerEl) { chipbarEl.classList.remove('open'); triggerEl.setAttribute('aria-expanded', 'false'); }
+  });
+  chipbarEl.addEventListener('click', function(e){
     var b = e.target.closest('button[data-k]'); if (!b) return;
-    CURF = b.dataset.k; [].forEach.call(document.querySelectorAll('#chipbar button'), function(x){ x.setAttribute('aria-pressed', x === b); }); renderGrid();
+    CURF = b.dataset.k; [].forEach.call(document.querySelectorAll('#chipbar button'), function(x){ x.setAttribute('aria-pressed', x === b); });
+    document.getElementById('filterLabel').textContent = b.querySelector('span').textContent;
+    chipbarEl.classList.remove('open'); triggerEl.setAttribute('aria-expanded', 'false');
+    renderGrid();
   });
   document.getElementById('searchIn').addEventListener('input', function(){ CURQ = this.value; renderGrid(); });
   renderGrid();
