@@ -483,7 +483,7 @@ function regBodyHtml(p){
   var seats = p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
     '<div class="rg-cap-n">' + p.left + (p.capacity ? ' <small>/ ' + p.capacity + '</small>' : '') + '</div>' +
     (p.capacity ? '<div class="rg-prog"><span style="width:' + pct + '%"></span></div>' : '') + '</div>' : '';
-  var feats = ['Nội dung thực tiễn', 'Có bài kiểm tra đánh giá', 'Cấp chứng nhận hoàn thành'];
+  var feats = ['Nội dung thực tiễn', 'Có bài kiểm tra đánh giá'];
   return '<div class="rg-course"><div class="rg-main"><div class="rg-ctitle">' + RG_I.book + '<span>' + esc(p.title) + '</span></div>' +
     (p.desc ? '<p class="rg-desc">' + esc(p.desc) + '</p>' : '') +
     '<div class="rg-details">' + rows.map(function(r){ return '<div class="rg-detail">' + RG_I[r[0]] + '<span>' + r[1] + ': <strong>' + esc(r[2]) + '</strong></span></div>'; }).join('') + '</div></div>' +
@@ -529,8 +529,8 @@ function lsAud(p, a){ var t = String(p.target || '').toUpperCase(); return a ===
 function lsStatus(p){
   if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Đã đủ chỗ', true];
   if (p.state && STATE_TXT[p.state]) return ['ls-full', p.state === 'full' ? 'Đã đủ chỗ' : 'Đã đóng', true];
-  if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn', false];
-  return ['ls-open', 'Còn chỗ', false];
+  if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? ' · còn ' + p.left + ' chỗ' : ''), false];
+  return ['ls-open', p.left != null && p.left > 0 ? 'Còn ' + p.left + ' chỗ' : 'Còn chỗ', false];
 }
 function pcardHtml(p, i){
   var st = lsStatus(p), d = lsDate(p), mode = lsMode(p);
