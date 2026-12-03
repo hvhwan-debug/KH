@@ -97,5 +97,8 @@ function wait(max){
     V.waiters.push(fin); setTimeout(fin, max || 8000);
   });
 }
+// Ẩn trang (về màn hình chính, khoá máy): dừng đọc ngay và tạm dừng âm thanh, tránh trình phát chạy nền trên màn hình khoá.
+document.addEventListener('visibilitychange', function(){ if (document.hidden){ try { stop(); } catch (e) {} } });
+window.addEventListener('pagehide', function(){ try { stop(); } catch (e) {} });
 window.KTVoice = { say:say, stop:stop, wait:wait, busy:busy, unlock:unlock, norm:norm, hasVoice:function(){ return !!V.voice; } };
 })();

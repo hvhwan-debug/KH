@@ -576,6 +576,13 @@ function close(){
 // Nút/vuốt Back của trình duyệt khi đang quét: đóng màn quét (không rời trang); rời trang/ẩn trang: tắt camera ngay
 window.addEventListener('popstate', function(){ if (FM.popping){ FM.popping = false; return; } if (FM.open) close(); });
 window.addEventListener('pagehide', function(){ if (FM.open) close(); });
+// Thoát ra màn hình chính / khoá máy / chuyển ứng dụng khi đang quét: tắt camera + giọng nói + âm thanh ngay (không để chạy nền, không hiện trình phát trên màn hình khoá)
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden) return;
+  try { if (window.KTVoice) KTVoice.stop(); else if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  try { if (SND.ctx && SND.ctx.state === 'running') SND.ctx.suspend().catch(function(){}); } catch (e) {}
+  if (FM.open) close();
+});
 
 // Nhãn các bước: có thử thách = [phát hiện, 3 tư thế theo thứ tự máy chủ cấp, AI đối chiếu]; không có = kiểu cũ (chụp 1 ảnh)
 function setLabels(){
