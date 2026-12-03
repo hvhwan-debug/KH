@@ -448,7 +448,7 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
 (function initNav(){
-  var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'], ['doc', 'Tài liệu', 'tailieu.html'] ];
+  var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'] ];
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
   var ham = document.getElementById('hamBtn');
