@@ -88,4 +88,15 @@ async function today() {
   return candidates.filter((c) => !quiz.isLeft(c) && quiz.birthMD(c.birthDate) === md).map((c) => ({ code: c.code, name: c.name || c.code, manager: c.manager || "" }));
 }
 
-module.exports = { run, today, todayMD, cardHtml, cardText };
+// Popup chúc mừng trên trình duyệt: trả { who } nếu HÔM NAY (giờ VN) đúng ngày + tháng sinh của người này, ngược lại null.
+function greetFor(c) {
+  try {
+    if (!c || !c.code || quiz.birthMD(c.birthDate) !== todayMD()) return null;
+    const full = String(c.name || "").trim(), given = full.split(/\s+/).pop() || full, hon = honorific(full);
+    return { who: (hon + " " + given).trim(), hon };
+  } catch (e) { return null; }
+}
+async function greetForCode(code) {
+  try { const k = quiz.normCode(code); if (!k) return null; return greetFor((await quiz.getCandidates()).find((x) => quiz.normCode(x.code) === k) || (await quiz.findTestByCode(k))); } catch (e) { return null; }
+}
+module.exports = { run, today, todayMD, cardHtml, cardText, greetFor, greetForCode };

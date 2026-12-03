@@ -632,6 +632,7 @@ function denied(j){
 
 /* ---------- Màn xác nhận trước khi CHỐT đăng ký: dùng chung cho cả "nhận diện ngay" (scan) lẫn "vừa lưu khuôn mặt xong" (enrol) ---------- */
 function showConfirm(j){
+  if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
   var enrolled = !!j.enrolled, askHtml = '';
   if (j.ask) {
     askHtml = '<div class="prog ask" style="margin-top:16px">' +
@@ -770,5 +771,6 @@ home();
 })();
 </script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
+<script src="/kiemtra/birthgreet.js?v=1" defer></script>
 </body>
 </html>

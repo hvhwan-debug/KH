@@ -575,6 +575,7 @@ function openFace(){
   });
 }
 function enter(j){
+  if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
   if (j && j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // xin ngày sinh (nhắc nhẹ, bỏ qua được)
   $('gateView').classList.add('hide'); $('appView').classList.remove('hide');
   if (j && j.name){ var w = $('heroWho'); w.textContent = 'Đã xác thực: ' + j.name + ' · '; w.classList.remove('hide');
@@ -590,5 +591,6 @@ req('/api/hoclieu?me=1').then(function(j){ if (j && j.ok) enter(j); }).catch(fun
 <script src="/kiemtra/birthask.js?v=3" defer></script>
 <script src="/kiemtra/notifybell.js?v=2"></script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
+<script src="/kiemtra/birthgreet.js?v=1" defer></script>
 </body>
 </html>

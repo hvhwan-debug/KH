@@ -280,6 +280,7 @@ function examHtml(x){
   return t + '</div>';
 }
 function renderResult(j){
+  if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
   var items = j.items || [];
   var listHtml = !items.length ? '<p class="empty">Bạn chưa đăng ký chương trình đào tạo nào.</p>' : '<div class="list">' + items.map(function(it){
     var when = [it.when, it.where].filter(Boolean).join(' · ');
@@ -296,5 +297,6 @@ function renderResult(j){
 })();
 </script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
+<script src="/kiemtra/birthgreet.js?v=1" defer></script>
 </body>
 </html>
