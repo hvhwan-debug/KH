@@ -285,7 +285,7 @@ async function home(){
   ALLPROGS = r.j.programs || []; CURF = 'all'; CURQ = '';
   if (!ALLPROGS.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
   document.getElementById('wrap').classList.add('wide');
-  box.innerHTML = '<div class="hero"><img src="/kiemtra/training-hero.jpg" alt="" loading="lazy"><div class="hero-txt"><h1>Chương trình đào tạo</h1><p>Chọn chương trình đào tạo bạn muốn tham gia, lọc theo tình trạng chỗ hoặc tìm theo tên.</p></div></div>' +
+  box.innerHTML = '<div class="hero"><img src="/kiemtra/training-hero.svg" alt="" loading="lazy"><div class="hero-txt"><h1>Chương trình đào tạo</h1><p>Chọn chương trình đào tạo bạn muốn tham gia, lọc theo tình trạng chỗ hoặc tìm theo tên.</p></div></div>' +
     '<div class="toolbar"><div class="chipbar" id="chipbar">' + FILTERS.map(function(f){ return '<button type="button" data-k="' + f.k + '" aria-pressed="' + (f.k === 'all') + '">' + f.icon + '<span>' + f.label + '</span></button>'; }).join('') + '</div>' +
     '<div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="searchIn" placeholder="Tìm theo tên chương trình…" maxlength="150"></div></div>' +
     '<div class="grid" id="gridArea"></div>';

@@ -1,0 +1,65 @@
+<svg viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0B3F94"/>
+    <stop offset="55%" stop-color="#0A2552"/>
+    <stop offset="100%" stop-color="#081B3E"/>
+  </linearGradient>
+  <linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0%" stop-color="#5CE1FF" stop-opacity=".9"/>
+    <stop offset="100%" stop-color="#8FF0C8" stop-opacity=".95"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="400" fill="url(#bg)"/>
+
+<!-- vệt sáng trang trí, cùng tinh thần dải sáng chéo dùng chung trên các trang -->
+<g opacity=".5">
+  <path d="M700 -40 L1260 420" stroke="#5CE1FF" stroke-width="140" stroke-opacity=".05"/>
+  <path d="M850 -60 L1300 320" stroke="#5CE1FF" stroke-width="90" stroke-opacity=".06"/>
+</g>
+
+<!-- vòng tròn mờ trang trí -->
+<circle cx="980" cy="110" r="150" fill="#1B78E8" opacity=".14"/>
+<circle cx="1120" cy="300" r="110" fill="#17794A" opacity=".16"/>
+
+<!-- icon mục tiêu (đồng bộ phong cách CATICON target) -->
+<g transform="translate(760,235)" stroke="#BFE4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".92">
+  <circle r="46"/>
+  <circle r="27"/>
+  <circle r="6" fill="#BFE4FF" stroke="none"/>
+</g>
+
+<!-- biểu đồ cột tăng trưởng, phong cách phẳng -->
+<g transform="translate(900,150)">
+  <rect x="0" y="130" width="26" height="70" rx="5" fill="url(#bar)" opacity=".55"/>
+  <rect x="36" y="90" width="26" height="110" rx="5" fill="url(#bar)" opacity=".72"/>
+  <rect x="72" y="50" width="26" height="150" rx="5" fill="url(#bar)" opacity=".9"/>
+  <rect x="108" y="10" width="26" height="190" rx="5" fill="url(#bar)"/>
+</g>
+
+<!-- đường xu hướng đi lên, giống icon "chart" -->
+<g stroke="#8FF0C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9">
+  <path d="M895 230 L945 190 L985 215 L1050 130"/>
+</g>
+<circle cx="1050" cy="130" r="6" fill="#8FF0C8"/>
+
+<!-- icon quyển sách, phong cách CATICON book -->
+<g transform="translate(600,290) scale(1.9)" stroke="#BFE4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85">
+  <path d="M-12 -8.5c0-1.65 1.35-3 3-3h8.5v16h-8.5c-1.65 0-3 1.35-3 3z"/>
+  <path d="M18 -8.5c0-1.65-1.35-3-3-3h-8.5v16h8.5c1.65 0 3 1.35 3 3z"/>
+</g>
+
+<!-- icon đồng hồ, phong cách CATICON clock -->
+<g transform="translate(1010,330) scale(1.5)" stroke="#BFE4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".75">
+  <circle r="13.5"/>
+  <path d="M0 -7.5v7.5l5.2 3"/>
+</g>
+
+<!-- chấm trang trí rời rạc kiểu "ngôi sao nhỏ" -->
+<g fill="#5CE1FF">
+  <circle cx="840" cy="70" r="3" opacity=".8"/>
+  <circle cx="1150" cy="80" r="2.4" opacity=".7"/>
+  <circle cx="1080" cy="260" r="2.6" opacity=".7"/>
+  <circle cx="700" cy="110" r="2.2" opacity=".6"/>
+</g>
+</svg>
