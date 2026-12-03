@@ -209,7 +209,7 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
 .ls-empty{background:#fff;border:1px dashed #b8cce8;border-radius:18px;padding:35px;text-align:center;color:#64799b}
 @media(max-width:1120px){.ls-content{grid-template-columns:240px minmax(0,1fr);gap:15px}.ls-course{grid-template-columns:64px minmax(190px,1.5fr) minmax(130px,.8fr) 100px 125px;gap:10px;padding:12px}.ls-icon{width:60px;height:60px}.ls-icon svg{width:36px}.ls-name{font-size:15px}.ls-meta{padding-left:10px;font-size:12px}.ls-action{min-width:120px;padding:11px 8px;font-size:12px}.ls-status{font-size:12px;padding:7px 10px}}
 @media(max-width:820px){.ls-hero{height:165px;padding:0 25px}.ls-hero h1{font-size:32px}.ls-hero p{font-size:15px;max-width:55%}.ls-person{width:50%;opacity:.85}.ls-content{grid-template-columns:1fr;padding:16px 16px 0}.ls-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ls-ft{grid-column:1/-1}.ls-fg{border:0;padding:4px}.ls-reset{grid-column:1/-1;margin-top:0}.ls-course{grid-template-columns:62px minmax(150px,1fr) minmax(125px,.8fr) 100px}.ls-course .ls-action{grid-column:4;grid-row:1;align-self:end}.ls-course .ls-status{grid-column:4;grid-row:1;align-self:start}.ls-meta{grid-column:3;grid-row:1/3}.ls-name{font-size:14px}}
-@media(max-width:600px){.lp-nav a:not([aria-current]) span{display:none}.lp-nav a:not([aria-current]){padding:9px 10px}.ls-hero{height:145px}.ls-hero h1{font-size:27px}.ls-hero p{font-size:13px;max-width:65%}.ls-person{width:48%;opacity:.6}.ls-content{padding:12px 12px 0}.ls-filters{grid-template-columns:1fr 1fr;padding:14px}.ls-ft{font-size:16px}.ls-fg{padding:5px 0}.ls-gt{font-size:13px}.ls-opt{font-size:12px}.ls-head{align-items:flex-start;flex-direction:column}.ls-search{width:100%}.ls-course{grid-template-columns:54px 1fr;gap:10px;padding:13px;border-radius:17px}.ls-icon{width:52px;height:52px;border-radius:16px;grid-row:1}.ls-icon svg{width:32px}.ls-info{grid-column:2}.ls-name{font-size:15px}.ls-desc{font-size:12px}.ls-meta{grid-column:1/-1;grid-row:auto;border-left:0;border-top:1px solid #e4edf9;padding:10px 0 0;display:flex;flex-wrap:wrap;gap:12px;font-size:12px}.ls-status{grid-column:1;grid-row:auto;justify-self:start}.ls-action{grid-column:2;grid-row:auto;justify-self:end;min-width:130px}.ls-course .ls-action,.ls-course .ls-status{align-self:center}}
+@media(max-width:600px){.ls-hero{height:145px}.ls-hero h1{font-size:27px}.ls-hero p{font-size:13px;max-width:65%}.ls-person{width:48%;opacity:.6}.ls-content{padding:12px 12px 0}.ls-filters{grid-template-columns:1fr 1fr;padding:14px}.ls-ft{font-size:16px}.ls-fg{padding:5px 0}.ls-gt{font-size:13px}.ls-opt{font-size:12px}.ls-head{align-items:flex-start;flex-direction:column}.ls-search{width:100%}.ls-course{grid-template-columns:54px 1fr;gap:10px;padding:13px;border-radius:17px}.ls-icon{width:52px;height:52px;border-radius:16px;grid-row:1}.ls-icon svg{width:32px}.ls-info{grid-column:2}.ls-name{font-size:15px}.ls-desc{font-size:12px}.ls-meta{grid-column:1/-1;grid-row:auto;border-left:0;border-top:1px solid #e4edf9;padding:10px 0 0;display:flex;flex-wrap:wrap;gap:12px;font-size:12px}.ls-status{grid-column:1;grid-row:auto;justify-self:start}.ls-action{grid-column:2;grid-row:auto;justify-self:end;min-width:130px}.ls-course .ls-action,.ls-course .ls-status{align-self:center}}
 /* Bản di động tối ưu (theo file giao_dien_dang_ky_dao_tao_mobile_toi_uu.html): banner thấp, thẻ gọn, tab trạng thái cuộn ngang, bộ lọc thu gọn bằng nút. */
 .ls-mft,.ls-tabs{display:none}
 @media (max-width:600px){
@@ -267,6 +267,23 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
   .ls-desc{font-size:10px}
   .ls-action{min-width:108px;font-size:10px}
   .ls-status{font-size:9px}
+}
+/* Menu hamburger trên di động (theo file giao_dien_dang_ky_dao_tao_mobile_menu_hamburger.html) */
+.ham{display:none;border:0;background:#eef6ff;border-radius:12px;width:42px;height:42px;padding:10px;cursor:pointer;flex:none}
+.ham.on span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}.ham.on span:nth-child(2){opacity:0}.ham.on span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.ham span{display:block;height:2.5px;width:22px;background:#123c78;border-radius:4px;margin:4px auto;transition:transform .2s,opacity .2s}
+@media(max-width:600px){
+  header.top{z-index:20}
+  .top-in{position:relative;flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:9px 14px;min-height:60px}
+  .top-in .ttl{flex:1 1 auto}
+  .top-in .ttl b{font-size:13px;line-height:1.2}
+  .top-in .ttl span{font-size:9px;line-height:1.2}
+  .ham{display:block}
+  .lp-nav{display:none;position:absolute;top:calc(100% + 7px);right:12px;width:min(245px,calc(100vw - 24px));padding:9px;background:#fff;border:1px solid #e0eafa;border-radius:15px;box-shadow:0 12px 28px #173c7026;align-items:stretch;gap:3px;flex-direction:column;margin-left:0}
+  .lp-nav.open{display:flex}
+  .lp-nav a,.lp-nav a[aria-current="page"]{display:flex;align-items:center;gap:11px;padding:12px 11px;border-radius:10px;font-size:13px;background:transparent;color:#17345f;box-shadow:none;font-weight:700}
+  .lp-nav a[aria-current="page"]{background:#edf5ff;color:#0869d2}
+  .lp-nav a svg{width:19px;height:19px;flex:none}
 }
 /* Thanh công cụ: chip lọc + ô tìm kiếm */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
@@ -346,7 +363,7 @@ form.f input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px r
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><nav class="lp-nav" id="navSlot"></nav></div></header>
+<header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><button type="button" class="ham" id="hamBtn" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="lp-nav" id="navSlot"></nav></div></header>
 <div class="wrap" id="wrap">
   <div class="card" role="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
 </div>
@@ -433,6 +450,10 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
   var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'], ['doc', 'Tài liệu', 'tailieu.html'] ];
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
+  var ham = document.getElementById('hamBtn');
+  var setHam = function(o){ slot.classList.toggle('open', o); ham.setAttribute('aria-expanded', o); ham.setAttribute('aria-label', o ? 'Đóng menu' : 'Mở menu'); ham.classList.toggle('on', o); };
+  if (ham) { ham.addEventListener('click', function(){ setHam(!slot.classList.contains('open')); });
+    document.addEventListener('click', function(e){ if (!slot.contains(e.target) && !ham.contains(e.target)) setHam(false); }); }
 })();
 // Banner minh hoạ cho màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): hoạ tiết vẽ tay (không dùng ảnh
 // chụp người thật) — người ngồi suy nghĩ trước laptop, cùng phong cách nét trắng/gradient với banner trang danh
