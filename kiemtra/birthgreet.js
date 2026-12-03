@@ -1,5 +1,5 @@
 /* Popup chúc mừng sinh nhật cho nhân viên vào hệ thống đúng ngày sinh.
-   Gọi: BirthGreet.show({ who:'Anh Hoan' })  (máy chủ chỉ trả `bday` khi hôm nay đúng ngày + tháng sinh, theo giờ Việt Nam).
+   Gọi: BirthGreet.show({ who:'Anh Hoan', hon:'Anh' })  (máy chủ chỉ trả `bday` khi hôm nay đúng ngày + tháng sinh, theo giờ Việt Nam).
    Mỗi người chỉ hiện 1 lần/ngày trên thiết bị này. Dùng ảnh minh hoạ của email chúc mừng (bd-title.png, bd-illus.png). */
 (function(){
   if (window.BirthGreet) return;
@@ -40,7 +40,7 @@
     })(t0);
   }
   function show(o){
-    o = o || {}; var who = String(o.who || '').trim();
+    o = o || {}; var who = String(o.who || '').trim(), hon = String(o.hon || who.split(/\s+/)[0] || 'bạn').toLowerCase();
     if (open || !who || seen(who)) return;
     open = true; css(); mark(who);
     var base = '/kiemtra/', ov = document.createElement('div'); ov.className = 'kbg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Chúc mừng sinh nhật');
@@ -48,7 +48,7 @@
       '<img class="kbg-title" src="' + base + 'bd-title.png?v=1" alt="Chúc mừng Sinh nhật!">' +
       '<div class="kbg-body"><img class="kbg-art" src="' + base + 'bd-illus.png?v=1" alt="">' +
       '<div><p class="kbg-hi">Xin chào <b>' + esc(who) + '</b>,</p>' +
-      '<p class="kbg-tx">Hôm nay là ngày sinh nhật của bạn! Mỗi tuổi mới là một chương mới của hành trình trưởng thành. Chúc bạn tuổi mới: <strong>học hỏi không ngừng – phát triển mỗi ngày – thành công trên hành trình riêng!</strong></p></div></div>' +
+      '<p class="kbg-tx">Hôm nay là ngày sinh nhật của ' + esc(hon) + '! Mỗi tuổi mới là một chương mới của hành trình trưởng thành. Chúc ' + esc(hon) + ' tuổi mới: <strong>học hỏi không ngừng – phát triển mỗi ngày – thành công trên hành trình riêng!</strong></p></div></div>' +
       '<button type="button" class="kbg-btn">Cảm ơn hệ thống</button></div>';
     function close(){ open = false; document.removeEventListener('keydown', key); ov.remove(); }
     function key(e){ if (e.key === 'Escape') close(); }
