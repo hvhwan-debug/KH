@@ -328,7 +328,7 @@ function nameParts(name) {
   const h = require("./honorific").honorific(name, true), parts = String(name || "").trim().split(/\s+/), given = parts[parts.length - 1] || "";
   return { call: h ? h + " " + given : (name || "bạn"), short: h ? h + " " + given : (given || "bạn") };
 }
-function greet(name) { return "Chào " + nameParts(name).call + ","; }
+function greet(name) { return "Thân gửi " + nameParts(name).call + ","; }
 // Phần giới thiệu: các dòng bắt đầu bằng "-", "•", "+" hoặc "*" là LỢI ÍCH; còn lại là đoạn mô tả.
 // Dòng mở đầu bằng "**" là IN ĐẬM kiểu markdown (xem richHtml bên dưới), KHÔNG được coi là gạch đầu dòng dù "*" cũng
 // nằm trong các ký tự gạch đầu dòng ở trên — nếu không, một đoạn in đậm ngay đầu dòng sẽ bị hiểu nhầm thành lợi ích.
@@ -419,7 +419,7 @@ async function inviteMail(p, cand, stats) {
     '<tr><td style="padding:0;background:#EAF2FD">' + ((hero || live) ? '<img src="' + esc(heroSrc) + '" width="640" alt="Thư mời tham gia: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DCE8FB;color:' + C.brand + ';font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">THƯ MỜI ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
     // lời chào
-    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Chào ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
     // thẻ thông tin: ảnh do máy chủ vẽ lúc mở thư (thời gian, hình thức, đối tượng, người chia sẻ, hạn, số chỗ, liên hệ, trạng thái)
     (infoSrc ? '<tr><td class="pad" style="padding:18px 36px 0"><img src="' + esc(infoSrc) + '" width="560" alt="' + esc(infoAlt) + '" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:14px;font-size:14px;line-height:1.6;color:' + C.body + '">' +
       '</td></tr>'
@@ -450,7 +450,7 @@ async function inviteMail(p, cand, stats) {
     '</table></td></tr></table></body></html>';
   // chỉ gắn biểu tượng THỰC SỰ có trong thư (các ô thời gian / địa điểm / liên hệ đã nằm trong thẻ thông tin thì không gắn nữa)
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + (D.intro.length ? D.intro.map((s) => stripRich(swapPronoun(s))).join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
+  const text = "Thân gửi " + np.call + ",\n" + (D.intro.length ? D.intro.map((s) => stripRich(swapPronoun(s))).join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng", p.audience], ["Người chia sẻ", p.speaker], ["Hạn đăng ký", p.deadline ? "trước " + vnTime(p.deadline) : ""]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     "\n\nĐĂNG KÝ THAM GIA NGAY (chỉ 1 lần bấm):\n" + url + "\n\nVì sao nên tham gia?\n" + gains.map((g) => "  • " + g).join("\n") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
@@ -485,19 +485,35 @@ async function remindMail(p, cand, stats) {
   try { I = await require("./inviteart").icons(); } catch (e) { I = null; }
   const used = {};
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
-  const when = splitPipe(p.when), where = splitPipe(p.where);
+  const when = splitPipe(p.when), where = splitPipe(p.where), D = splitDesc(p.desc);
   const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
     '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
     (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
-  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : "", p.audience ? tile("people", "Đối tượng tham gia", { main: p.audience }) : ""].filter(Boolean);
+  // "Thông tin chương trình" gồm ĐỦ 5 dòng theo đúng mẫu quản trị viên yêu cầu: Tên chương trình, Thời gian, Hình thức,
+  // Đối tượng, Hạn đăng ký — khác bản trước (chỉ có 3 dòng, thiếu tên chương trình + hạn đăng ký).
+  const tiles = [
+    tile("target", "Tên chương trình", { main: p.title }),
+    when.main ? tile("calendar", "Thời gian", when) : "",
+    where.main ? tile("pin", "Hình thức / địa điểm", where) : "",
+    p.audience ? tile("people", "Đối tượng tham gia", { main: p.audience }) : "",
+    p.deadline ? tile("clock", "Hạn đăng ký", { main: "Trước " + vnTime(p.deadline), sub: leftText(p.deadline) || "" }) : ""
+  ].filter(Boolean);
   const sectionLabel = (t) => '<div style="margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">' + esc(t) + '</div>';
-  const intro = esc(org) + ' trân trọng nhắc ' + esc(np.call) + ': chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b> hiện đang mở đăng ký. Nếu ' + esc(np.call) + ' chưa hoàn tất đăng ký, hãy dành ít phút xác nhận tham gia và chủ động sắp xếp công việc.';
+  // Chỉ gọi ĐẦY ĐỦ "Anh/Chị <Họ tên>" (np.call) ĐÚNG MỘT LẦN — ở lời chào đầu thư — còn lại trong toàn bộ thân thư chỉ
+  // gọi "Anh"/"Chị" (fm.h) cho gọn, tránh lặp đi lặp lại tên đầy đủ nhiều lần đọc rối mắt (giống cách inviteMail() đã
+  // làm ở đoạn chân thư: chỉ nêu tên đầy đủ một lần, các câu sau chỉ dùng "Anh/Chị").
+  const fm = (function () { const h = require("./honorific").honorific(cand.name) || "Anh/Chị", nm = String(cand.name || "").trim(); return { h, to: nm ? h + " " + nm : h }; })();
+  // Câu hỏi gợi mở + (nếu có) đoạn giới thiệu riêng của TỪNG chương trình (quản trị viên tự nhập trong phần "Giới thiệu &
+  // lợi ích" khi tạo/sửa chương trình — giống đoạn D.intro đã dùng ở inviteMail) + câu chung nhắc lịch sắp diễn ra.
+  const swapPronoun = (s) => String(s == null ? "" : s).replace(/\bbạn\b/gi, fm.h);
+  const intro = esc(fm.h) + ' đã sẵn sàng tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b> chưa?' +
+    (D.intro.length ? '<br><br><i>' + D.intro.map((s) => richHtml(swapPronoun(s))).join('<br>') + '</i>' : '') +
+    '<br><br>Chương trình đào tạo sắp diễn ra sẽ là dịp để ' + esc(fm.h) + ' cập nhật kiến thức, củng cố kỹ năng và vận dụng hiệu quả hơn vào thực tế công việc.';
   const seats = p.capacity ? (left > 0 ? (left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? '🔥 Chỉ còn <b style="color:#C2410C">' + left + ' chỗ</b>' : 'Còn <b style="color:' + C.navy + '">' + left + '/' + p.capacity + ' chỗ</b>') : '<b>Đã đủ chỗ</b>') + (taken ? ' · ' + taken + ' đồng nghiệp đã đăng ký' : '')
     : (taken ? taken + ' đồng nghiệp đã đăng ký' : '');
-  const warnText = 'Hãy kiểm tra thông tin chương trình và đăng ký trước thời hạn để đảm bảo việc tham gia được ghi nhận và chuẩn bị đầy đủ.' +
-    (p.deadline ? ' Hạn đăng ký: <b>trước ' + esc(vnTime(p.deadline)) + '</b>' + (leftText(p.deadline) ? ' <span style="color:#C2410C;font-weight:700">(' + esc(leftText(p.deadline)) + ')</span>' : '') + '.' : '');
+  const warnText = esc(fm.h) + ' hãy hoàn tất đăng ký ngay hôm nay để xác nhận tham gia và chủ động sắp xếp công việc.';
   const contactName = p.contact || org;
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}.cta a{padding:17px 26px!important;font-size:16px!important}}</style></head>' +
@@ -506,38 +522,40 @@ async function remindMail(p, cand, stats) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
     '<tr><td style="padding:0;background:#EAF2FD"><img src="' + esc(heroSrc) + '" width="640" alt="Nhắc đăng ký: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>' +
-    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Xin chào ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     '<tr><td class="pad" style="padding:20px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.warnBg + ';border:1px solid ' + C.warnLine + ';border-radius:14px"><tr><td style="padding:16px 18px">' +
-      '<div style="font-size:14.5px;font-weight:800;color:' + C.warnInk + '">⏰ ĐỪNG QUÊN HOÀN TẤT ĐĂNG KÝ!</div>' +
+      '<div style="font-size:14.5px;font-weight:800;color:' + C.warnInk + '">Đừng bỏ lỡ cơ hội tham gia!</div>' +
       '<div style="margin-top:4px;font-size:14px;line-height:1.65;color:' + C.warnInk + '">' + warnText + '</div></td></tr></table></td></tr>' +
     '<tr><td align="center" style="padding:24px 20px 6px"><table role="presentation" cellpadding="0" cellspacing="0" class="cta"><tr><td align="center" bgcolor="' + C.brand + '" style="border-radius:40px;background:' + C.brand + ';background:linear-gradient(180deg,#1E6AD8,#1152B8)">' +
-      '<a href="' + esc(url) + '" target="_blank" style="display:inline-block;padding:20px 54px;font-family:' + FF + ';font-size:18px;font-weight:800;letter-spacing:.02em;color:#ffffff;text-decoration:none;border-radius:40px">HOÀN TẤT ĐĂNG KÝ NGAY &nbsp;&rarr;</a></td></tr></table>' +
+      '<a href="' + esc(url) + '" target="_blank" style="display:inline-block;padding:20px 54px;font-family:' + FF + ';font-size:18px;font-weight:800;letter-spacing:.02em;color:#ffffff;text-decoration:none;border-radius:40px">ĐĂNG KÝ THAM GIA NGAY &nbsp;&rarr;</a></td></tr></table>' +
       (seats ? '<div style="margin-top:8px;font-size:14px;color:' + C.muted + '">' + seats + '</div>' : '') +
       '</td></tr>' +
     ('<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
       '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
       [p.phone ? 'Điện thoại: <b style="color:' + C.navy + '">' + esc(p.phone) + '</b>' : '', 'Email: <a href="mailto:' + esc(p.email || EMAIL_DEFAULT) + '" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(p.email || EMAIL_DEFAULT) + '</a>', 'Zalo: <a href="' + esc(String(p.zalo || "").trim() ? "https://zalo.me/" + String(p.zalo).trim().replace(/\D/g, "") : ZALO_URL_DEFAULT) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:none">' + esc(String(p.zalo || "").trim() || ZALO_DEFAULT) + '</a>'].filter(Boolean).join(' &nbsp;|&nbsp; ') +
       '</td></tr></table></td></tr></table></td></tr>') +
-    '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Hẹn gặp ' + esc(np.call) + ' trong chương trình đào tạo!<br><br>Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
+    '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Hẹn gặp ' + esc(fm.h) + ' trong chương trình!<br><br>Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Thư nhắc nhở này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không chuyển tiếp email này cho người khác.<br>' +
-      'Nếu ' + esc(np.call) + ' không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.<br>' +
-      'Trong trường hợp không thể nhấn nút đăng ký, ' + esc(np.call) + ' vui lòng truy cập đường dẫn dưới đây để đăng ký:<br>' +
+      'Thư nhắc nhở này được gửi riêng đến ' + esc(fm.to) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không chuyển tiếp email này cho người khác.<br>' +
+      'Nếu ' + esc(fm.h) + ' không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.<br>' +
+      'Trong trường hợp không thể nhấn nút đăng ký, ' + esc(fm.h) + ' vui lòng truy cập đường dẫn dưới đây để đăng ký:<br>' +
       '<a href="' + esc(url) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Liên kết đăng ký chương trình</a></div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Xin chào " + np.call + ",\n" + org + " trân trọng nhắc " + np.call + ": chương trình đào tạo “" + p.title + "” hiện đang mở đăng ký. Nếu " + np.call + " chưa hoàn tất đăng ký, hãy dành ít phút xác nhận tham gia và chủ động sắp xếp công việc.\n\n" +
+  const text = "Thân gửi " + np.call + ",\n" + fm.h + " đã sẵn sàng tham gia chương trình đào tạo " + p.title + " chưa?\n" +
+    (D.intro.length ? D.intro.map((s) => stripRich(swapPronoun(s))).join("\n") + "\n" : "") +
+    "Chương trình đào tạo sắp diễn ra sẽ là dịp để " + fm.h + " cập nhật kiến thức, củng cố kỹ năng và vận dụng hiệu quả hơn vào thực tế công việc.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
-    [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng tham gia", p.audience]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
-    "\n\nĐỪNG QUÊN HOÀN TẤT ĐĂNG KÝ! " + warnText.replace(/<\/?[^>]+>/g, "") +
-    "\n\nHOÀN TẤT ĐĂNG KÝ NGAY (chỉ 1 lần bấm):\n" + url +
+    [["Tên chương trình", p.title], ["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng tham gia", p.audience], ["Hạn đăng ký", p.deadline ? "Trước " + vnTime(p.deadline) + (leftText(p.deadline) ? " (" + leftText(p.deadline) + ")" : "") : ""]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
+    "\n\nĐỪNG BỎ LỠ CƠ HỘI THAM GIA! " + warnText.replace(/<\/?[^>]+>/g, "") +
+    "\n\nĐĂNG KÝ THAM GIA NGAY (chỉ 1 lần bấm):\n" + url +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + (String(p.zalo || "").trim() || ZALO_DEFAULT)].join("") +
-    "\n\nHẹn gặp " + np.call + " trong chương trình đào tạo!\n\nTrân trọng,\n" + org +
-    "\n\n---\nThư nhắc nhở này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không chuyển tiếp email này cho người khác.\n" +
-    "Nếu " + np.call + " không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.\n" +
-    "Trong trường hợp không thể nhấn nút đăng ký, " + np.call + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url;
+    "\n\nHẹn gặp " + fm.h + " trong chương trình!\n\nTrân trọng,\n" + org +
+    "\n\n---\nThư nhắc nhở này được gửi riêng đến " + fm.to + " (Mã nhân viên: " + cand.code + "). Vui lòng không chuyển tiếp email này cho người khác.\n" +
+    "Nếu " + fm.h + " không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.\n" +
+    "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url;
   const subject = "Nhắc nhở: hoàn tất đăng ký chương trình đào tạo — " + p.title + (left != null && left > 0 && left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? " (chỉ còn " + left + " chỗ)" : "");
   let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
@@ -589,7 +607,7 @@ async function successMail(p, cand, opts) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
     '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Đăng ký thành công: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DCFCE7;color:#15803D;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">ĐÃ ĐĂNG KÝ THÀNH CÔNG</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
-    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b><i>Chào ' + esc(np.call) + ',</i></b><br>' + intro + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b><i>Thân gửi ' + esc(np.call) + ',</i></b><br>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:16px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
     (!already ? '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + esc(note) +
@@ -603,7 +621,7 @@ async function successMail(p, cand, opts) {
       'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
+  const text = "Thân gửi " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTham gia Google Meet: " + p.gcalMeetLink : "") +
     (!already ? "\n\n" + note + "\n\nCảm ơn " + honor + " đã đồng hành cùng các chương trình đào tạo của " + org + ". Hẹn gặp " + honor + " tại khóa học!" : "") +
@@ -685,7 +703,7 @@ async function attendMail(p, cand) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
     '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Mời tham gia đào tạo: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DBEAFE;color:#1D4ED8;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">MỜI THAM GIA ĐÀO TẠO</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
-    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Chào ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
@@ -700,7 +718,7 @@ async function attendMail(p, cand) {
       'Thư mời này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" +
+  const text = "Thân gửi " + np.call + ",\n" +
     stripRich(introText) + "\n" +
     org + " mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
