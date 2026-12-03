@@ -15,6 +15,7 @@ const facecheck = require("../_lib/facecheck");
 const facematch = require("../_lib/facematch");
 const gallery = require("../_lib/facegallery");
 const session = require("../_lib/session");
+const appr = require("../_lib/hisapproval");
 const PASS_TTL = 10 * 60 * 1000;
 
 const NOT_FOUND = "Chưa nhận diện được bạn bằng khuôn mặt.";
@@ -76,8 +77,11 @@ module.exports = async function (context, req) {
         if (id.reason === "ambiguous") { quiz.noteFail(req); await logDeny(req, ec, "enrol:ambiguous"); return reply(context, 403, { ok: false, error: "Khuôn mặt chưa đủ rõ để lưu (giống người khác trên hệ thống). Hãy quét lại ở nơi đủ sáng, nhìn thẳng vào máy ảnh." }); }
         if (((await gallery.stats(ecode)).code || {}).enrolled) { quiz.noteFail(req); await logDeny(req, ec, "enrol:mismatch-existing"); return reply(context, 403, { ok: false, mismatch: true, error: "Mã nhân viên này đã có dữ liệu khuôn mặt nhưng khuôn mặt vừa quét không khớp. Nếu diện mạo thay đổi, vui lòng liên hệ quản trị viên để cập nhật." }); }
         if (!(await gallery.enrol(ecode, sc.me.desc, "history"))) return reply(context, 503, { ok: false, error: "Chưa lưu được dữ liệu khuôn mặt, vui lòng quét lại." });
+        await appr.setPending(ecode, ec.name);
+        return reply(context, 200, { ok: true, enrolled: true, pending: true });
       }
-      return reply(context, 200, { ok: true, enrolled: true });
+      const ap0 = await appr.get(ecode);
+      return reply(context, 200, { ok: true, enrolled: false, already: true, pending: !!(ap0 && ap0.status === "pending") });
     }
 
     let c;
@@ -98,6 +102,11 @@ module.exports = async function (context, req) {
         await logDeny(req, { code: id.code }, "id:inactive");
         return reply(context, 404, { ok: false, notFound: true, error: NOT_FOUND });
       }
+      const ap = await appr.get(c.code);
+      if (ap && ap.status !== "approved") {
+        await logDeny(req, { code: id.code }, "approval:" + ap.status);
+        return reply(context, 403, { ok: false, pending: true, error: ap.status === "rejected" ? "Yêu cầu xem lịch sử của bạn chưa được quản trị viên chấp thuận. Vui lòng liên hệ quản trị viên." : "Khuôn mặt của bạn đã được lưu và đang chờ quản trị viên duyệt. Sau khi được duyệt bạn sẽ quét mặt để xem lịch sử." });
+      }
     } else {
       c = await findCandidate(b.code, b.email);
       if (!c || quiz.isLeft(c)) {
@@ -105,6 +114,18 @@ module.exports = async function (context, req) {
         await logDeny(req, { code: String(b.code || "").slice(0, 30) }, "notfound");
         return reply(context, 404, { ok: false, error: "Mã nhân viên hoặc email chưa đúng. Hãy nhập đúng mã nhân viên và email đã đăng ký với công ty." });
       }
+    }
+
+    if (op !== "scan") {
+      // Mã NV + email KHÔNG đủ để xem lịch sử: chỉ dùng để xác định người, rồi đi tiếp bước đăng ký khuôn mặt -> chờ duyệt -> quét mặt xem.
+      const icode = quiz.normCode(c.code), ap = await appr.get(icode);
+      let enrolled = false;
+      try { enrolled = !!((await gallery.stats(icode)).code || {}).enrolled; } catch (e) {}
+      const base = { ok: true, needFace: true, name: c.name || "" };
+      if (ap && ap.status === "pending") return reply(context, 200, Object.assign(base, { state: "pending" }));
+      if (ap && ap.status === "rejected") return reply(context, 200, Object.assign(base, { state: "rejected" }));
+      if (enrolled) return reply(context, 200, Object.assign(base, { state: "scan" }));
+      return reply(context, 200, Object.assign(base, { state: "enrol", enrolPass: process.env.FACE_LOGIN !== "off" ? session.sign({ k: "hisenrol", c: icode, exp: Date.now() + PASS_TTL }) : "" }));
     }
 
     const code = P.up(c.code), items = [];
@@ -134,11 +155,7 @@ module.exports = async function (context, req) {
     }
     items.sort((x, y) => (y.at || 0) - (x.at || 0));
     try { await auditlog.write({ area: "verify", role: "candidate", by: code.toLowerCase(), name: c.name || "", op: "programHistory", label: "Tra lịch sử tham gia đào tạo", kind: "read", status: 200, ok: true, details: { count: items.length, via: op }, ip: device.ipOf(req) }); } catch (e) {}
-    let enrolPass = "";
-    if (op !== "scan" && process.env.FACE_LOGIN !== "off") {
-      try { if (!((await gallery.stats(code)).code || {}).enrolled) enrolPass = session.sign({ k: "hisenrol", c: code, exp: Date.now() + PASS_TTL }); } catch (e) {}
-    }
-    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off", enrolPass });
+    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off" });
   } catch (e) {
     return reply(context, 500, { ok: false, error: "Lỗi máy chủ, vui lòng thử lại." });
   }

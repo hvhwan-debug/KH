@@ -5,6 +5,7 @@ const store = require("../_lib/store");
 const quiz = require("../_lib/quiz");
 const P = require("../_lib/programs");
 const mail = require("../_lib/mail");
+const hisAppr = require("../_lib/hisapproval");
 
 const BATCH = 25; // số email mỗi lần gọi (trang quản trị tự chia đợt) để không quá thời gian chạy của máy chủ
 
@@ -28,6 +29,11 @@ const handler = async function (context, req) {
         const now = Date.now();
         L.filter((p) => p.startAt && p.startAt > now && (!p.gcalEventId || !p.gcalMeetLink)).forEach((p) => { P.ensureCalendarEvent(p).catch((e) => context.log.error("backfill gcal", p.id, e && e.message)); });
         return reply(context, 200, { ok: true, programs: out.sort((a, b) => b.createdAt - a.createdAt), mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+      }
+      if (op === "hisPending") { // yêu cầu xem "Lịch sử tham gia" đang chờ duyệt (người mới lưu khuôn mặt qua trang lịch sử)
+        const d = await hisAppr.all();
+        const list = Object.keys(d).map((k) => Object.assign({ code: k.toUpperCase() }, d[k])).sort((a, b) => (b.at || 0) - (a.at || 0));
+        return reply(context, 200, { ok: true, list });
       }
       if (op === "detail") {
         const p = await P.get(String(q.id || ""));
@@ -92,6 +98,10 @@ const handler = async function (context, req) {
       const r = await P.save(b.program || {}, String(u.email).toLowerCase());
       if (r.error) return reply(context, 400, { ok: false, error: r.error });
       return reply(context, 200, { ok: true, program: r.program });
+    }
+    if (b.op === "hisDecide") {
+      const hit = await hisAppr.decide(String(b.code || ""), !!b.approve, String(u.email).toLowerCase());
+      return hit ? reply(context, 200, { ok: true }) : reply(context, 404, { ok: false, error: "Không tìm thấy yêu cầu." });
     }
     if (b.op === "delete") {
       return (await P.remove(String(b.id || ""))) ? reply(context, 200, { ok: true }) : reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });

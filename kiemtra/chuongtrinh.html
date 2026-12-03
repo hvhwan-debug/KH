@@ -500,6 +500,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
     <div class="pg-head"><div><h1 class="pg">Chương trình học</h1><p class="pgsub">Tạo chương trình, gửi email mời. Người nhận chỉ cần bấm <b>“Xác nhận tham gia”</b> trong email là đăng ký xong.</p></div>
       <div class="hdr-act"><button class="btn pri" type="button" id="bNew">+ Tạo chương trình</button></div></div>
     <div id="mailWarn" class="msg w hide">Máy chủ chưa cấu hình gửi email (SMTP) nên chưa gửi được thư mời.</div>
+    <div id="hisBox" class="card hide" style="margin:0 0 14px;padding:16px 18px"></div>
     <div class="plist" id="plist"></div>
   </div>
 
@@ -605,6 +606,16 @@ function calBadge(p){
   if (p.gcalEventId) return '<span class="chip o">📅 Đã lên lịch · chưa có Meet</span>';
   return '<span class="chip none">– Chưa lên lịch Google Calendar</span>';
 }
+/* ---------- duyệt xem Lịch sử tham gia (người mới lưu khuôn mặt qua trang lịch sử) ---------- */
+async function loadHis(){
+  var r = await api('GET', '/api/kt-program?op=hisPending'), box = $('hisBox');
+  var list = ((r.j && r.j.list) || []).filter(function(x){ return x.status === 'pending'; });
+  if (!r.j || !r.j.ok || !list.length) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  box.innerHTML = '<b style="color:var(--ink)">Duyệt xem “Lịch sử tham gia” (' + list.length + ')</b><p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Những người này vừa lưu khuôn mặt qua trang lịch sử. Duyệt thì họ mới quét mặt xem được lịch sử.</p>' +
+    list.map(function(x){ return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span><b>' + esc(x.name || x.code) + '</b> <span style="color:var(--muted);font-size:12.5px">' + esc(x.code) + '</span></span><span><button type="button" class="btn pri" data-his="1" data-code="' + esc(x.code) + '">Duyệt</button> <button type="button" class="btn" data-his="0" data-code="' + esc(x.code) + '">Từ chối</button></span></div>'; }).join('');
+  [].forEach.call(box.querySelectorAll('button[data-his]'), function(b){ b.onclick = async function(){ b.disabled = true; var d = await api('POST', '/api/kt-program', { op:'hisDecide', code:b.dataset.code, approve:b.dataset.his === '1' }); toast(d.j && d.j.ok ? (b.dataset.his === '1' ? 'Đã duyệt' : 'Đã từ chối') : ((d.j && d.j.error) || 'Chưa xử lý được.')); loadHis(); }; });
+}
 /* ---------- danh sách ---------- */
 async function loadList(){
   var r = await api('GET', '/api/kt-program?op=list');
@@ -617,7 +628,7 @@ async function loadList(){
       '<div class="meta">' + (p.when ? '<span><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> ' + esc(p.when) + '</span>' : '') + (p.where ? '<span><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(p.where) + '</span>' : '') + (p.deadline ? '<span>⏳ Hạn đăng ký ' + esc(vn(p.deadline)) + '</span>' : '') + '</div>' +
       '<div class="nums"><div><b>' + p.invited + '</b><span>Đã mời</span></div><div class="g"><b>' + p.regs + (p.capacity ? '<small style="font-size:12px;color:var(--muted)">/' + p.capacity + '</small>' : '') + '</b><span>Đã đăng ký</span></div><div><b>' + (p.invited ? Math.round(p.regs / p.invited * 100) + '%' : '–') + '</b><span>Tỉ lệ đăng ký</span></div>' + (p.ask !== false ? '<div><b>' + (p.answered || 0) + '</b><span>Đã chia sẻ</span></div>' : '') + '</div></button>'; }).join('')
     : '<div class="card" style="grid-column:1/-1"><div class="state"><div><b>Chưa có chương trình nào</b>Bấm “+ Tạo chương trình” để bắt đầu.</div></div></div>';
-  state('vList');
+  state('vList'); loadHis();
 }
 /* ---------- chi tiết ---------- */
 async function openDetail(id){

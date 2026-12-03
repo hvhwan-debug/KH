@@ -126,8 +126,6 @@ svg.i{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-wi
 .ex-l{display:grid;gap:2px;min-width:0}.ex-l b{color:var(--ink);font-size:13px}.ex-l span{color:var(--muted);font-size:12.5px}
 .ex-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ex-pct{font-weight:800;font-size:18px;color:var(--brand)}
 .ex-go{display:inline-block;padding:9px 16px;border-radius:99px;background:linear-gradient(100deg,#0869df,#08b9d4);color:#fff;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
-.invite{margin:14px auto 4px;max-width:520px;padding:16px 18px;border-radius:18px;background:#EAF3FF;border:1px solid #CFE2FB;text-align:center;display:grid;gap:8px;justify-items:center}
-.invite b{color:#0B3F94;font-size:15px}.invite span{font-size:13px;color:#33507F;line-height:1.5}.invite .th-go{margin-top:6px;width:auto;padding:0 26px}
 </style>
 </head>
 <body>
@@ -209,6 +207,7 @@ function scan(){
     fail: function(j){
       if (j && j.notFound) { FaceHUD.close(); identityForm(''); return false; }
       if (j && j.off) { FaceHUD.close(); identityForm(''); return false; }
+      if (j && j.pending) { FaceHUD.close(); faceStep({ state:'pending' }, j.error); return false; }
     }
   });
 }
@@ -216,7 +215,7 @@ function scan(){
 function identityForm(err){
   showBox();
   box.innerHTML = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>' +
-    '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử. Nếu bạn chưa có khuôn mặt trên hệ thống, bạn sẽ được mời quét và lưu lại ngay sau đó.</p>' +
+    '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử. Mã nhân viên và email chỉ để xác định bạn: nếu chưa có khuôn mặt trên hệ thống bạn sẽ đăng ký khuôn mặt và chờ quản trị viên duyệt mới xem được.</p>' +
     '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
     (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<button type="submit" class="th-go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Xem lịch sử</span></button></form>' +
     '<button type="button" class="th-alt" id="tryFace"><span>Có khuôn mặt đã đăng ký rồi?</span><em>Thử quét lại <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></em></button>';
@@ -228,11 +227,36 @@ function identityForm(err){
     var code = document.getElementById('inCode').value.trim(), email = document.getElementById('inEmail').value.trim();
     var j = await api({ op:'identity', code:code, email:email });
     if (!j || !j.ok) { identityForm((j && j.error) || 'Chưa kiểm tra được, vui lòng thử lại.'); return; }
-    renderResult(j);
+    faceStep(j);
   });
 }
 
 intro();
+
+function faceStep(j, msg){
+  var st = j.state, ic = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>';
+  var title, lead, btn = '';
+  if (st === 'enrol') { title = 'Đăng ký khuôn mặt để xem lịch sử'; lead = 'Mã nhân viên và email chỉ dùng để xác định bạn, chưa đủ để xem lịch sử. Hãy quét và lưu khuôn mặt, sau đó đợi quản trị viên duyệt. Được duyệt rồi bạn chỉ cần quét mặt là xem được.'; btn = '<button type="button" class="th-go" id="stGo">Quét và lưu khuôn mặt</button>'; }
+  else if (st === 'pending') { title = 'Đang chờ quản trị viên duyệt'; lead = msg || 'Khuôn mặt của bạn đã được lưu. Sau khi quản trị viên duyệt, bạn quét khuôn mặt để xem lịch sử tham gia.'; }
+  else if (st === 'rejected') { title = 'Chưa được duyệt xem lịch sử'; lead = 'Yêu cầu của bạn chưa được quản trị viên chấp thuận. Vui lòng liên hệ quản trị viên.'; }
+  else { title = 'Hãy quét khuôn mặt để xem'; lead = 'Khuôn mặt của bạn đã có trên hệ thống. Mã nhân viên và email không dùng để xem lịch sử, hãy quét khuôn mặt.'; btn = '<button type="button" class="th-go" id="stGo">Quét khuôn mặt để xem</button>'; }
+  showBox();
+  box.innerHTML = ic + '<h1>' + esc(title) + '</h1><p class="lead">' + esc(lead) + '</p>' + btn + '<div style="text-align:center"><button type="button" class="link" id="stBack">Quay lại</button></div>';
+  document.getElementById('stBack').onclick = intro;
+  var g = document.getElementById('stGo');
+  if (!g) return;
+  if (st === 'enrol') g.onclick = function(){
+    FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Lưu khuôn mặt của bạn', target:'Lịch sử tham gia đào tạo',
+      verify: function(photo, live){ return api({ op:'enrol', pass:j.enrolPass, photo:photo, live:live || undefined }); },
+      done: function(r){ faceStep({ state: r && r.already && !r.pending ? 'scan' : 'pending' }, 'Khuôn mặt của bạn đã được lưu và đang chờ quản trị viên duyệt. Sau khi được duyệt, bạn quét khuôn mặt để xem lịch sử.'); },
+      fail: function(r){
+        if (r && r.expired) { FaceHUD.close(); identityForm(r.error); return false; }
+        if (r && r.mismatch) return { note:'Bạn có thể quét lại, hoặc liên hệ quản trị viên để cập nhật dữ liệu khuôn mặt.' };
+      }
+    });
+  };
+  else g.onclick = scan;
+}
 
 function examHtml(x){
   if (!x) return '';
@@ -257,22 +281,10 @@ function renderResult(j){
       (it.at ? '<span class="mrow">Cập nhật lúc ' + esc(vn(it.at)) + '</span>' : '') + '</span>' +
       '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span>' + examHtml(it.exam) + '</div>'; }).join('') + '</div>';
   showBox();
-  var invite = j.enrolPass ? '<div class="invite"><b>Bạn chưa có khuôn mặt trên hệ thống</b><span>Quét và lưu khuôn mặt một lần để lần sau xem lịch sử ngay, không cần nhập mã nhân viên.</span><button type="button" class="th-go" id="enrolGo">Quét và lưu khuôn mặt</button></div>' : '';
   box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +
-    '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + invite + listHtml +
+    '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + listHtml +
     '<div style="text-align:center"><button type="button" class="link" id="back">Tra cứu lại</button></div>';
   document.getElementById('back').onclick = intro;
-  var eg = document.getElementById('enrolGo');
-  if (eg) eg.onclick = function(){
-    FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Lưu khuôn mặt của bạn', target:'Lịch sử tham gia đào tạo',
-      verify: function(photo, live){ return api({ op:'enrol', pass:j.enrolPass, photo:photo, live:live || undefined }); },
-      done: function(r){ var iv = box.querySelector('.invite'); if (iv) iv.innerHTML = '<b>✓ Đã lưu khuôn mặt</b><span>Lần sau chỉ cần quét khuôn mặt là xem được lịch sử.</span>'; },
-      fail: function(r){
-        if (r && r.expired) { FaceHUD.close(); identityForm(r.error); return false; }
-        if (r && r.mismatch) return { note:'Bạn có thể quét lại, hoặc liên hệ quản trị viên để cập nhật dữ liệu khuôn mặt.' };
-      }
-    });
-  };
 }
 })();
 </script>
