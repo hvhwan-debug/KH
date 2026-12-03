@@ -67,12 +67,12 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .link{margin-top:18px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* Banner minh hoạ đầu trang danh sách: ảnh thật + chữ phủ lên trên (kiểu "hero" như các trang catalogue khoá học),
    bo góc lớn đồng bộ với .r chung, không tràn lề. */
-.hero{position:relative;margin:0 0 18px;border-radius:var(--r);overflow:hidden;min-height:150px;display:flex;align-items:center}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,37,82,.78) 0%,rgba(10,37,82,.5) 45%,rgba(10,37,82,.1) 85%);z-index:1}
-.hero-txt{position:relative;z-index:2;padding:22px 26px;color:#fff}
+.hero{position:relative;margin:0 0 18px;border-radius:var(--r);overflow:hidden;min-height:190px;display:flex;align-items:center}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 50%;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,30,70,.92) 0%,rgba(8,30,70,.86) 42%,rgba(8,30,70,.4) 64%,rgba(8,30,70,.05) 88%);z-index:1}
+.hero-txt{position:relative;z-index:2;padding:22px 26px;color:#fff;max-width:400px}
 .hero-txt h1{color:#fff;margin:0 0 6px}
-.hero-txt p{margin:0;font-size:14px;color:rgba(255,255,255,.92);max-width:420px;line-height:1.6}
+.hero-txt p{margin:0;font-size:14px;color:rgba(255,255,255,.92);line-height:1.6}
 /* Thanh công cụ: chip lọc + ô tìm kiếm */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
 .chipbar{display:flex;flex-wrap:wrap;gap:8px}

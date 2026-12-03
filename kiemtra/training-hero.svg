@@ -1,65 +1,77 @@
 <svg viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0%" stop-color="#0B3F94"/>
+    <stop offset="0%" stop-color="#0E4AA8"/>
     <stop offset="55%" stop-color="#0A2552"/>
-    <stop offset="100%" stop-color="#081B3E"/>
+    <stop offset="100%" stop-color="#071530"/>
   </linearGradient>
   <linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
-    <stop offset="0%" stop-color="#5CE1FF" stop-opacity=".9"/>
-    <stop offset="100%" stop-color="#8FF0C8" stop-opacity=".95"/>
+    <stop offset="0%" stop-color="#1B78E8"/>
+    <stop offset="100%" stop-color="#8FF0C8"/>
   </linearGradient>
+  <radialGradient id="ringGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#5CE1FF" stop-opacity=".35"/>
+    <stop offset="100%" stop-color="#5CE1FF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.3" fill="#ffffff" opacity=".10"/>
+  </pattern>
 </defs>
+
 <rect width="1200" height="400" fill="url(#bg)"/>
+<rect x="760" y="0" width="440" height="400" fill="url(#dots)"/>
 
-<!-- vệt sáng trang trí, cùng tinh thần dải sáng chéo dùng chung trên các trang -->
+<!-- vệt sáng chéo trang trí, cùng tinh thần dải sáng dùng chung trên các trang -->
 <g opacity=".5">
-  <path d="M700 -40 L1260 420" stroke="#5CE1FF" stroke-width="140" stroke-opacity=".05"/>
-  <path d="M850 -60 L1300 320" stroke="#5CE1FF" stroke-width="90" stroke-opacity=".06"/>
+  <path d="M760 -40 L1280 380" stroke="#5CE1FF" stroke-width="150" stroke-opacity=".05"/>
+  <path d="M950 -60 L1320 260" stroke="#5CE1FF" stroke-width="90" stroke-opacity=".06"/>
 </g>
+<circle cx="1030" cy="90" r="150" fill="#1B78E8" opacity=".16"/>
+<circle cx="1150" cy="300" r="110" fill="#17794A" opacity=".15"/>
 
-<!-- vòng tròn mờ trang trí -->
-<circle cx="980" cy="110" r="150" fill="#1B78E8" opacity=".14"/>
-<circle cx="1120" cy="300" r="110" fill="#17794A" opacity=".16"/>
+<!-- vòng tròn phát sáng phía sau icon mục tiêu -->
+<circle cx="905" cy="205" r="110" fill="url(#ringGlow)"/>
+<ellipse cx="905" cy="275" rx="120" ry="16" fill="#030A1C" opacity=".4" filter="url(#soft)"/>
 
-<!-- icon mục tiêu (đồng bộ phong cách CATICON target) -->
-<g transform="translate(760,235)" stroke="#BFE4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".92">
-  <circle r="46"/>
-  <circle r="27"/>
-  <circle r="6" fill="#BFE4FF" stroke="none"/>
+<!-- icon mục tiêu lớn, đồng bộ phong cách CATICON target -->
+<g transform="translate(905,205)" stroke="#D8EFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <circle r="62" opacity=".9"/>
+  <circle r="40" opacity=".95"/>
+  <circle r="14" fill="#5CE1FF" stroke="none"/>
+  <circle r="14" stroke="#ffffff" stroke-width="1.6"/>
 </g>
+<!-- quỹ đạo vệ tinh nhỏ quanh mục tiêu, tạo cảm giác chuyển động/hiện đại -->
+<g stroke="#5CE1FF" stroke-width="1.4" fill="none" opacity=".5">
+  <ellipse cx="905" cy="205" rx="92" ry="92" stroke-dasharray="2 7"/>
+</g>
+<circle cx="973" cy="166" r="6" fill="#8FF0C8"/>
 
 <!-- biểu đồ cột tăng trưởng, phong cách phẳng -->
-<g transform="translate(900,150)">
-  <rect x="0" y="130" width="26" height="70" rx="5" fill="url(#bar)" opacity=".55"/>
-  <rect x="36" y="90" width="26" height="110" rx="5" fill="url(#bar)" opacity=".72"/>
-  <rect x="72" y="50" width="26" height="150" rx="5" fill="url(#bar)" opacity=".9"/>
-  <rect x="108" y="10" width="26" height="190" rx="5" fill="url(#bar)"/>
+<g transform="translate(1030,150)">
+  <rect x="0" y="86" width="22" height="48" rx="5" fill="url(#bar)" opacity=".55"/>
+  <rect x="30" y="58" width="22" height="76" rx="5" fill="url(#bar)" opacity=".75"/>
+  <rect x="60" y="28" width="22" height="106" rx="5" fill="url(#bar)" opacity=".92"/>
+  <rect x="90" y="2" width="22" height="132" rx="5" fill="url(#bar)"/>
+  <path d="M3 90 L41 62 L71 82 L101 10" stroke="#8FF0C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="101" cy="10" r="5.5" fill="#8FF0C8"/>
 </g>
 
-<!-- đường xu hướng đi lên, giống icon "chart" -->
-<g stroke="#8FF0C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9">
-  <path d="M895 230 L945 190 L985 215 L1050 130"/>
-</g>
-<circle cx="1050" cy="130" r="6" fill="#8FF0C8"/>
-
-<!-- icon quyển sách, phong cách CATICON book -->
-<g transform="translate(600,290) scale(1.9)" stroke="#BFE4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85">
-  <path d="M-12 -8.5c0-1.65 1.35-3 3-3h8.5v16h-8.5c-1.65 0-3 1.35-3 3z"/>
-  <path d="M18 -8.5c0-1.65-1.35-3-3-3h-8.5v16h8.5c1.65 0 3 1.35 3 3z"/>
+<!-- huy hiệu nổi, kiểu "số liệu nổi bật" hay dùng trong banner marketing -->
+<g transform="translate(905,268)">
+  <rect x="-100" y="-18" width="200" height="36" rx="18" fill="#0A2552" stroke="#2A5FA8" stroke-width="1"/>
+  <g stroke="#8FF0C8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(-78,0)">
+    <path d="M-6 1l4 4 8-9"/>
+  </g>
+  <text x="-50" y="5" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Đăng ký chỉ 30 giây</text>
 </g>
 
-<!-- icon đồng hồ, phong cách CATICON clock -->
-<g transform="translate(1010,330) scale(1.5)" stroke="#BFE4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".75">
-  <circle r="13.5"/>
-  <path d="M0 -7.5v7.5l5.2 3"/>
-</g>
-
-<!-- chấm trang trí rời rạc kiểu "ngôi sao nhỏ" -->
+<!-- chấm sáng trang trí rời rạc -->
 <g fill="#5CE1FF">
-  <circle cx="840" cy="70" r="3" opacity=".8"/>
-  <circle cx="1150" cy="80" r="2.4" opacity=".7"/>
-  <circle cx="1080" cy="260" r="2.6" opacity=".7"/>
-  <circle cx="700" cy="110" r="2.2" opacity=".6"/>
+  <circle cx="820" cy="110" r="2.4" opacity=".6"/>
+  <circle cx="1140" cy="90" r="2.2" opacity=".65"/>
+  <circle cx="1180" cy="230" r="2.4" opacity=".55"/>
 </g>
 </svg>
