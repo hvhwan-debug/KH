@@ -127,11 +127,34 @@
       }
     },
     {
-      "route": "/kiemtra/dangky-khuonmat.html",
+      "route": "/kiemtra/dangky-daotao.html",
       "headers": {
         "cache-control": "no-cache",
         "x-robots-tag": "noindex",
         "permissions-policy": "camera=(self)"
+      }
+    },
+    {
+      "route": "/kiemtra/dangky-khuonmat.html",
+      "rewrite": "/kiemtra/dangky-daotao.html",
+      "headers": {
+        "cache-control": "no-cache",
+        "x-robots-tag": "noindex",
+        "permissions-policy": "camera=(self)"
+      }
+    },
+    {
+      "route": "/kiemtra/lichsu.html",
+      "headers": {
+        "cache-control": "no-cache",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "route": "/kiemtra/tailieu.html",
+      "headers": {
+        "cache-control": "no-cache",
+        "x-robots-tag": "noindex"
       }
     },
     {

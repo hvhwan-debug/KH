@@ -371,9 +371,9 @@ function dateVN(ms) { const d = new Date(ms + 7 * 3600e3), p = (n) => String(n).
 async function inviteMail(p, cand, stats) {
   const url = joinUrl(p.id, cand.code), np = nameParts(cand.name), taken = (stats && stats.taken) || 0;
   const left = p.capacity ? Math.max(0, p.capacity - taken) : null, D = splitDesc(p.desc), org = p.org || ORG_DEFAULT;
-  // Liên kết tới trang "Chương trình đào tạo sắp diễn ra" (kiemtra/dangky-khuonmat.html, không kèm ?p= thì hiện
+  // Liên kết tới trang "Chương trình đào tạo sắp diễn ra" (kiemtra/dangky-daotao.html, không kèm ?p= thì hiện
   // danh sách TẤT CẢ chương trình đang mở) — gắn ở chân thư để người nhận xem thêm các chương trình khác.
-  const allProgUrl = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/dangky-khuonmat.html";
+  const allProgUrl = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/dangky-daotao.html";
   const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
   const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
   // hình
@@ -486,7 +486,7 @@ async function remindMail(p, cand, stats) {
   const atts = [], cid = (k) => "cid:pg-" + k;
   const base = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "");
   const heroSrc = base + "/mail-assets/remind-hero.jpg";
-  const allProgUrl = base + "/kiemtra/dangky-khuonmat.html"; // xem tất cả chương trình đào tạo sắp diễn ra
+  const allProgUrl = base + "/kiemtra/dangky-daotao.html"; // xem tất cả chương trình đào tạo sắp diễn ra
   let I = null;
   try { I = await require("./inviteart").icons(); } catch (e) { I = null; }
   const used = {};
