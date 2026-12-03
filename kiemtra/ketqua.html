@@ -979,7 +979,7 @@ $('paperAdmin').addEventListener('click', adminView);
 
 (async function(){
   var t = TOK;
-  if (!t && !KCODE){ showLookup(); return; }
+  if (!t && !KCODE){ location.replace("/kiemtra/tracuu.html"); return; }
   var res, j;
   try { res = await fetch('/api/kt-verify?' + (t ? 't=' + encodeURIComponent(t) : 'c=' + encodeURIComponent(KCODE)), { credentials:'same-origin' }); j = await res.json(); }
   catch(e){ fail('Không kết nối được máy chủ, vui lòng thử lại.'); return; }
@@ -1072,6 +1072,6 @@ $('paperAdmin').addEventListener('click', adminView);
 </script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
-<script src="/kiemtra/ai-helper.js?v=1" defer></script>
+<script src="/kiemtra/ai-helper.js?v=2" defer></script>
 </body>
 </html>

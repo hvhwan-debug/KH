@@ -2612,6 +2612,8 @@ body[data-scr="exam"] #scrExam .field{flex:1 1 auto;min-width:0}
 body[data-scr="exam"] #scrExam .field input{height:clamp(54px,4vw,64px)}
 body[data-scr="exam"] #scrExam .btn,body[data-scr="exam"] #scrExam button[type=submit]{flex:0 0 auto;width:auto;min-width:clamp(220px,17vw,290px);margin:0 0 0 12px;white-space:nowrap}
 }
+/* Trợ lý AI chỉ hiện ở màn nhập mã đề (trang chủ), ẩn khi đang xác thực/làm bài */
+body:not([data-scr="exam"]) .aia-fab,body:not([data-scr="exam"]) .aia-box{display:none!important}
 </style>
 </head>
 <body class="introbg" data-scr="check">
@@ -5963,6 +5965,7 @@ if (ckGet() !== '0' && EXAM_ID && !$('scrCheck').classList.contains('hide')){
 (function(){ var b = document.getElementById('birthBox'); if (b && b.parentNode !== document.body) document.body.appendChild(b); })();
 </script>
 <script src="/kiemtra/birthask.js?v=3" defer></script>
+<script src="/kiemtra/ai-helper.js?v=2" defer></script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
 </body>
 </html>

@@ -92,7 +92,7 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .wrap.regwide #box{background:none;border:0;padding:0;border-radius:0;text-align:left}
 .rg-layout{width:100%;min-height:650px;display:grid;grid-template-columns:34% 66%;align-items:stretch}
 .rg-visual{position:relative;overflow:hidden;border-radius:24px 0 0 24px;min-height:650px;background:#d9eaff}
-.rg-visual img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block}
+.rg-visual img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 30%;display:block}
 .rg-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(5,40,90,.12))}
 .rg-panel{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:0 24px 24px 0;padding:32px 38px 28px;box-shadow:0 18px 55px rgba(26,82,150,.14);display:flex;flex-direction:column}
 .rg-face{width:70px;height:70px;border-radius:20px;background:#e8f2ff;color:#0868d9;display:grid;place-items:center;margin:0 auto 10px}
@@ -706,7 +706,7 @@ async function home(){
 }
 function intro(){
   var st = PROG.state;
-  box.innerHTML = '<div class="rg-layout"><section class="rg-visual" aria-label="Nhân sự học tập"><img src="/kiemtra/reg-visual.jpg" alt=""></section>' +
+  box.innerHTML = '<div class="rg-layout"><section class="rg-visual" aria-label="Nhân sự học tập"><img src="/kiemtra/reg-visual.webp" alt=""></section>' +
     '<section class="rg-panel"><div class="rg-face">' + RG_I.face + '</div><h1>Đăng ký tham gia đào tạo</h1>' + regBodyHtml(PROG) +
     '<div class="rg-actions">' +
     (STATE_TXT[st] ? '<div class="rg-err">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="rg-primary" id="go">◎ &nbsp; Quét khuôn mặt để đăng ký</button>') +
@@ -884,6 +884,6 @@ home();
 <script src="/kiemtra/snow.js?v=4" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
-<script src="/kiemtra/ai-helper.js?v=1" defer></script>
+<script src="/kiemtra/ai-helper.js?v=2" defer></script>
 </body>
 </html>
