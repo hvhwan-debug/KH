@@ -32,6 +32,11 @@ header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px sol
 h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--ink);letter-spacing:-.3px;line-height:1.25}
 .lead{margin:0 auto;max-width:460px;font-size:15px;line-height:1.65}
 .wrap.wide .lead{margin:0}
+.wrap.wide .card.narrow{max-width:560px;margin:0 auto;text-align:center;padding:34px 30px}
+.wrap.wide .card.narrow .lead{margin:0 auto}
+.card.narrow form.f{max-width:400px}
+.card.narrow .th-go{display:flex;width:100%;max-width:400px;margin:20px auto 0}
+.card.narrow .th-alt{max-width:400px}
 .ic{width:80px;height:80px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center}
 .ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ic.ok{background:var(--ok-soft);color:var(--ok)}
@@ -197,7 +202,7 @@ async function api(body){
 }
 
 var gate = document.getElementById('gateView');
-function showBox(){ gate.style.display = 'none'; box.style.display = ''; }
+function showBox(narrow){ gate.style.display = 'none'; box.style.display = ''; box.classList.toggle('narrow', !!narrow); }
 function intro(){ box.style.display = 'none'; gate.style.display = ''; window.scrollTo(0, 0); }
 document.getElementById('scanGo').onclick = scan;
 document.getElementById('toCode').onclick = function(){ identityForm(''); };
@@ -215,7 +220,7 @@ function scan(){
 }
 
 function identityForm(err){
-  showBox();
+  showBox(true);
   box.innerHTML = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>' +
     '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử. Mã nhân viên và email chỉ để xác định bạn: nếu chưa có khuôn mặt trên hệ thống bạn sẽ đăng ký khuôn mặt và chờ quản trị viên duyệt mới xem được.</p>' +
     '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
@@ -242,7 +247,7 @@ function faceStep(j, msg){
   else if (st === 'pending') { title = 'Đang chờ quản trị viên duyệt'; lead = msg || 'Khuôn mặt của bạn đã được lưu. Sau khi quản trị viên duyệt, bạn quét khuôn mặt để xem lịch sử tham gia.'; }
   else if (st === 'rejected') { title = 'Chưa được duyệt xem lịch sử'; lead = 'Yêu cầu của bạn chưa được quản trị viên chấp thuận. Vui lòng liên hệ quản trị viên.'; }
   else { title = 'Hãy quét khuôn mặt để xem'; lead = 'Khuôn mặt của bạn đã có trên hệ thống. Mã nhân viên và email không dùng để xem lịch sử, hãy quét khuôn mặt.'; btn = '<button type="button" class="th-go" id="stGo">Quét khuôn mặt để xem</button>'; }
-  showBox();
+  showBox(true);
   box.innerHTML = ic + '<h1>' + esc(title) + '</h1><p class="lead">' + esc(lead) + '</p>' + btn + '<div style="text-align:center"><button type="button" class="link" id="stBack">Quay lại</button></div>';
   document.getElementById('stBack').onclick = intro;
   var g = document.getElementById('stGo');
