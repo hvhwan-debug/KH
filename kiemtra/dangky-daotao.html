@@ -86,16 +86,14 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
   .hero-txt{max-width:none;padding:18px 18px 20px}
   .hero-txt p{font-size:13.5px}
 }
-/* Màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): ảnh thật bạn gửi dùng làm NỀN banner tràn hết chiều
-   ngang phía trên (giống hệt cách dùng ảnh nền của mẫu), thẻ trắng nằm liền bên dưới chứa icon/tiêu đề + thông
-   tin chương trình + số chỗ còn lại/điểm nổi bật + nút đăng ký. */
-.wrap.regwide{max-width:900px;margin:26px auto 60px}
-.regcard{text-align:left;background:none;border:0;padding:0;overflow:visible;border-radius:0}
-.reg-banner{position:relative;border-radius:22px 22px 0 0;overflow:hidden;min-height:230px;box-shadow:0 20px 50px -26px rgba(3,10,28,.5)}
-.reg-banner img{width:100%;height:100%;object-fit:cover;object-position:32% 50%;display:block;min-height:230px}
-.reg-white{background:#fff;border-radius:0 0 22px 22px;box-shadow:0 20px 50px -26px rgba(3,10,28,.4);padding:28px 30px 26px}
-.reg-white .ic{margin:0 auto 14px}
-.reg-white h1{text-align:center}
+/* Màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): ảnh thật làm NỀN tràn kín cả khối (người + nền xanh
+   sẵn trong ảnh lấp đầy toàn bộ chiều rộng), thẻ trắng nổi lên trên lệch về bên phải (chừa bên trái lộ rõ người
+   trong ảnh) — đúng theo mẫu marketing đã chọn. */
+.wrap.regwide{max-width:1180px;margin:26px auto 60px}
+.regstage{position:relative;border:0;text-align:left;border-radius:28px;overflow:hidden;background:#0A2552 url(/kiemtra/reg-hero.jpg) 18% 35%/cover no-repeat;display:flex;justify-content:flex-end;align-items:center;padding:44px 46px;min-height:520px}
+.regcard{width:100%;max-width:660px;text-align:left;background:#fff;border:0;padding:30px 32px 26px;overflow:visible;border-radius:22px;box-shadow:0 30px 60px -26px rgba(5,15,38,.5)}
+.regcard .ic{margin:0 auto 14px}
+.regcard h1{text-align:center}
 .reg-split{display:flex;gap:24px;padding-top:20px;align-items:flex-start}
 .reg-info{flex:1 1 auto;min-width:0}
 .reg-info .ttl{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;color:var(--brand);margin:0 0 10px;line-height:1.35}
@@ -115,9 +113,9 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .reg-bottom .link{margin-top:0}
 @media (max-width:780px){
   .wrap.regwide{margin:14px auto 40px}
-  .reg-banner{min-height:170px}
-  .reg-banner img{min-height:170px}
-  .reg-white{padding:22px 18px 20px}
+  .regstage{padding:0;min-height:0;border-radius:22px;background-position:20% 60%;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .regstage::before{content:"";display:block;height:220px;flex:none}
+  .regcard{max-width:none;width:auto;margin:0 14px 14px;border-radius:18px;padding:22px 16px 18px}
   .reg-split{flex-direction:column;padding-top:16px}
   .reg-stat-col{flex-direction:row}
   .reg-stat-box{flex:1}
@@ -298,7 +296,7 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
 // sách, để đồng bộ nhận diện marketing trên toàn luồng đăng ký.
 function head(kind, title, lead){
   var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide', 'regwide');
-  var bx = document.getElementById('box'); if (bx) bx.classList.remove('regcard');
+  var bx = document.getElementById('box'); if (bx) bx.classList.remove('regstage');
   return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
 // Icon nhỏ trước tên chương trình ở màn đăng ký (chỉ trang trí).
@@ -404,14 +402,13 @@ async function home(){
 }
 function intro(){
   var st = PROG.state;
-  box.innerHTML = '<div class="reg-banner"><img src="/kiemtra/reg-hero.jpg" alt="" loading="lazy"></div>' +
-    '<div class="reg-white">' + head('face', 'Đăng ký tham gia đào tạo', '') + regBodyHtml(PROG) +
+  box.innerHTML = '<div class="regcard">' + head('face', 'Đăng ký tham gia đào tạo', '') + regBodyHtml(PROG) +
     '<div class="reg-bottom">' +
     (STATE_TXT[st] ? '<div class="err" style="margin:0">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
     (FROMLIST ? '<button type="button" class="link" id="back">Chọn chương trình khác</button>' : '') +
     '</div></div>';
   document.getElementById('wrap').classList.add('regwide');
-  box.classList.add('regcard');
+  box.classList.add('regstage');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
   var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
 }
