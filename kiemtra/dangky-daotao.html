@@ -86,18 +86,16 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
   .hero-txt{max-width:none;padding:18px 18px 20px}
   .hero-txt p{font-size:13.5px}
 }
-/* Màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): nền "sân khấu" gradient xanh + thẻ trắng nổi lên
-   trên, ảnh thật tràn hết chiều cao thẻ bên trái (lấn ra ngoài mép thẻ vào nền xanh), thông tin chương trình ở
-   giữa, số chỗ còn lại/điểm nổi bật bên phải — đúng theo mẫu marketing đã chọn. */
-.wrap.regwide{max-width:1040px;margin:26px auto 60px;padding:44px 40px;position:relative;overflow:hidden;border-radius:28px;
-  background:radial-gradient(circle at 88% 10%,rgba(92,225,255,.24),transparent 55%),radial-gradient(circle at 80% 92%,rgba(31,168,104,.16),transparent 50%),linear-gradient(135deg,#0E4AA8 0%,#0A2552 55%,#071530 100%)}
-.regcard{position:relative;text-align:left;background:#fff;border:0;padding:0;overflow:visible;border-radius:22px;box-shadow:0 30px 60px -22px rgba(3,10,28,.5)}
-.reg-row{display:flex;align-items:stretch}
-.reg-photo{flex:0 0 260px;margin:-30px 0 -30px -30px;border-radius:22px;overflow:hidden;background:#dde6f3;box-shadow:0 20px 44px -18px rgba(3,10,28,.5)}
-.reg-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.reg-right{flex:1 1 auto;min-width:0;padding:30px 30px 26px}
-.regcard .ic{margin:0 auto 14px}
-.regcard h1{text-align:center}
+/* Màn "Đăng ký tham gia đào tạo" (bấm vào 1 chương trình): ảnh thật bạn gửi dùng làm NỀN banner tràn hết chiều
+   ngang phía trên (giống hệt cách dùng ảnh nền của mẫu), thẻ trắng nằm liền bên dưới chứa icon/tiêu đề + thông
+   tin chương trình + số chỗ còn lại/điểm nổi bật + nút đăng ký. */
+.wrap.regwide{max-width:900px;margin:26px auto 60px}
+.regcard{text-align:left;background:none;border:0;padding:0;overflow:visible;border-radius:0}
+.reg-banner{position:relative;border-radius:22px 22px 0 0;overflow:hidden;min-height:230px;box-shadow:0 20px 50px -26px rgba(3,10,28,.5)}
+.reg-banner img{width:100%;height:100%;object-fit:cover;object-position:32% 50%;display:block;min-height:230px}
+.reg-white{background:#fff;border-radius:0 0 22px 22px;box-shadow:0 20px 50px -26px rgba(3,10,28,.4);padding:28px 30px 26px}
+.reg-white .ic{margin:0 auto 14px}
+.reg-white h1{text-align:center}
 .reg-split{display:flex;gap:24px;padding-top:20px;align-items:flex-start}
 .reg-info{flex:1 1 auto;min-width:0}
 .reg-info .ttl{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;color:var(--brand);margin:0 0 10px;line-height:1.35}
@@ -116,10 +114,10 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .reg-bottom .btn{margin-top:0}
 .reg-bottom .link{margin-top:0}
 @media (max-width:780px){
-  .wrap.regwide{padding:18px 14px 50px;margin:14px auto 40px;border-radius:22px}
-  .reg-row{flex-direction:column}
-  .reg-photo{flex:none;margin:-18px -18px 0;border-radius:22px 22px 0 0;height:190px}
-  .reg-right{padding:22px 18px 20px}
+  .wrap.regwide{margin:14px auto 40px}
+  .reg-banner{min-height:170px}
+  .reg-banner img{min-height:170px}
+  .reg-white{padding:22px 18px 20px}
   .reg-split{flex-direction:column;padding-top:16px}
   .reg-stat-col{flex-direction:row}
   .reg-stat-box{flex:1}
@@ -406,12 +404,12 @@ async function home(){
 }
 function intro(){
   var st = PROG.state;
-  box.innerHTML = '<div class="reg-row"><div class="reg-photo"><img src="/kiemtra/reg-hero.jpg" alt="" loading="lazy"></div>' +
-    '<div class="reg-right">' + head('face', 'Đăng ký tham gia đào tạo', '') + regBodyHtml(PROG) +
+  box.innerHTML = '<div class="reg-banner"><img src="/kiemtra/reg-hero.jpg" alt="" loading="lazy"></div>' +
+    '<div class="reg-white">' + head('face', 'Đăng ký tham gia đào tạo', '') + regBodyHtml(PROG) +
     '<div class="reg-bottom">' +
     (STATE_TXT[st] ? '<div class="err" style="margin:0">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="btn" id="go">Quét khuôn mặt để đăng ký</button>') +
     (FROMLIST ? '<button type="button" class="link" id="back">Chọn chương trình khác</button>' : '') +
-    '</div></div></div>';
+    '</div></div>';
   document.getElementById('wrap').classList.add('regwide');
   box.classList.add('regcard');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
