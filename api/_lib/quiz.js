@@ -616,7 +616,14 @@ const OVERRIDABLE_FIELDS = [
   "complianceEnabled", "complianceHighMin", "complianceMidMin", "complianceLowMin"
 ];
 
-async function getExams() { return (await store.get(EX_KEY)) || []; }
+// Mặc định MỌI bài kiểm tra đi kèm chương trình đào tạo: chỉ mở sau 1 giờ kể từ khi chương trình bắt đầu.
+async function getExams() {
+  const list = (await store.get(EX_KEY)) || [];
+  let progs = [];
+  try { progs = await require("./programs").list(); } catch (e) { return list; }
+  const byExam = {}; progs.forEach((p) => { if (p.examId && p.startAt) byExam[p.examId] = p.startAt; });
+  return list.map((e) => (byExam[e.id] ? Object.assign({}, e, { openAt: byExam[e.id] + 3600000 }) : e));
+}
 async function saveExams(list) { await store.put(EX_KEY, list); }
 
 // Cài đặt THỰC TẾ áp dụng cho một đề thi cụ thể: lấy cài đặt chung làm nền, đè lên bằng phần đề thi đó tự nêu riêng.
