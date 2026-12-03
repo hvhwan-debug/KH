@@ -49,15 +49,21 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .ic.face svg{stroke-width:1.8}
 .ic.cal{background:var(--brand-soft);color:var(--brand)}
 .ic.cal svg{stroke-width:1.7}
-.prog{margin:24px 0 0;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
-.prog .t{font-size:19px;font-weight:900;color:var(--brand);line-height:1.3;letter-spacing:-.1px}
-.prog .d{margin:8px 0 0;font-size:14px;line-height:1.65;white-space:pre-line}
+.prog{margin:24px 0 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.prog-top{position:relative;height:76px;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden}
+.prog-top::before{content:"";position:absolute;top:-34px;right:-20px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.14)}
+.prog-top::after{content:"";position:absolute;bottom:-28px;left:-16px;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.1)}
+.prog-top svg{position:relative;z-index:1;width:112px;height:62px}
+.prog-body{padding:18px 18px 16px}
+.prog .t{font-size:19px;font-weight:900;color:var(--ink);line-height:1.3;letter-spacing:-.1px}
+.prog .d{margin:8px 0 0;font-size:14px;line-height:1.65;white-space:pre-line;color:var(--muted)}
 .prog .rows{margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
 .prog .row{display:flex;align-items:flex-start;gap:10px;font-size:14px}
-.prog .row .ri{flex:none;width:28px;height:28px;border-radius:9px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--brand);margin-top:1px}
+.prog .row .ri{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand);margin-top:1px}
 .prog .row .ri svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .prog .row .rt{color:var(--muted);min-width:0}
 .prog .row .rv{font-weight:700;color:var(--ink)}
+.prog-seats{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 28px;margin-top:22px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:background .15s ease}
 .btn:hover{background:var(--brand-deep)}
 .btn.ok{background:var(--ok)}
@@ -251,10 +257,13 @@ function head(kind, title, lead){
   return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
 function progCard(p){
+  var cm = catMeta(p.title);
   var rows = [];
   if (p.when) rows.push(['Thời gian', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]); if (p.target) rows.push(['Đối tượng', p.target]);
-  if (p.deadline) rows.push(['Hạn đăng ký', vn(p.deadline)]); if (p.left != null) rows.push(['Số chỗ còn lại', String(p.left)]); if (p.contact) rows.push(['Liên hệ', p.contact]);
-  return '<div class="prog"><div class="t">' + esc(p.title) + '</div>' + (p.desc ? '<p class="d">' + esc(p.desc) + '</p>' : '') + rowsHtml(rows) + '</div>';
+  if (p.deadline) rows.push(['Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['Liên hệ', p.contact]);
+  var seats = p.left != null ? '<div class="prog-seats">' + seatsHtml(p.left, p.capacity) + '</div>' : '';
+  return '<div class="prog"><div class="prog-top" style="background:' + cm.grad + '">' + CATICON[cm.k] + '</div>' +
+    '<div class="prog-body"><div class="t">' + esc(p.title) + '</div>' + (p.desc ? '<p class="d">' + esc(p.desc) + '</p>' : '') + rowsHtml(rows) + seats + '</div></div>';
 }
 async function api(method, body, q){
   var r, j = null;
