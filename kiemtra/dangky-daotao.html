@@ -25,10 +25,14 @@ header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px sol
 .wrap{max-width:600px;margin:0 auto;padding:20px 14px 60px}
 .wrap.wide{max-width:1040px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;text-align:center}
-.wrap.wide .card{text-align:left;padding:26px 28px}
+/* Trang danh sách (wide): bỏ khung "hộp trong hộp" — nội dung nằm thẳng trên nền trang, chỉ từng chương trình mới
+   có khung riêng (.item). Menu + banner + tiêu đề đều canh trái cùng 1 hàng cho liền mạch, không còn icon tròn
+   canh giữa nổi phía trên chữ canh trái (nguyên nhân chính gây cảm giác rời rạc). */
+.wrap.wide .card{text-align:left;padding:0;border:0;background:none;border-radius:0}
+.wrap.wide .ic{display:none}
 h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--ink);letter-spacing:-.3px;line-height:1.25}
 .lead{margin:0 auto;max-width:460px;font-size:15px;line-height:1.65}
-.wrap.wide .lead{margin:0}
+.wrap.wide .lead{margin:0 0 18px}
 .ic{width:80px;height:80px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center}
 .ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ic.ok{background:var(--ok-soft);color:var(--ok)}
