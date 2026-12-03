@@ -2562,6 +2562,7 @@ body[data-scr="exam"] .lnd-h span::after{display:none}
 </style>
 </head>
 <body class="introbg" data-scr="check">
+<script src="/kiemtra/topnav.js?v=2" data-hide=".lp-bar" data-guide='[data-lp="guide"]' data-support='[data-lp="support"]'></script>
 <script src="/kiemtra/voice.js?v=3"></script>
 <div class="practice-bar hide" id="practiceBar" role="status"><span>ĐỀ THI THỬ</span></div>
 <header class="lp-bar">
@@ -2573,6 +2574,7 @@ body[data-scr="exam"] .lnd-h span::after{display:none}
     <a href="/kiemtra/tracuu.html" title="Tra cứu kết quả"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tra cứu kết quả</span></a>
     <a href="/kiemtra/tracuu.html#lichsu" title="Lịch sử làm bài"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg><span>Lịch sử làm bài</span></a>
     <a href="/kiemtra/dangky-daotao.html" title="Đào tạo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>Đào tạo</span></a>
+    <button type="button" data-lp="guide" title="Hướng dẫn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17v.1"/></svg><span>Hướng dẫn</span></button>
     <button type="button" data-lp="support" title="Hỗ trợ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1.5-2 2-5 2"/></svg><span>Hỗ trợ</span></button>
   </nav>
   <span class="lp-me" id="lpMe" aria-hidden="true"></span>
@@ -5659,6 +5661,7 @@ document.querySelectorAll('[data-lp]').forEach(function(b){
 $('lpDlgX').addEventListener('click', function(){ $('lpDlg').classList.add('hide'); });
 $('lpDlg').addEventListener('click', function(e){ if (e.target === $('lpDlg')) $('lpDlg').classList.add('hide'); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('lpDlg').classList.add('hide'); });
+(function(){ var m = /^#(guide|support)$/.exec(location.hash); if (m) { var b = document.querySelector('[data-lp="' + m[1] + '"]'); if (b) setTimeout(function(){ b.click(); }, 300); } })();
 
 /* ---------- Bước 0: nhập mã đề (vào bằng /kiemtra/ không kèm link của đề) ---------- */
 async function lookupExam(code){
