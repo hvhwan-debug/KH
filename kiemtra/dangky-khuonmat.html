@@ -51,25 +51,50 @@ h1{margin:0 0 10px;font-size:clamp(21px,5vw,27px);font-weight:900;color:var(--na
 .btn:active{transform:translateY(1px) scale(.99)}
 .btn:disabled{opacity:.6;cursor:default;box-shadow:none}
 .link{margin-top:18px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-.list{display:grid;gap:12px;margin-top:20px;text-align:left}
-.item{position:relative;display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;border:1.5px solid #E3ECF9;background:#fff;border-radius:18px;padding:16px 38px 16px 16px;font:inherit;cursor:pointer;transition:border-color .15s ease, box-shadow .15s ease}
+/* Khung rộng hơn cho trang danh sách chương trình (card.wide, bật qua head('cal',...)) — các màn hình dạng form
+   (đăng nhập/quét mặt/xác nhận...) vẫn giữ khung hẹp 600px như trước, không bị ảnh hưởng. */
+.card.wide{width:min(980px,98%)}
+.card.wide .main{padding-left:34px;padding-right:34px}
+.list{display:grid;gap:14px;margin-top:20px;text-align:left}
+.item{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 16px;width:100%;text-align:left;border:1.5px solid #E3ECF9;background:#fff;border-radius:18px;padding:16px 18px;font:inherit;cursor:pointer;transition:border-color .15s ease, box-shadow .15s ease}
 .item:hover{border-color:var(--brand);box-shadow:0 10px 24px -14px rgba(21,89,196,.35)}
 .item .ii{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
 .item .ii svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.item .ic2{min-width:0;flex:1}
+.item .ic2{min-width:0;flex:1 1 220px}
+.item .tag{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
 .item b{display:block;font-size:15.5px;color:var(--ink);font-weight:700;line-height:1.35}
 .item .meta{display:flex;flex-direction:column;gap:4px;margin-top:7px}
 .item .mrow{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--muted);line-height:1.5}
 .item .mrow svg{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;color:#9AA6BE}
-.item .badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.item .badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;white-space:nowrap}
-.item .badge svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.item .badge.deadline{background:#EAF2FF;color:var(--brand)}
+.item .side{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
+.item .badges{display:flex;flex-wrap:wrap;gap:7px}
+.item .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:14px;white-space:nowrap}
+.item .badge svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.item .badge.deadline{background:none;padding:0;align-items:flex-start;color:var(--ink)}
+.item .badge.deadline svg{margin-top:2px;color:var(--brand)}
+.item .badge.deadline .lbl{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.item .badge.deadline .val{display:block;font-size:13px;font-weight:800;color:var(--ink)}
 .item .badge.seat.ok{background:var(--okbg);color:var(--ok)}
 .item .badge.seat.hot{background:#FFF0E2;color:#C2410C}
 .item .badge.seat.full{background:#F0F2F6;color:#6B7690}
-.item .chev{position:absolute;right:14px;top:18px;color:#B7C1D6}
-.item .chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.item .cta{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:99px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:13.5px;font-weight:800;box-shadow:0 10px 18px -8px rgba(21,89,196,.55)}
+.item .cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.item .cta.full{background:#EDEFF3;color:#8891A6;box-shadow:none}
+.item.brief{align-items:center;padding:14px 18px}
+.item.brief .ii{width:40px;height:40px}
+.item.brief b{font-size:15px}
+.item.brief .cta{background:none;color:#B7C1D6;padding:6px;box-shadow:none}
+.item.brief .cta .ctxt{display:none}
+/* Máy tính: mỗi ô xếp thành 1 hàng ngang — icon trái, nội dung giữa, hạn đăng ký/số chỗ/nút bấm bên phải */
+@media (min-width:760px){
+  .card.wide{width:min(1040px,98%)}
+  .item{flex-wrap:nowrap;align-items:center;padding:18px 22px}
+  .item .side{flex:none;width:auto;margin-top:0;padding-top:0;border-top:0;border-left:1px solid var(--line);padding-left:22px}
+  .item .badges{flex-direction:column;align-items:flex-start;gap:6px}
+  .item.brief{justify-content:space-between}
+  .item.brief .cta{padding:11px 18px;border-radius:99px;background:#fff;color:var(--brand);border:1.5px solid #D3E4FB}
+  .item.brief .cta .ctxt{display:inline}
+}
 .spin{width:38px;height:38px;border-radius:50%;border:4px solid #CFE0FA;border-top-color:var(--brand);animation:sp .9s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .note{margin:18px auto 0;max-width:460px;font-size:12.5px;line-height:1.6;color:var(--muted)}
@@ -145,11 +170,11 @@ var CATRULES = [
   { re: /bán hàng|kinh doanh|doanh số|tư vấn|khách hàng|chăm sóc/i, icon: 'chart', bg: '#E7F7EE', fg: '#16A34A' },
   { re: /thời gian|ưu tiên|năng suất|lập kế hoạch|quản lý công việc/i, icon: 'clock', bg: '#F1ECFE', fg: '#7C3AED' }
 ];
-function catIcon(title){
+function catMeta(title){
   var t = String(title || ''), hit = CATRULES.filter(function (r) { return r.re.test(t); })[0];
-  var k = hit ? hit.icon : 'book', bg = hit ? hit.bg : '#EAF2FF', fg = hit ? hit.fg : '#1559C4';
-  return '<span class="ii" style="background:' + bg + ';color:' + fg + '">' + CATICON[k] + '</span>';
+  return { k: hit ? hit.icon : 'book', bg: hit ? hit.bg : '#EAF2FF', fg: hit ? hit.fg : '#1559C4' };
 }
+function catIcon(m){ return '<span class="ii" style="background:' + m.bg + ';color:' + m.fg + '">' + CATICON[m.k] + '</span>'; }
 // Nhãn "Còn X/Y chỗ" + màu theo mức độ khan hiếm, cùng ngưỡng với email nhắc nhở (remindMail) để nhất quán.
 function seatBadge(left, capacity){
   if (left == null) return '';
@@ -174,7 +199,11 @@ var ROWICON = {
 };
 function rowsHtml(rows){ return rows.length ? '<div class="rows">' + rows.map(function(r){ return '<div class="row"><span class="ri">' + (ROWICON[r[0]] || '') + '</span><span class="rt">' + esc(r[0]) + ': <span class="rv">' + esc(r[1]) + '</span></span></div>'; }).join('') + '</div>' : '';
 }
-function head(kind, title, lead){ return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : ''); }
+function head(kind, title, lead){
+  // Trang danh sách (kind 'cal') dùng khung rộng hơn (nhiều cột trên máy tính) so với các màn hình dạng form còn lại.
+  var card = document.querySelector('.card'); if (card) card.classList.toggle('wide', kind === 'cal');
+  return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
+}
 function progCard(p){
   var rows = [];
   if (p.when) rows.push(['Thời gian', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]); if (p.target) rows.push(['Đối tượng', p.target]);
@@ -198,21 +227,26 @@ async function home(){
   if (PID) { PROG = r.j.program; intro(); return; }
   var list = r.j.programs || [];
   if (!list.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
-  // Mỗi ô chương trình hiện: icon theo chủ đề, thời gian, địa điểm, đối tượng (mỗi mục 1 dòng kèm icon nhỏ — chỉ hiện
-  // mục nào thực sự có), rồi 2 nhãn "Hạn đăng ký" + "Còn X chỗ" bên dưới — để thấy đủ thông tin mà KHÔNG cần bấm vào.
+  // Mỗi ô chương trình hiện: icon theo chủ đề + nhãn "Sắp diễn ra", thời gian/địa điểm/đối tượng (mỗi mục 1 dòng kèm
+  // icon nhỏ — chỉ hiện mục nào thực sự có), rồi hạn đăng ký + số chỗ còn lại + nút "Đăng ký ngay" ở bên phải (máy
+  // tính) / bên dưới (điện thoại). Chương trình chưa có thông tin thời gian/địa điểm/đối tượng/hạn đăng ký nào (ví dụ
+  // mới tạo, đang chờ cập nhật lịch) thì hiện gọn 1 dòng + nút "Xem chi tiết" thay vì cả khối thông tin trống.
   box.innerHTML = head('cal', 'Chương trình đào tạo sắp diễn ra', 'Chọn chương trình bạn muốn tham gia.') + '<div class="list">' + list.map(function(p, i){
     var meta = [
       p.when ? '<span class="mrow">' + ROWICON['Thời gian'] + '<span>' + esc(p.when) + '</span></span>' : '',
       p.where ? '<span class="mrow">' + ROWICON['Địa điểm'] + '<span>' + esc(p.where) + '</span></span>' : '',
       p.target ? '<span class="mrow">' + ROWICON['Đối tượng'] + '<span>Đối tượng: ' + esc(p.target) + '</span></span>' : ''
     ].filter(Boolean).join('');
-    var badges = [
-      p.deadline ? '<span class="badge deadline">' + ROWICON['Hạn đăng ký'] + 'Hạn đăng ký: ' + esc(vn(p.deadline)) + '</span>' : '',
+    var full = p.capacity && p.left != null && p.left <= 0, cm = catMeta(p.title), brief = !meta && !p.deadline;
+    var badges = brief ? '' : [
+      p.deadline ? '<span class="badge deadline">' + ROWICON['Hạn đăng ký'] + '<span><b class="lbl">Hạn đăng ký</b><b class="val">' + esc(vn(p.deadline)) + '</b></span></span>' : '',
       seatBadge(p.left, p.capacity)
     ].filter(Boolean).join('');
-    return '<button type="button" class="item" data-i="' + i + '">' + catIcon(p.title) +
-      '<span class="ic2"><b>' + esc(p.title) + '</b>' + (meta ? '<span class="meta">' + meta + '</span>' : '') + (badges ? '<span class="badges">' + badges + '</span>' : '') + '</span>' +
-      '<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'; }).join('') + '</div>';
+    var cta = '<span class="cta' + (full ? ' full' : '') + '"><span class="ctxt">' + (brief ? 'Xem chi tiết' : full ? 'Đã đủ chỗ' : 'Đăng ký ngay') + '</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>';
+    return '<button type="button" class="item' + (brief ? ' brief' : '') + '" data-i="' + i + '">' + catIcon(cm) +
+      '<span class="ic2">' + (brief ? '' : '<span class="tag" style="background:' + cm.bg + ';color:' + cm.fg + '">Sắp diễn ra</span>') +
+      '<b>' + esc(p.title) + '</b>' + (meta ? '<span class="meta">' + meta + '</span>' : '') + '</span>' +
+      (badges || !brief ? '<span class="side">' + badges + cta + '</span>' : cta) + '</button>'; }).join('') + '</div>';
   [].forEach.call(box.querySelectorAll('.item'), function(b){ b.addEventListener('click', function(){ PROG = list[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
 }
 function intro(){
