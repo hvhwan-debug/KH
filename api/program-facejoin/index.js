@@ -116,7 +116,7 @@ module.exports = async function (context, req) {
         return reply(context, 200, { ok: true, program: pub(await brief(p)), face: process.env.FACE_LOGIN !== "off" });
       }
       const out = [];
-      for (const p of await P.list()) { const b = await brief(p); if (b.state === "open") out.push(pub(b)); }
+      for (const p of await P.list()) { const b = await brief(p); if (b.state === "open" || b.state === "full") out.push(pub(b)); // lớp hết chỗ vẫn hiện (ghi "Hết chỗ") }
       // Chương trình nào diễn ra SỚM NHẤT lên đầu danh sách (dễ thấy cái sắp diễn ra); chương trình chưa đặt ngày giờ
       // cụ thể (startAt = 0) thì xếp xuống cuối, không ưu tiên lên đầu.
       out.sort((a, b) => (a.startAt || Infinity) - (b.startAt || Infinity));

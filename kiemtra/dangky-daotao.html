@@ -528,8 +528,8 @@ function lsDate(p){ var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(p.when |
 function lsMode(p){ var w = String(p.where || ''); if (!w) return ''; return /tr[ựu]c tuy[ếe]n|online|meet|zoom|teams/i.test(w) ? 'Trực tuyến' : 'Trực tiếp'; }
 function lsAud(p, a){ var t = String(p.target || '').toUpperCase(); return a === 'ASM / RSM' ? /ASM|RSM/.test(t) : t.indexOf(a) >= 0; }
 function lsStatus(p){
-  if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Đã đủ chỗ', true];
-  if (p.state && STATE_TXT[p.state]) return ['ls-full', p.state === 'full' ? 'Đã đủ chỗ' : 'Đã đóng', true];
+  if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Hết chỗ', true];
+  if (p.state && STATE_TXT[p.state]) return ['ls-full', p.state === 'full' ? 'Hết chỗ' : 'Đã đóng', true];
   if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? '<span class="ls-sub">còn ' + p.left + ' chỗ</span>' : ''), false];
   return ['ls-open', p.left != null && p.left > 0 ? 'Còn ' + p.left + ' chỗ' : 'Còn chỗ', false];
 }
@@ -581,7 +581,7 @@ async function home(){
     '<div class="ls-fg"><div class="ls-gt">◷ &nbsp; Thời gian</div><label class="ls-opt"><input type="radio" name="lsTime" value="all" checked>Tất cả</label><label class="ls-opt"><input type="radio" name="lsTime" value="week">Trong tuần này</label><label class="ls-opt"><input type="radio" name="lsTime" value="month">Trong tháng này</label></div>' +
     '<button type="button" class="ls-reset" id="lsReset">↻ &nbsp; Đặt lại bộ lọc</button><button type="button" class="ls-apply" id="lsApply">Lọc · <span id="lsApplyN">0</span> chương trình</button></aside>' +
     '<main class="ls-main"><div class="ls-head"><div class="ls-count"><b id="lsCount">0</b>chương trình</div><div class="ls-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="lsSearch" placeholder="Tìm theo tên chương trình..." maxlength="150"></div><button type="button" class="ls-mft" id="lsMft" aria-expanded="false">☷ &nbsp; Bộ lọc</button></div>' +
-    '<div class="ls-tabs" role="group" aria-label="Lọc theo trạng thái">' + [['all', 'Tất cả'], ['open', 'Còn chỗ'], ['soon', 'Sắp hết hạn'], ['full', 'Đã đủ chỗ']].map(function(t){ return '<button type="button" class="ls-tab' + (t[0] === 'all' ? ' on' : '') + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="ls-tabs" role="group" aria-label="Lọc theo trạng thái">' + [['all', 'Tất cả'], ['open', 'Còn chỗ'], ['soon', 'Sắp hết hạn'], ['full', 'Hết chỗ']].map(function(t){ return '<button type="button" class="ls-tab' + (t[0] === 'all' ? ' on' : '') + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="ls-list" id="gridArea"></div></main></div>';
   LS_ST = 'all';
   document.getElementById('lsSearch').addEventListener('input', renderGrid);
