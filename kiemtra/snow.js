@@ -10,17 +10,32 @@
   var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';
-  var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0, sprite = null;
-  function mkSprite(){
-    var s = 32, c = document.createElement('canvas'); c.width = c.height = s;
-    var g = c.getContext('2d'), gr = g.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.95)'); gr.addColorStop(.72, 'rgba(150,195,245,.75)'); gr.addColorStop(1, 'rgba(150,195,245,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(s/2, s/2, s/2, 0, 6.2832); g.fill(); return c;
+  var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+  var sprites = [];
+  function mkFlake(kind){ // bông tuyết 6 cánh: trắng, có viền sáng xanh nhạt để nhìn rõ cả trên nền sáng
+    var S = 64, c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d');
+    g.translate(S / 2, S / 2); g.lineCap = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+      g.strokeStyle = pass ? '#ffffff' : 'rgba(90,150,225,.95)'; g.lineWidth = pass ? 3 : 6;
+      for (var i = 0; i < 6; i++) {
+        g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -26);
+        if (kind !== 2) { var y = kind === 0 ? -15 : -18, l = kind === 0 ? 8 : 6; g.moveTo(0, y); g.lineTo(-l, y - l); g.moveTo(0, y); g.lineTo(l, y - l); }
+        if (kind === 1) { g.moveTo(0, -9); g.lineTo(-4, -13); g.moveTo(0, -9); g.lineTo(4, -13); }
+        g.stroke(); g.restore();
+      }
+    }
+    return c;
   }
-  function count(){ return Math.max(24, Math.min(90, Math.round(W / 18))); }
+  function mkDot(){ // hạt tuyết nhỏ mềm
+    var S = 24, c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d');
+    g.shadowColor = 'rgba(90,150,225,.9)'; g.shadowBlur = 4; g.fillStyle = '#fff'; g.beginPath(); g.arc(S / 2, S / 2, 5, 0, 6.2832); g.fill(); return c;
+  }
+  function count(){ return Math.max(24, Math.min(70, Math.round(W / 24))); }
   function make(init){
-    return { x: Math.random() * W, y: init ? Math.random() * H : -10 - Math.random() * 40,
-      r: 2.5 + Math.random() * 4.5, v: 22 + Math.random() * 38, sw: 8 + Math.random() * 22, ph: Math.random() * 6.28, sp: .4 + Math.random() * .9, o: .45 + Math.random() * .5 };
+    var dot = Math.random() < .4;
+    return { x: Math.random() * W, y: init ? Math.random() * H : -20 - Math.random() * 40, dot: dot, k: (Math.random() * 3) | 0,
+      r: dot ? 2 + Math.random() * 2.2 : 6 + Math.random() * 6, v: 24 + Math.random() * 40, sw: 8 + Math.random() * 22, ph: Math.random() * 6.28, sp: .4 + Math.random() * .9,
+      rot: Math.random() * 6.28, rs: (Math.random() - .5) * .9, o: .7 + Math.random() * .3 };
   }
   function resize(){
     dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
@@ -35,14 +50,16 @@
       var f = flakes[i]; f.y += f.v * dt; f.ph += f.sp * dt;
       var x = f.x + Math.sin(f.ph) * f.sw;
       if (f.y > H + 10) { flakes[i] = make(false); continue; }
-      ctx.globalAlpha = f.o; var d = f.r * 2; ctx.drawImage(sprite, x - f.r, f.y - f.r, d, d);
+      ctx.globalAlpha = f.o; var d = f.r * 2;
+      if (f.dot) ctx.drawImage(sprites[3], x - f.r * 2.4, f.y - f.r * 2.4, f.r * 4.8, f.r * 4.8);
+      else { f.rot += f.rs * dt; ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.drawImage(sprites[f.k], -f.r, -f.r, d, d); ctx.restore(); }
     }
     ctx.globalAlpha = 1;
   }
   function start(){ if (raf || off || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); }
   function stop(){ if (raf) cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
   function init(){
-    sprite = mkSprite(); document.body.appendChild(cv); resize();
+    sprites = [mkFlake(0), mkFlake(1), mkFlake(2), mkDot()]; document.body.appendChild(cv); resize();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', function(){ if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; } else start(); });
     var b = document.createElement('button'); b.type = 'button';
