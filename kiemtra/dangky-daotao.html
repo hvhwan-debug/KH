@@ -124,7 +124,8 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .rg-primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .rg-secondary{color:#075bc5;text-decoration:underline;font-size:14px;white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
 .rg-err{background:#FBE3E0;color:#B3261E;border-radius:14px;padding:14px 22px;font-weight:700;font-size:15px}
-@media(min-width:1001px){.rg-layout{min-height:max(650px,calc(100vh - 190px))}.rg-visual{min-height:0}.rg-panel{justify-content:center}}
+body.rg .foot{display:none}
+@media(min-width:1001px){.wrap.regwide{padding:22px 4% 22px}.rg-layout{min-height:max(600px,calc(100vh - 102px))}.rg-visual{min-height:0}.rg-panel{justify-content:center}}
 @media(max-width:1000px){
  .wrap.regwide{padding:22px 18px}
  .rg-layout{grid-template-columns:30% 70%}
@@ -379,7 +380,7 @@ var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" hei
 // chụp người thật) — người ngồi suy nghĩ trước laptop, cùng phong cách nét trắng/gradient với banner trang danh
 // sách, để đồng bộ nhận diện marketing trên toàn luồng đăng ký.
 function head(kind, title, lead){
-  var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide', 'regwide', 'listwide'); document.body.classList.remove('lw');
+  var wrap = document.getElementById('wrap'); if (wrap) wrap.classList.remove('wide', 'regwide', 'listwide'); document.body.classList.remove('lw', 'rg');
   var bx = document.getElementById('box'); 
   return '<div class="ic ' + kind + '">' + IC[kind] + '</div><h1>' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '');
 }
@@ -514,7 +515,7 @@ function intro(){
     (STATE_TXT[st] ? '<div class="rg-err">' + esc(STATE_TXT[st]) + '</div>' : '<button type="button" class="rg-primary" id="go">◎ &nbsp; Quét khuôn mặt để đăng ký</button>') +
     (FROMLIST ? '<button type="button" class="rg-secondary" id="back">Chọn chương trình khác</button>' : '') +
     '</div></section></div>';
-  document.getElementById('wrap').classList.remove('listwide'); document.body.classList.remove('lw'); document.getElementById('wrap').classList.add('regwide');
+  document.getElementById('wrap').classList.remove('listwide'); document.body.classList.remove('lw', 'rg'); document.getElementById('wrap').classList.add('regwide'); document.body.classList.add('rg');
   var g = document.getElementById('go'); if (g) g.addEventListener('click', scan);
   var b = document.getElementById('back'); if (b) b.addEventListener('click', function(){ PID = ''; FROMLIST = false; home(); });
 }
