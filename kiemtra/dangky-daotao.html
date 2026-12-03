@@ -790,6 +790,8 @@ var PV_MEET = '<img class="pv-meet" src="/kiemtra/meet-logo.png" alt="Google Mee
 function pvardHtml(p, i){
   var st = lsStatus(p), full = st[2], art = pcArt(p), tag = PV_TAG[art] || PV_TAG.target, tl = String(p.title || '').toLowerCase();
   if (/từ chối/.test(tl)) tag = ['Xử lý từ chối', 'o']; else if (/đàm phán|thương lượng/.test(tl)) tag = ['Thương lượng', 'b']; else if (/tư vấn|bán hàng/.test(tl)) tag = ['Kỹ năng bán hàng', 'b'];
+  var CATC = { 'Kỹ năng': 'b', 'Chính sách': 'g', 'Kiến thức': 'v', 'Tư duy': 't' };
+  if (p.cat && CATC[p.cat]) tag = [p.cat, CATC[p.cat]];
   var dm = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(p.when || '')), tm = /(\d{1,2}):(\d{2})/.exec(String(p.when || ''));
   var dmin = 0, tr = /(\d{1,2}):(\d{2})\s*[–\-—]\s*(\d{1,2}):(\d{2})/.exec(String(p.when || ''));
   if (p.startAt && p.endAt && p.endAt > p.startAt) dmin = Math.round((p.endAt - p.startAt) / 60000); else if (tr) dmin = (+tr[3] * 60 + +tr[4]) - (+tr[1] * 60 + +tr[2]);

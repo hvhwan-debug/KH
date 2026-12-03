@@ -44,7 +44,7 @@ async function log(req, who, ok, why, detail) {
 
 async function brief(p) {
   const R = await P.regs(p.id), left = p.capacity ? Math.max(0, p.capacity - Object.keys(R.regs).length) : null;
-  return { id: p.id, title: p.title, desc: p.desc, when: p.when, where: p.where, contact: p.contact, speaker: p.speaker, deadline: p.deadline || 0, capacity: p.capacity || 0, left,
+  return { id: p.id, title: p.title, desc: p.desc, when: p.when, where: p.where, contact: p.contact, speaker: p.speaker, cat: p.cat || "", deadline: p.deadline || 0, capacity: p.capacity || 0, left,
     target: P.targetText(p), state: P.stateOf(p, R, ""), startAt: p.startAt || 0, _R: R };
 }
 const pub = (b) => { const o = Object.assign({}, b); delete o._R; return o; };

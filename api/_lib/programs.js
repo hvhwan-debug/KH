@@ -1,3 +1,4 @@
+const PROG_CATS = ["Kỹ năng", "Chính sách", "Kiến thức", "Tư duy"];
 // Chương trình học: quản trị viên tạo chương trình, gửi email mời; người nhận bấm MỘT nút "Xác nhận tham gia" trong email là đăng ký xong.
 // - Danh sách chương trình: kt/programs.json   { list: [program] }
 // - Mời / đăng ký của từng chương trình: kt/program/<id>.json   { invited: {MÃ: {...}}, regs: {MÃ: {...}}, cancels: {MÃ: {...}} }
@@ -56,6 +57,7 @@ function clean(b, old) {
     title, desc: clip(b.desc, 2000), startAt: sAt, endAt: eAt, whenNote: clip(b.whenNote, 120), when: fmtWhen(sAt, eAt, clip(b.whenNote, 120)) || clip(b.when, 200), where: clip(b.where, 200),
     contact: clip(b.contact, 200), speaker: clip(b.speaker, 150),
     live: b.live === false ? false : true,
+    cat: PROG_CATS.indexOf(b.cat) >= 0 ? b.cat : "",
     org: clip(b.org, 120), tagline: clip(b.tagline, 140), audience: clip(b.audience, 200), phone: clip(b.phone, 40), email: clip(b.email, 120), zalo: clip(b.zalo, 40),
     attendIntro: clip(b.attendIntro, 500),
     attendNotes: (Array.isArray(b.attendNotes) ? b.attendNotes : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 10),
