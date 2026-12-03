@@ -507,7 +507,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
     <div class="pg-head"><div>
       <div class="crumb-row"><a href="#" id="back"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a><span class="sep">›</span><span class="cur">Chi tiết chương trình</span></div>
       <div class="dttl-row"><h1 class="pg" id="dTitle" style="margin:0"></h1><div id="dChips"></div></div></div>
-      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPrev" title="Xem trước thư mời ĐĂNG KÝ (gửi cho người chưa đăng ký) — khác thư mời tham gia đào tạo">Xem trước thư mời đăng ký</button><button class="btn" type="button" id="bPrevAttend" title="Xem trước thư MỜI THAM GIA ĐÀO TẠO (gửi cho người đã đăng ký) — khác thư mời đăng ký">Xem trước thư mời tham gia đào tạo</button><button class="btn" type="button" id="bPrevRemind" title="Xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (gửi cho người đã mời nhưng chưa đăng ký)">Xem trước thư nhắc nhở đăng ký</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
+      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
     <div class="card"><div class="card-b"><div class="dstrip" id="dStrip"></div></div></div>
     <div class="dgrid3" id="dCards"></div>
     <div class="card" style="margin-top:14px"><div class="card-b"><div class="kpis4" id="dKpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
@@ -874,15 +874,6 @@ $('plist').addEventListener('click', function(e){ var b = e.target.closest('[dat
 $('bToggle').addEventListener('click', async function(){ var r = await api('POST', '/api/kt-program', { op:'setStatus', id:S.cur.id, status: S.cur.status === 'closed' ? 'open' : 'closed' }); if (r.j.ok){ toast(r.j.program.status === 'closed' ? 'Đã đóng đăng ký.' : 'Đã mở lại đăng ký.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
 $('bDel').addEventListener('click', async function(){ if (!confirm('Xoá chương trình "' + S.cur.title + '" và toàn bộ danh sách đăng ký? Liên kết trong các email đã gửi sẽ không dùng được nữa.')) return; var r = await api('POST', '/api/kt-program', { op:'delete', id:S.cur.id }); if (r.j.ok){ toast('Đã xoá chương trình.'); location.hash = ''; } else toast(r.j.error || 'Lỗi.'); });
 function fitPvFrame(){ try { var f = $('pvF'), doc = f.contentWindow && f.contentWindow.document; if (!doc || !doc.body) return; var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight); f.style.height = Math.min(h + 4, Math.round(window.innerHeight * 0.8)) + 'px'; } catch (e) {} }
-// Mở hộp xem trước THUẦN (không gửi gì) — dùng cho 2 nút "Xem trước thư mời..." ở đầu trang.
-async function openPreview(op, title){
-  var r = await api('GET', '/api/kt-program?op=' + op + '&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
-  $('pvT').textContent = title; $('pvF').srcdoc = r.j.html; $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>';
-  $('pvSend').classList.add('hide'); S.pvOnSend = null; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame;
-}
-$('bPrev').addEventListener('click', function(){ openPreview('preview', 'Xem trước thư mời đăng ký'); });
-$('bPrevAttend').addEventListener('click', function(){ openPreview('previewAttend', 'Xem trước thư mời tham gia đào tạo'); });
-$('bPrevRemind').addEventListener('click', function(){ openPreview('previewRemind', 'Xem trước thư nhắc nhở đăng ký'); });
 // Mở hộp xem trước TRƯỚC KHI GỬI THẬT: admin bấm "Gửi mời học" / "Gửi lại xác nhận" (từng người hoặc cả loạt) đều dừng
 // lại ở đây trước — xem đúng nội dung (render bằng dữ liệu thật của firstCode, người đầu tiên trong đợt) rồi mới bấm
 // "Gửi" trong hộp xem trước để gửi thật cho đúng danh sách (allCount) người đã chọn, tránh gửi nhầm nội dung.
