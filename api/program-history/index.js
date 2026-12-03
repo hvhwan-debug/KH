@@ -14,6 +14,8 @@ const device = require("../_lib/device");
 const facecheck = require("../_lib/facecheck");
 const facematch = require("../_lib/facematch");
 const gallery = require("../_lib/facegallery");
+const session = require("../_lib/session");
+const PASS_TTL = 10 * 60 * 1000;
 
 const NOT_FOUND = "Chưa nhận diện được bạn bằng khuôn mặt.";
 
@@ -60,6 +62,24 @@ module.exports = async function (context, req) {
 
     const b = req.body || {};
     const op = String(b.op || "identity");
+    // ---- Mời lưu khuôn mặt (sau khi đã xác định bằng mã NV + email): quét rồi lưu vào kho khuôn mặt chung ----
+    if (op === "enrol") {
+      const t = session.verify(String(b.pass || "").slice(0, 1200));
+      if (!t || t.k !== "hisenrol" || !t.c || !(t.exp > Date.now())) return reply(context, 403, { ok: false, expired: true, error: "Phiên xác nhận đã hết hạn. Hãy nhập lại mã nhân viên và email." });
+      const ec = (await quiz.getCandidates()).find((x) => quiz.normCode(x.code) === quiz.normCode(t.c)) || (await quiz.findTestByCode(t.c));
+      if (!ec || quiz.isLeft(ec)) return reply(context, 404, { ok: false, error: "Không tìm thấy nhân viên." });
+      const sc = await checkScan(req, b);
+      if (sc.res) return reply(context, sc.res[0], sc.res[1]);
+      const ecode = quiz.normCode(ec.code), id = await gallery.identify(sc.me.desc);
+      if (id.ok && id.code !== ecode) { quiz.noteFail(req); await logDeny(req, ec, "enrol:face-belongs-other"); return reply(context, 403, { ok: false, error: "Khuôn mặt này đã được dùng cho một mã nhân viên khác trên hệ thống. Nếu có nhầm lẫn, vui lòng liên hệ quản trị viên." }); }
+      if (!id.ok) {
+        if (id.reason === "ambiguous") { quiz.noteFail(req); await logDeny(req, ec, "enrol:ambiguous"); return reply(context, 403, { ok: false, error: "Khuôn mặt chưa đủ rõ để lưu (giống người khác trên hệ thống). Hãy quét lại ở nơi đủ sáng, nhìn thẳng vào máy ảnh." }); }
+        if (((await gallery.stats(ecode)).code || {}).enrolled) { quiz.noteFail(req); await logDeny(req, ec, "enrol:mismatch-existing"); return reply(context, 403, { ok: false, mismatch: true, error: "Mã nhân viên này đã có dữ liệu khuôn mặt nhưng khuôn mặt vừa quét không khớp. Nếu diện mạo thay đổi, vui lòng liên hệ quản trị viên để cập nhật." }); }
+        if (!(await gallery.enrol(ecode, sc.me.desc, "history"))) return reply(context, 503, { ok: false, error: "Chưa lưu được dữ liệu khuôn mặt, vui lòng quét lại." });
+      }
+      return reply(context, 200, { ok: true, enrolled: true });
+    }
+
     let c;
 
     if (op === "scan") {
@@ -101,7 +121,11 @@ module.exports = async function (context, req) {
     }
     items.sort((x, y) => (y.at || 0) - (x.at || 0));
     try { await auditlog.write({ area: "verify", role: "candidate", by: code.toLowerCase(), name: c.name || "", op: "programHistory", label: "Tra lịch sử tham gia đào tạo", kind: "read", status: 200, ok: true, details: { count: items.length, via: op }, ip: device.ipOf(req) }); } catch (e) {}
-    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off" });
+    let enrolPass = "";
+    if (op !== "scan" && process.env.FACE_LOGIN !== "off") {
+      try { if (!((await gallery.stats(code)).code || {}).enrolled) enrolPass = session.sign({ k: "hisenrol", c: code, exp: Date.now() + PASS_TTL }); } catch (e) {}
+    }
+    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off", enrolPass });
   } catch (e) {
     return reply(context, 500, { ok: false, error: "Lỗi máy chủ, vui lòng thử lại." });
   }

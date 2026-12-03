@@ -122,6 +122,8 @@ svg.i{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-wi
   .gate-card{order:2}
 }
 .gate .th-alt{margin-top:16px}
+.invite{margin:14px auto 4px;max-width:520px;padding:16px 18px;border-radius:18px;background:#EAF3FF;border:1px solid #CFE2FB;text-align:center;display:grid;gap:8px;justify-items:center}
+.invite b{color:#0B3F94;font-size:15px}.invite span{font-size:13px;color:#33507F;line-height:1.5}.invite .th-go{margin-top:6px;width:auto;padding:0 26px}
 </style>
 </head>
 <body>
@@ -210,7 +212,7 @@ function scan(){
 function identityForm(err){
   showBox();
   box.innerHTML = '<div class="ic warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 16.5v.1"/><path d="M10.3 4.5 2.9 18a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg></div>' +
-    '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử.</p>' +
+    '<h1>Chưa nhận diện được khuôn mặt</h1><p class="lead">Hãy nhập mã nhân viên và email đã đăng ký với công ty để xem lịch sử. Nếu bạn chưa có khuôn mặt trên hệ thống, bạn sẽ được mời quét và lưu lại ngay sau đó.</p>' +
     '<form class="f" id="idf" autocomplete="off"><label for="inCode">Mã nhân viên</label><input id="inCode" required maxlength="30" autocapitalize="characters"><label for="inEmail">Email</label><input id="inEmail" type="email" required maxlength="120" inputmode="email">' +
     (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<button type="submit" class="th-go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Xem lịch sử</span></button></form>' +
     '<button type="button" class="th-alt" id="tryFace"><span>Có khuôn mặt đã đăng ký rồi?</span><em>Thử quét lại <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></em></button>';
@@ -237,10 +239,22 @@ function renderResult(j){
       (it.at ? '<span class="mrow">Cập nhật lúc ' + esc(vn(it.at)) + '</span>' : '') + '</span>' +
       '<span class="badge ' + cls + '">' + esc(STATE_TXT[it.status] || it.status) + '</span></div>'; }).join('') + '</div>';
   showBox();
+  var invite = j.enrolPass ? '<div class="invite"><b>Bạn chưa có khuôn mặt trên hệ thống</b><span>Quét và lưu khuôn mặt một lần để lần sau xem lịch sử ngay, không cần nhập mã nhân viên.</span><button type="button" class="th-go" id="enrolGo">Quét và lưu khuôn mặt</button></div>' : '';
   box.innerHTML = '<div class="ic hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>' +
-    '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + listHtml +
+    '<h1>Xin chào ' + esc(j.name || '') + '</h1><p class="lead">Danh sách các chương trình đào tạo bạn đã đăng ký hoặc đã huỷ.</p>' + invite + listHtml +
     '<div style="text-align:center"><button type="button" class="link" id="back">Tra cứu lại</button></div>';
   document.getElementById('back').onclick = intro;
+  var eg = document.getElementById('enrolGo');
+  if (eg) eg.onclick = function(){
+    FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Lưu khuôn mặt của bạn', target:'Lịch sử tham gia đào tạo',
+      verify: function(photo, live){ return api({ op:'enrol', pass:j.enrolPass, photo:photo, live:live || undefined }); },
+      done: function(r){ var iv = box.querySelector('.invite'); if (iv) iv.innerHTML = '<b>✓ Đã lưu khuôn mặt</b><span>Lần sau chỉ cần quét khuôn mặt là xem được lịch sử.</span>'; },
+      fail: function(r){
+        if (r && r.expired) { FaceHUD.close(); identityForm(r.error); return false; }
+        if (r && r.mismatch) return { note:'Bạn có thể quét lại, hoặc liên hệ quản trị viên để cập nhật dữ liệu khuôn mặt.' };
+      }
+    });
+  };
 }
 })();
 </script>
