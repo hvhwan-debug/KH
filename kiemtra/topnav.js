@@ -14,7 +14,7 @@
     ['hoclieu', 'a', '/kiemtra/hoclieu.html', 'Học liệu'],
     ['tracuu', 'a', '/kiemtra/tracuu.html', 'Tra cứu kết quả'], ['lichsu', 'a', '/kiemtra/tracuu.html#lichsu', 'Lịch sử làm bài'],
     ['daotao', 'a', '/kiemtra/dangky-daotao.html', 'Đào tạo'],
-    ['guide', 'button', '', 'Hướng dẫn'], ['support', 'button', '', 'Hỗ trợ']
+    ['support', 'button', '', 'Hỗ trợ']
   ];
   var css = ''
   + (cfg.hide ? cfg.hide + '{display:none!important}' : '')
