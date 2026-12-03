@@ -538,11 +538,11 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
   <h3 id="dlgT">Chương trình học</h3>
   <div class="frm">
     <div class="full"><label for="fT">Tên chương trình *</label><input id="fT" maxlength="150" placeholder="Ví dụ: Khoá kỹ năng tư vấn máy lọc nước, tháng 12"></div>
-    <div class="full"><label for="fD">Giới thiệu & lợi ích <button type="button" class="btn sm" data-boldfor="fD" style="font-weight:800;padding:1px 9px;margin-left:6px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">In đậm</button></label><textarea id="fD" maxlength="2000" placeholder="Chương trình đào tạo chuyên sâu về kỹ năng bán hàng và tư vấn sản phẩm.
+    <div class="full"><label for="fD">Giới thiệu & lợi ích <span class="fmtbar" style="display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle"><button type="button" class="btn sm" data-fmt="fD:**" style="font-weight:800;padding:1px 9px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">B</button><button type="button" class="btn sm" data-fmt="fD:_" style="font-style:italic;padding:1px 9px" title="Bôi đen đoạn cần in nghiêng trong ô bên dưới rồi bấm nút này">I</button><button type="button" class="btn sm" data-fmt="fD:__" style="text-decoration:underline;padding:1px 9px" title="Bôi đen đoạn cần gạch chân trong ô bên dưới rồi bấm nút này">U</button><button type="button" class="btn sm" data-fmt="fD:~~" style="text-decoration:line-through;padding:1px 9px" title="Bôi đen đoạn cần gạch ngang trong ô bên dưới rồi bấm nút này">S</button></span></label><textarea id="fD" maxlength="2000" placeholder="Chương trình đào tạo chuyên sâu về kỹ năng bán hàng và tư vấn sản phẩm.
 - Cập nhật kiến thức sản phẩm mới nhất
 - Nâng cao kỹ năng tư vấn và xử lý tình huống thực tế
 - Giao lưu, chia sẻ kinh nghiệm cùng đồng nghiệp
-- Ứng dụng ngay vào công việc để tăng hiệu quả bán hàng"></textarea><div class="hint">Dòng thường là lời giới thiệu. Mỗi dòng bắt đầu bằng “-” là một ý trong khối “VÌ SAO NÊN THAM GIA?” (tối đa 4). Để trống thì dùng 4 ý mặc định. Muốn in đậm một đoạn: bôi đen đoạn đó rồi bấm nút "In đậm" ở trên (hoặc tự gõ **đoạn chữ** quanh đoạn muốn đậm).</div></div>
+- Ứng dụng ngay vào công việc để tăng hiệu quả bán hàng"></textarea><div class="hint">Dòng thường là lời giới thiệu. Mỗi dòng bắt đầu bằng “-” là một ý trong khối “VÌ SAO NÊN THAM GIA?” (tối đa 4). Để trống thì dùng 4 ý mặc định. Muốn in đậm/nghiêng/gạch chân/gạch ngang một đoạn: bôi đen đoạn đó rồi bấm nút B/I/U/S ở trên (hoặc tự gõ quanh đoạn chữ: **đậm**, _nghiêng_, __gạch chân__, ~~gạch ngang~~).</div></div>
     <div class="full"><label for="fTg">Khẩu hiệu trên ảnh đầu thư</label><input id="fTg" maxlength="140" placeholder="Cùng nâng cao kiến thức – Tăng tự tin – Bứt phá doanh số"></div>
     <div class="full"><label>Thời gian diễn ra</label><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"><div><span class="hint" style="display:block;margin:0 0 3px">Bắt đầu</span><input id="fWs" type="datetime-local"></div><div><span class="hint" style="display:block;margin:0 0 3px">Kết thúc (không bắt buộc)</span><input id="fWe" type="datetime-local"></div></div><input id="fWn" maxlength="120" style="margin-top:8px" placeholder="Ghi chú thêm, ví dụ: Buổi sáng, vui lòng có mặt trước 15 phút"><div class="hint">Hệ thống tự ghép ngày giờ thành dòng thời gian hiển thị trong email và trang đăng ký.</div></div>
     <div><label for="fP">Hình thức / địa điểm</label><input id="fP" maxlength="200" placeholder="Trực tuyến (Online) | Tham gia qua nền tảng Zoom"></div>
@@ -556,9 +556,9 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
     <div><label for="fPh">Điện thoại liên hệ</label><input id="fPh" maxlength="40" placeholder="0846 793 993"></div>
     <div><label for="fEm">Email liên hệ</label><input id="fEm" type="email" maxlength="120" placeholder="daotao.gt@karofi.com.vn"></div>
     <div><label for="fZl">Zalo liên hệ</label><input id="fZl" maxlength="40" placeholder="0846 993 993"><div class="hint">Để trống thì dùng số Zalo mặc định.</div></div>
-    <div class="full"><label for="fAInt">Câu giới thiệu mục đích (thư mời tham gia đào tạo) <button type="button" class="btn sm" data-boldfor="fAInt" style="font-weight:800;padding:1px 9px;margin-left:6px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">In đậm</button></label><textarea id="fAInt" maxlength="500" placeholder="Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc."></textarea><div class="hint">Câu này nằm ở đầu thư "Mời tham gia đào tạo" (gửi sau khi học viên đã đăng ký). Để trống thì dùng câu mặc định. Muốn in đậm một đoạn: bôi đen rồi bấm "In đậm" ở trên.</div></div>
-    <div class="full"><label for="fANote">Lưu ý (thư mời tham gia đào tạo) <button type="button" class="btn sm" data-boldfor="fANote" style="font-weight:800;padding:1px 9px;margin-left:6px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">In đậm</button></label><textarea id="fANote" style="min-height:96px" placeholder="Mỗi dòng một lưu ý, ví dụ:
-Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ."></textarea><div class="hint">Mỗi dòng là một gạch đầu dòng trong mục "MỘT SỐ LƯU Ý" của thư mời tham gia đào tạo. Để trống thì dùng 3 lưu ý mặc định. Muốn in đậm một đoạn: bôi đen rồi bấm "In đậm" ở trên.</div></div>
+    <div class="full"><label for="fAInt">Câu giới thiệu mục đích (thư mời tham gia đào tạo) <span class="fmtbar" style="display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle"><button type="button" class="btn sm" data-fmt="fAInt:**" style="font-weight:800;padding:1px 9px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">B</button><button type="button" class="btn sm" data-fmt="fAInt:_" style="font-style:italic;padding:1px 9px" title="Bôi đen đoạn cần in nghiêng trong ô bên dưới rồi bấm nút này">I</button><button type="button" class="btn sm" data-fmt="fAInt:__" style="text-decoration:underline;padding:1px 9px" title="Bôi đen đoạn cần gạch chân trong ô bên dưới rồi bấm nút này">U</button><button type="button" class="btn sm" data-fmt="fAInt:~~" style="text-decoration:line-through;padding:1px 9px" title="Bôi đen đoạn cần gạch ngang trong ô bên dưới rồi bấm nút này">S</button></span></label><textarea id="fAInt" maxlength="500" placeholder="Chương trình được tổ chức nhằm mang đến cơ hội cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc."></textarea><div class="hint">Câu này nằm ở đầu thư "Mời tham gia đào tạo" (gửi sau khi học viên đã đăng ký). Để trống thì dùng câu mặc định. Muốn in đậm/nghiêng/gạch chân/gạch ngang một đoạn: bôi đen rồi bấm nút B/I/U/S ở trên.</div></div>
+    <div class="full"><label for="fANote">Lưu ý (thư mời tham gia đào tạo) <span class="fmtbar" style="display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle"><button type="button" class="btn sm" data-fmt="fANote:**" style="font-weight:800;padding:1px 9px" title="Bôi đen đoạn cần in đậm trong ô bên dưới rồi bấm nút này">B</button><button type="button" class="btn sm" data-fmt="fANote:_" style="font-style:italic;padding:1px 9px" title="Bôi đen đoạn cần in nghiêng trong ô bên dưới rồi bấm nút này">I</button><button type="button" class="btn sm" data-fmt="fANote:__" style="text-decoration:underline;padding:1px 9px" title="Bôi đen đoạn cần gạch chân trong ô bên dưới rồi bấm nút này">U</button><button type="button" class="btn sm" data-fmt="fANote:~~" style="text-decoration:line-through;padding:1px 9px" title="Bôi đen đoạn cần gạch ngang trong ô bên dưới rồi bấm nút này">S</button></span></label><textarea id="fANote" style="min-height:96px" placeholder="Mỗi dòng một lưu ý, ví dụ:
+Chủ động sắp xếp công việc để tham gia đầy đủ và đúng giờ."></textarea><div class="hint">Mỗi dòng là một gạch đầu dòng trong mục "MỘT SỐ LƯU Ý" của thư mời tham gia đào tạo. Để trống thì dùng 3 lưu ý mặc định. Muốn in đậm/nghiêng/gạch chân/gạch ngang một đoạn: bôi đen rồi bấm nút B/I/U/S ở trên.</div></div>
     <div class="full" style="border-top:1px dashed var(--line);padding-top:12px"><label class="sw" style="display:flex;align-items:flex-start;gap:8px;font-size:13.5px;font-weight:700;color:var(--navy)"><input type="checkbox" id="fLive" checked style="width:18px;height:18px;margin-top:1px;flex:none"> Thông tin trong thư tự cập nhật theo hệ thống</label>
       <div class="hint">Bật: ảnh đầu thư và thẻ thông tin (thời gian, hình thức, đối tượng, hạn, số chỗ còn lại, liên hệ, trạng thái đóng/hết hạn) được máy chủ vẽ lại mỗi lần người nhận mở thư, nên sửa ở đây thì thư đã gửi cũng đổi theo. Outlook bản cài máy tính có thể cần bấm “Tải hình ảnh”. Tắt: ảnh gắn cố định vào thư lúc gửi.</div></div>
     <div class="askw" id="askW"><label class="sw"><input type="checkbox" id="fAsk" checked> Sau khi đăng ký, hỏi kỳ vọng và tình huống muốn chia sẻ (không bắt buộc với học viên)</label>
@@ -644,21 +644,31 @@ function splitDescC(desc){
   var L = String(desc || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
   return { intro: L.filter(function(s){ return !isBullet(s); }), gains: L.filter(isBullet).map(function(s){ return s.replace(/^[-•+*]\s*/, ''); }) };
 }
-// In đậm kiểu markdown đơn giản: chuyển **chữ** thành <b>chữ</b>, phần còn lại vẫn esc() như cũ (an toàn HTML).
+// In đậm/nghiêng/gạch chân/gạch ngang kiểu markdown đơn giản: **chữ**→<b>, _chữ_→<i>, __chữ__→<u>, ~~chữ~~→<s>.
+// Thứ tự thử trong regex rất quan trọng: phải thử ** và __ (2 ký tự) TRƯỚC _ (1 ký tự), nếu không "__chữ__" sẽ bị
+// khớp nhầm thành in nghiêng dở dang. Phần chữ còn lại vẫn esc() như cũ (an toàn HTML).
 function boldHtml(s){
-  var str = String(s == null ? '' : s), out = '', last = 0, re = /\*\*(.+?)\*\*/g, m;
-  while ((m = re.exec(str))){ out += esc(str.slice(last, m.index)) + '<b>' + esc(m[1]) + '</b>'; last = re.lastIndex; }
+  var str = String(s == null ? '' : s), out = '', last = 0, re = /\*\*(.+?)\*\*|~~(.+?)~~|__(.+?)__|_(.+?)_/g, m;
+  while ((m = re.exec(str))){
+    out += esc(str.slice(last, m.index));
+    if (m[1] != null) out += '<b>' + esc(m[1]) + '</b>';
+    else if (m[2] != null) out += '<s>' + esc(m[2]) + '</s>';
+    else if (m[3] != null) out += '<u>' + esc(m[3]) + '</u>';
+    else out += '<i>' + esc(m[4]) + '</i>';
+    last = re.lastIndex;
+  }
   return out + esc(str.slice(last));
 }
-// Nút "In đậm" cạnh các ô nội dung tự do: bôi đen đoạn chữ trong textarea rồi bấm là bọc (hoặc gỡ) cặp ** quanh đoạn đó.
+// Các nút B/I/U/S cạnh các ô nội dung tự do: bôi đen đoạn chữ trong textarea rồi bấm là bọc (hoặc gỡ) cặp ký hiệu
+// tương ứng quanh đoạn đó. data-fmt="<id ô textarea>:<ký hiệu>" ví dụ "fD:**", "fD:_", "fD:__", "fD:~~".
 document.addEventListener('click', function(e){
-  var b = e.target.closest('[data-boldfor]'); if (!b) return; e.preventDefault();
-  var ta = $(b.dataset.boldfor); if (!ta) return;
-  var s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
-  if (s === en) return toast('Hãy bôi đen đoạn chữ cần in đậm trong ô trước, rồi bấm "In đậm".');
-  var already = v.slice(Math.max(0, s - 2), s) === '**' && v.slice(en, en + 2) === '**';
-  if (already){ ta.value = v.slice(0, s - 2) + v.slice(s, en) + v.slice(en + 2); ta.selectionStart = s - 2; ta.selectionEnd = en - 2; }
-  else { ta.value = v.slice(0, s) + '**' + v.slice(s, en) + '**' + v.slice(en); ta.selectionStart = s + 2; ta.selectionEnd = en + 2; }
+  var b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault();
+  var parts = b.dataset.fmt.split(':'), ta = $(parts[0]), mark = parts[1]; if (!ta || !mark) return;
+  var s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, L = mark.length;
+  if (s === en) return toast('Hãy bôi đen đoạn chữ cần định dạng trong ô trước, rồi bấm nút này.');
+  var already = v.slice(Math.max(0, s - L), s) === mark && v.slice(en, en + L) === mark;
+  if (already){ ta.value = v.slice(0, s - L) + v.slice(s, en) + v.slice(en + L); ta.selectionStart = s - L; ta.selectionEnd = en - L; }
+  else { ta.value = v.slice(0, s) + mark + v.slice(s, en) + mark + v.slice(en); ta.selectionStart = s + L; ta.selectionEnd = en + L; }
   ta.focus();
 });
 function renderDetail(){

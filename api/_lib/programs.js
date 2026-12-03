@@ -161,7 +161,7 @@ async function ensureCalendarEvent(p) {
   }
   if (!p.startAt) return ""; // không có thời gian cụ thể thì không tạo được sự kiện lịch
   const whereP = splitPipe(p.where); // dùng dấu "·" thay vì giữ nguyên dấu "|" (rà soát: trước đó hiện nguyên "A | B" trong ô địa điểm của sự kiện Google)
-  let ev; try { ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.map(stripBold).join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet }); }
+  let ev; try { ev = await gcal.createEvent({ summary: p.title, description: splitDesc(p.desc).intro.map(stripRich).join("\n") || "Chương trình đào tạo nội bộ.", location: [whereP.main, whereP.sub].filter(Boolean).join(" · "), start: p.startAt, end: p.endAt, withMeet }); }
   catch (e) { await setMeetErr("Lỗi khi tạo sự kiện lịch: " + String((e && e.message) || e).slice(0, 200)); return ""; }
   if (!ev || !ev.id) return "";
   if (withMeet && !ev.meetLink) await setMeetErr((ev.meetError ? ev.meetError + " " : "Google không cấp link Meet. ") + "(Có thể tự bấm \"Thêm Google Meet\" ngay trên sự kiện trong Google Calendar — hệ thống sẽ tự nhận link đó ở lần mở trang sau; hoặc cấp \"domain-wide delegation\" cho tài khoản dịch vụ trong Google Workspace Admin để hệ thống tự tạo Meet.)");
@@ -330,22 +330,34 @@ function nameParts(name) {
 }
 function greet(name) { return "Chào " + nameParts(name).call + ","; }
 // Phần giới thiệu: các dòng bắt đầu bằng "-", "•", "+" hoặc "*" là LỢI ÍCH; còn lại là đoạn mô tả.
-// Dòng mở đầu bằng "**" là IN ĐẬM kiểu markdown (xem boldHtml bên dưới), KHÔNG được coi là gạch đầu dòng dù "*" cũng
+// Dòng mở đầu bằng "**" là IN ĐẬM kiểu markdown (xem richHtml bên dưới), KHÔNG được coi là gạch đầu dòng dù "*" cũng
 // nằm trong các ký tự gạch đầu dòng ở trên — nếu không, một đoạn in đậm ngay đầu dòng sẽ bị hiểu nhầm thành lợi ích.
 function splitDesc(desc) {
   const lines = String(desc || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean), out = { intro: [], gains: [] };
   lines.forEach((l) => { const m = !/^\*\*/.test(l) && l.match(/^[-•+*✓✔]\s*(.+)$/); if (m) out.gains.push(m[1]); else out.intro.push(l); });
   return out;
 }
-// In đậm kiểu markdown đơn giản cho các ô nội dung tự do (giới thiệu/lợi ích, câu giới thiệu mục đích, lưu ý...):
-// quản trị viên gõ **đoạn chữ** (hoặc bôi đen + bấm nút "In đậm" trên trang quản trị) để đoạn đó in đậm trong email.
-// boldHtml(): escape HTML như esc() nhưng chuyển **chữ** thành <b>chữ</b>. stripBold(): dùng cho bản plain-text (bỏ hẳn cặp **).
-function boldHtml(s) {
-  const str = String(s == null ? "" : s); let out = "", last = 0; const re = /\*\*(.+?)\*\*/g; let m;
-  while ((m = re.exec(str))) { out += esc(str.slice(last, m.index)) + "<b>" + esc(m[1]) + "</b>"; last = re.lastIndex; }
+// Định dạng kiểu markdown đơn giản cho các ô nội dung tự do (giới thiệu/lợi ích, câu giới thiệu mục đích, lưu ý...):
+// quản trị viên gõ (hoặc bôi đen + bấm nút B/I/U/S trên trang quản trị) quanh đoạn chữ: **đậm**, _nghiêng_, __gạch
+// chân__, ~~gạch ngang~~ để đoạn đó được định dạng tương ứng trong email.
+// richHtml(): escape HTML như esc() nhưng chuyển các cặp ký hiệu trên thành <b>/<i>/<u>/<s>. stripRich(): dùng cho
+// bản plain-text (bỏ hẳn các cặp ký hiệu, chỉ giữ lại chữ bên trong).
+function richHtml(s) {
+  const str = String(s == null ? "" : s); let out = "", last = 0;
+  const re = /\*\*(.+?)\*\*|~~(.+?)~~|__(.+?)__|_(.+?)_/g; let m;
+  while ((m = re.exec(str))) {
+    out += esc(str.slice(last, m.index));
+    if (m[1] != null) out += "<b>" + esc(m[1]) + "</b>";
+    else if (m[2] != null) out += "<s>" + esc(m[2]) + "</s>";
+    else if (m[3] != null) out += "<u>" + esc(m[3]) + "</u>";
+    else out += "<i>" + esc(m[4]) + "</i>";
+    last = re.lastIndex;
+  }
   return out + esc(str.slice(last));
 }
-function stripBold(s) { return String(s == null ? "" : s).replace(/\*\*(.+?)\*\*/g, "$1"); }
+function stripRich(s) {
+  return String(s == null ? "" : s).replace(/\*\*(.+?)\*\*|~~(.+?)~~|__(.+?)__|_(.+?)_/g, (_, a, b, c, d) => (a != null ? a : b != null ? b : c != null ? c : d));
+}
 // ---- email mời theo mẫu "Thư mời tham gia" (Đào tạo Kinh doanh GT) ----
 // Ảnh đầu thư + biểu tượng do inviteart.js dựng (PNG/JPEG gắn nội tuyến). Bố cục bảng + CSS nội tuyến cho Outlook/Gmail.
 // Câu mặc định khi chương trình chưa tự viết phần "vì sao nên tham gia" (gạch đầu dòng trong mô tả) — giữ chung chung,
@@ -383,14 +395,14 @@ async function inviteMail(p, cand, stats) {
   const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
   const gains = (D.gains.length ? D.gains : REASONS_DEFAULT).slice(0, 4), gIc = ["bulb", "chart", "group", "target"];
   const reason = (g, i) => '<td class="rs" width="' + Math.floor(100 / gains.length) + '%" valign="top" align="center" style="padding:6px 10px 4px;' + (i ? 'border-left:1px solid #D5E1F2;' : '') + '">' +
-    '<div style="width:46px;margin:0 auto">' + img(gIc[i], 46) + '</div><div style="margin-top:12px;font-size:14px;line-height:1.5;color:' + C.ink + '">' + boldHtml(g) + '</div></td>';
+    '<div style="width:46px;margin:0 auto">' + img(gIc[i], 46) + '</div><div style="margin-top:12px;font-size:14px;line-height:1.5;color:' + C.ink + '">' + richHtml(g) + '</div></td>';
   const named = /^(chương trình|khoá|khóa|lớp|buổi|hội thảo|workshop)(?=\s|$)/i.test(String(p.title).normalize("NFC").trim()); // (\b không dùng được với chữ có dấu) // tên đã nói rõ loại: không lặp "chương trình"
   // Đoạn giới thiệu/mô tả (D.intro) do admin tự viết cho TỪNG chương trình, thường xưng hô chung chung ("bạn") —
   // đổi thành đúng cách xưng hô (Anh/Chị + tên) đã dùng ở câu chào ngay trên, để không bị lẫn lộn "anh" rồi lại "bạn" trong cùng một thư.
   const swapPronoun = (s) => String(s == null ? "" : s).replace(/\bbạn\b/gi, np.call);
   // Đảo thứ tự: đoạn giới thiệu/mô tả (D.intro) IN NGHIÊNG lên trước, câu mời chính thức IN THƯỜNG xuống sau.
   const introPlain = esc(org) + ' trân trọng mời ' + esc(np.call) + (live ? ' đăng ký tham gia chương trình đào tạo dưới đây.' : ' đăng ký tham gia ' + (named ? '' : 'chương trình ') + '<b style="color:' + C.navy + '">' + esc(p.title) + '</b>.');
-  const intro = (D.intro.length ? '<i>' + D.intro.map((s) => boldHtml(swapPronoun(s))).join('<br>') + '</i><br><br>' : '') + introPlain;
+  const intro = (D.intro.length ? '<i>' + D.intro.map((s) => richHtml(swapPronoun(s))).join('<br>') + '</i><br><br>' : '') + introPlain;
   const seats = p.capacity ? (left > 0 ? (left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? '🔥 Chỉ còn <b style="color:#C2410C">' + left + ' chỗ</b>' : 'Còn <b style="color:' + C.navy + '">' + left + '/' + p.capacity + ' chỗ</b>') : '<b>Đã đủ chỗ</b>') + (taken ? ' · ' + taken + ' đồng nghiệp đã đăng ký' : '')
     : (taken ? taken + ' đồng nghiệp đã đăng ký' : '');
   const contactName = p.contact || org;
@@ -438,7 +450,7 @@ async function inviteMail(p, cand, stats) {
     '</table></td></tr></table></body></html>';
   // chỉ gắn biểu tượng THỰC SỰ có trong thư (các ô thời gian / địa điểm / liên hệ đã nằm trong thẻ thông tin thì không gắn nữa)
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
-  const text = "Chào " + np.call + ",\n" + (D.intro.length ? D.intro.map((s) => stripBold(swapPronoun(s))).join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
+  const text = "Chào " + np.call + ",\n" + (D.intro.length ? D.intro.map((s) => stripRich(swapPronoun(s))).join("\n") + "\n\n" : "") + org + " trân trọng mời " + np.call + " đăng ký tham gia" + (named ? " " : " chương trình ") + p.title + "\n\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")], ["Đối tượng", p.audience], ["Người chia sẻ", p.speaker], ["Hạn đăng ký", p.deadline ? "trước " + vnTime(p.deadline) : ""]].filter((r) => r[1]).map((r) => r[0] + ": " + r[1]).join("\n") +
     "\n\nĐĂNG KÝ THAM GIA NGAY (chỉ 1 lần bấm):\n" + url + "\n\nVì sao nên tham gia?\n" + gains.map((g) => "  • " + g).join("\n") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
@@ -564,7 +576,7 @@ async function attendMail(p, cand) {
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
   // để trống thì dùng nội dung mặc định bên dưới.
   const introText = String(p.attendIntro || "").trim() || ("Nhằm hỗ trợ " + np.call + " cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc từ đó tăng thu nhập.");
-  const intro = boldHtml(introText) + '<br>' +
+  const intro = richHtml(introText) + '<br>' +
     esc(org) + ' mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
   // when.main thường đã có sẵn chữ "Ngày " ở đầu (ví dụ "Ngày 24/12/2026") nên bỏ chữ đó đi, tránh lặp "ngày Ngày ...".
   const whenDateOnly = when.main.replace(/^ngày\s+/i, "");
@@ -598,7 +610,7 @@ async function attendMail(p, cand) {
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
-      '<ul style="margin:6px 0 0;padding-left:20px">' + noteItems.map((n) => '<li style="margin-bottom:4px">' + boldHtml(n) + '</li>').join("") + '</ul></td></tr>' +
+      '<ul style="margin:6px 0 0;padding-left:20px">' + noteItems.map((n) => '<li style="margin-bottom:4px">' + richHtml(n) + '</li>').join("") + '</ul></td></tr>' +
     '<tr><td class="pad" style="padding:18px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + closing + '</td></tr>' +
     ('<tr><td class="pad" style="padding:24px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C.line + '"><tr><td style="padding-top:18px"><table role="presentation" cellpadding="0" cellspacing="0" class="ft"><tr>' +
       '<td valign="middle" style="padding-right:16px">' + img("phone", 52) + '</td><td valign="middle" style="font-size:14px;line-height:1.7;color:' + C.body + '">Mọi thắc mắc về chương trình, vui lòng liên hệ: <b style="color:' + C.navy + '">' + esc(contactName) + '</b><br>' +
@@ -610,12 +622,12 @@ async function attendMail(p, cand) {
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Chào " + np.call + ",\n" +
-    stripBold(introText) + "\n" +
+    stripRich(introText) + "\n" +
     org + " mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
-    "\n\nMỘT SỐ LƯU Ý\n" + noteItems.map((n) => "- " + stripBold(n)).join("\n") +
+    "\n\nMỘT SỐ LƯU Ý\n" + noteItems.map((n) => "- " + stripRich(n)).join("\n") +
     "\n\n" + closing.replace(/<\/?[^>]+>/g, "") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + zaloNum].join("") +
