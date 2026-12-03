@@ -66,11 +66,15 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 (function(){
 'use strict';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
-var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+var NAVICON = {
+  book:'<svg viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4.2 12 6c3-1.8 6-2 9-.5V19c-3-1.5-6-1.3-9 .5-3-1.8-6-2-9-.5z"/><path d="M12 6v13.5"/></svg>',
+  srch:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  hlb:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
-document.getElementById('navSlot').innerHTML = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'] ]
-  .map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'doc' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
+document.getElementById('navSlot').innerHTML = [ ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Tra cứu kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'], ['cal', 'Đào tạo', 'dangky-daotao.html'] ]
+  .map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
 
 // Mẫu danh sách tài liệu (trang mẫu, chưa có dữ liệu thật — theo yêu cầu dựng trước các trang khi bấm vào mỗi mục).
 var DOCS = [

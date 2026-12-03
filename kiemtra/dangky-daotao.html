@@ -514,11 +514,15 @@ function rowsHtml(rows){ return rows.length ? '<div class="rows">' + rows.map(fu
 }
 // Menu điều hướng dùng chung cho các trang đào tạo công khai — nằm NGAY TRONG thanh đầu trang (giống .lp-nav thật
 // của kiemtra/index.html) nên hiện ở MỌI màn hình (kể cả quét mặt/xác nhận), không chỉ trang danh sách.
-var NAVICON = { cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+var NAVICON = {
+  book:'<svg viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4.2 12 6c3-1.8 6-2 9-.5V19c-3-1.5-6-1.3-9 .5-3-1.8-6-2-9-.5z"/><path d="M12 6v13.5"/></svg>',
+  srch:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  hlb:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
 (function initNav(){
-  var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['hist', 'Lịch sử tham gia', 'lichsu.html'] ];
+  var items = [ ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Tra cứu kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'], ['cal', 'Đào tạo', 'dangky-daotao.html'] ];
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
   var ham = document.getElementById('hamBtn');

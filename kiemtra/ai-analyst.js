@@ -1,0 +1,42 @@
+/* Trợ lý phân tích AI cho quản trị viên: nút nổi + khung chat. Chỉ nạp ở các trang quản trị. */
+(function(){
+  if (window.__aiAnalyst) return; window.__aiAnalyst = 1;
+  var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') || 'index';
+  var hist = [], busy = false, scope = 'page';
+  var css = '.aia-fab{position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;font:800 14px/1 inherit;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(110deg,#0560d8,#1a8cff 55%,#36b4ff);box-shadow:0 10px 26px #0872e855,inset 0 1px 0 #ffffff55}.aia-fab svg{width:18px;height:18px}.aia-fab:hover{transform:translateY(-1px)}' +
+  '.aia-box{position:fixed;right:20px;bottom:76px;z-index:9999;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100vh - 100px));display:none;flex-direction:column;background:#fff;border:1px solid #dce9fb;border-radius:20px;box-shadow:0 22px 60px #10265f33;overflow:hidden;font-family:inherit;color:#263e6e}.aia-box.on{display:flex}' +
+  '.aia-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(110deg,#0560d8,#1a8cff);color:#fff}.aia-h b{font-size:15px}.aia-h small{display:block;opacity:.85;font-size:11px;margin-top:2px}.aia-x{border:0;background:#ffffff26;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px}' +
+  '.aia-bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #e4edf9;flex-wrap:wrap}.aia-chip{border:1px solid #cfe0f7;background:#f3f8ff;color:#0a5bd0;border-radius:999px;padding:7px 12px;font:700 12px inherit;font-family:inherit;cursor:pointer}.aia-chip.on{background:#0872e8;color:#fff;border-color:#0872e8}' +
+  '.aia-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f7faff}.aia-m{max-width:88%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}.aia-m.u{align-self:flex-end;background:#0872e8;color:#fff;border-bottom-right-radius:4px}.aia-m.a{align-self:flex-start;background:#fff;border:1px solid #dce9fb;border-bottom-left-radius:4px}.aia-m.e{background:#fff1f1;border-color:#f5c2c2;color:#a02020}.aia-m.t{color:#6b7a96;font-style:italic}' +
+  '.aia-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e4edf9;background:#fff}.aia-f textarea{flex:1;resize:none;border:1px solid #cfe0f7;border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;height:40px;max-height:90px}.aia-f textarea:focus{outline:2px solid #bcd9ff}.aia-f button{border:0;border-radius:12px;background:#0872e8;color:#fff;font-weight:800;padding:0 16px;cursor:pointer}.aia-f button:disabled{opacity:.5}' +
+  '@media print{.aia-fab,.aia-box{display:none!important}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'aia-fab';
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Phân tích AI';
+  var box = document.createElement('div'); box.className = 'aia-box';
+  box.innerHTML = '<div class="aia-h"><div><b>Trợ lý phân tích AI</b><small>Đọc số liệu tổng hợp, không đọc dữ liệu cá nhân</small></div><button type="button" class="aia-x" aria-label="Đóng">×</button></div>' +
+    '<div class="aia-bar"><button type="button" class="aia-chip" data-a="analyze">✨ Phân tích trang này</button><button type="button" class="aia-chip on" data-s="page">Trang này</button><button type="button" class="aia-chip" data-s="web">Toàn web</button></div>' +
+    '<div class="aia-log"><div class="aia-m a">Xin chào! Bấm "Phân tích trang này" hoặc hỏi tôi bất kỳ điều gì về số liệu, ví dụ: "Chương trình nào sắp hết chỗ?", "Nhóm nào điểm thấp nhất?".</div></div>' +
+    '<form class="aia-f"><textarea rows="1" placeholder="Hỏi về số liệu..." maxlength="800"></textarea><button type="submit">Gửi</button></form>';
+  document.body.appendChild(box); document.body.appendChild(fab);
+  var log = box.querySelector('.aia-log'), ta = box.querySelector('textarea'), btn = box.querySelector('.aia-f button');
+  function add(cls, text){ var d = document.createElement('div'); d.className = 'aia-m ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  async function ask(payload, shown){
+    if (busy) return; busy = true; btn.disabled = true;
+    add('u', shown); var w = add('t', 'Đang phân tích...');
+    try {
+      var r = await fetch('/api/ai-analyst', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify(Object.assign({ page: page, scope: scope, history: hist }, payload)) });
+      var j = null; try { j = await r.json(); } catch(e){}
+      w.remove();
+      if (j && j.ok) { add('a', j.answer); hist.push({ role:'user', content: shown }, { role:'assistant', content: j.answer }); hist = hist.slice(-8); }
+      else add('a e', (j && j.error) || 'Không phân tích được, thử lại.');
+    } catch(e){ w.remove(); add('a e', 'Không kết nối được máy chủ.'); }
+    busy = false; btn.disabled = false;
+  }
+  fab.addEventListener('click', function(){ box.classList.toggle('on'); if (box.classList.contains('on')) ta.focus(); });
+  box.querySelector('.aia-x').addEventListener('click', function(){ box.classList.remove('on'); });
+  [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
+  box.querySelector('.aia-chip[data-a]').addEventListener('click', function(){ ask({ mode:'analyze' }, '✨ Phân tích trang này'); });
+  box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; ask({ question: q }, q); });
+  ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('form').requestSubmit(); } });
+})();
