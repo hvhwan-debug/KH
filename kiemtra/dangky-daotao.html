@@ -513,6 +513,9 @@ html,body{max-width:100%;overflow-x:clip}
 .pcb.pv .ls-action{margin:6px 0 0;min-height:40px;font-size:14px}
 .ls-list{gap:18px}
 @media(max-width:600px){.pv-img{aspect-ratio:16/8.4}.pv-title{min-height:0}}
+
+.pv-img img[src*="care"]{object-position:50% 26%}.pv-img img[src*="focus"]{object-position:50% 70%}
+.pv-img img[src*="consult"]{object-position:50% 35%}
 </style>
 </head>
 <body>
@@ -723,10 +726,16 @@ function cdTile(p, d){
 }
 setInterval(function(){ [].forEach.call(document.querySelectorAll('.cd[data-end]'), function(el){ var f = cdFmt(+el.dataset.end - Date.now()); el.innerHTML = f || 'Đã hết hạn'; }); }, 1000);
 // Hình minh hoạ 3D cho thẻ chương trình: chọn theo nội dung tên chương trình, không khớp thì luân phiên theo mã.
-var PC_ART = ['target', 'chat', 'rules', 'data', 'promo', 'idea'];
+var PC_ART = ['target', 'chat', 'rules', 'data', 'promo', 'idea', 'focus', 'care', 'puzzle', 'team', 'consult', 'study'];
 function pcKw(p){
   var t = String(p.title || '').toLowerCase();
-  if (/từ chối|tư vấn|giao tiếp|ngôn từ|lắng nghe|đàm phán|thương lượng|chăm sóc/.test(t)) return 'chat';
+  if (/từ chối|tư vấn|giao tiếp|ngôn từ|lắng nghe|đàm phán|thương lượng/.test(t)) return 'chat';
+  if (/tư vấn dịch vụ|tiếp đón|đón khách|bảo hành|bảo dưỡng|lễ tân|trải nghiệm khách/.test(t)) return 'consult';
+  if (/tài liệu|học tập|đào tạo|sổ tay|cẩm nang|ôn tập|kiến thức nền/.test(t)) return 'study';
+  if (/chăm sóc|hậu mãi|dịch vụ|hỗ trợ khách/.test(t)) return 'care';
+  if (/phối hợp|đội nhóm|teamwork|gắn kết|hợp tác|nhóm/.test(t)) return 'team';
+  if (/tích hợp|kết nối|giải pháp|tổng hợp|hệ thống/.test(t)) return 'puzzle';
+  if (/kết quả cuối|tập trung|đạt chỉ tiêu|chỉ tiêu/.test(t)) return 'focus';
   if (/kỷ luật|quy định|tuân thủ|quy trình|chính sách|an toàn|pháp/.test(t)) return 'rules';
   if (/phân tích|số liệu|doanh số|kết quả|tăng trưởng|báo cáo|dữ liệu/.test(t)) return 'data';
   if (/khuyến mãi|truyền thông|marketing|sản phẩm|quảng|thương hiệu|trưng bày/.test(t)) return 'promo';
@@ -735,7 +744,7 @@ function pcKw(p){
   return '';
 }
 function pcPref(p){ var w = pcKw(p); if (w) return w; var h = 0, id = String(p.id || p.title || ''); for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0; return PC_ART[h % PC_ART.length]; }
-// Mỗi chương trình một hình khác nhau: ưu tiên hình hợp nội dung, đã dùng rồi thì lấy hình kế tiếp chưa dùng (chỉ lặp khi hơn 6 chương trình).
+// Mỗi chương trình một hình khác nhau: ưu tiên hình hợp nội dung, đã dùng rồi thì lấy hình kế tiếp chưa dùng (chỉ lặp khi hơn 12 chương trình).
 var PC_MAP = {};
 function pcAssign(list){
   PC_MAP = {}; var round = 0, rest = list.slice();
@@ -770,7 +779,7 @@ function pcardHtml(p, i){
 }
 
 // Thẻ kiểu "ảnh lớn phía trên" (mẫu 2): ảnh, giờ bắt đầu, nhãn nhóm, tên, ngày – đối tượng – đã đăng ký.
-var PV_TAG = { target: ['Kỹ năng bán hàng', 'b'], chat: ['Giao tiếp & tư vấn', 'o'], rules: ['Kỷ luật thực thi', 'g'], data: ['Phân tích & số liệu', 'p'], promo: ['Sản phẩm & thị trường', 't'], idea: ['Tư duy & phát triển', 'v'] };
+var PV_TAG = { target: ['Kỹ năng bán hàng', 'b'], chat: ['Giao tiếp & tư vấn', 'o'], rules: ['Kỷ luật thực thi', 'g'], data: ['Phân tích & số liệu', 'p'], promo: ['Sản phẩm & thị trường', 't'], idea: ['Tư duy & phát triển', 'v'], focus: ['Mục tiêu & kết quả', 'b'], care: ['Chăm sóc khách hàng', 'o'], puzzle: ['Giải pháp tổng thể', 'v'], team: ['Làm việc nhóm', 'g'], consult: ['Tư vấn tại điểm bán', 'o'], study: ['Tài liệu & học tập', 'v'] };
 function pvardHtml(p, i){
   var st = lsStatus(p), full = st[2], art = pcArt(p), tag = PV_TAG[art] || PV_TAG.target, tl = String(p.title || '').toLowerCase();
   if (/từ chối/.test(tl)) tag = ['Xử lý từ chối', 'o']; else if (/đàm phán|thương lượng/.test(tl)) tag = ['Thương lượng', 'b']; else if (/tư vấn|bán hàng/.test(tl)) tag = ['Kỹ năng bán hàng', 'b'];

@@ -113,7 +113,7 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
   function say(h){ $('stage').innerHTML = '<div class="msg">' + h + '</div>'; $('ttl').textContent = 'Slide bài giảng'; }
   var hl = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>'); };
-  var VIS = ['', ' alt', ' alt2'], ART = { target:1, chat:1, rules:1, data:1, promo:1, idea:1 };
+  var VIS = ['', ' alt', ' alt2'], ART = { target:1, chat:1, rules:1, data:1, promo:1, idea:1, focus:1, care:1, puzzle:1, team:1, consult:1, study:1 };
   function build(){
     var sec = 0, vi = 0, st = $('stage'), n = deck.slides.length;
     st.innerHTML = deck.slides.map(function(s, k){
