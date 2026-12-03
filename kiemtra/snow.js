@@ -3,6 +3,8 @@
 (function(){
   'use strict';
   if (window.__snow) return; window.__snow = 1;
+  var END = Date.UTC(2026, 11, 25, 17, 0, 0); // 00:00 ngày 26/12/2026 (giờ Việt Nam, UTC+7): hết hạn thì tự kết thúc
+  if (Date.now() >= END) return;
   var KEY = 'kh-snow-off', off = false;
   try { off = localStorage.getItem(KEY) === '1'; } catch (e) {}
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,7 +12,7 @@
   var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';
-  var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+  var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0, chk = 0, btn = null;
   var sprites = [];
   function mkFlake(kind){ // bông tuyết 6 cánh: trắng, có viền sáng xanh nhạt để nhìn rõ cả trên nền sáng
     var S = 64, c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d');
@@ -45,6 +47,7 @@
   }
   function frame(t){
     raf = requestAnimationFrame(frame);
+    if (t - chk > 60000) { chk = t; if (Date.now() >= END) { stop(); cv.remove(); if (btn) btn.remove(); return; } }
     var dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < flakes.length; i++) {
@@ -63,7 +66,7 @@
     sprites = [mkFlake(0), mkFlake(1), mkFlake(2), mkDot()]; document.body.appendChild(cv); resize();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', function(){ if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; } else start(); });
-    var b = document.createElement('button'); b.type = 'button';
+    var b = btn = document.createElement('button'); b.type = 'button';
     function label(){ b.textContent = '❄'; b.title = off ? 'Bật tuyết rơi' : 'Tắt tuyết rơi'; b.setAttribute('aria-label', b.title); b.style.opacity = off ? '.45' : '1'; }
     b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:101;width:34px;height:34px;border-radius:50%;border:1px solid #cfe2fb;background:rgba(255,255,255,.92);color:#2a7de1;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(20,70,150,.18);padding:0;display:grid;place-items:center';
     label();
