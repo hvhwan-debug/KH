@@ -99,4 +99,15 @@ function greetFor(c) {
 async function greetForCode(code) {
   try { const k = quiz.normCode(code); if (!k) return null; return greetFor((await quiz.getCandidates()).find((x) => quiz.normCode(x.code) === k) || (await quiz.findTestByCode(k))); } catch (e) { return null; }
 }
-module.exports = { run, today, todayMD, cardHtml, cardText, greetFor, greetForCode };
+// Popup Giáng sinh: luôn kèm tên người nhận (không tên thì không hiện).
+function xmasFor(c) {
+  try {
+    if (!c || !c.code || !String(c.name || "").trim()) return null;
+    const full = String(c.name).trim(), given = full.split(/\s+/).pop() || full, hon = honorific(full);
+    return { who: (hon + " " + given).trim(), hon };
+  } catch (e) { return null; }
+}
+async function xmasForCode(code) {
+  try { const k = quiz.normCode(code); if (!k) return null; return xmasFor((await quiz.getCandidates()).find((x) => quiz.normCode(x.code) === k) || (await quiz.findTestByCode(k))); } catch (e) { return null; }
+}
+module.exports = { xmasFor, xmasForCode, run, today, todayMD, cardHtml, cardText, greetFor, greetForCode };

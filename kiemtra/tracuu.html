@@ -706,6 +706,7 @@ $('trSupport').addEventListener('click', function(){ var d = $('trSupportDlg'); 
 $('thQ').addEventListener('input', function(){ TH.q = this.value; TH.page = 1; renderGroups(); });
 function showList(j){
   if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
+  if (j && j.xmas && window.XmasGreet) XmasGreet.show(j.xmas);
   if (j && j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // xin ngày sinh (nhắc nhẹ, bỏ qua được)
   var L = j.list || [];
   $('wAv').textContent = initials(j.name); $('wName').textContent = j.name || j.code; $('trMe').textContent = initials(j.name || j.code);
@@ -790,6 +791,7 @@ function openFace(){
 </script>
 <script src="/kiemtra/birthask.js?v=3" defer></script>
 <script src="/kiemtra/snow.js?v=4" defer></script>
+<script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
 </body>
 </html>

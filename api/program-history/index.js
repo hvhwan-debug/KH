@@ -155,7 +155,7 @@ module.exports = async function (context, req) {
     }
     items.sort((x, y) => (y.at || 0) - (x.at || 0));
     try { await auditlog.write({ area: "verify", role: "candidate", by: code.toLowerCase(), name: c.name || "", op: "programHistory", label: "Tra lịch sử tham gia đào tạo", kind: "read", status: 200, ok: true, details: { count: items.length, via: op }, ip: device.ipOf(req) }); } catch (e) {}
-    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off", bday: require("../_lib/birthday").greetFor(c) });
+    return reply(context, 200, { ok: true, name: c.name || "", items, face: process.env.FACE_LOGIN !== "off", xmas: require("../_lib/birthday").xmasFor(c), bday: require("../_lib/birthday").greetFor(c) });
   } catch (e) {
     return reply(context, 500, { ok: false, error: "Lỗi máy chủ, vui lòng thử lại." });
   }

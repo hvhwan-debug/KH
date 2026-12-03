@@ -32,6 +32,9 @@ module.exports = async function (context, req) {
     // Chúc mừng sinh nhật tự động cho nhân viên có ngày sinh trùng hôm nay (đã khai ngày/tháng sinh)
     let birthday = null;
     try { birthday = await require("../_lib/birthday").run(); } catch (e) { context.log.error("cron birthday", e && e.message); }
+    // Chúc mừng Giáng sinh tự động (24–25/12/2026, mỗi người 1 thư)
+    let christmas = null;
+    try { christmas = await require("../_lib/christmas").run(); } catch (e) { context.log.error("cron christmas", e && e.message); }
     const names = await store.list("user/");
     let users = 0, sent = 0, failed = 0;
     for (const name of names) {
@@ -60,7 +63,7 @@ module.exports = async function (context, req) {
         context.log.error("cron user", name, e && e.message);
       }
     }
-    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday });
+    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas });
   } catch (e) {
     context.log.error("cron", e && e.message);
     return reply(context, 500, { ok: false });
