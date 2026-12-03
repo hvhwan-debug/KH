@@ -45,7 +45,7 @@ async function log(req, who, ok, why, detail) {
 async function brief(p) {
   const R = await P.regs(p.id), left = p.capacity ? Math.max(0, p.capacity - Object.keys(R.regs).length) : null;
   return { id: p.id, title: p.title, desc: p.desc, when: p.when, where: p.where, contact: p.contact, speaker: p.speaker, deadline: p.deadline || 0, capacity: p.capacity || 0, left,
-    target: P.targetText(p), state: P.stateOf(p, R, ""), _R: R };
+    target: P.targetText(p), state: P.stateOf(p, R, ""), startAt: p.startAt || 0, _R: R };
 }
 const pub = (b) => { const o = Object.assign({}, b); delete o._R; return o; };
 const maskEmail = (e) => { const m = String(e || "").match(/^(.{1,2})[^@]*(@.+)$/); return m ? m[1] + "***" + m[2] : ""; };
@@ -117,6 +117,9 @@ module.exports = async function (context, req) {
       }
       const out = [];
       for (const p of await P.list()) { const b = await brief(p); if (b.state === "open") out.push(pub(b)); }
+      // Chương trình nào diễn ra SỚM NHẤT lên đầu danh sách (dễ thấy cái sắp diễn ra); chương trình chưa đặt ngày giờ
+      // cụ thể (startAt = 0) thì xếp xuống cuối, không ưu tiên lên đầu.
+      out.sort((a, b) => (a.startAt || Infinity) - (b.startAt || Infinity));
       return reply(context, 200, { ok: true, programs: out, face: process.env.FACE_LOGIN !== "off" });
     }
     if (req.method !== "POST") return reply(context, 405, { ok: false, error: "Phương thức không hợp lệ." });

@@ -371,6 +371,9 @@ function dateVN(ms) { const d = new Date(ms + 7 * 3600e3), p = (n) => String(n).
 async function inviteMail(p, cand, stats) {
   const url = joinUrl(p.id, cand.code), np = nameParts(cand.name), taken = (stats && stats.taken) || 0;
   const left = p.capacity ? Math.max(0, p.capacity - taken) : null, D = splitDesc(p.desc), org = p.org || ORG_DEFAULT;
+  // Liên kết tới trang "Chương trình đào tạo sắp diễn ra" (kiemtra/dangky-khuonmat.html, không kèm ?p= thì hiện
+  // danh sách TẤT CẢ chương trình đang mở) — gắn ở chân thư để người nhận xem thêm các chương trình khác.
+  const allProgUrl = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/dangky-khuonmat.html";
   const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
   const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
   // hình
@@ -406,7 +409,7 @@ async function inviteMail(p, cand, stats) {
   const seats = p.capacity ? (left > 0 ? (left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? '🔥 Chỉ còn <b style="color:#C2410C">' + left + ' chỗ</b>' : 'Còn <b style="color:' + C.navy + '">' + left + '/' + p.capacity + ' chỗ</b>') : '<b>Đã đủ chỗ</b>') + (taken ? ' · ' + taken + ' đồng nghiệp đã đăng ký' : '')
     : (taken ? taken + ' đồng nghiệp đã đăng ký' : '');
   const contactName = p.contact || org;
-  const fm = (function () { const h = require("./honorific").honorific(cand.name) || "Anh/Chị", nm = String(cand.name || "").trim(); return { h, to: nm ? h + " " + nm : h }; })();
+  const fm = (function () { const h = require("./honorific").honorific(cand.name) || "Anh", nm = String(cand.name || "").trim(); return { h, to: nm ? h + " " + nm : h }; })();
   const infoAlt = [when.main ? "Thời gian: " + [when.main, when.sub].filter(Boolean).join(", ") : "", where.main ? "Hình thức: " + [where.main, where.sub].filter(Boolean).join(", ") : "", p.audience ? "Đối tượng: " + p.audience : "",
     p.deadline ? "Hạn đăng ký: trước " + vnTime(p.deadline) : "", p.phone ? "Liên hệ: " + p.phone : ""].filter(Boolean).join(" · ");
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
@@ -446,7 +449,8 @@ async function inviteMail(p, cand, stats) {
       'Thư mời này được gửi riêng đến ' + esc(fm.to) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không chuyển tiếp email này cho người khác.<br>' +
       'Nếu ' + esc(fm.h) + ' không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.<br>' +
       'Trong trường hợp không thể nhấn nút đăng ký, ' + esc(fm.h) + ' vui lòng truy cập đường dẫn dưới đây để đăng ký:<br>' +
-      '<a href="' + esc(url) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Liên kết đăng ký chương trình</a></div></td></tr>' +
+      '<a href="' + esc(url) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Liên kết đăng ký chương trình</a><br>' +
+      '<a href="' + esc(allProgUrl) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Xem tất cả chương trình đào tạo sắp diễn ra</a></div></td></tr>' +
     '</table></td></tr></table></body></html>';
   // chỉ gắn biểu tượng THỰC SỰ có trong thư (các ô thời gian / địa điểm / liên hệ đã nằm trong thẻ thông tin thì không gắn nữa)
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
@@ -458,7 +462,8 @@ async function inviteMail(p, cand, stats) {
     "\n\nTrân trọng,\n" + org +
     "\n\n---\nThư mời này được gửi riêng đến " + fm.to + " (Mã nhân viên: " + cand.code + "). Vui lòng không chuyển tiếp email này cho người khác.\n" +
     "Nếu " + fm.h + " không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.\n" +
-    "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url;
+    "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url +
+    "\n\nXem tất cả chương trình đào tạo sắp diễn ra: " + allProgUrl;
   const subject = "Thư mời đăng ký chương trình đào tạo dành cho " + np.call + ": " + p.title + (left != null && left > 0 && left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? " (chỉ còn " + left + " chỗ)" : "");
   let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
@@ -481,6 +486,7 @@ async function remindMail(p, cand, stats) {
   const atts = [], cid = (k) => "cid:pg-" + k;
   const base = String((cfg() && cfg().appUrl) || "https://kh.io.vn").replace(/\/+$/, "");
   const heroSrc = base + "/mail-assets/remind-hero.jpg";
+  const allProgUrl = base + "/kiemtra/dangky-khuonmat.html"; // xem tất cả chương trình đào tạo sắp diễn ra
   let I = null;
   try { I = await require("./inviteart").icons(); } catch (e) { I = null; }
   const used = {};
@@ -504,7 +510,7 @@ async function remindMail(p, cand, stats) {
   // Chỉ gọi ĐẦY ĐỦ "Anh/Chị <Họ tên>" (np.call) ĐÚNG MỘT LẦN — ở lời chào đầu thư — còn lại trong toàn bộ thân thư chỉ
   // gọi "Anh"/"Chị" (fm.h) cho gọn, tránh lặp đi lặp lại tên đầy đủ nhiều lần đọc rối mắt (giống cách inviteMail() đã
   // làm ở đoạn chân thư: chỉ nêu tên đầy đủ một lần, các câu sau chỉ dùng "Anh/Chị").
-  const fm = (function () { const h = require("./honorific").honorific(cand.name) || "Anh/Chị", nm = String(cand.name || "").trim(); return { h, to: nm ? h + " " + nm : h }; })();
+  const fm = (function () { const h = require("./honorific").honorific(cand.name) || "Anh", nm = String(cand.name || "").trim(); return { h, to: nm ? h + " " + nm : h }; })();
   // Câu hỏi gợi mở + (nếu có) đoạn giới thiệu riêng của TỪNG chương trình (quản trị viên tự nhập trong phần "Giới thiệu &
   // lợi ích" khi tạo/sửa chương trình — giống đoạn D.intro đã dùng ở inviteMail) + câu chung nhắc lịch sắp diễn ra.
   const swapPronoun = (s) => String(s == null ? "" : s).replace(/\bbạn\b/gi, fm.h);
@@ -540,7 +546,8 @@ async function remindMail(p, cand, stats) {
       'Thư nhắc nhở này được gửi riêng đến ' + esc(fm.to) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không chuyển tiếp email này cho người khác.<br>' +
       'Nếu ' + esc(fm.h) + ' không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.<br>' +
       'Trong trường hợp không thể nhấn nút đăng ký, ' + esc(fm.h) + ' vui lòng truy cập đường dẫn dưới đây để đăng ký:<br>' +
-      '<a href="' + esc(url) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Liên kết đăng ký chương trình</a></div></td></tr>' +
+      '<a href="' + esc(url) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Liên kết đăng ký chương trình</a><br>' +
+      '<a href="' + esc(allProgUrl) + '" target="_blank" style="color:' + C.brand + ';font-weight:700;text-decoration:underline">Xem tất cả chương trình đào tạo sắp diễn ra</a></div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" + fm.h + " đã sẵn sàng tham gia chương trình đào tạo " + p.title + " chưa?\n" +
@@ -555,7 +562,8 @@ async function remindMail(p, cand, stats) {
     "\n\nHẹn gặp " + fm.h + " trong chương trình!\n\nTrân trọng,\n" + org +
     "\n\n---\nThư nhắc nhở này được gửi riêng đến " + fm.to + " (Mã nhân viên: " + cand.code + "). Vui lòng không chuyển tiếp email này cho người khác.\n" +
     "Nếu " + fm.h + " không có nhu cầu tham gia chương trình, vui lòng bỏ qua email này.\n" +
-    "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url;
+    "Trong trường hợp không thể nhấn nút đăng ký, " + fm.h + " vui lòng truy cập đường dẫn dưới đây để đăng ký:\n" + url +
+    "\n\nXem tất cả chương trình đào tạo sắp diễn ra: " + allProgUrl;
   const subject = "Nhắc nhở: hoàn tất đăng ký chương trình đào tạo — " + p.title + (left != null && left > 0 && left <= Math.max(3, Math.ceil(p.capacity * 0.2)) ? " (chỉ còn " + left + " chỗ)" : "");
   let previewHtml = html; atts.forEach((a) => { previewHtml = previewHtml.split("cid:" + a.cid).join("data:" + a.contentType + ";base64," + a.content.toString("base64")); });
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };

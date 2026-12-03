@@ -1,4 +1,5 @@
-// Cách xưng hô theo tên: "Anh" / "Chị"; không chắc thì giữ "Anh/Chị" (xưng sai còn tệ hơn xưng chung).
+// Cách xưng hô theo tên: LUÔN trả về đúng 1 trong 2 "Anh" / "Chị" ở chế độ mặc định (không trộn "Anh/Chị") —
+// nếu không đủ căn cứ chắc chắn thì vẫn chọn bên có khả năng cao hơn (hoặc "Anh" nếu hoàn toàn không có manh mối).
 // Hệ thống KHÔNG lưu giới tính nhân viên, nên chỉ suy ra từ tên đệm và tên gọi quen thuộc trong tiếng Việt.
 function honorific(fullName, loose, sure) {   // sure = true: CHỈ trả "Anh"/"Chị" khi thật chắc (ngưỡng cao hơn; tên đệm Thị/Văn quyết định), không chắc thì trả "" (nơi gọi dùng "bạn")
     // loose = true: chỉ trả "Anh" / "Chị" (ngưỡng thấp hơn); không đủ căn cứ thì trả "" để nơi gọi gọi thẳng tên, không dùng "Anh/Chị"
@@ -9,7 +10,7 @@ function honorific(fullName, loose, sure) {   // sure = true: CHỈ trả "Anh"/
   var GIV_F = set("hương lan linh hoa mai ngọc phương thảo trang thủy thuỷ hằng hạnh hiền nhung oanh quyên vân yến dung loan liên lệ ly my nga nguyệt nhi như phượng thu thúy thuý thư trâm trinh tuyết uyên yên chi châu diệp diễm duyên điệp hân huệ huyền kiều mỹ ngân nhàn quỳnh sen thơm tiên trà vy ánh bích cúc đào hường khuê lụa mận mơ nương phụng quế thắm thơ tố trúc", 2, {});
   var raw = String(fullName == null ? "" : fullName).normalize("NFC").toLowerCase().replace(/[^a-zà-ỹđ\s]/g, " ").replace(/\s+/g, " ").trim();
   var t = raw ? raw.split(" ") : [];
-  if (t.length < 2) return loose || sure ? "" : "Anh/Chị";
+  if (t.length < 2) return loose || sure ? "" : "Anh";
   var last = t.length - 1, m = 0, f = 0;
   if (sure) { var mids = t.slice(1, last), thi = mids.indexOf("thị") >= 0, van = mids.indexOf("văn") >= 0; if (thi && !van) return "Chị"; if (van && !thi) return "Anh"; }   // "Thị" = nữ, "Văn" = nam
   for (var i = 1; i <= last; i++) {                              // bỏ họ (từ đầu tiên)
@@ -20,7 +21,8 @@ function honorific(fullName, loose, sure) {   // sure = true: CHỈ trả "Anh"/
   var th = sure ? 2 : (loose ? 1 : 1.5);
   if (m - f >= th) return "Anh";
   if (f - m >= th) return "Chị";
-  return loose || sure ? "" : "Anh/Chị";
+  if (loose || sure) return "";
+  return f > m ? "Chị" : "Anh";   // không đủ chắc nhưng chế độ mặc định bắt buộc chọn 1 bên — ưu tiên tín hiệu yếu còn lại, hoà/0 thì "Anh"
 }
 
 module.exports = { honorific };

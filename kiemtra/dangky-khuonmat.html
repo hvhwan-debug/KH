@@ -159,8 +159,11 @@ async function home(){
   if (PID) { PROG = r.j.program; intro(); return; }
   var list = r.j.programs || [];
   if (!list.length) { box.innerHTML = head('warn', 'Hiện chưa có chương trình nào đang mở đăng ký', 'Vui lòng quay lại sau hoặc liên hệ người phụ trách.'); return; }
-  box.innerHTML = head('face', 'Đăng ký chương trình đào tạo', 'Chọn chương trình bạn muốn tham gia.') + '<div class="list">' + list.map(function(p, i){
-    return '<button type="button" class="item" data-i="' + i + '"><span class="ii"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="ic2"><b>' + esc(p.title) + '</b><span>' + esc([p.when, p.where].filter(Boolean).join(' · ')) + (p.left != null ? ' · còn ' + p.left + ' chỗ' : '') + '</span></span></button>'; }).join('') + '</div>';
+  // Mỗi chương trình hiện đủ: thời gian/địa điểm (dòng 1), rồi đối tượng + hạn đăng ký + số chỗ còn lại (dòng 2,
+  // chỉ hiện mục nào thực sự có) — để người xem thấy đủ thông tin cần mà KHÔNG cần bấm vào mới biết.
+  box.innerHTML = head('face', 'Chương trình đào tạo sắp diễn ra', 'Chọn chương trình bạn muốn tham gia.') + '<div class="list">' + list.map(function(p, i){
+    var line2 = [p.target ? 'Đối tượng: ' + p.target : '', p.deadline ? 'Hạn đăng ký: ' + vn(p.deadline) : '', p.left != null ? 'Còn ' + p.left + (p.capacity ? '/' + p.capacity : '') + ' chỗ' : ''].filter(Boolean).join(' · ');
+    return '<button type="button" class="item" data-i="' + i + '"><span class="ii"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span class="ic2"><b>' + esc(p.title) + '</b><span>' + esc([p.when, p.where].filter(Boolean).join(' · ')) + '</span>' + (line2 ? '<span>' + esc(line2) + '</span>' : '') + '</span></button>'; }).join('') + '</div>';
   [].forEach.call(box.querySelectorAll('.item'), function(b){ b.addEventListener('click', function(){ PROG = list[+b.dataset.i]; PID = PROG.id; FROMLIST = true; intro(); }); });
 }
 function intro(){
