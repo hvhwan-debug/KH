@@ -1,6 +1,6 @@
 // Tự động xuất dữ liệu đào tạo sang Google Sheets (trong Drive đã kết nối) theo lịch, để Gemini (trong Sheets / Drive) đọc trực tiếp,
 // không cần tải file lên thủ công. Mỗi bảng là MỘT Google Sheet cố định: lần sau chỉ ghi đè nội dung (link không đổi).
-// Chỉ xuất dữ liệu cần để phân tích đào tạo: KHÔNG có email, số điện thoại, ngày sinh, ảnh khuôn mặt.
+// Xuất TOÀN BỘ dữ liệu quản trị (hồ sơ, kết quả, đề thi, câu hỏi, chương trình, đăng ký) vào thư mục "Lưu KH". Chỉ loại ảnh / dữ liệu khuôn mặt và khoá bí mật.
 // Cần: Drive đã kết nối (nút "Kết nối Google Drive" ở trang quản trị) — nếu chưa thì bỏ qua êm, không báo lỗi.
 const store = require("./store");
 const gd = require("./gdrive");
@@ -33,14 +33,29 @@ async function tableResults() {
     .map((r) => [r.code, r.name, r.manager || "", r.period || "", r.score, r.total, r.pct, r.compliancePoints == null ? "" : r.compliancePoints, vn(r.submittedAt)]);
   return csv(["Mã NV", "Họ tên", "Quản lý", "Kỳ / đề", "Điểm", "Tổng", "Phần trăm", "Điểm tuân thủ", "Nộp bài lúc"], rows);
 }
-async function tableProfiles() {
-  const rows = (await quiz.getCandidates()).map((c) => [c.code, c.name, c.title || "", c.manager || "", c.segment || "", quiz.isLeft(c) ? "Đã nghỉ" : "Đang làm"]);
-  return csv(["Mã NV", "Họ tên", "Chức danh", "Quản lý", "Nhóm", "Tình trạng"], rows);
+// Bảng tổng quát: lấy hợp mọi trường của các bản ghi; mảng nối bằng "; ", đối tượng chuyển JSON; bỏ ảnh / khuôn mặt / khoá bí mật; cắt ô quá dài
+const SKIP = /face|photo|descriptor|embedding|token|secret|password|hash|salt|^ua$|useragent|^ip$/i;
+const flatVal = (v) => { if (v == null) return ""; if (Array.isArray(v)) return v.map((x) => (x && typeof x === "object" ? JSON.stringify(x) : String(x))).join("; "); if (typeof v === "object") return JSON.stringify(v); return String(v); };
+const isTime = (k, v) => /(^|[a-z])(at|time)$/i.test(k) && typeof v === "number" && v > 1e11;
+function flat(rows) {
+  const list = (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r === "object"), keys = [];
+  for (const r of list) for (const k of Object.keys(r)) if (!SKIP.test(k) && keys.indexOf(k) < 0) keys.push(k);
+  const body = list.map((r) => keys.map((k) => { let v = r[k]; if (typeof v === "string" && /^data:/.test(v)) return ""; if (isTime(k, v)) return vn(v); v = flatVal(v); return v.length > 3000 ? v.slice(0, 3000) + "…" : v; }));
+  return csv(keys, body);
 }
+async function tableProfiles() { return flat(await quiz.getCandidates()); }
+async function tableExams() { return flat(await quiz.getExams()); }
+async function tableQuestions() { return flat(await quiz.getQuestions()); }
+async function tablePrograms() { return flat(await programs.list()); }
+async function tableAttempts() { return flat((await quiz.getIndexAll()).filter((r) => !r.test)); }
 const TABLES = [
   { key: "reg", name: "KH - Đăng ký chương trình đào tạo", build: tableRegistrations },
   { key: "res", name: "KH - Kết quả kiểm tra", build: tableResults },
-  { key: "pro", name: "KH - Hồ sơ nhân sự (chức danh, quản lý)", build: tableProfiles }
+  { key: "att", name: "KH - Mọi lượt làm bài (đầy đủ)", build: tableAttempts },
+  { key: "pro", name: "KH - Hồ sơ nhân sự (đầy đủ)", build: tableProfiles },
+  { key: "exm", name: "KH - Đề thi", build: tableExams },
+  { key: "que", name: "KH - Ngân hàng câu hỏi", build: tableQuestions },
+  { key: "prg", name: "KH - Chương trình đào tạo", build: tablePrograms }
 ];
 
 // Chạy theo lịch (cron gọi mỗi lần, tự giới hạn ~20 giờ / lần). opt.force = bỏ giới hạn thời gian.
@@ -60,4 +75,4 @@ async function run(opt) {
   return { ok: true, files: out };
 }
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, status, _tables: { csv, cell } };
+module.exports = { run, status, _tables: { csv, cell, flat } };

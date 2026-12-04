@@ -3223,6 +3223,7 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
             <label class="rt-sortlbl" for="resSort">Sắp xếp</label><select id="resSort" class="rt-sortsel" onchange="resSortSel(this.value)" aria-label="Sắp xếp kết quả"><option value="time:desc">Mới nộp nhất</option><option value="score:desc">Điểm cao <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg> thấp</option><option value="score:asc">Điểm thấp <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg> cao</option><option value="name:asc">Tên A <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg> Z</option><option value="time:asc">Nộp sớm nhất</option></select>
             <button class="btn ghost sm" style="white-space:nowrap" type="button" aria-haspopup="menu" onclick="exportPick(this,'xlsx')"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Xuất Excel ▾</button>
             <button class="btn ghost sm" style="white-space:nowrap" type="button" aria-haspopup="menu" onclick="exportPick(this,'drive','driveMsg')" title="Lưu file kết quả lên Google Drive"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M7 18a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.7-1.8A4 4 0 0 1 17 18z"/></svg> Lưu vào Drive ▾</button>
+            <button class="btn sm" style="white-space:nowrap" type="button" id="gxBtn" onclick="gexportNow(this)" title="Đồng bộ toàn bộ dữ liệu vào thư mục Lưu KH trên Google Drive để Gemini đọc">Lưu KH → Drive</button>
             <button class="btn ghost sm" style="white-space:nowrap" type="button" id="faceScanBtn" onclick="faceScanRun(this)" title="Hệ thống đã tự động đối chiếu ở nền mỗi khi mở trang này; bấm nút này để quét ngay lập tức toàn bộ bài chưa đối chiếu, không cần chờ."><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg> Đối chiếu khuôn mặt ngay</button>
           </div>
         </div>
@@ -7317,6 +7318,20 @@ async function exportResultsXlsx(mode){
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
 // Lưu cùng file đó lên Google Drive (thư mục cấu hình ở máy chủ), đổi thành Google Sheets để mở ngay trên Drive.
+// Đẩy toàn bộ dữ liệu vào thư mục "Lưu KH" (Google Sheets) một lần bấm
+async function gexportNow(btn){
+  const box = $('driveMsg'), lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Đang đồng bộ…';
+  box.innerHTML = '<div class="msg info">Đang ghi toàn bộ dữ liệu vào thư mục “Lưu KH” trên Drive, có thể mất vài chục giây…</div>';
+  try {
+    const st = (await api('GET', '/api/kt-admin?op=driveStatus')).j || {};
+    if (!st.configured){ driveNeedConnect(box, st); return; }
+    const { j } = await api('POST', '/api/kt-admin', { op: 'gexportRun' });
+    if (!j || !j.ok){ if (j && j.needConnect) driveNeedConnect(box, st, j.error); else box.innerHTML = '<div class="msg err">' + esc((j && j.error) || 'Không đồng bộ được.') + '</div>'; return; }
+    const F = j.files || {}, links = Object.keys(F).map(k => '<a href="' + esc(F[k].link) + '" target="_blank" rel="noopener">' + esc(F[k].name.replace(/^KH - /, '')) + '</a>').join(' · ');
+    box.innerHTML = '<div class="msg ok">Đã lưu vào thư mục “Lưu KH” trên Google Drive' + (st.account ? ' (' + esc(st.account) + ')' : '') + '. Mở bằng Gemini: ' + links + '</div>';
+  } catch (e) { box.innerHTML = '<div class="msg err">Không đồng bộ được, hãy thử lại.</div>'; }
+  finally { btn.disabled = false; btn.textContent = lbl; }
+}
 async function exportResultsDrive(btn, msgId, mode){
   const box = $(msgId || 'driveMsg'), lbl = btn ? btn.textContent : '';
   if (btn){ btn.disabled = true; btn.textContent = 'Đang lưu vào Drive…'; }

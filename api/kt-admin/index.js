@@ -1272,6 +1272,13 @@ const handler = async function (context, req) {
       const state = require("../_lib/session").sign({ k: "gdrive", email: String(u.email).toLowerCase(), n: require("crypto").randomBytes(8).toString("hex"), exp: Date.now() + 10 * 60 * 1000 });
       return reply(context, 200, { ok: true, url: gd.authUrl(state) });
     }
+    // Đồng bộ TOÀN BỘ dữ liệu vào thư mục "Lưu KH" trên Google Drive (Google Sheets) ngay lập tức, để Gemini đọc.
+    if (op === "gexportRun") {
+      const gd = require("../_lib/gdrive");
+      if (!(await gd.ready())) return reply(context, 503, { ok: false, needConnect: !!gd.oauthClient(), error: (await gd.status()).error });
+      const r = await require("../_lib/gexport").run({ force: true });
+      return reply(context, 200, Object.assign({ ok: true }, r, await require("../_lib/gexport").status()));
+    }
     if (op === "driveDisconnect") { await require("../_lib/gdrive").disconnect(); return reply(context, 200, { ok: true }); }
     // Lưu file (Excel kết quả + tổng quan) lên Google Drive; file được dựng ở trình duyệt của quản trị, máy chủ chỉ chuyển lên Drive.
     if (op === "driveUpload") {
