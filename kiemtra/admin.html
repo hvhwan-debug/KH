@@ -7176,7 +7176,7 @@ function exportPick(btn, kind, msgId){
   m.addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; close(); b.dataset.m === 'all' ? exportAllXlsx() : b.dataset.m === 'progress' ? exportProgressXlsx() : b.dataset.m === 'behavior' ? exportBehaviorXlsx() : kind === 'drive' ? exportResultsDrive(btn, msgId, b.dataset.m) : exportResultsXlsx(b.dataset.m); });
 }
 /* ---------- Nhật ký lỗi & lần vào không được ---------- */
-const EL_AREA = { check:'Xác thực thí sinh', start:'Bắt đầu làm bài', answer:'Trả lời câu hỏi', submit:'Nộp bài', verify:'Tra cứu kết quả', paper:'Xem lại đề', request:'Yêu cầu điều chỉnh', resend:'Gửi lại email', client:'Trên trình duyệt' };
+const EL_AREA = { check:'Xác thực thí sinh', start:'Bắt đầu làm bài', answer:'Trả lời câu hỏi', submit:'Nộp bài', verify:'Xác thực kết quả', paper:'Xem lại đề', request:'Yêu cầu điều chỉnh', resend:'Gửi lại email', client:'Trên trình duyệt' };
 const EL_KIND = { notfound:['Sai mã / email','w'], denied:['Bị từ chối','w'], face:['Khuôn mặt','w'], locked:['Bị khoá','b'], invalid:['Thiếu / sai dữ liệu','n'], server:['Lỗi máy chủ','b'], camera:['Camera','w'], location:['Vị trí','w'], network:['Mất kết nối','w'], js:['Lỗi trang','b'], other:['Khác','n'] };
 let EL_T = null;
 async function loadEntryLog(){

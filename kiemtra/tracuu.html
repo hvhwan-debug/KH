@@ -522,7 +522,7 @@ body.au-lookup:not(.th-wide) .th-hero p{font-size:12.5px}
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
 <body class="au-lookup">
-<script src="/kiemtra/topnav.js?v=10" data-hide=".au-bar,.tr-nav,header.top" data-guide='#trGuide' data-support='#trSupport'></script>
+<script src="/kiemtra/topnav.js?v=11" data-hide=".au-bar,.tr-nav,header.top" data-guide='#trGuide' data-support='#trSupport'></script>
 <header class="au-bar"><a class="au-brand" href="/kiemtra/"><span class="au-mark"><img src="/kiemtra/logo-mark.png?v=3" alt=""><svg class="au-cap" viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6 4 20l28 14 28-14z"/><path d="M14 27v13c0 5 8 10 18 10s18-5 18-10V27"/><path d="M60 20v14"/><circle cx="60" cy="38" r="2.2" fill="currentColor"/></svg></span><span class="au-name">Hệ thống kiểm tra đánh giá trực tuyến</span></a><a class="au-back" href="/kiemtra/">Trang làm bài <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></a><nav class="tr-nav" aria-label="Điều hướng">
   <a href="/kiemtra/tracuu.html" class="cur" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M11 20V5M17 20v-9"/></svg><span>Kết quả</span></a>
   <a href="/kiemtra/hoclieu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C6 4 9 4.2 12 6c3-1.8 6-2 9-.5V19c-3-1.5-6-1.3-9 .5-3-1.8-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Học liệu</span></a>
@@ -540,12 +540,12 @@ body.au-lookup:not(.th-wide) .th-hero p{font-size:12.5px}
   <main class="card" id="card">
     <section class="th-card th-hero" id="formView">
       <div id="codePane">
-        <h1>Tra cứu kết quả bài kiểm tra</h1>
+        <h1>Xác thực kết quả bài kiểm tra</h1>
         <p class="sub">Nhập <b>mã xác thực</b> in trên thẻ kết quả (dạng KT-XXXXXXXX) hoặc dán liên kết xác thực để xem kết quả đã được hệ thống xác thực.</p>
         <div class="th-scan" aria-hidden="true"><span class="r r1"></span><span class="r r2"></span><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4 8 10v11c0 10 6.8 18.6 16 23 9.2-4.4 16-13 16-23V10z"/><path d="m16.5 24.5 5 5 10-11"/></svg></span></div>
         <form class="th-cform" id="cForm" novalidate>
           <label class="th-cin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg><input id="cIn" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="400" placeholder="Mã xác thực, ví dụ KT-PI8TJZD9" aria-label="Mã xác thực hoặc liên kết xác thực"></label>
-          <button type="submit" class="btn-outline solid th-go" id="cGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tra cứu kết quả</span></button>
+          <button type="submit" class="btn-outline solid th-go" id="cGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Xác thực kết quả</span></button>
         </form>
         <div id="cMsg" role="alert"></div>
         <ul class="th-feat" aria-label="Đặc điểm">
@@ -771,7 +771,7 @@ $('tGo').addEventListener('click', startLookup);
 // #lichsu: xem lịch sử làm bài của chính mình (quét khuôn mặt)
 function pane(face){
   $('codePane').classList.toggle('hide', face); $('facePane').classList.toggle('hide', !face);
-  document.title = face ? 'Lịch sử làm bài của tôi' : 'Tra cứu kết quả bài kiểm tra';
+  document.title = face ? 'Lịch sử làm bài của tôi' : 'Xác thực kết quả bài kiểm tra';
   if (!face) setTimeout(function(){ try { $('cIn').focus({ preventScroll:true }); } catch(e){} }, 30);
 }
 function syncPane(){ if ($('listView').classList.contains('hide')) pane(location.hash === '#lichsu'); }

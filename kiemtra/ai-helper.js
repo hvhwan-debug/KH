@@ -18,7 +18,7 @@
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Hỏi trợ lý';
   var box = document.createElement('div'); box.className = 'aia-box';
   box.innerHTML = '<div class="aia-h"><div><b>Trợ lý AI</b><small>Hướng dẫn đăng ký, tra cứu, học liệu</small></div><button type="button" class="aia-x" aria-label="Đóng">×</button></div>' +
-        '<div class="aia-log"><div class="aia-m a">Xin chào bạn! 😊 Mình là trợ lý đào tạo, rất vui được giúp bạn đăng ký chương trình, tra cứu kết quả và vào học liệu nha. Ví dụ: "Tuần này có chương trình nào?", "Hạn đăng ký là khi nào?".</div></div>' +
+        '<div class="aia-log"><div class="aia-m a">Xin chào bạn! 😊 Mình là trợ lý đào tạo, rất vui được giúp bạn đăng ký chương trình, xác thực kết quả và vào học liệu nha. Ví dụ: "Tuần này có chương trình nào?", "Hạn đăng ký là khi nào?".</div></div>' +
     '<form class="aia-f"><textarea rows="1" placeholder="Bạn cần hỗ trợ gì?" maxlength="800"></textarea><button type="submit">Gửi</button></form>';
   document.body.appendChild(box); document.body.appendChild(fab);
   var log = box.querySelector('.aia-log'), ta = box.querySelector('textarea'), btn = box.querySelector('.aia-f button');
