@@ -91,10 +91,26 @@ function buildTable(title, sheetName, d, subtitle) {
   const last = colName(n - 1);
   return { name: sheetName, widths, rows: out, merges: n > 1 ? ["A1:" + last + "1", "A2:" + last + "2"] : [], freeze: 4, filter: "A4:" + last + (4 + Math.max(rows.length, 1)) };
 }
+
+// Mỗi bài kiểm tra (đề thi) có kết quả = MỘT Google Sheet riêng, mỗi dòng là một bài nộp của một người
+const mmss = (a, b) => { if (!a || !b || b < a) return ""; const t = Math.round((b - a) / 1000); return Math.floor(t / 60) + " phút " + pad(t % 60) + " giây"; };
+async function examTables() {
+  const exams = (await quiz.listExamsSummary()).filter((e) => e.resultCount > 0), all = (await quiz.getIndex()).filter((r) => r.status === "submitted" && !r.practice), out = [];
+  for (const e of exams) {
+    const mine = all.filter((r) => (r.period || "") === e.id); if (!mine.length) continue;
+    const nth = {}; mine.slice().sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0)).forEach((r) => { const k = String(r.code); nth[k] = (nth[k] || 0) + 1; r._n = nth[k]; });
+    const pass = e.passEnabled && Number(e.passScore) > 0 ? Number(e.passScore) : 0;
+    const rows = mine.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0)).map((r, i) => [i + 1, r.code, r.name, r.manager || "", r.score == null ? "" : r.score, r.total == null ? "" : r.total, r.pct == null ? "" : r.pct + "%",
+      pass ? (r.pct >= pass ? "Đạt" : "Chưa đạt") : "", r.compliancePoints == null ? "" : r.compliancePoints, r._n > 1 ? "Lần " + r._n : "Lần 1", vn(r.startedAt), vn(r.submittedAt), mmss(r.startedAt, r.submittedAt)]);
+    const avg = Math.round(mine.reduce((a, r) => a + (Number(r.pct) || 0), 0) / mine.length * 10) / 10;
+    const title = e.title || e.examTitle || e.id;
+    out.push({ key: "ex:" + e.id, name: ("KH - Kết quả - " + title).slice(0, 140), tab: "Kết quả", title: "Kết quả: " + title, extra: mine.length + " bài nộp · điểm trung bình " + avg + "%",
+      build: async () => csv(["STT", "Mã NV", "Họ tên", "Quản lí", "Điểm", "Tổng", "Tỉ lệ", "Kết quả", "Điểm tuân thủ", "Lần làm", "Bắt đầu lúc", "Nộp lúc", "Thời gian làm"], rows) });
+  }
+  return out;
+}
 const TABLES = [
   { key: "reg", name: "KH - Đăng ký chương trình đào tạo", tab: "Đăng ký", title: "Đăng ký chương trình đào tạo", build: tableRegistrations },
-  { key: "res", name: "KH - Kết quả kiểm tra", tab: "Kết quả", title: "Kết quả kiểm tra", build: tableResults },
-  { key: "att", name: "KH - Mọi lượt làm bài (đầy đủ)", tab: "Lượt làm bài", title: "Mọi lượt làm bài", build: tableAttempts },
   { key: "pro", name: "KH - Hồ sơ nhân sự (đầy đủ)", tab: "Hồ sơ", title: "Hồ sơ nhân sự", build: tableProfiles },
   { key: "exm", name: "KH - Đề thi", tab: "Đề thi", title: "Đề thi", build: tableExams },
   { key: "que", name: "KH - Ngân hàng câu hỏi", tab: "Câu hỏi", title: "Ngân hàng câu hỏi", build: tableQuestions },
@@ -153,9 +169,9 @@ async function run(opt) {
   const st = (await store.get(KEY)) || {};
   if (!o.force && st.last && now - st.last < EVERY_MS) return { skipped: "chưa đến giờ" };
   const files = Object.assign({}, st.files), out = {};
-  for (const t of TABLES) {
+  for (const t of TABLES.concat(await examTables().catch(() => []))) {
     try {
-      const d = await t.build(), sub = "Cập nhật " + vn(now) + " · " + d.rows.length + " dòng · tự động từ hệ thống kh.io.vn", r = await gd.putXlsx({ name: t.name, buffer: require("./xlsxmini").build([buildTable(t.title, t.tab, d, sub)]), fileId: files[t.key] && files[t.key].id });
+      const d = await t.build(), sub = "Cập nhật " + vn(now) + " · " + (t.extra || d.rows.length + " dòng") + " · tự động từ hệ thống kh.io.vn", r = await gd.putXlsx({ name: t.name, buffer: require("./xlsxmini").build([buildTable(t.title, t.tab, d, sub)]), fileId: files[t.key] && files[t.key].id });
       files[t.key] = { id: r.id, link: r.link, name: t.name, at: now }; out[t.key] = r.created ? "đã tạo" : "đã cập nhật";
     } catch (e) { out[t.key] = "lỗi: " + String(e && e.message || e).slice(0, 120); }
   }
@@ -163,4 +179,4 @@ async function run(opt) {
   return { ok: true, files: out };
 }
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; } } };
+module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; }, examTables } };
