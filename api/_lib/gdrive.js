@@ -13,7 +13,7 @@ const SHEET_MIME = "application/vnd.google-apps.spreadsheet";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const OA_KEY = "kt/gdrive-oauth.json";
-const FOLDER_NAME = "Kết quả kiểm tra";
+const FOLDER_NAME = "Lưu KH";
 let cached = { key: "", token: "", exp: 0 };
 
 // ---------- cấu hình ----------
@@ -127,7 +127,7 @@ async function disconnect() {
   cached = { key: "", token: "", exp: 0 };
 }
 
-// Thư mục đích: tài khoản dịch vụ dùng GDRIVE_FOLDER_ID; đăng nhập Google thì tự tạo "Kết quả kiểm tra" trong Drive của người đó
+// Thư mục đích: tài khoản dịch vụ dùng GDRIVE_FOLDER_ID; đăng nhập Google thì tự tạo "Lưu KH" trong Drive của người đó
 async function targetFolder(m, t) {
   if (m === "service") return folderId();
   const o = await getOauth();
