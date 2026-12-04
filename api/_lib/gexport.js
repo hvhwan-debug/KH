@@ -12,7 +12,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const vn = (ms) => { if (!ms) return ""; const d = new Date(Number(ms) + 7 * 3600e3); return pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear() + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
 // Ô bắt đầu bằng = + - @ bị Sheets coi là công thức: thêm dấu nháy để luôn là chữ (chống chèn công thức)
 const cell = (v) => { let t = v == null ? "" : String(v).replace(/\r?\n/g, " ").trim(); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-const csv = (head, rows) => [head].concat(rows).map((r) => r.map(cell).join(",")).join("\r\n");
+const csv = (head, rows) => ({ head, rows }); // dữ liệu bảng; được dựng thành Sheet có định dạng ở buildTable()
 
 async function tableRegistrations() {
   const list = await programs.list(), rows = [];
@@ -43,19 +43,62 @@ function flat(rows) {
   const body = list.map((r) => keys.map((k) => { let v = r[k]; if (typeof v === "string" && /^data:/.test(v)) return ""; if (isTime(k, v)) return vn(v); v = flatVal(v); return v.length > 3000 ? v.slice(0, 3000) + "…" : v; }));
   return csv(keys, body);
 }
-async function tableProfiles() { return flat(await quiz.getCandidates()); }
-async function tableExams() { return flat(await quiz.getExams()); }
-async function tableQuestions() { return flat(await quiz.getQuestions()); }
-async function tablePrograms() { return flat(await programs.list()); }
-async function tableAttempts() { return flat((await quiz.getIndexAll()).filter((r) => !r.test)); }
+const SEGN = { both: "Cả hai ngành", gia_dung: "Gia dụng", may_loc: "Máy lọc nước" };
+const segOf = (v) => SEGN[String(v || "").trim().toLowerCase().replace(/\s+/g, "_")] || String(v || "");
+const regOf = (v) => ({ bac: "Miền Bắc", nam: "Miền Nam", trung: "Miền Trung", both: "Cả hai miền" }[String(v || "").trim().toLowerCase()] || String(v || ""));
+const dmy = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); return m ? m[3] + "/" + m[2] + "/" + m[1] : String(v || ""); };
+const LET = "ABCDEFGH";
+async function tableProfiles() {
+  const rows = (await quiz.getCandidates()).map((c) => { const p = c.profile || {};
+    return [c.code, c.name, c.title || "", segOf(c.segment), c.manager || "", regOf(c.region), c.province || "", c.email || "", c.phone || "", dmy(c.birthDate), dmy(c.joinDate || p.vaoCongTy),
+      c.left ? "Đã nghỉ" : "Đang làm", c.left && c.leftAt ? vn(c.leftAt).slice(0, 10) : "", c.confirmed && c.confirmed.at ? "Đã xác nhận" : "", p.donVi || "", p.khoi || "", p.phong || "", p.boPhan || "", p.noiLamViec || "", p.loaiNV || "", p.trinhDo || ""]; });
+  return csv(["Mã NV", "Họ tên", "Chức danh", "Nhóm ngành", "Quản lí", "Miền", "Tỉnh / thành", "Email", "Số điện thoại", "Ngày sinh", "Ngày vào làm", "Tình trạng", "Ngày nghỉ", "Xác nhận thông tin", "Đơn vị", "Khối", "Phòng", "Bộ phận", "Nơi làm việc", "Loại nhân viên", "Trình độ"], rows);
+}
+async function tableExams() {
+  const rows = (await quiz.listExamsSummary()).map((e) => [e.id, e.title || e.examTitle || e.id, e.bankCount, e.resultCount, e.questionCount || "", e.totalMinutes || e.secondsPerQuestion ? (e.timeMode === "total" ? (e.totalMinutes || "") + " phút" : (e.secondsPerQuestion || "") + " giây/câu") : "", e.passEnabled ? (e.passScore != null ? e.passScore : "Có") : "Không", e.allowRetake ? "Cho làm lại" : "Một lần", vn(e.createdAt).slice(0, 10)]);
+  return csv(["Mã đề", "Tên đề thi", "Số câu trong ngân hàng", "Số bài đã làm", "Số câu mỗi đề", "Thời gian", "Điểm đạt", "Làm lại", "Ngày tạo"], rows);
+}
+async function tableQuestions() {
+  const qs = await quiz.getQuestions(), mx = Math.min(6, qs.reduce((m, q) => Math.max(m, (q.options || []).length), 0)) || 4;
+  const TYP = { single: "Một đáp án", multi: "Nhiều đáp án", multiple: "Nhiều đáp án", text: "Điền đáp án", fill: "Điền đáp án", truefalse: "Đúng / Sai" };
+  const rows = qs.map((q) => { const o = q.options || [], idx = Array.isArray(q.correctIndexes) && q.correctIndexes.length ? q.correctIndexes : (q.correctIndex >= 0 ? [q.correctIndex] : []);
+    const ok = o.length ? idx.map((i) => LET[i]).filter(Boolean).join(", ") : (Array.isArray(q.accepted) ? q.accepted.join(" / ") : "");
+    return [q.period || "", TYP[q.type] || "Một đáp án", q.text || "", q.category || "", q.difficulty || ""].concat(Array.from({ length: mx }, (_, i) => o[i] || ""), [ok, q.explanation || ""]); });
+  return csv(["Kỳ / đề", "Loại câu", "Nội dung câu hỏi", "Chủ đề", "Độ khó"].concat(Array.from({ length: mx }, (_, i) => "Phương án " + LET[i]), ["Đáp án đúng", "Giải thích"]), rows);
+}
+async function tablePrograms() {
+  const rows = (await programs.list()).map((p) => [p.title, programs.targetText(p), p.when || (p.startAt ? vn(p.startAt) : ""), p.where || "", p.speaker || "", p.status === "closed" ? "Đã đóng" : "Đang mở", p.deadline ? vn(p.deadline) : ""]);
+  return csv(["Tên chương trình", "Đối tượng", "Thời gian", "Địa điểm", "Giảng viên", "Trạng thái", "Hạn đăng ký"], rows);
+}
+async function tableAttempts() {
+  const rows = (await quiz.getIndexAll()).filter((r) => !r.test).sort((a, b) => (b.submittedAt || b.startedAt || 0) - (a.submittedAt || a.startedAt || 0))
+    .map((r) => [r.code, r.name, r.manager || "", r.examTitle || r.period || "", r.status === "submitted" ? "Đã nộp" : "Đang làm", r.practice ? "Luyện tập" : "Chính thức", r.score == null ? "" : r.score, r.total == null ? "" : r.total, r.pct == null ? "" : r.pct + "%", r.compliancePoints == null ? "" : r.compliancePoints, vn(r.startedAt), vn(r.submittedAt)]);
+  return csv(["Mã NV", "Họ tên", "Quản lí", "Đề thi", "Trạng thái", "Loại bài", "Điểm", "Tổng", "Phần trăm", "Điểm tuân thủ", "Bắt đầu lúc", "Nộp lúc"], rows);
+}
+// Dựng một bảng thành sheet gọn đẹp: tiêu đề, dòng cập nhật, tiêu đề cột màu, kẻ viền, dòng xen kẽ, cột vừa nội dung, đóng băng dòng tiêu đề, bộ lọc
+const colName = (i) => { let n = i + 1, t = ""; while (n > 0) { const r = (n - 1) % 26; t = String.fromCharCode(65 + r) + t; n = Math.floor((n - 1) / 26); } return t; };
+function buildTable(title, sheetName, d, subtitle) {
+  const head = d.head, rows = d.rows, n = head.length, xm = require("./xlsxmini");
+  const widths = head.map((h, c) => { let m = 0; for (let i = 0; i < Math.min(rows.length, 300); i++) m = Math.max(m, String(rows[i][c] == null ? "" : rows[i][c]).length); return Math.max(9, Math.min(46, Math.max(String(h).length + 3, m + 2))); });
+  const center = head.map((h, c) => widths[c] <= 14 && !/tên|họ|chương trình|đề|câu|nội dung|chia sẻ|kỳ vọng|chủ đề/i.test(h));
+  const out = [
+    { h: 34, cells: [{ v: title, s: 1 }].concat(Array.from({ length: n - 1 }, () => ({ s: 1 }))) },
+    { h: 20, cells: [{ v: subtitle, s: 9 }] },
+    {},
+    { h: 30, cells: head.map((h) => ({ v: h, s: 6 })) }
+  ];
+  rows.forEach((r, i) => out.push({ cells: r.map((v, c) => ({ v: v == null ? "" : String(v), s: (i % 2 ? (center[c] ? 8 : 7) : (center[c] ? 5 : 4)) })) }));
+  const last = colName(n - 1);
+  return { name: sheetName, widths, rows: out, merges: n > 1 ? ["A1:" + last + "1", "A2:" + last + "2"] : [], freeze: 4, filter: "A4:" + last + (4 + Math.max(rows.length, 1)) };
+}
 const TABLES = [
-  { key: "reg", name: "KH - Đăng ký chương trình đào tạo", build: tableRegistrations },
-  { key: "res", name: "KH - Kết quả kiểm tra", build: tableResults },
-  { key: "att", name: "KH - Mọi lượt làm bài (đầy đủ)", build: tableAttempts },
-  { key: "pro", name: "KH - Hồ sơ nhân sự (đầy đủ)", build: tableProfiles },
-  { key: "exm", name: "KH - Đề thi", build: tableExams },
-  { key: "que", name: "KH - Ngân hàng câu hỏi", build: tableQuestions },
-  { key: "prg", name: "KH - Chương trình đào tạo", build: tablePrograms }
+  { key: "reg", name: "KH - Đăng ký chương trình đào tạo", tab: "Đăng ký", title: "Đăng ký chương trình đào tạo", build: tableRegistrations },
+  { key: "res", name: "KH - Kết quả kiểm tra", tab: "Kết quả", title: "Kết quả kiểm tra", build: tableResults },
+  { key: "att", name: "KH - Mọi lượt làm bài (đầy đủ)", tab: "Lượt làm bài", title: "Mọi lượt làm bài", build: tableAttempts },
+  { key: "pro", name: "KH - Hồ sơ nhân sự (đầy đủ)", tab: "Hồ sơ", title: "Hồ sơ nhân sự", build: tableProfiles },
+  { key: "exm", name: "KH - Đề thi", tab: "Đề thi", title: "Đề thi", build: tableExams },
+  { key: "que", name: "KH - Ngân hàng câu hỏi", tab: "Câu hỏi", title: "Ngân hàng câu hỏi", build: tableQuestions },
+  { key: "prg", name: "KH - Chương trình đào tạo", tab: "Chương trình", title: "Chương trình đào tạo", build: tablePrograms }
 ];
 
 
@@ -112,7 +155,7 @@ async function run(opt) {
   const files = Object.assign({}, st.files), out = {};
   for (const t of TABLES) {
     try {
-      const r = await gd.putSheet({ name: t.name, csv: await t.build(), fileId: files[t.key] && files[t.key].id });
+      const d = await t.build(), sub = "Cập nhật " + vn(now) + " · " + d.rows.length + " dòng · tự động từ hệ thống kh.io.vn", r = await gd.putXlsx({ name: t.name, buffer: require("./xlsxmini").build([buildTable(t.title, t.tab, d, sub)]), fileId: files[t.key] && files[t.key].id });
       files[t.key] = { id: r.id, link: r.link, name: t.name, at: now }; out[t.key] = r.created ? "đã tạo" : "đã cập nhật";
     } catch (e) { out[t.key] = "lỗi: " + String(e && e.message || e).slice(0, 120); }
   }
@@ -120,4 +163,4 @@ async function run(opt) {
   return { ok: true, files: out };
 }
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat } };
+module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; } } };

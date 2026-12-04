@@ -7318,6 +7318,21 @@ async function exportResultsXlsx(mode){
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
 // Lưu cùng file đó lên Google Drive (thư mục cấu hình ở máy chủ), đổi thành Google Sheets để mở ngay trên Drive.
+// Popup báo lưu thành công
+function gxPop(account, link, files){
+  const old = document.getElementById('gxPop'); if (old) old.remove();
+  const m = document.createElement('div'); m.id = 'gxPop'; m.className = 'modal-bg'; m.style.alignItems = 'center';
+  m.innerHTML = '<div class="card modal-box" role="dialog" aria-modal="true" aria-labelledby="gxPopH" style="max-width:420px;margin:0 auto;text-align:center;padding:30px 26px 24px">' +
+    '<div style="width:64px;height:64px;border-radius:50%;background:#dcf5e6;display:grid;place-items:center;margin:0 auto 14px"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#14935a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+    '<h1 id="gxPopH" style="margin:0 0 8px;font-size:20px">Đã lưu thành công</h1>' +
+    '<p class="small" style="margin:0 0 20px;line-height:1.55">Toàn bộ dữ liệu đã được lưu vào thư mục <b>“Lưu KH”</b> trên Google Drive' + (account ? '<br>(' + esc(account) + ')' : '') + '.</p>' +
+    '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + (link ? '<a class="btn ghost sm" href="' + esc(link) + '" target="_blank" rel="noopener" style="text-decoration:none">Mở thư mục</a>' : '') + '<button class="btn sm" type="button" id="gxPopOk">Đóng</button></div></div>';
+  const close = () => { m.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+  m.addEventListener('click', ev => { if (ev.target === m) close(); });
+  document.body.appendChild(m); document.addEventListener('keydown', onKey, true);
+  const ok = m.querySelector('#gxPopOk'); ok.onclick = close; ok.focus();
+}
 // Đẩy toàn bộ dữ liệu vào thư mục "Lưu KH" (Google Sheets) một lần bấm
 async function gexportNow(btn){
   const box = $('driveMsg'), lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Đang đồng bộ…';
@@ -7327,8 +7342,9 @@ async function gexportNow(btn){
     if (!st.configured){ driveNeedConnect(box, st); return; }
     const { j } = await api('POST', '/api/kt-admin', { op: 'gexportRun' });
     if (!j || !j.ok){ if (j && j.needConnect) driveNeedConnect(box, st, j.error); else box.innerHTML = '<div class="msg err">' + esc((j && j.error) || 'Không đồng bộ được.') + '</div>'; return; }
-    const F = j.files || {}, links = Object.keys(F).map(k => '<a href="' + esc(F[k].link) + '" target="_blank" rel="noopener">' + esc(F[k].name.replace(/^KH - /, '')) + '</a>').join(' · ');
-    box.innerHTML = '<div class="msg ok">Đã lưu vào thư mục “Lưu KH” trên Google Drive' + (st.account ? ' (' + esc(st.account) + ')' : '') + '. Mở bằng Gemini: ' + links + '</div>';
+    box.innerHTML = '';
+    let link = ''; try { const st2 = (await api('GET', '/api/kt-admin?op=driveStatus')).j || {}; link = st2.folder && st2.folder.link || ''; } catch (e) {}
+    gxPop(st.account || '', link, j.files || {});
   } catch (e) { box.innerHTML = '<div class="msg err">Không đồng bộ được, hãy thử lại.</div>'; }
   finally { btn.disabled = false; btn.textContent = lbl; }
 }
