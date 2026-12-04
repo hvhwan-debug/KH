@@ -307,6 +307,7 @@ function examHtml(x){
 }
 function renderResult(j){
   if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
+  if (j && j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // bắt buộc nhập ngày sinh nếu hồ sơ còn thiếu
   if (j && j.xmas && window.XmasGreet) XmasGreet.show(j.xmas);
   var items = j.items || [];
   var listHtml = !items.length ? '<p class="empty">Bạn chưa đăng ký chương trình đào tạo nào.</p>' : '<div class="list">' + items.map(function(it){
@@ -326,6 +327,7 @@ function renderResult(j){
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
+<script src="/kiemtra/birthask.js?v=7" defer></script>
 <script src="/kiemtra/ai-helper.js?v=4" defer></script>
 </body>
 </html>

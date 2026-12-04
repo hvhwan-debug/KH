@@ -903,6 +903,7 @@ function denied(j){
 /* ---------- Màn xác nhận trước khi CHỐT đăng ký: dùng chung cho cả "nhận diện ngay" (scan) lẫn "vừa lưu khuôn mặt xong" (enrol) ---------- */
 function showConfirm(j){
   if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
+  if (j && j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // bắt buộc nhập ngày sinh nếu hồ sơ còn thiếu
   if (j && j.xmas && window.XmasGreet) XmasGreet.show(j.xmas);
   var enrolled = !!j.enrolled, askHtml = '';
   if (j.ask) {
@@ -1081,6 +1082,7 @@ home();
 </script>
 
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
+<script src="/kiemtra/birthask.js?v=7" defer></script>
 <script src="/kiemtra/ai-helper.js?v=4" defer></script>
 </body>
 </html>

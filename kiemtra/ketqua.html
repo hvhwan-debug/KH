@@ -918,6 +918,7 @@ async function startPaper(){
   $('paperGo').disabled = false;
   if (!j || !j.ok){ pmsg((j && j.error) || 'Không thể kết nối đến hệ thống. Vui lòng thử lại sau.'); return; }
   FLOW = { code: code, email: email, phone: '', needPhone: !!j.needPhone };
+  if (j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // thiếu ngày sinh thì bắt buộc cập nhật
   if (FLOW.needPhone) openPhone(); else openFace();
 }
 async function adminView(){
@@ -1073,5 +1074,6 @@ $('paperAdmin').addEventListener('click', adminView);
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/ai-helper.js?v=4" defer></script>
+<script src="/kiemtra/birthask.js?v=7" defer></script>
 </body>
 </html>

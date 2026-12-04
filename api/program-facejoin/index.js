@@ -99,7 +99,7 @@ async function registerResult(req, context, p, c, via, extra, answerBody) {
 // Màn "xác nhận đúng là bạn + (tuỳ chọn) chia sẻ kỳ vọng" trước khi CHỐT đăng ký (xem op "confirmJoin").
 // Dùng chung cho cả hai đường vào lần đầu: nhận diện ngay (scan) và vừa lưu khuôn mặt xong (enrol).
 async function confirmPayload(p, c, extra) {
-  return Object.assign({ ok: true, confirm: true, name: c.name || "", xmas: require("../_lib/birthday").xmasFor(c), bday: require("../_lib/birthday").greetFor(c), program: pub(await brief(p)),
+  return Object.assign({ ok: true, confirm: true, name: c.name || "", xmas: require("../_lib/birthday").xmasFor(c), bday: require("../_lib/birthday").greetFor(c), birth: await require("../_lib/birthask").forCandidate(c), program: pub(await brief(p)),
     ask: p.ask !== false ? { q1: p.q1, q2: p.q2 || "", opts: p.opts || [] } : null, pass: mkPass("pgfconfirm", p, c) }, extra || {});
 }
 

@@ -181,4 +181,20 @@ async function upload({ name, buffer, mime, convert }) {
   return { id: f.id, name: f.name, link: f.webViewLink || ("https://drive.google.com/file/d/" + f.id + "/view") };
 }
 
-module.exports = { ready, mode, status, upload, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };
+// Ghi nội dung CSV vào một Google Sheet: có fileId thì ghi đè nội dung (giữ nguyên link), chưa có / bị xoá thì tạo mới. Trả { id, link, created }.
+async function putSheet({ name, csv, fileId }) {
+  const m = await mode();
+  if (!m) throw new Error(missingText());
+  const buf = Buffer.from(String(csv || ""), "utf8");
+  if (fileId) {
+    const t = await getToken(m);
+    const r = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media&supportsAllDrives=true&fields=id,trashed,webViewLink", {
+      method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "text/csv; charset=UTF-8" }, body: buf });
+    if (r.ok) { const f = await r.json(); if (!f.trashed) return { id: f.id, link: f.webViewLink || ("https://docs.google.com/spreadsheets/d/" + f.id), created: false }; }
+    else if (r.status !== 404 && r.status !== 403) throw new Error(await apiErr(r));
+  }
+  const f = await upload({ name, buffer: buf, mime: "text/csv", convert: true });
+  return { id: f.id, link: f.link, created: true };
+}
+
+module.exports = { ready, mode, status, upload, putSheet, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };

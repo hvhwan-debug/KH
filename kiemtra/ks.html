@@ -267,6 +267,7 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
       .then(function(x){
         if(!x.ok){er.textContent=x.j.error||'Không xác nhận được.';btn.disabled=false;btn.textContent='Bắt đầu';return}
+        if(x.j.birth&&window.BirthAsk)BirthAsk.ask(x.j.birth);
         if(x.j.done){msg('Bạn đã hoàn thành khảo sát này rồi, cảm ơn bạn.',S.title);return}
         gateInfo={id:id,email:em,name:x.j.name};idInfo={id:id,name:x.j.name};loadDraft();begin();
       }).catch(function(){er.textContent='Không kết nối được máy chủ. Hãy thử lại.';btn.disabled=false;btn.textContent='Bắt đầu'});
@@ -529,5 +530,6 @@ button:focus-visible{outline:3px solid #9CC4F2;outline-offset:2px}
 })();
 </script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
+<script src="/kiemtra/birthask.js?v=7" defer></script>
 </body>
 </html>

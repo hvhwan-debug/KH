@@ -89,7 +89,7 @@ const handler = async function (context, req) {
         await logView(req, attempt, "denied", "face:noref");
         return reply(context, 403, { ok: false, error: "Hồ sơ chưa có ảnh khuôn mặt đã lưu để đối chiếu. Vui lòng liên hệ quản trị viên." });
       }
-      if (b.step === "check") return reply(context, 200, { ok: true, needPhone: !onFile });
+      if (b.step === "check") return reply(context, 200, { ok: true, needPhone: !onFile, birth: await require("../_lib/birthask").forCandidate(prof) });
 
       const phone = onFile || normPhone(b.phone);
       if (!phone) return reply(context, 400, { ok: false, needPhone: true, error: "Vui lòng nhập số điện thoại hoặc Zalo (10 số, bắt đầu bằng 0)." });

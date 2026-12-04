@@ -23,7 +23,7 @@ module.exports = async function (context, req) {
     if (quiz.isLeft(found)) return reply(context, 403, { ok: false, error: "Tài khoản này đã được đánh dấu nghỉ việc nên không thể tham gia khảo sát." });
     if (!ks.inAudience(s.audience, found)) return reply(context, 403, { ok: false, error: "Bạn không nằm trong danh sách nhân sự được mời tham gia khảo sát này." });
     const done = !!(await store.get(ks.respPrefix(s.code) + ks.respId(found.code) + ".json"));
-    return reply(context, 200, { ok: true, name: found.name || "", done });
+    return reply(context, 200, { ok: true, name: found.name || "", done, birth: await require("../_lib/birthask").forCandidate(found) });
   } catch (e) {
     context.log.error(e);
     return reply(context, 500, { ok: false, error: "Lỗi máy chủ." });
