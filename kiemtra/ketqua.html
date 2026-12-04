@@ -612,7 +612,7 @@ body.pv-on .wrap,body.cert-on.pv-on .wrap{max-width:1440px!important;width:min(1
 <script src="/kiemtra/inapp.js?v=3" data-lazy></script>
 </head>
 <body>
-<script src="/kiemtra/topnav.js?v=12" data-hide=".au-bar,#vtBar,header.top" data-guide='[data-vt="guide"]' data-support='[data-vt="support"]'></script>
+<script src="/kiemtra/topnav.js?v=13" data-hide=".au-bar,#vtBar,header.top" data-guide='[data-vt="guide"]' data-support='[data-vt="support"]'></script>
 <header class="au-bar"><a class="au-brand" href="/kiemtra/"><span class="au-mark"><img src="/kiemtra/logo-mark.png?v=3" alt=""></span><span class="au-name">Hệ thống kiểm tra đánh giá trực tuyến</span></a><a class="au-back" href="/kiemtra/">Trang làm bài <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></a></header>
 <header class="vt-bar" id="vtBar">
   <a class="vt-brand" href="/kiemtra/"><span class="vt-mark"><img src="/kiemtra/logo-mark.png?v=3" alt=""></span><span><b>Nền tảng kiểm tra trực tuyến</b><small>Xác thực kết quả bài kiểm tra</small></span></a>
@@ -721,7 +721,7 @@ function fail(text){ $('state').textContent = text; $('state').classList.remove(
 function showLookup(){
   var st = $('state'); st.classList.remove('hide'); $('okView').classList.add('hide');
   document.body.classList.add('au-lookup');
-  st.innerHTML = '<img class="brandfull" src="/kiemtra/logo-kh.png?v=4" alt="Hệ thống kiểm tra đánh giá trực tuyến">' +
+  st.innerHTML = '<img class="brandfull" src="/kiemtra/logo-kh.png?v=5" alt="Hệ thống kiểm tra đánh giá trực tuyến">' +
     '<h1 class="au-h">Xác thực kết quả kiểm tra</h1>' +
     '<p class="au-p">Quét mã QR trên thẻ kết quả, dán <b>liên kết xác thực</b>, hoặc nhập <b>mã KT-…</b> in trên thẻ vào ô bên dưới.</p>' +
     '<form id="lkForm" class="au-form"><input id="lkIn" type="text" autocomplete="off" placeholder="Dán liên kết hoặc nhập mã KT-…" aria-label="Liên kết xác thực hoặc mã KT">' +

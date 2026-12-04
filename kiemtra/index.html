@@ -2628,10 +2628,15 @@ body[data-scr="exam"].introbg .foot a{color:#0B5BD6}
 }
 @media(max-width:700px) and (max-height:790px){body[data-scr="exam"].introbg .foot{position:static;padding:10px 14px 14px;pointer-events:auto}}
 @media(max-width:700px){body[data-scr="exam"] .lnd-sub{display:none!important}}
+/* Dòng chữ viết tay dưới ô nhập mã đề */
+.hwr{display:none}
+body[data-scr="exam"] .hwr{display:block;width:min(100%,calc(var(--u,1px)*540));margin:calc(var(--u,1px)*14) 0 0 calc(var(--u,1px)*18);cursor:text;-webkit-tap-highlight-color:transparent}
+body[data-scr="exam"] .hwr svg{display:block;width:100%;height:auto;overflow:visible}
+@media(max-width:860px){body[data-scr="exam"] .hwr{width:min(88%,360px);margin:14px auto 0}}
 </style>
 </head>
 <body class="introbg" data-scr="check">
-<script src="/kiemtra/topnav.js?v=12" data-hide=".lp-bar" data-guide='[data-lp="guide"]' data-support='[data-lp="support"]'></script>
+<script src="/kiemtra/topnav.js?v=13" data-hide=".lp-bar" data-guide='[data-lp="guide"]' data-support='[data-lp="support"]'></script>
 <script src="/kiemtra/voice.js?v=3"></script>
 <div class="practice-bar hide" id="practiceBar" role="status"><span>ĐỀ THI THỬ</span></div>
 <header class="lp-bar">
@@ -2733,7 +2738,7 @@ body[data-scr="exam"].introbg .foot a{color:#0B5BD6}
     <!-- 0. Nhập mã đề thi (khi mở trang mà không kèm link của đề) -->
     <form class="card hide" id="scrExam" novalidate>
       <img class="lnd-laptop" src="/kiemtra/landing-laptop.png" alt="" aria-hidden="true" width="440" height="310" decoding="async">
-      <img class="brandfull" src="/kiemtra/logo-kh.png?v=4" alt="Hệ thống kiểm tra trực tuyến">
+      <img class="brandfull" src="/kiemtra/logo-kh.png?v=5" alt="Hệ thống kiểm tra trực tuyến">
       <h1 tabindex="-1" class="wel"><span class="wel-k">Chào mừng bạn đến với</span><span class="wel-t">Hệ thống kiểm tra trực tuyến</span></h1>
       <p class="lead"><span class="lg">Nhập mã đề thi do quản lý cung cấp để bắt đầu làm bài. Nếu đã nhận được đường dẫn bài kiểm tra, hãy nhấn vào đường dẫn để truy cập trực tiếp.</span><span class="sm">Nhập mã đề thi do quản lý cung cấp để bắt đầu.</span></p>
       <div class="field">
@@ -2748,6 +2753,7 @@ body[data-scr="exam"].introbg .foot a{color:#0B5BD6}
         <div class="benefit"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Hỗ trợ đánh giá<br>năng lực hiệu quả</div>
       </div>
     </form>
+    <div class="hwr" id="hwr" aria-hidden="false"></div>
 
     <!-- 1. Nhập thông tin -->
     <form class="card" id="scrCheck" novalidate>
@@ -5975,5 +5981,6 @@ if (ckGet() !== '0' && EXAM_ID && !$('scrCheck').classList.contains('hide')){
 <script src="/kiemtra/birthask.js?v=3" defer></script>
 <script src="/kiemtra/ai-helper.js?v=4" defer></script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
+<script src="/kiemtra/handwrite.js?v=2" defer></script>
 </body>
 </html>
