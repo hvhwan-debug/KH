@@ -44,6 +44,7 @@
       '.ntf-tag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800}' +
       '.ntf-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ntf-a button{height:32px;padding:0 12px;border-radius:10px;border:1px solid #CFE0FA;background:#fff;color:#1559C4;font:inherit;font-size:13px;font-weight:700;cursor:pointer}' +
       '.ntf-a button.pri{background:#1559C4;border-color:#1559C4;color:#fff}.ntf-a button:disabled{opacity:.55;cursor:default}' +
+      '.ntf-pm{padding:10px 16px;background:#F2F7FF;border-bottom:1px solid #E6EDF7;font-size:13px;line-height:1.45;color:#34507D}.ntf-pm button{margin-left:6px;height:30px;padding:0 12px;border-radius:9px;border:0;background:#1559C4;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.ntf-pm.off{background:#FFF4E5;color:#9A5B00}' +
       '.ntf-e{padding:30px 16px;text-align:center;color:#7C8AA5}' +
       '@media(max-width:760px){.ntf-bell{top:max(10px,env(safe-area-inset-top));right:60px;width:40px;height:40px;border-radius:12px}.ntf-pn{top:calc(max(10px,env(safe-area-inset-top)) + 50px);right:10px}}';
     document.head.appendChild(st);
@@ -72,7 +73,7 @@
   }
   function render() {
     var p = document.getElementById('ntfPn'), s = N.panelSeen != null ? N.panelSeen : seenGet();
-    var head = '<div class="ntf-h"><b>Thông báo hệ thống</b><button type="button" data-ntf="seen">Đánh dấu đã xem</button></div>';
+    var head = '<div class="ntf-h"><b>Thông báo hệ thống</b><button type="button" data-ntf="seen">Đánh dấu đã xem</button></div>' + permBar();
     if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi nhân viên gửi thắc mắc, yêu cầu, xác nhận điểm, đăng ký hoặc huỷ đăng ký chương trình, bạn sẽ thấy ở đây.</div>'; return; }
     p.innerHTML = head + N.items.map(function (it) {
       var k = KIND[it.kind] || KIND.confirm, un = unread(it, s);
@@ -86,10 +87,30 @@
         '<div class="ntf-a">' + acts + '</div></div></div>';
     }).join('');
   }
+  // Thông báo ngay trên trình duyệt (cửa sổ nổi của hệ điều hành) khi có thông báo mới; chạy khi trang quản trị còn mở, kể cả tab ở nền.
+  function canNative() { return 'Notification' in window; }
+  function permBar() {
+    if (!canNative()) return '';
+    if (Notification.permission === 'default') return '<div class="ntf-pm">Bật để nhận thông báo ngay trên trình duyệt khi có thông báo mới. <button type="button" data-ntf="perm">Bật thông báo</button></div>';
+    if (Notification.permission === 'denied') return '<div class="ntf-pm off">Trình duyệt đang chặn thông báo. Bấm biểu tượng ổ khoá cạnh địa chỉ trang, chọn Thông báo, chọn Cho phép.</div>';
+    return '';
+  }
+  function nativeShow(it) {
+    if (!canNative() || Notification.permission !== 'granted') return;
+    var k = KIND[it.kind] || KIND.confirm, o = { body: [it.detail || it.sub || '', k[2]].filter(Boolean).join(' · ').slice(0, 160), tag: 'ntf-' + it.id, icon: '/icon-192.png', badge: '/icon-192.png' };
+    var title = it.title || 'Thông báo mới';
+    try { var n = new Notification(title, o); n.onclick = function () { try { window.focus(); } catch (e) { /* bỏ qua */ } n.close(); if (!N.open) open(); }; }
+    catch (e) { try { navigator.serviceWorker.ready.then(function (r) { r.showNotification(title, o); }); } catch (e2) { /* không hỗ trợ */ } }
+  }
+  function notifyNew(prev) {
+    if (!prev) return;
+    N.items.forEach(function (it) { if (!prev[it.id] && it.at > N.seenAtLoad) nativeShow(it); });
+  }
   function itemOf(id) { return N.items.filter(function (i) { return i.id === id; })[0]; }
   async function onPanelClick(e) {
     var b = e.target.closest('button[data-ntf]'); if (!b) return;
     var act = b.getAttribute('data-ntf'), it = itemOf(b.getAttribute('data-id'));
+    if (act === 'perm') { try { Promise.resolve(Notification.requestPermission()).then(function () { render(); if (Notification.permission === 'granted') nativeShow({ id: 'test' + Date.now(), title: 'Đã bật thông báo trình duyệt', detail: 'Bạn sẽ nhận thông báo ngay khi có yêu cầu mới.', kind: 'confirm' }); }); } catch (e) { /* trình duyệt cũ */ } return; }
     if (act === 'seen') { markSeen(); render(); return; }
     if (!it) return;
     if (act === 'view') {
@@ -112,7 +133,8 @@
       var r = await api('GET', '/api/kt-admin?op=notifications');
       if (!r.j || !r.j.ok) return;
       build();
-      var before = count(), had = N.shown; N.items = r.j.items || [];
+      var before = count(), had = N.shown, prev = null; if (had) { prev = {}; N.items.forEach(function (i) { prev[i.id] = 1; }); }
+      N.items = r.j.items || []; if (!N.seenAtLoad) N.seenAtLoad = Date.now() - 6 * 3600e3; notifyNew(prev);
       var b = document.getElementById('ntfBell'); b.hidden = false; N.shown = true;
       badge();
       if (N.open) { var keep = N.panelSeen; render(); N.panelSeen = keep; }
@@ -123,7 +145,7 @@
   function start() {
     seenGet();
     setTimeout(refresh, 800);
-    setInterval(function () { if (document.visibilityState !== 'hidden') refresh(); }, 60000);
+    setInterval(function () { if (document.visibilityState !== 'hidden' || (canNative() && Notification.permission === 'granted')) refresh(); }, 60000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
