@@ -7325,7 +7325,7 @@ function gxPop(account, link, files){
   m.innerHTML = '<div class="card modal-box" role="dialog" aria-modal="true" aria-labelledby="gxPopH" style="max-width:420px;margin:0 auto;text-align:center;padding:30px 26px 24px">' +
     '<div style="width:64px;height:64px;border-radius:50%;background:#dcf5e6;display:grid;place-items:center;margin:0 auto 14px"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#14935a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
     '<h1 id="gxPopH" style="margin:0 0 8px;font-size:20px">Đã lưu thành công</h1>' +
-    '<p class="small" style="margin:0 0 20px;line-height:1.55">Toàn bộ dữ liệu đã được lưu vào thư mục <b>“Lưu KH”</b> trên Google Drive' + (account ? '<br>(' + esc(account) + ')' : '') + '.</p>' +
+    '<p class="small" style="margin:0 0 20px;line-height:1.55">Toàn bộ dữ liệu đã được lưu vào thư mục <b>“Lưu KH”</b> trên Google Drive.</p>' +
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + (link ? '<a class="btn ghost sm" href="' + esc(link) + '" target="_blank" rel="noopener" style="text-decoration:none">Mở thư mục</a>' : '') + '<button class="btn sm" type="button" id="gxPopOk">Đóng</button></div></div>';
   const close = () => { m.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = (ev) => { if (ev.key === 'Escape') close(); };
