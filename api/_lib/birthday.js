@@ -16,7 +16,7 @@ function todayYear() {
 }
 
 
-// 12 mùa hoa Hà Nội: mỗi tháng sinh một loài hoa (hình kiemtra/bd-fl-MM.png), kèm màu nền thư và màu nhấn theo hoa.
+// 12 mùa hoa: mỗi tháng sinh một loài hoa (hình kiemtra/bd-fl-MM.png), kèm màu nền thư và màu nhấn theo hoa.
 const FLOWERS = {
   1: { n: "Hoa đào", m: "sắc xuân phố phường", bg: "#FFEDF3", box: "#FFDDE8", ac: "#D6336C" },
   2: { n: "Hoa ban", m: "dịu dàng, tinh khôi", bg: "#F7EEFB", box: "#E8D6F4", ac: "#8E4FB8" },
@@ -26,7 +26,7 @@ const FLOWERS = {
   6: { n: "Hoa bằng lăng", m: "tím mộng mơ của những ngày hè", bg: "#F3EBFA", box: "#E5D5F4", ac: "#7E3FB0" },
   7: { n: "Hoa sấu", m: "hương thoảng nhẹ đầu ngõ", bg: "#F6F4E4", box: "#ECE8C6", ac: "#7E8A24" },
   8: { n: "Hoa xoan (dâu da xoan)", m: "khẽ nở bên thềm", bg: "#F5EEF8", box: "#E6D8F0", ac: "#8A4FA8" },
-  9: { n: "Hoa sữa", m: "hương thu Hà Nội", bg: "#F6F3E6", box: "#ECE5C9", ac: "#8A7424" },
+  9: { n: "Hoa sữa", m: "hương thu dịu dàng", bg: "#F6F3E6", box: "#ECE5C9", ac: "#8A7424" },
   10: { n: "Hoa cúc họa mi", m: "trắng tinh khôi", bg: "#EEF4FB", box: "#DCE8F6", ac: "#2F6FB8" },
   11: { n: "Hoa thạch thảo", m: "tím dịu dàng cuối thu", bg: "#F3EEFB", box: "#E3D8F5", ac: "#6B4FB8" },
   12: { n: "Hoa cải vàng", m: "vàng óng ngoại thành", bg: "#FFF8D6", box: "#FFEC9A", ac: "#B58500" },
@@ -83,7 +83,7 @@ const WISHES = {
   "Hoa xoan khẽ nở bên thềm – Chúc bạn tuổi mới êm đềm niềm vui."
  ],
  "9": [
-  "Hương hoa sữa nồng nàn báo thu về Hà Nội – một mùa của nhớ, của lắng đọng và của những điều trưởng thành.",
+  "Hương hoa sữa nồng nàn báo thu về – một mùa của nhớ, của lắng đọng và của những điều trưởng thành.",
   "Nhân ngày sinh nhật, chúc {hon} thêm điềm tĩnh, sâu sắc và giữ mãi niềm yêu thích học hỏi, tích lũy mỗi ngày.",
   "Mong tuổi mới nhiều kỷ niệm đẹp, những người bạn đồng hành thân thiết và một mùa thu gặt hái thành quả ngọt ngào.",
   "Hoa sữa thơm ngát phố đêm – Chúc bạn tuổi mới êm đềm, an vui."
@@ -146,7 +146,7 @@ const TXT = {
  ],
  "7": [
   "Hoa sấu đầu hè – Hương xưa tìm về",
-  "Tháng 7 gợi nhớ những chùm hoa sấu nhỏ xinh, trắng ngà và giản dị, mang vẻ đẹp mộc mạc, thân thương của Hà Nội. Nhân dịp sinh nhật, chúc bạn có một tuổi mới thật nhiều niềm vui và những điều ý nghĩa!",
+  "Tháng 7 gợi nhớ những chùm hoa sấu nhỏ xinh, trắng ngà và giản dị, mang vẻ đẹp mộc mạc, thân thương. Nhân dịp sinh nhật, chúc bạn có một tuổi mới thật nhiều niềm vui và những điều ý nghĩa!",
   "Mong bạn luôn giữ được tinh thần ham học hỏi, kiên trì tích lũy kiến thức và trưởng thành qua từng trải nghiệm. Chúc bạn luôn mạnh khỏe, bình an, có đủ thời gian dành cho bản thân và những người thân yêu. Hy vọng những nỗ lực mỗi ngày sẽ trở thành nền tảng vững chắc giúp bạn vượt qua thử thách, phát huy năng lực và gặt hái những thành quả xứng đáng trên con đường mình lựa chọn.",
   "Hương sấu thoảng nhẹ đầu ngõ – Chúc bạn tuổi mới mọi điều rộng mở."
  ],
@@ -195,7 +195,7 @@ function todayMonth() { return new Date(Date.now() + 7 * 3600000).getUTCMonth() 
 // Chữ luôn là chữ thật (đọc được khi tắt ảnh); Outlook bản máy tính không hỗ trợ ảnh nền nên hiện nền xanh nhạt phẳng.
 function cardHtml(name, month) {
   const FL = flowerOf(month), MM = String(parseInt(month, 10) || todayMonth()).padStart(2, "0");
-  const base = cfg().appUrl + "/kiemtra/", img = (f) => base + f + "?v=41", F = "'Be Vietnam Pro',Arial,sans-serif";
+  const base = cfg().appUrl + "/kiemtra/", img = (f) => base + f + "?v=42", F = "'Be Vietnam Pro',Arial,sans-serif";
   const full = String(name || "").trim(), given = full.split(/\s+/).pop() || full;
   const hon = honorific(full), who = (hon + " " + given).trim(), WS = wishOf(month, hon);      // "Anh Hoan" / "Chị Thảo" / "Anh/Chị Tài" khi chưa chắc
   bg = img("email-bg-bd-" + MM + ".jpg"), TX = txtOf(MM, hon);
@@ -236,7 +236,7 @@ function cardHtml(name, month) {
 function cardText(name, month) {
   const full = String(name || "").trim(), given = full.split(/\s+/).pop() || full, hon = honorific(full), FL = flowerOf(month), WS = wishOf(month, hon), TX = txtOf(month, hon);
   if (TX) return "Chúc mừng Sinh nhật!\n\nThân gửi " + hon.toLowerCase() + " " + given + ",\n\n" + TX[1].split(/(?<=[.!?]) /).join("\n") + "\n\n" + TX[2].split(/(?<=[.!?]) /).join("\n") + "\n\n" + TX[3] + "";
-  return "Chúc mừng Sinh nhật!\n\nXin chào " + hon + " " + given + ",\n\nTháng " + (parseInt(month, 10) || todayMonth()) + " là mùa hoa Hà Nội của " + FL.n + " – " + FL.m + ".\n\n" + WS[0] + "\n\n" + WS[1] + "\n\n" + WS[2] + "\n\n" + WS[3] + "";
+  return "Chúc mừng Sinh nhật!\n\nXin chào " + hon + " " + given + ",\n\nTháng " + (parseInt(month, 10) || todayMonth()) + " là mùa hoa của " + FL.n + " – " + FL.m + ".\n\n" + WS[0] + "\n\n" + WS[1] + "\n\n" + WS[2] + "\n\n" + WS[3] + "";
 }
 
 

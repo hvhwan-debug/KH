@@ -48,7 +48,7 @@
     if (open || !who || seen(who)) return;
     open = true; mark(who); css();
     var m = new Date(Date.now() + 7 * 3600e3).getUTCMonth() + 1, MM = (m < 10 ? '0' : '') + m, base = '/kiemtra/';
-    fetch(base + 'birthtxt.json?v=1').then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(D){
+    fetch(base + 'birthtxt.json?v=2').then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(D){
       var T = D && D.txt && D.txt[m], F = D && D.flowers && D.flowers[m] || { bg: '#EEF4FB', ac: '#2F6FB8' };
       if (!T) { open = false; return; }
       var given = who.split(/\s+/).pop(), who2 = (hon + ' ' + given).trim();
