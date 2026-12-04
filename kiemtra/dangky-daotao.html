@@ -1048,22 +1048,33 @@ home();
 </script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
-<script src="/kiemtra/handwrite.js?v=10" defer></script>
+<script src="/kiemtra/handwrite.js?v=11" defer></script>
 <script>
-/* Vừa vào trang Chương trình đào tạo (danh sách): dòng "Hành trình tri thức bắt đầu từ đây." tự viết giữa màn hình trong ~2 giây, giữ thêm ~0,7 giây cho thấy máy bay rồi mờ đi (tổng ~3 giây). Mỗi lần mở trình duyệt hiện 1 lần. */
+/* Vừa vào trang Chương trình đào tạo (danh sách): dòng "Hành trình tri thức bắt đầu từ đây." tự viết giữa màn hình (~3,2 giây, chuyển động mượt), giữ ~1,3 giây cho thấy máy bay giấy,
+   rồi thu nhỏ lùi về logo ở góc trên và hòa tan vào logo (logo sáng nhẹ lên). Mỗi lần mở trình duyệt hiện 1 lần. */
 (function(){
   try { if (new URLSearchParams(location.search).get('p')) return; if (sessionStorage.getItem('kh_hw_splash')) return; sessionStorage.setItem('kh_hw_splash', '1'); } catch (e) {}
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var ov = document.createElement('div');
   ov.id = 'hwSplash';
-  ov.style.cssText = 'position:fixed;left:0;right:0;top:50%;height:220px;margin-top:-110px;z-index:2147483000;pointer-events:none;display:grid;place-items:center;background:linear-gradient(180deg,rgba(244,249,255,0),rgba(244,249,255,.94) 28%,rgba(244,249,255,.94) 72%,rgba(244,249,255,0));opacity:0;transition:opacity .2s ease';
-  ov.innerHTML = '<div id="hwr" data-late="1" data-dur="2000" style="width:min(88vw,760px)"></div><style>#hwSplash svg{display:block;width:100%;height:auto;overflow:visible}</style>';
+  ov.style.cssText = 'position:fixed;left:0;right:0;top:50%;height:220px;margin-top:-110px;z-index:2147483000;pointer-events:none;display:grid;place-items:center;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)';
+  ov.innerHTML = '<div id="hwBg" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,249,255,0),rgba(244,249,255,.94) 28%,rgba(244,249,255,.94) 72%,rgba(244,249,255,0));transition:opacity .9s ease"></div>' +
+    '<div id="hwr" data-late="1" data-dur="3200" style="position:relative;width:min(88vw,760px);transform-origin:center center"></div><style>#hwSplash svg{display:block;width:100%;height:auto;overflow:visible}</style>';
+  function exit(h) {
+    var logo = document.querySelector('.top-in img, header img'), hr = h.getBoundingClientRect(), dx = 0, dy = -hr.top - hr.height / 2 + 30, sc = .12;
+    if (logo) { var lr = logo.getBoundingClientRect(); dx = lr.left + lr.width / 2 - (hr.left + hr.width / 2); dy = lr.top + lr.height / 2 - (hr.top + hr.height / 2); sc = Math.max(.08, Math.min(.3, lr.width / hr.width)); }
+    ov.querySelector('#hwBg').style.opacity = '0';
+    var D = 1100;
+    h.animate([{ transform: 'none', opacity: 1, filter: 'blur(0px)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0, filter: 'blur(4px)' }], { duration: D, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+    if (logo && logo.animate) setTimeout(function(){ logo.animate([{ filter: 'brightness(1) drop-shadow(0 0 0 rgba(31,111,234,0))', transform: 'scale(1)' }, { filter: 'brightness(1.12) drop-shadow(0 0 14px rgba(31,111,234,.65))', transform: 'scale(1.07)' }, { filter: 'brightness(1) drop-shadow(0 0 0 rgba(31,111,234,0))', transform: 'scale(1)' }], { duration: 800, easing: 'ease-in-out' }); }, D - 350);
+    setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, D + 100);
+  }
   function start(n) {
     var h = ov.querySelector('#hwr');
     if (!window.hwrInit) { if (n < 40) return setTimeout(function(){ start(n + 1); }, 100); return; }
     document.body.appendChild(ov); hwrInit(h);
-    requestAnimationFrame(function(){ ov.style.opacity = '1'; });
-    setTimeout(function(){ ov.style.transition = 'opacity .45s ease'; ov.style.opacity = '0'; setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 500); }, 2700);
+    requestAnimationFrame(function(){ ov.style.opacity = '1'; ov.style.transform = 'none'; });
+    setTimeout(function(){ exit(h); }, 4500);
   }
   (document.body ? Promise.resolve() : new Promise(function(r){ document.addEventListener('DOMContentLoaded', r); })).then(function(){ start(0); });
 })();

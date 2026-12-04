@@ -46,7 +46,13 @@
     played = true;
     if (reduce) { frame(TOTAL + 10); return; }
     var t0 = 0;
-    function step(now) { if (!t0) t0 = now; var ms = (now - t0) * F; frame(ms); if (ms < TOTAL + 30) raf = requestAnimationFrame(step); else { frame(TOTAL + 10); raf = 0; } }
+    function step(now) {
+      if (!t0) t0 = now;
+      var ms;
+      if (DUR) { var k = Math.min(1, (now - t0) / DUR); ms = TOTAL * (.55 * k + .45 * (.5 - .5 * Math.cos(Math.PI * k))); if (k >= 1) { frame(TOTAL + 10); raf = 0; return; } }   // có DUR: chạy mượt, vào/ra êm
+      else { ms = (now - t0) * F; if (ms >= TOTAL + 30) { frame(TOTAL + 10); raf = 0; return; } }
+      frame(ms); raf = requestAnimationFrame(step);
+    }
     frame(0); raf = requestAnimationFrame(step);
   }
   window.hwrPlay = play;
