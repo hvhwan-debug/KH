@@ -635,7 +635,7 @@ async function loadList(){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -771,12 +771,12 @@ function renderReg(){
     return a.ok ? '<span class="chip g" title="Đã gửi lúc ' + esc(vn(a.at)) + (a.n > 1 ? ', ' + a.n + ' lần' : '') + '">Đã mời' + (a.n > 1 ? ' ×' + a.n : '') + '</span>'
       : '<span class="chip r" title="' + esc(a.error || '') + '">Lỗi gửi</span>';
   };
-  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Đăng ký lúc</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
-    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' +
+  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' +
       '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
       '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button></td></tr>'; }).join('')
-      : '<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
-    (cs.length ? '<tbody><tr><td colspan="9" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
+      : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
+    (cs.length ? '<tbody><tr><td colspan="10" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
 }
 /* ---------- kỳ vọng & tình huống ---------- */
 function renderAns(){
@@ -947,9 +947,20 @@ async function sendAttend(codes){
   toast('Đã gửi ' + ok + ' thư mời tham gia đào tạo.' + (fail.length ? ' ' + fail.length + ' người gửi lỗi.' : ''));
   await openDetail(S.cur.id);
 }
+async function showRegPhoto(code, btn){
+  if (btn) btn.disabled = true;
+  var r = await api('GET', '/api/kt-program?op=photo&id=' + encodeURIComponent(S.cur.id) + '&code=' + encodeURIComponent(code));
+  if (btn) btn.disabled = false;
+  if (!r.j.ok) { alert(r.j.error || 'Không tải được ảnh.'); return; }
+  var ov = document.createElement('div'); ov.setAttribute('style', 'position:fixed;inset:0;z-index:99;background:#0b1530cc;display:grid;place-items:center;padding:20px;cursor:zoom-out');
+  ov.innerHTML = '<figure style="margin:0;background:#fff;border-radius:16px;padding:12px;max-width:min(560px,94vw)"><img alt="" style="display:block;max-width:100%;max-height:72vh;border-radius:10px" src="' + r.j.photo + '"><figcaption style="padding:10px 4px 2px;font-size:14px;color:#34507D"><b>' + esc(code) + '</b> · ảnh quét khuôn mặt lúc đăng ký, ' + esc(vn(r.j.at)) + '</figcaption></figure>';
+  ov.addEventListener('click', function(){ ov.remove(); }); document.body.appendChild(ov);
+}
 $('regT').addEventListener('click', function(e){
   var ab = e.target.closest('[data-attend]');
   if (ab){ var c1 = ab.dataset.attend; previewBeforeSend('previewAttend', 'Xem trước thư mời tham gia đào tạo', c1, 1, function(){ return sendAttend([c1]); }); return; }
+  var pb = e.target.closest('[data-ph]');
+  if (pb){ showRegPhoto(pb.dataset.ph, pb); return; }
   var rb = e.target.closest('[data-resend]');
   if (rb){ var c2 = rb.dataset.resend; previewBeforeSend('previewConfirm', 'Xem trước thư xác nhận đăng ký', c2, 1, function(){ return resendConfirm([c2]); }); return; }
   var b = e.target.closest('[data-rm]'); if (!b || !confirm('Gỡ ' + b.dataset.rm + ' khỏi danh sách đăng ký?')) return; api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:b.dataset.rm }).then(function(r){ if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });

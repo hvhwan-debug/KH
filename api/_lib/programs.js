@@ -787,4 +787,17 @@ async function notifications() {
   return out;
 }
 
-module.exports = { seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+
+// Ảnh khuôn mặt lúc đăng ký chương trình (bằng chứng ai đã đăng ký): kt/progphoto/<mã chương trình>/<MÃ NV>.json { photo, at }.
+// Chỉ quản trị viên xem được (op "photo" của api/kt-program). Mỗi lần quét lại thì ghi đè bằng ảnh mới nhất.
+const photoKey = (pid, code) => "kt/progphoto/" + String(pid).replace(/[^A-Za-z0-9_-]/g, "") + "/" + String(code).toUpperCase().replace(/[^A-Z0-9_-]/g, "") + ".json";
+async function savePhoto(pid, code, photo, via) {
+  if (!pid || !code || typeof photo !== "string" || !/^data:image\/jpe?g;base64,/i.test(photo) || photo.length > 350000) return false;
+  try { await require("./store").put(photoKey(pid, code), { photo, at: Date.now(), via: via || "" }); return true; } catch (e) { return false; }
+}
+async function getPhoto(pid, code) { try { return await require("./store").get(photoKey(pid, code)); } catch (e) { return null; } }
+async function photoCodes(pid) {
+  try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
+}
+
+module.exports = { savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };

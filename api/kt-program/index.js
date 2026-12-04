@@ -35,6 +35,10 @@ const handler = async function (context, req) {
         const list = Object.keys(d).map((k) => Object.assign({ code: k.toUpperCase() }, d[k])).sort((a, b) => (b.at || 0) - (a.at || 0));
         return reply(context, 200, { ok: true, list });
       }
+      if (op === "photo") { // ảnh khuôn mặt lúc đăng ký của một người (chỉ quản trị viên)
+        const ph = await P.getPhoto(String(q.id || ""), String(q.code || ""));
+        return reply(context, ph ? 200 : 404, ph ? { ok: true, photo: ph.photo, at: ph.at } : { ok: false, error: "Không có ảnh đăng ký của người này (đăng ký trước khi hệ thống lưu ảnh, hoặc đăng ký bằng cách khác)." });
+      }
       if (op === "detail") {
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
@@ -42,7 +46,8 @@ const handler = async function (context, req) {
         if (p.startAt && (!p.gcalEventId || !p.gcalMeetLink)) { try { await P.ensureCalendarEvent(p); } catch (e) { /* không chặn việc xem chi tiết */ } }
         const R = await P.regs(p.id);
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
-        return reply(context, 200, { ok: true, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+        const photos = await P.photoCodes(p.id);
+        return reply(context, 200, { ok: true, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi
       // thật cho một người/một đợt cụ thể (xem trang quản trị — mọi nút gửi email đều mở xem trước trước khi gửi), hệ

@@ -1463,6 +1463,7 @@ const handler = async function (context, req) {
       await quiz.saveCandidates(list);
       if (app.desc) { try { await require("../_lib/facegallery").enrol(code, app.desc, "prog-" + app.programId); } catch (e) { /* hồ sơ đã tạo; không chặn, admin có thể nhờ nhân viên quét lại sau */ } }
       const Prog = require("../_lib/programs"), prog = await Prog.get(app.programId);
+      if (prog && app.photo) { try { await Prog.savePhoto(prog.id, code, app.photo, "apply"); } catch (e) { /* không chặn việc duyệt */ } }
       if (prog) { try { await Prog.act(prog.id, code, "join", { ua: "", via: "face-apply-approved", name, email }); } catch (e) { /* không chặn việc duyệt hồ sơ */ } }
       app.status = "approved"; app.doneAt = Date.now(); app.by = u.email;
       await FA.saveAll(all);
