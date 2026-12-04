@@ -1273,6 +1273,15 @@ const handler = async function (context, req) {
       return reply(context, 200, { ok: true, url: gd.authUrl(state) });
     }
     // Đồng bộ TOÀN BỘ dữ liệu vào thư mục "Lưu KH" trên Google Drive (Google Sheets) ngay lập tức, để Gemini đọc.
+    if (op === "gexportPlan" || op === "gexportOne" || op === "gexportDone") {
+      const gd = require("../_lib/gdrive"), ge = require("../_lib/gexport");
+      if (!(await gd.ready())) return reply(context, 503, { ok: false, needConnect: !!gd.oauthClient(), error: (await gd.status()).error });
+      try {
+        if (op === "gexportPlan") return reply(context, 200, { ok: true, list: await ge.plan() });
+        if (op === "gexportOne") return reply(context, 200, Object.assign({ ok: true }, await ge.one(String(b.key || ""))));
+        return reply(context, 200, await ge.done(Array.isArray(b.keys) ? b.keys.map(String) : null));
+      } catch (e) { return reply(context, 500, { ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+    }
     if (op === "gexportRun") {
       const gd = require("../_lib/gdrive");
       if (!(await gd.ready())) return reply(context, 503, { ok: false, needConnect: !!gd.oauthClient(), error: (await gd.status()).error });

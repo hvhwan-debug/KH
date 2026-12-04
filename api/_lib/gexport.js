@@ -94,8 +94,8 @@ function buildTable(title, sheetName, d, subtitle) {
 
 // Mỗi bài kiểm tra (đề thi) có kết quả = MỘT Google Sheet riêng, mỗi dòng là một bài nộp của một người
 const mmss = (a, b) => { if (!a || !b || b < a) return ""; const t = Math.round((b - a) / 1000); return Math.floor(t / 60) + " phút " + pad(t % 60) + " giây"; };
-async function examTables() {
-  const exams = (await quiz.listExamsSummary()).filter((e) => e.resultCount > 0), all = (await quiz.getIndex()).filter((r) => r.status === "submitted" && !r.practice), out = [];
+async function examTables(onlyId) {
+  const exams = (await quiz.listExamsSummary()).filter((e) => e.resultCount > 0 && (!onlyId || e.id === onlyId)), all = (await quiz.getIndex()).filter((r) => r.status === "submitted" && !r.practice), out = [];
   for (const e of exams) {
     const mine = all.filter((r) => (r.period || "") === e.id); if (!mine.length) continue;
     const nth = {}; mine.slice().sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0)).forEach((r) => { const k = String(r.code); nth[k] = (nth[k] || 0) + 1; r._n = nth[k]; });
@@ -163,20 +163,39 @@ async function runMonthly(opt) {
 async function monthlyStatus() { const st = (await store.get(MKEY)) || {}; return st.months || {}; }
 
 // Chạy theo lịch (cron gọi mỗi lần, tự giới hạn ~20 giờ / lần). opt.force = bỏ giới hạn thời gian.
+async function writeOne(t, files, now) {
+  const d = await t.build(), sub = "Cập nhật " + vn(now) + " · " + (t.extra || d.rows.length + " dòng") + " · tự động từ hệ thống kh.io.vn";
+  const r = await gd.putXlsx({ name: t.name, buffer: require("./xlsxmini").build([buildTable(t.title, t.tab, d, sub)]), fileId: files[t.key] && files[t.key].id });
+  files[t.key] = { id: r.id, link: r.link, name: t.name, at: now };
+  return r.created ? "đã tạo" : "đã cập nhật";
+}
 async function run(opt) {
   const o = opt || {}, now = Date.now();
   if (!(await gd.ready())) return { skipped: "Drive chưa kết nối" };
   const st = (await store.get(KEY)) || {};
   if (!o.force && st.last && now - st.last < EVERY_MS) return { skipped: "chưa đến giờ" };
-  const files = Object.assign({}, st.files), out = {};
-  for (const t of TABLES.concat(await examTables().catch(() => []))) {
-    try {
-      const d = await t.build(), sub = "Cập nhật " + vn(now) + " · " + (t.extra || d.rows.length + " dòng") + " · tự động từ hệ thống kh.io.vn", r = await gd.putXlsx({ name: t.name, buffer: require("./xlsxmini").build([buildTable(t.title, t.tab, d, sub)]), fileId: files[t.key] && files[t.key].id });
-      files[t.key] = { id: r.id, link: r.link, name: t.name, at: now }; out[t.key] = r.created ? "đã tạo" : "đã cập nhật";
-    } catch (e) { out[t.key] = "lỗi: " + String(e && e.message || e).slice(0, 120); }
-  }
-  await store.put(KEY, { last: now, files });
+  const files = Object.assign({}, st.files), out = {}, plan = TABLES.concat(await examTables().catch(() => []));
+  for (const t of plan) { try { out[t.key] = await writeOne(t, files, now); } catch (e) { out[t.key] = "lỗi: " + String(e && e.message || e).slice(0, 120); } }
+  const keep = {}; plan.forEach((t) => { if (files[t.key]) keep[t.key] = files[t.key]; });
+  await store.put(KEY, { last: now, files: keep });
   return { ok: true, files: out };
 }
+// Chạy từng bảng một (nút bấm có thanh tiến trình): plan() liệt kê, one(key) ghi một bảng, done() chốt thời điểm
+async function plan() { const all = TABLES.concat(await examTables().catch(() => [])); return all.map((t) => ({ key: t.key, name: t.name })); }
+async function one(key) {
+  if (!(await gd.ready())) throw new Error("Drive chưa kết nối");
+  const t = key.indexOf("ex:") === 0 ? (await examTables(key.slice(3)))[0] : TABLES.find((x) => x.key === key);
+  if (!t) return { key, skipped: true };
+  const st = (await store.get(KEY)) || {}, files = Object.assign({}, st.files), now = Date.now();
+  const res = await writeOne(t, files, now);
+  await store.put(KEY, { last: st.last || 0, files });
+  return { key, name: t.name, res };
+}
+async function done(keys) {
+  const st = (await store.get(KEY)) || {}, keep = {}, set = {}; (keys || []).forEach((k) => { set[k] = 1; });
+  Object.keys(st.files || {}).forEach((k) => { if (!keys || set[k]) keep[k] = st.files[k]; });
+  await store.put(KEY, { last: Date.now(), files: keep });
+  return { ok: true };
+}
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; }, examTables } };
+module.exports = { run, plan, one, done, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; }, examTables } };
