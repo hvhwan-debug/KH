@@ -51,7 +51,7 @@ async function secSurveys() {
 }
 
 const PAGE_SECTIONS = {
-  chuongtrinh: ["programs"], admin: ["exams", "segments", "people"], quanli: ["exams", "segments"], "ks-admin": ["surveys"], ketqua: ["exams", "segments", "access"]
+  chuongtrinh: ["programs"], hoso: ["exams", "segments", "people"], admin: ["exams", "segments", "people"], quanli: ["exams", "segments"], "ks-admin": ["surveys"], ketqua: ["exams", "segments", "access"]
 };
 async function snapshot(page, whole) {
   const want = whole ? ["programs", "exams", "segments", "people", "access", "surveys"] : (PAGE_SECTIONS[page] || ["programs", "exams", "segments"]);
