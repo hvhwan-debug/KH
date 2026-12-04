@@ -197,4 +197,19 @@ async function putSheet({ name, csv, fileId }) {
   return { id: f.id, link: f.link, created: true };
 }
 
-module.exports = { ready, mode, status, upload, putSheet, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };
+// Ghi file Excel (.xlsx) vào Drive và đổi thành Google Sheets (giữ nhiều sheet, định dạng): có fileId thì ghi đè nội dung, chưa có / bị xoá thì tạo mới.
+async function putXlsx({ name, buffer, fileId }) {
+  const m = await mode();
+  if (!m) throw new Error(missingText());
+  if (fileId) {
+    const t = await getToken(m);
+    const r = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media&supportsAllDrives=true&fields=id,trashed,webViewLink", {
+      method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": XLSX_MIME }, body: buffer });
+    if (r.ok) { const f = await r.json(); if (!f.trashed) return { id: f.id, link: f.webViewLink || ("https://docs.google.com/spreadsheets/d/" + f.id), created: false }; }
+    else if (r.status !== 404 && r.status !== 403) throw new Error(await apiErr(r));
+  }
+  const f = await upload({ name, buffer, mime: XLSX_MIME, convert: true });
+  return { id: f.id, link: f.link, created: true };
+}
+
+module.exports = { ready, mode, status, upload, putSheet, putXlsx, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };

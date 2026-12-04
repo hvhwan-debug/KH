@@ -31,8 +31,10 @@ module.exports = async function (context, req) {
     // try { examInvite = await require("../_lib/examnotify").run(); } catch (e) { context.log.error("cron examnotify", e && e.message); }
     // Chúc mừng sinh nhật tự động cho nhân viên có ngày sinh trùng hôm nay (đã khai ngày/tháng sinh)
     // Xuất dữ liệu đào tạo sang Google Sheets để Gemini đọc trực tiếp (tự giới hạn ~20 giờ/lần; bỏ qua nếu Drive chưa kết nối)
-    let gexport = null;
+    let gexport = null, gmonthly = null;
     try { gexport = await require("../_lib/gexport").run(); } catch (e) { context.log.error("cron gexport", e && e.message); }
+    // Ngày cuối mỗi tháng: tự lập file "ĐÀO TẠO tháng MM.YYYY" (mỗi buổi 1 sheet) trong thư mục Lưu KH
+    try { gmonthly = await require("../_lib/gexport").runMonthly(); } catch (e) { context.log.error("cron gmonthly", e && e.message); }
     let birthday = null;
     try { birthday = await require("../_lib/birthday").run(); } catch (e) { context.log.error("cron birthday", e && e.message); }
     // Chúc mừng Giáng sinh tự động (24–25/12/2026, mỗi người 1 thư)
@@ -66,7 +68,7 @@ module.exports = async function (context, req) {
         context.log.error("cron user", name, e && e.message);
       }
     }
-    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, gexport });
+    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, gexport, gmonthly });
   } catch (e) {
     context.log.error("cron", e && e.message);
     return reply(context, 500, { ok: false });

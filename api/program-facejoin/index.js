@@ -33,7 +33,7 @@ const gallery = require("../_lib/facegallery");
 const PASS_TTL = 10 * 60 * 1000;
 const NOT_FOUND = "Chưa nhận diện được bạn bằng khuôn mặt.";
 const STATE_TXT = { closed: "Chương trình đã đóng đăng ký.", expired: "Đã hết hạn đăng ký chương trình này.", full: "Chương trình đã đủ số lượng đăng ký." };
-const notEligibleMsg = (p) => "Bạn không thuộc đối tượng được đăng ký chương trình này" + (p.target && p.target.length ? " (dành cho: " + P.targetText(p) + ")" : "") + ".";
+const notEligibleMsg = (p) => p.target && p.target.length ? "Bạn không thuộc đối tượng được đăng ký chương trình này (dành cho: " + P.targetText(p) + ")." : "Chương trình này chưa mở đăng ký (chưa chọn đối tượng tham gia).";
 
 async function log(req, who, ok, why, detail) {
   try {

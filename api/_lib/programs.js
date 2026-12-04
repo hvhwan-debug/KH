@@ -32,9 +32,9 @@ async function regs(id) {
 
 // Chức danh -> khoá so khớp đối tượng: bỏ khoảng trắng, in hoa ("SR 1" -> "SR1")
 const titleKey = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCase();
-// Nhân viên có thuộc đối tượng của chương trình không (target rỗng = mọi người)
-function eligible(p, cand) { const t = (p && p.target) || []; return !t.length || t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
-const targetText = (p) => ((p && p.target) || []).join(", ");
+// Nhân viên có thuộc đối tượng của chương trình không. CHƯA CHỌN ĐỐI TƯỢNG = KHÔNG AI đăng ký / được mời được (phải chọn rõ đối tượng).
+function eligible(p, cand) { const t = (p && p.target) || []; return t.length > 0 && t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
+const targetText = (p) => ((p && p.target) || []).join(", ") || "chưa chọn đối tượng";
 
 // Dòng "Thời gian" hiển thị (dấu | tách dòng chính / phụ) ghép từ ngày giờ đã chọn (giờ Việt Nam)
 function fmtWhen(s, e, note) {
@@ -245,9 +245,9 @@ async function act(id, code, op, meta) {
   const p = await get(id);
   if (!p) return { error: "Chương trình này không còn tồn tại.", status: 404 };
   const k = up(code); let res = null;
-  if (op === "join" && (p.target || []).length) { // chương trình giới hạn đối tượng: chỉ đúng chức danh mới đăng ký được (mọi đường: link email, quét khuôn mặt)
+  if (op === "join") { // chỉ đúng đối tượng đã chọn mới đăng ký được; chưa chọn đối tượng thì không ai đăng ký được (mọi đường: link email, quét khuôn mặt)
     const quiz = require("./quiz"), cand = (await quiz.getCandidates()).find((x) => up(x.code) === k) || (await quiz.findTestByCode(k));
-    if (!cand || !eligible(p, cand)) return { error: "Bạn không thuộc đối tượng được tham gia chương trình này (dành cho: " + targetText(p) + ").", status: 403, notEligible: true };
+    if (!cand || !eligible(p, cand)) return { error: (p.target || []).length ? "Bạn không thuộc đối tượng được tham gia chương trình này (dành cho: " + targetText(p) + ")." : "Chương trình này chưa mở đăng ký (chưa chọn đối tượng tham gia).", status: 403, notEligible: true };
   }
   await store.update(regKey(id), (cur) => {
     const c = cur && typeof cur === "object" && !cur.deleted ? cur : {};

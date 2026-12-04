@@ -58,6 +58,51 @@ const TABLES = [
   { key: "prg", name: "KH - Chương trình đào tạo", build: tablePrograms }
 ];
 
+
+// ---------- Danh sách nhân sự tham gia đào tạo THEO THÁNG (mỗi buổi 1 sheet: STT, Mã nhân viên, Họ tên, Quản lí) ----------
+const MKEY = "kt/gexport-monthly.json", xm = require("./xlsxmini");
+const vnNow = () => new Date(Date.now() + 7 * 3600e3);
+const lastDayOf = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m: 1-12
+const ymKey = (y, m) => y + "-" + pad(m);
+const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "vi");
+async function buildMonth(y, m) {
+  const list = (await programs.list()).filter((p) => p.startAt && (() => { const d = new Date(p.startAt + 7 * 3600e3); return d.getUTCFullYear() === y && d.getUTCMonth() + 1 === m; })()).sort((a, b) => a.startAt - b.startAt);
+  const cands = await quiz.getCandidates(), byCode = {}; cands.forEach((c) => { byCode[programs.up(c.code)] = c; });
+  const sheets = [], used = {};
+  for (const p of list) {
+    const d = await programs.regs(p.id), ppl = [];
+    for (const k of Object.keys(d.regs || {})) { if ((d.cancels || {})[k]) continue; const c = byCode[k] || {}; if (!programs.eligible(p, c)) continue; ppl.push({ code: c.code || k, name: (d.regs[k] && d.regs[k].name) || c.name || "", manager: c.manager || "" }); }
+    ppl.sort(byName);
+    const dt = new Date(p.startAt + 7 * 3600e3); let nm = pad(dt.getUTCDate()) + "." + pad(dt.getUTCMonth() + 1); if (used[nm]) nm += " (" + (++used[nm]) + ")"; else used[nm] = 1;
+    const when = (p.when || vn(p.startAt)).replace(/\s+/g, " ");
+    const rows = [{}, { h: 34, cells: [null, { v: "Danh sách tham gia đào tạo", s: 1 }, { s: 1 }, { s: 1 }, { s: 1 }] }, { h: 26, cells: [null, { v: "Tên chương trình: " + p.title + " | Thời gian: " + when, s: 2 }, { s: 2 }, { s: 2 }, { s: 2 }] }, {}, { h: 26, cells: [null, { v: "STT", s: 3 }, { v: "Mã nhân viên", s: 3 }, { v: "Họ tên", s: 3 }, { v: "Quản lí", s: 3 }] }];
+    ppl.forEach((x, i) => rows.push({ cells: [null, { v: String(i + 1), s: 5 }, { v: x.code, s: 4 }, { v: x.name, s: 4 }, { v: x.manager, s: 4 }] }));
+    sheets.push({ name: nm.slice(0, 31), widths: [3, 8, 17, 34, 28], rows, merges: ["B2:E2", "B3:E3"] });
+  }
+  if (!sheets.length) sheets.push({ name: "Chưa có buổi", widths: [3, 60], rows: [{}, { cells: [null, { v: "Tháng " + pad(m) + "." + y + " chưa có buổi đào tạo nào được lên lịch.", s: 0 }] }] });
+  return { buf: xm.build(sheets), sessions: list.length };
+}
+// Ngày cuối tháng (giờ VN) chốt danh sách của tháng đó; cron có thể lỡ ngày cuối nên 3 ngày đầu tháng sau sẽ bù nếu chưa có. opt.month = "YYYY-MM" để xuất tay bất kỳ lúc nào.
+async function runMonthly(opt) {
+  const o = opt || {}, n = vnNow(); let y = n.getUTCFullYear(), m = n.getUTCMonth() + 1, d = n.getUTCDate();
+  if (o.month && /^\d{4}-\d{2}$/.test(o.month)) { y = +o.month.slice(0, 4); m = +o.month.slice(5); }
+  else if (d === lastDayOf(y, m)) { /* chốt tháng hiện tại */ }
+  else if (d <= 3) { m -= 1; if (m < 1) { m = 12; y -= 1; } }
+  else return { skipped: "chưa đến ngày cuối tháng" };
+  if (!(await gd.ready())) return { skipped: "Drive chưa kết nối" };
+  const k = ymKey(y, m), st = (await store.get(MKEY)) || { months: {} };
+  st.months = st.months || {};
+  const prev = st.months[k];
+  const closing = !o.month && d === lastDayOf(y, m);
+  if (!o.month && prev && prev.final) return { skipped: "tháng " + k + " đã chốt" };
+  const name = "ĐÀO TẠO tháng " + pad(m) + "." + y, built = await buildMonth(y, m);
+  const r = await gd.putXlsx({ name, buffer: built.buf, fileId: prev && prev.id });
+  st.months[k] = { id: r.id, link: r.link, name, at: Date.now(), sessions: built.sessions, final: !o.month };
+  await store.put(MKEY, st);
+  return { ok: true, month: k, name, link: r.link, sessions: built.sessions, created: r.created };
+}
+async function monthlyStatus() { const st = (await store.get(MKEY)) || {}; return st.months || {}; }
+
 // Chạy theo lịch (cron gọi mỗi lần, tự giới hạn ~20 giờ / lần). opt.force = bỏ giới hạn thời gian.
 async function run(opt) {
   const o = opt || {}, now = Date.now();
@@ -75,4 +120,4 @@ async function run(opt) {
   return { ok: true, files: out };
 }
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, status, _tables: { csv, cell, flat } };
+module.exports = { run, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat } };
