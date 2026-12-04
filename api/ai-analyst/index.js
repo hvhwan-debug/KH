@@ -1,5 +1,5 @@
 // Trợ lý phân tích AI cho quản trị viên: đọc số liệu TỔNG HỢP của toàn hệ thống (chương trình, bài kiểm tra, kết quả, khảo sát,
-// lượt xem kết quả) rồi trả lời câu hỏi hoặc tóm tắt trang đang mở. Chỉ ADMIN_EMAILS. Không đưa dữ liệu cá nhân (tên, email, mã NV) vào AI.
+// lượt xem kết quả) rồi trả lời câu hỏi hoặc tóm tắt trang đang mở. Chỉ ADMIN_EMAILS. Không đưa email, mã NV vào AI; tên + ngày/tháng sinh chỉ nạp khi quản trị viên hỏi về sinh nhật.
 const { reply, guardConfigured, requireAjax, requireUserActive } = require("../_lib/http");
 const { isAdmin } = require("../_lib/config");
 const store = require("../_lib/store");
@@ -38,6 +38,20 @@ async function secPeople() {
   const c = await quiz.getCandidates();
   return { "Tổng nhân viên": Array.isArray(c) ? c.length : null };
 }
+// Chỉ nạp khi câu hỏi nhắc tới sinh nhật. Admin được phép xem: chỉ gồm tên + ngày/tháng sinh (không email, không mã NV, không năm sinh), nhóm theo tháng.
+async function secBirthdays() {
+  const c = await quiz.getCandidates();
+  const by = {};
+  (Array.isArray(c) ? c : []).forEach((x) => {
+    if (quiz.isLeft(x)) return;
+    const md = quiz.birthMD(x.birthDate); if (!md) return;
+    const mm = parseInt(md.slice(0, 2), 10), dd = md.slice(3, 5);
+    (by["Tháng " + mm] = by["Tháng " + mm] || []).push({ d: parseInt(dd, 10), t: (x.name || x.code) + " (" + dd + "/" + md.slice(0, 2) + ")" });
+  });
+  const out = {};
+  Object.keys(by).sort((a, b) => parseInt(a.slice(6), 10) - parseInt(b.slice(6), 10)).forEach((k) => { out[k] = by[k].sort((a, b) => a.d - b.d).map((r) => r.t); });
+  return out;
+}
 async function secAccess() {
   const log = (await safe(() => require("../_lib/accesslog").read())) || [];
   const rows = Array.isArray(log) ? log : log.rows || [];
@@ -53,12 +67,12 @@ async function secSurveys() {
 const PAGE_SECTIONS = {
   chuongtrinh: ["programs"], hoso: ["exams", "segments", "people"], admin: ["exams", "segments", "people"], quanli: ["exams", "segments"], "ks-admin": ["surveys"], ketqua: ["exams", "segments", "access"]
 };
-async function snapshot(page, whole) {
-  const want = whole ? ["programs", "exams", "segments", "people", "access", "surveys"] : (PAGE_SECTIONS[page] || ["programs", "exams", "segments"]);
-  const fn = { programs: secPrograms, exams: secExams, segments: secSegments, people: secPeople, access: secAccess, surveys: secSurveys };
+async function snapshot(page, whole, withBirthdays) {
+  const want = (whole ? ["programs", "exams", "segments", "people", "access", "surveys"] : (PAGE_SECTIONS[page] || ["programs", "exams", "segments"])).concat(withBirthdays ? ["birthdays"] : []);
+  const fn = { programs: secPrograms, exams: secExams, segments: secSegments, people: secPeople, access: secAccess, surveys: secSurveys, birthdays: secBirthdays };
   const res = await Promise.all(want.map((k) => safe(fn[k])));
   const o = { "Hôm nay": vn(Date.now()) + " (giờ VN)" };
-  const VN = { programs: "Chương trình đào tạo", exams: "Bài kiểm tra", segments: "Điểm theo nhóm", people: "Nhân sự", access: "Lượt xem kết quả", surveys: "Khảo sát" };
+  const VN = { programs: "Chương trình đào tạo", exams: "Bài kiểm tra", segments: "Điểm theo nhóm", people: "Nhân sự", access: "Lượt xem kết quả", surveys: "Khảo sát", birthdays: "Sinh nhật nhân viên theo tháng (tên + ngày/tháng)" };
   want.forEach((k, i) => { if (res[i] != null) o[VN[k]] = res[i]; });
   return o;
 }
@@ -81,7 +95,7 @@ module.exports = async function (context, req) {
     const q = analyze ? "Phân tích dữ liệu của trang này: điểm chính, bất thường và việc nên làm." : String(b.question || "").trim().slice(0, 800);
     if (!q) return reply(context, 400, { ok: false, error: "Hãy nhập câu hỏi." });
     const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: String((m && m.content) || "").slice(0, 1500) }));
-    const data = await snapshot(page, !analyze && b.scope === "web");
+    const data = await snapshot(page, !analyze && b.scope === "web", !analyze && /sinh/i.test(q + " " + hist.map((m) => m.content).join(" ")));
     const messages = [{ role: "system", content: SYSTEM + "\n\nTRANG ĐANG MỞ: " + (page || "không rõ") + "\nDỮ LIỆU (JSON):\n" + JSON.stringify(data).slice(0, 18000) }].concat(hist, [{ role: "user", content: q }]);
     let text = "";
     try { text = await llm.chat(messages, { max_tokens: 1100, temperature: 0.3, timeoutMs: 40000 }); }

@@ -1048,6 +1048,27 @@ home();
 </script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
+<script src="/kiemtra/handwrite.js?v=8" defer></script>
+<script>
+/* Vừa vào trang Chương trình đào tạo (danh sách): dòng "Hành trình tri thức bắt đầu từ đây." tự viết giữa màn hình trong ~1,6 giây rồi mờ đi (tổng ~2 giây). Mỗi lần mở trình duyệt hiện 1 lần. */
+(function(){
+  try { if (new URLSearchParams(location.search).get('p')) return; if (sessionStorage.getItem('kh_hw_splash')) return; sessionStorage.setItem('kh_hw_splash', '1'); } catch (e) {}
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ov = document.createElement('div');
+  ov.id = 'hwSplash';
+  ov.style.cssText = 'position:fixed;left:0;right:0;top:50%;height:220px;margin-top:-110px;z-index:2147483000;pointer-events:none;display:grid;place-items:center;background:linear-gradient(180deg,rgba(244,249,255,0),rgba(244,249,255,.94) 28%,rgba(244,249,255,.94) 72%,rgba(244,249,255,0));opacity:0;transition:opacity .2s ease';
+  ov.innerHTML = '<div id="hwr" data-late="1" data-dur="1600" style="width:min(88vw,760px)"></div><style>#hwSplash svg{display:block;width:100%;height:auto;overflow:visible}</style>';
+  function start(n) {
+    var h = ov.querySelector('#hwr');
+    if (!window.hwrInit) { if (n < 40) return setTimeout(function(){ start(n + 1); }, 100); return; }
+    document.body.appendChild(ov); hwrInit(h);
+    requestAnimationFrame(function(){ ov.style.opacity = '1'; });
+    setTimeout(function(){ ov.style.transition = 'opacity .45s ease'; ov.style.opacity = '0'; setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 500); }, 1900);
+  }
+  (document.body ? Promise.resolve() : new Promise(function(r){ document.addEventListener('DOMContentLoaded', r); })).then(function(){ start(0); });
+})();
+</script>
+
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
 <script src="/kiemtra/ai-helper.js?v=4" defer></script>
 </body>

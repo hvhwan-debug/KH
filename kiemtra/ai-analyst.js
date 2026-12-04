@@ -18,7 +18,7 @@
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'aia-fab';
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Phân tích AI';
   var box = document.createElement('div'); box.className = 'aia-box';
-  box.innerHTML = '<div class="aia-h"><div><b>Trợ lý phân tích AI</b><small>Đọc số liệu tổng hợp, không đọc dữ liệu cá nhân</small></div><button type="button" class="aia-x" aria-label="Đóng">×</button></div>' +
+  box.innerHTML = '<div class="aia-h"><div><b>Trợ lý phân tích AI</b><small>Đọc số liệu tổng hợp; chỉ đọc tên + ngày sinh khi bạn hỏi về sinh nhật</small></div><button type="button" class="aia-x" aria-label="Đóng">×</button></div>' +
     '<div class="aia-bar"><button type="button" class="aia-chip" data-a="analyze">✨ Phân tích trang này</button><button type="button" class="aia-chip on" data-s="page">Trang này</button><button type="button" class="aia-chip" data-s="web">Toàn web</button><button type="button" class="aia-chip" data-s="prog">🗓️ Lập/sửa khóa học</button></div>' +
     '<div class="aia-log"><div class="aia-m a">Xin chào! Bấm "Phân tích trang này" hoặc hỏi tôi bất kỳ điều gì về số liệu, ví dụ: "Chương trình nào sắp hết chỗ?", "Nhóm nào điểm thấp nhất?".</div></div>' +
     '<form class="aia-f"><textarea rows="1" placeholder="Hỏi về số liệu..." maxlength="800"></textarea><button type="submit">Gửi</button></form>';
