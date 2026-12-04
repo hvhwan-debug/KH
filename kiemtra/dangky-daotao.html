@@ -525,7 +525,7 @@ html,body{max-width:100%;overflow-x:clip}
 </style>
 </head>
 <body>
-<script src="/kiemtra/topnav.js?v=11" data-hide="header.top"></script>
+<script src="/kiemtra/topnav.js?v=12" data-hide="header.top"></script>
 <header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png?v=3" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><button type="button" class="ham" id="hamBtn" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="lp-nav" id="navSlot"></nav></div></header>
 <div class="wrap" id="wrap">
   <div class="card" role="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
@@ -625,7 +625,7 @@ var NAVICON = {
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
 (function initNav(){
-  var items = [ ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Xác thực kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'], ['cal', 'Đào tạo', 'dangky-daotao.html'] ];
+  var items = [ ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Xác thực kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'], ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'] ];
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
   var ham = document.getElementById('hamBtn');
