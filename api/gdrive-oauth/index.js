@@ -5,7 +5,7 @@ const { isAdmin } = require("../_lib/config");
 const gd = require("../_lib/gdrive");
 
 module.exports = async function (context, req) {
-  const go = (flag) => { context.res = { status: 302, headers: { Location: "/kiemtra/admin?drive=" + flag + "#results", "Cache-Control": "no-store" }, body: "" }; };
+  const go = (flag, why) => { context.res = { status: 302, headers: { Location: "/kiemtra/admin?drive=" + flag + (why ? "&why=" + encodeURIComponent(String(why).slice(0, 220)) : "") + "#results", "Cache-Control": "no-store" }, body: "" }; };
   try {
     const q = req.query || {};
     const u = (() => { try { return userFromReq(req); } catch (e) { return null; } })();
@@ -17,6 +17,6 @@ module.exports = async function (context, req) {
     return go("ok");
   } catch (e) {
     context.log.error("gdrive-oauth", e && e.message);
-    return go("fail");
+    return go("fail", e && e.message);
   }
 };

@@ -5947,10 +5947,10 @@ async function driveDisconnect(ev){
 // Google chuyển về trang này kèm ?drive=ok|cancel|denied|state|fail sau khi cấp quyền
 (function(){
   try {
-    const u = new URL(location.href), f = u.searchParams.get('drive'); if (!f) return;
-    u.searchParams.delete('drive'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
-    const M = { ok:['ok','Đã kết nối Google Drive. Bấm “Lưu vào Drive” để lưu file kết quả.'], cancel:['info','Bạn đã hủy việc cấp quyền Google Drive.'], denied:['err','Chỉ quản trị viên đang đăng nhập mới kết nối được Google Drive.'], state:['err','Phiên kết nối đã hết hạn, hãy bấm kết nối lại.'], fail:['err','Không kết nối được Google Drive, hãy thử lại.'] }[f];
-    const box = $('driveMsg'); if (M && box) box.innerHTML = '<div class="msg ' + M[0] + '">' + esc(M[1]) + '</div>';
+    const u = new URL(location.href), f = u.searchParams.get('drive'), why = u.searchParams.get('why') || ''; if (!f) return;
+    u.searchParams.delete('drive'); u.searchParams.delete('why'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    const M = { ok:['ok','Đã kết nối Google Drive. Bấm “Lưu vào Drive” để lưu file kết quả.'], cancel:['info','Bạn đã hủy việc cấp quyền Google Drive.'], denied:['err','Chỉ quản trị viên đang đăng nhập mới kết nối được Google Drive.'], state:['err','Phiên kết nối đã hết hạn, hãy bấm kết nối lại.'], fail:['err','Không kết nối được Google Drive' + (why ? ': ' + why : ', hãy thử lại.')] }[f];
+    const box = $('driveMsg'); if (M && box) box.innerHTML = '<div class="msg ' + M[0] + '">' + esc(M[1]) + '</div>'; if (box && box.scrollIntoView) setTimeout(function(){ box.scrollIntoView({ block:'center' }); }, 600);
   } catch (e) {}
 })();
 async function loadCandidates(){
