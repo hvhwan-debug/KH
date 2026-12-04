@@ -48,6 +48,8 @@
     frame(0); raf = requestAnimationFrame(step);
   }
   window.hwrPlay = play;
-  if (input) { input.addEventListener('focus', function(){ if (!played) play(); }); input.addEventListener('pointerdown', function(){ if (!played) play(); }); }
+  // tự chạy ngay khi dòng chữ hiện ra trên màn hình (vào trang); bấm vào ô nhập hoặc vào chữ để xem lại
+  function auto() { if (!played) setTimeout(function(){ if (!played) play(); }, 500); }
+  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function(es){ if (es[0] && es[0].isIntersecting) { io.disconnect(); auto(); } }, { threshold: .4 }); io.observe(host); } else auto();
   host.addEventListener('click', function(){ if (input) input.focus(); play(); });
 })();
