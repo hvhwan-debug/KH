@@ -192,6 +192,82 @@ module.exports = async function (context, req) {
     const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: max, temperature: 0.5, timeoutMs: 80000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; throw err; } };
     const fail = (e) => reply(context, 503, { ok: false, error: e && e.status === 503 ? "Chưa cấu hình AI cho hệ thống." : "AI đang bận, thử lại sau ít phút." });
 
+    // Thiết kế theo từng bước như chuyên gia: client gọi lần lượt step 1..6, mỗi bước dùng dữ liệu thật (khoá học, đăng ký, bài kiểm tra, tài liệu nội bộ) và trả kết quả của bước đó
+    if (b.op === "design") {
+      const step = Math.round(Number(b.step)) || 0, S = b.state && typeof b.state === "object" ? b.state : {};
+      const sj = (v) => JSON.stringify(v == null ? {} : v).slice(0, 16000);
+      const BASE = "Bạn là chuyên gia hàng đầu về thiết kế đào tạo cho doanh nghiệp bán lẻ gia dụng Việt Nam, chuyên đào tạo lực lượng bán hàng kênh GT. CHỈ trả về MỘT đối tượng JSON đúng dạng yêu cầu. TRUNG THỰC: không bịa số liệu, chính sách, tên người; không có dẫn chứng thật thì viết 'Ví dụ minh hoạ: ...'. Viết tiếng Việt có dấu, cụ thể, thực chiến tại quầy. ";
+      const J = async (sys, user, max) => json(await run(BASE + sys, user, max));
+      const arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+      try {
+        if (step === 1) {
+          const facts = []; let hq = "";
+          if (prog) { facts.push("Khoá học: " + prog.title); try { const R = await programs.regs(prog.id); facts.push("Đã mời " + Object.keys(R.invited || {}).length + " người, đã đăng ký " + Object.keys(R.regs || {}).length + " người"); } catch (e) { /* bỏ qua */ } }
+          if ((prog && (prog.target || []).length)) facts.push("Đối tượng: " + programs.targetText(prog));
+          if (/TÀI LIỆU NỘI BỘ/.test(ctx)) facts.push("Đã đọc tài liệu nội bộ (kho KAI) liên quan chủ đề");
+          try {
+            const H = await require("../_lib/trainstat").hardQuestions({ budgetMs: 6000 }), rows = [];
+            Object.keys((H && H.byAudience) || {}).forEach((l) => (H.byAudience[l] || []).forEach((x) => rows.push({ l, t: x.text, a: x.area, n: x.n, w: x.wrongPct })));
+            rows.sort((x, y) => y.w - x.w); const top = rows.slice(0, 8);
+            if (top.length) { facts.push("Phân tích bài kiểm tra: " + top.length + " câu nhân viên hay làm sai nhất"); hq = "\nCÂU NHÂN VIÊN HAY LÀM SAI (dữ liệu thật từ bài kiểm tra, dùng nếu liên quan chủ đề):\n" + top.map((x) => "- [" + x.l + "] " + x.t + " (" + x.w + "% sai, " + x.n + " lượt)").join("\n"); }
+          } catch (e) { /* chưa có dữ liệu bài kiểm tra */ }
+          const r = await J("BƯỚC 1: xác định vấn đề thật và phân tích người học. Dạng JSON: {\"problem\":\"vấn đề kinh doanh/hành vi cần giải quyết ở quầy, 1-2 câu\",\"nowBehavior\":\"nhân viên đang làm gì sai hoặc thiếu\",\"wantBehavior\":\"hành vi mong muốn sau đào tạo\",\"learner\":\"người học là ai, kinh nghiệm, ngành 1 hay 2, điều kiện học\",\"gaps\":[\"khoảng cách kiến thức/kỹ năng cụ thể\"],\"notTraining\":\"yếu tố ngoài đào tạo (chính sách, hàng hoá, công cụ) cần lưu ý nếu có, nếu không thì rỗng\"}", ctx + hq + "\nThời lượng: " + minutes + " phút.", 2500);
+          if (!r || !r.problem) return reply(context, 200, { ok: false, error: "AI chưa phân tích được nhu cầu." });
+          return reply(context, 200, { ok: true, step, result: r, facts, summary: clip(r.problem, 200) });
+        }
+        if (step === 2) {
+          const r = await J("BƯỚC 2: đặt mục tiêu hành vi đo được theo thang Bloom và cách kiểm tra từng mục tiêu. Dạng JSON: {\"objectives\":[{\"t\":\"Động từ hành vi + nội dung, đo được\",\"check\":\"cách kiểm tra cụ thể: câu hỏi tình huống, đóng vai, checklist hoặc bài kiểm tra\"}]} gồm 3-4 mục tiêu, đi từ thấp đến cao, mỗi mục tiêu phục vụ trực tiếp vấn đề ở bước 1.", ctx + "KẾT QUẢ BƯỚC 1: " + sj(S.need) + "\nThời lượng: " + minutes + " phút.", 2000);
+          const ob = arr(r && r.objectives, 5).map((o) => ({ t: clip(o && o.t, 200), check: clip(o && o.check, 200) })).filter((o) => o.t);
+          if (!ob.length) return reply(context, 200, { ok: false, error: "AI chưa đặt được mục tiêu." });
+          return reply(context, 200, { ok: true, step, result: { objectives: ob }, summary: ob.length + " mục tiêu: " + ob.map((o) => o.t).join("; ").slice(0, 220) });
+        }
+        if (step === 3) {
+          const r = await J("BƯỚC 3: chọn nội dung tối thiểu cần thiết và sắp xếp theo mạch học của người lớn (gợi vấn đề thật, giải thích vì sao, làm mẫu, thực hành, cam kết). Dạng JSON: {\"sections\":[{\"title\":\"tên phần\",\"minutes\":15,\"claim\":\"LUẬN ĐIỂM của phần: một câu khẳng định rõ thông điệp người học cần tin\",\"subs\":[{\"title\":\"tên tiểu mục\",\"claim\":\"luận điểm nhỏ\",\"parts\":[\"từng VẾ cần chứng minh của luận điểm nhỏ này\"]}]}]}. Có 2 phần nội dung (mỗi phần 2-3 tiểu mục) rồi phần CUỐI là 'Thực hành và cam kết hành động' (2 tiểu mục: thực hành áp dụng tại điểm bán; cam kết và việc làm trong 7 ngày). Tổng thời lượng các phần xấp xỉ thời lượng bài. Luận điểm không lặp lại tên tiểu mục. Chỉ giữ nội dung giúp đạt mục tiêu ở bước 2. parts: tách luận điểm thành các vế, luận điểm một ý thì 1 vế.", ctx + "BƯỚC 1: " + sj(S.need) + "\nBƯỚC 2: " + sj(S.goals) + "\nThời lượng: " + minutes + " phút.", 3500);
+          const ss = arr(r && r.sections, 5).map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), subs: arr(x && x.subs, 4).map((u) => ({ title: clip(u && u.title, 120), claim: clip(u && u.claim, 220), parts: arr(u && u.parts, 5).map((q) => clip(q, 160)).filter(Boolean) })).filter((u) => u.title) })).filter((x) => x.title && x.subs.length);
+          if (ss.length < 2) return reply(context, 200, { ok: false, error: "AI chưa dựng được cấu trúc bài." });
+          return reply(context, 200, { ok: true, step, result: { sections: ss }, summary: ss.length + " phần, " + ss.reduce((a, x) => a + x.subs.length, 0) + " tiểu mục: " + ss.map((x) => x.title).join("; ").slice(0, 200) });
+        }
+        if (step === 4) {
+          const sec = Math.round(Number(b.sec)) || 0, sc = arr(S.structure && S.structure.sections, 6)[sec];
+          if (!sc) return reply(context, 400, { ok: false, error: "Thiếu phần cần viết." });
+          const r = await J("BƯỚC 4: viết LUẬN CỨ và DẪN CHỨNG cho từng tiểu mục của MỘT phần. Dạng JSON: {\"subs\":[{\"title\":\"tên tiểu mục\",\"args\":[{\"part\":\"vế được chứng minh\",\"t\":\"LUẬN CỨ: câu đầy đủ 12-28 từ nêu cơ chế vì sao vế đó đúng\",\"e\":\"DẪN CHỨNG: tình huống tại quầy cụ thể 12-30 từ, có lời thoại khách nói - nhân viên đáp trong ngoặc kép, hoặc quy trình/checklist đo được\"}]}]}. MỖI VẾ trong parts của tiểu mục phải có ít nhất một luận cứ riêng, không bỏ sót vế nào, không để một luận cứ gánh nhiều vế; thêm luận cứ chỉ khi thật sự cần. Số liệu, chính sách, thông số chỉ lấy từ tài liệu nội bộ trong ngữ cảnh.", ctx + "PHẦN CẦN VIẾT: " + sj(sc) + "\nBƯỚC 1: " + sj(S.need), 5000);
+          const subs = arr(r && r.subs, 4).map((u, i) => { const base = sc.subs[i] || {}; return { title: clip((u && u.title) || base.title, 120), claim: base.claim || "", args: arr(u && u.args, 6).map((a) => ({ t: clip(a && a.t, 260), e: clip(a && a.e, 300), part: clip(a && a.part, 160) })) }; });
+          return reply(context, 200, { ok: true, step, sec, result: { subs }, summary: "Phần " + (sec + 1) + ": " + sc.title + " (" + subs.reduce((a, u) => a + u.args.length, 0) + " luận cứ)" });
+        }
+        if (step === 5) {
+          const ss = arr(S.structure && S.structure.sections, 6);
+          const r = await J("BƯỚC 5: thiết kế hoạt động học tập và cách chuyển hoá vào công việc. Dạng JSON: {\"methods\":[\"hoạt động của từng phần theo đúng thứ tự phần, mỗi hoạt động nêu rõ cách chơi và thời gian, ví dụ 'Đóng vai cặp 2 người 5 phút: khách chê giá, nhân viên đáp theo 3 bước'; hoạt động phải kiểm tra được mục tiêu tương ứng\"],\"followUp\":\"việc làm cụ thể trong 7 ngày sau lớp và cách quản lý khu vực kiểm tra\",\"measure\":\"cách đánh giá sau lớp theo 4 mức: hài lòng, đạt mục tiêu (bài kiểm tra QR), đổi hành vi ở quầy, kết quả kinh doanh\"}. Số methods bằng số phần.", ctx + "MỤC TIÊU VÀ CÁCH KIỂM TRA: " + sj(S.goals) + "\nCÁC PHẦN: " + sj(ss.map((x) => ({ title: x.title, claim: x.claim, minutes: x.minutes }))), 2500);
+          const methods = arr(r && r.methods, 6).map((m) => clip(m, 220));
+          if (!methods.length) return reply(context, 200, { ok: false, error: "AI chưa thiết kế được hoạt động." });
+          return reply(context, 200, { ok: true, step, result: { methods, followUp: clip(r && r.followUp, 300), measure: clip(r && r.measure, 300) }, summary: methods.length + " hoạt động, có việc làm 7 ngày sau lớp và cách đánh giá 4 mức" });
+        }
+        if (step === 6) {
+          const str = arr(S.structure && S.structure.sections, 6), det = S.detail || {}, act = S.activities || {};
+          const secs = str.map((x, i) => {
+            const d = det[i] && det[i].subs ? det[i].subs : [];
+            const subs = x.subs.map((u, k) => { const dd = d[k] || {}; return { title: u.title, claim: u.claim, parts: u.parts || [], args: arr(dd.args, 6).map((a) => ({ t: clip(a.t, 260), e: clip(a.e, 300), part: a.part })) }; });
+            let method = (act.methods || [])[i] || "";
+            if (i === str.length - 1) method = [method, act.followUp ? "Sau lớp 7 ngày: " + act.followUp : "", act.measure ? "Đánh giá: " + act.measure : ""].filter(Boolean).join(". ");
+            return { title: x.title, minutes: x.minutes, claim: x.claim, method: clip(method, 600), subs };
+          });
+          // Soát: vế nào của luận điểm chưa có luận cứ thì nhờ AI bổ sung riêng
+          const gaps = []; secs.forEach((x, i) => x.subs.forEach((u, k) => { const have = new Set(u.args.map((a) => String(a.part || "").trim())); const miss = (u.parts || []).filter((q) => !u.args.some((a) => a.part && (a.part === q || a.part.indexOf(q.slice(0, 20)) >= 0 || q.indexOf(a.part.slice(0, 20)) >= 0))); if (miss.length && u.args.length < (u.parts || []).length) gaps.push({ i, k, miss }); }));
+          let fixed = 0;
+          if (gaps.length) {
+            try {
+              const r = await J("BƯỚC 6: soát lại. Mỗi mục dưới đây còn VẾ chưa có luận cứ. Viết thêm luận cứ + dẫn chứng cụ thể cho đúng các vế còn thiếu. Dạng JSON: {\"adds\":[{\"i\":0,\"k\":0,\"args\":[{\"part\":\"vế\",\"t\":\"luận cứ 12-28 từ\",\"e\":\"dẫn chứng tình huống tại quầy 12-30 từ\"}]}]}", ctx + "CẦN BỔ SUNG: " + sj(gaps.map((g) => ({ i: g.i, k: g.k, title: secs[g.i].subs[g.k].title, claim: secs[g.i].subs[g.k].claim, missingParts: g.miss }))), 3000);
+              arr(r && r.adds, 12).forEach((ad) => { const u = secs[ad.i] && secs[ad.i].subs[ad.k]; if (u) arr(ad.args, 4).forEach((a) => { if (u.args.length < 5 && clip(a && a.t, 5)) { u.args.push({ t: clip(a.t, 260), e: clip(a.e, 300), part: clip(a.part, 160) }); fixed++; } }); });
+            } catch (e) { /* giữ bản hiện có */ }
+          }
+          const finalSecs = secs.map((x) => ({ title: x.title, minutes: x.minutes, claim: x.claim, method: x.method, subs: x.subs.map(cleanSub).filter((u) => u.title), points: [], tables: [] }));
+          const objectives = arr(S.goals && S.goals.objectives, 5).map((o) => clip(o.t, 200)).filter(Boolean);
+          const title = (prog && prog.title) || topic || "Bài giảng";
+          return reply(context, 200, { ok: true, step, title, text: outlineToText({ objectives, sections: finalSecs }), summary: gaps.length ? "Soát lại: bổ sung " + fixed + " luận cứ còn thiếu vế" : "Soát lại: mọi vế của luận điểm đều có luận cứ" });
+        }
+        return reply(context, 400, { ok: false, error: "Bước không hợp lệ." });
+      } catch (e) { return fail(e); }
+    }
+
     if (b.op === "outline") {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.", 6000); } catch (e) { return fail(e); }
       const depth = (jj) => { const ss = jj && Array.isArray(jj.sections) ? jj.sections : []; let subs = 0, args = 0, thin = 0; ss.forEach((x) => (Array.isArray(x && x.subs) ? x.subs : []).forEach((u) => { subs++; const cu = cleanSub(u); args += cu.args.length; if (cu.args.length < 2 && /(\bvà\b|không chỉ|vừa|đồng thời|,)/i.test(cu.claim)) thin++; })); return { subs, args, thin, ok: subs >= 4 && args >= subs && thin === 0 }; };
