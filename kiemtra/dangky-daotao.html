@@ -339,6 +339,9 @@ body.lw{background:linear-gradient(135deg,#f7fbff,#eaf3ff)}
 .empty-grid{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--muted);font-size:14px}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:sp .9s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+.skl{display:grid;gap:12px;justify-items:start;padding:6px 4px}
+.skl i{display:block;border-radius:8px;background:linear-gradient(90deg,#E9EFF7 25%,#F5F8FC 50%,#E9EFF7 75%);background-size:200% 100%;animation:sklsh 1.2s infinite}
+@keyframes sklsh{to{background-position:-200% 0}}
 .note{margin:18px auto 0;max-width:460px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .foot{max-width:1040px;margin:0 auto;padding:16px 24px;font-size:12px;color:#94A0B8;text-align:center}
 .hide{display:none!important}
@@ -528,7 +531,7 @@ html,body{max-width:100%;overflow-x:clip}
 <script src="/kiemtra/topnav.js?v=13" data-hide="header.top"></script>
 <header class="top"><div class="top-in"><img src="/kiemtra/logo-mark.png?v=3" alt=""><div class="ttl"><b>Đăng ký chương trình đào tạo</b><span>Hệ thống kiểm tra đánh giá trực tuyến</span></div><button type="button" class="ham" id="hamBtn" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="lp-nav" id="navSlot"></nav></div></header>
 <div class="wrap" id="wrap">
-  <div class="card" role="main" id="box"><div class="spin" aria-hidden="true"></div><p class="lead" style="margin-top:14px">Đang tải…</p></div>
+  <div class="card" role="main" id="box"><div class="skl" aria-busy="true" aria-label="Đang tải"><i style="width:34%;height:12px"></i><i style="width:78%;height:22px"></i><i style="width:92%;height:12px"></i><i style="width:60%;height:12px"></i><i style="width:100%;height:46px;border-radius:12px;margin-top:10px"></i></div></div>
 </div>
 <div class="foot">Nền tảng kiểm tra và đánh giá năng lực trực tuyến tích hợp AI dành cho đội ngũ Kinh doanh Kênh GT.</div>
 <script src="/kiemtra/inapp.js?v=3"></script>
