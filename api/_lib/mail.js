@@ -5,7 +5,7 @@ let transport = null;
 
 // Tên hiển thị người gửi cho email của HỆ THỐNG KIỂM TRA (kết quả bài thi, thông báo, tài khoản quản lí...).
 // Các ứng dụng khác dùng chung bộ gửi mail vẫn giữ nguyên người gửi mặc định (không truyền fromName).
-const KT_NAME = process.env.MAIL_FROM_NAME_KT || "Hệ thống kiểm tra trực tuyến";
+const KT_NAME = process.env.MAIL_FROM_NAME_KT || "Đào tạo Kinh doanh GT";
 // Lấy địa chỉ email từ MAIL_FROM (dạng "a@b.vn" hoặc "Tên <a@b.vn>") rồi gắn tên hiển thị mới.
 function fromOf(from, name) {
   if (!name) return from;
