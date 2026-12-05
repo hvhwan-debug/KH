@@ -48,12 +48,14 @@
     sl.addShape('ellipse', { x: -2, y: -2.6, w: 5.6, h: 5.6, fill: { color: 'FFFFFF', transparency: 94 }, line: { color: 'FFFFFF', width: 0, transparency: 100 } });
   }
   function title(sl, t, y, color, size){
-    sl.addText(runs(t, { fontFace: FONT, fontSize: size || 30, bold: true, color: color || NAVY }, color ? YEL : BLUE), { x: 0.8, y: y == null ? 0.55 : y, w: W - 1.6, h: 1, valign: 'middle', margin: 0 });
+    sl.addText(runs(t, { fontFace: FONT, fontSize: size || 30, bold: true, color: color || NAVY }, color ? YEL : BLUE), { x: 1.08, y: y == null ? 0.55 : y, w: W - 1.88, h: 1, valign: 'middle', margin: 0 });
+    var ty = y == null ? 0.55 : y; sl.addShape('roundRect', { x: 0.8, y: ty + 0.2, w: 0.09, h: 0.6, rectRadius: 0.04, fill: { color: BLUE }, line: { color: BLUE, width: 0 } });
   }
   function foot(sl, k, n, light){
     sl.addText((k + 1) + ' / ' + n, { x: W - 1.7, y: H - 0.55, w: 1.1, h: 0.3, align: 'right', fontFace: FONT, fontSize: 11, color: light ? 'CFE4FF' : '8FA3C4', margin: 0 });
   }
-  function bar(sl){ sl.addShape('rect', { x: 0.8, y: 0.42, w: 0.9, h: 0.07, fill: { color: BLUE }, line: { color: BLUE, width: 0 } }); }
+  function bar(sl){}
+  function barH(sl){ sl.addShape('rect', { x: 0.8, y: 0.42, w: 0.9, h: 0.07, fill: { color: BLUE }, line: { color: BLUE, width: 0 } }); }
 
   function build(pptx, deck, logo, qr, examUrl, duo){
     var sec = 0, sub = 0, n = deck.slides.length;
@@ -81,7 +83,7 @@
         sl.addText(runs(s.title, { fontFace: FONT, fontSize: 36, bold: true, color: 'FFFFFF' }, YEL), { x: 0.8, y: 1.4, w: 11, h: 1.2, valign: 'middle', margin: 0 });
         b.slice(0, 5).forEach(function(t, q){ circle(sl, 0.8, 2.95 + q * 0.78, 0.18, YEL); sl.addText(clean(t), { x: 1.2, y: 2.78 + q * 0.78, w: 10.8, h: 0.52, valign: 'middle', fontFace: FONT, fontSize: 20, color: 'FFFFFF', margin: 0 }); });
       } else if (s.type === 'qr') {
-        bar(sl); sl.addText('KIỂM TRA SAU ĐÀO TẠO', { x: 0.8, y: 0.75, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: BLUE, charSpacing: 4, margin: 0 });
+        barH(sl); sl.addText('KIỂM TRA SAU ĐÀO TẠO', { x: 0.8, y: 0.75, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: BLUE, charSpacing: 4, margin: 0 });
         sl.addText(runs(s.title, { fontFace: FONT, fontSize: 34, bold: true, color: NAVY }), { x: 0.8, y: 1.1, w: 6.9, h: 1.6, valign: 'top', margin: 0 });
         if (s.sub) sl.addText(s.sub, { x: 0.8, y: 2.8, w: 6.7, h: 0.9, valign: 'top', fontFace: FONT, fontSize: 18, color: MUTE, margin: 0 });
         ['Mở camera điện thoại', 'Quét mã bên cạnh', 'Nhập mã nhân viên và làm bài'].forEach(function(t, q){ circle(sl, 0.8, 4.1 + q * 0.8, 0.5, BLUE, q + 1, 16); sl.addText(t, { x: 1.5, y: 4.1 + q * 0.8, w: 6, h: 0.5, valign: 'middle', fontFace: FONT, fontSize: 19, bold: true, color: INK, margin: 0 }); });
@@ -125,11 +127,11 @@
         bar(sl); title(sl, s.title); var g = b.slice(0, 6), cols = g.length > 4 ? 3 : 2, cw3 = (W - 1.6 - 0.25 * (cols - 1)) / cols, rh = g.length > 3 ? 2.1 : 3.8;
         g.forEach(function(t, q){ var x = 0.8 + (q % cols) * (cw3 + 0.25), y = 1.9 + Math.floor(q / cols) * (rh + 0.25), p = clean(t).split(/:\s+/), hd = p.length > 1 ? p[0] : '', bd = p.length > 1 ? p.slice(1).join(': ') : clean(t); sl.addShape('roundRect', { x: x, y: y, w: cw3, h: rh, rectRadius: 0.12, fill: { color: PALE }, line: { color: LINE, width: 0.75 } }); sl.addText('0' + (q + 1), { x: x + 0.25, y: y + 0.12, w: 1, h: 0.4, fontFace: FONT, fontSize: 16, bold: true, color: BLUE, margin: 0 }); var tx = []; if (hd) tx.push({ text: hd, options: { bold: true, fontSize: 18, color: NAVY, fontFace: FONT, breakLine: true } }); tx.push({ text: bd, options: { fontSize: 15, color: INK, fontFace: FONT } }); sl.addText(tx, { x: x + 0.25, y: y + 0.55, w: cw3 - 0.5, h: rh - 0.7, valign: 'top', margin: 0 }); });
       } else if (s.type === 'stat') {
-        bar(sl); sl.addText(clean(s.title), { x: 0.8, y: 1.8, w: W - 1.6, h: 2.2, align: 'center', valign: 'middle', fontFace: FONT, fontSize: 80, bold: true, color: BLUE, margin: 0 }); if (s.sub) sl.addText(s.sub, { x: 1.5, y: 4.2, w: W - 3, h: 1.2, align: 'center', valign: 'top', fontFace: FONT, fontSize: 22, color: INK, margin: 0 });
+        barH(sl); sl.addText(clean(s.title), { x: 0.8, y: 1.8, w: W - 1.6, h: 2.2, align: 'center', valign: 'middle', fontFace: FONT, fontSize: 80, bold: true, color: BLUE, margin: 0 }); if (s.sub) sl.addText(s.sub, { x: 1.5, y: 4.2, w: W - 3, h: 1.2, align: 'center', valign: 'top', fontFace: FONT, fontSize: 22, color: INK, margin: 0 });
       } else if (s.type === 'quote') {
         darkBg(sl); sl.addText('“', { x: 0.8, y: 0.9, w: 2, h: 1.6, fontFace: 'Georgia', fontSize: 120, bold: true, color: YEL, margin: 0 }); sl.addText(runs(s.title, { fontFace: FONT, fontSize: 34, bold: true, color: 'FFFFFF' }, YEL), { x: 1.2, y: 2.3, w: W - 2.4, h: 3, valign: 'top', margin: 0 }); if (s.sub) sl.addText(s.sub, { x: 1.2, y: 5.5, w: W - 2.4, h: 0.8, fontFace: FONT, fontSize: 18, color: 'CFE4FF', margin: 0 });
       } else if (s.type === 'poll') {
-        bar(sl); sl.addText('TƯƠNG TÁC', { x: 0.8, y: 0.75, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: BLUE, charSpacing: 4, margin: 0 });
+        barH(sl); sl.addText('TƯƠNG TÁC', { x: 0.8, y: 0.75, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: BLUE, charSpacing: 4, margin: 0 });
         sl.addText(runs(s.title, { fontFace: FONT, fontSize: 30, bold: true, color: NAVY }), { x: 0.8, y: 1.1, w: W - 1.6, h: 1.5, valign: 'top', margin: 0 });
         b.slice(0, 4).forEach(function(t, q){ var y = 2.9 + q * 0.95; sl.addShape('roundRect', { x: 0.8, y: y, w: 8.6, h: 0.8, rectRadius: 0.4, fill: { color: PALE }, line: { color: LINE, width: 1 } }); circle(sl, 0.95, y + 0.12, 0.56, BLUE, 'ABCD'.charAt(q), 16); sl.addText(clean(t), { x: 1.7, y: y, w: 7.5, h: 0.8, valign: 'middle', fontFace: FONT, fontSize: 19, bold: true, color: NAVY, margin: 0 }); });
       } else { // content

@@ -834,6 +834,7 @@ function applySec(p, nReg, nInv, nTaken){
     $('dSecs').innerHTML = tabs.map(function(t){ return '<button type="button" role="tab" data-s="' + t[0] + '" class="' + (S.sec === t[0] ? 'on' : '') + '"><i>' + dico(t[2], 16) + '</i>' + t[1] + (t[3] ? '<em>' + t[3] + '</em>' : '') + '</button>'; }).join('');
     [].forEach.call(document.querySelectorAll('#vDetail [data-sec]'), function(c){ c.style.display = c.dataset.sec === S.sec ? '' : 'none'; });
     var dc = $('dCards'); dc.style.display = [].some.call(dc.children, function(c){ return c.dataset.sec === S.sec; }) ? '' : 'none';
+    var ot = document.querySelector('#dkOl .otw'); if (ot && ot._refit && S.sec === 'deck') ot._refit();
     [].forEach.call($('dSecs').querySelectorAll('button'), function(b){ b.onclick = function(){ S.sec = b.dataset.s; show(); }; });
   }
   show();

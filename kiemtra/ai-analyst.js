@@ -132,6 +132,7 @@
       ser();
     }
     function fit(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+    host._refit = function(){ [].forEach.call(host.querySelectorAll('textarea'), fit); }; // gọi lại khi bảng vừa hiện ra (tab đang ẩn thì chiều cao đo được bằng 0)
     function target(el){ // đường dẫn của ô: thứ tự textarea theo đúng thứ tự dựng bảng
       var all = [].slice.call(host.querySelectorAll('textarea')), idx = all.indexOf(el), n = 0, out = null;
       function hit(fnSet){ if (n++ === idx) out = fnSet; }
