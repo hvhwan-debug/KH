@@ -54,6 +54,7 @@ const handler = async function (context, req) {
           (await quiz.getIndex()).filter((r) => r.status === "submitted" && String(r.period || "") === String(p.examId)).forEach((r) => { const k = quiz.normCode(r.code); const o = by[k]; if (!o) by[k] = { r, n: 1 }; else { o.n++; if (quiz.betterResult(r, o.r)) o.r = r; } });
           taken = Object.keys(by).map((k) => { const r = by[k].r; return { code: P.up(r.code), name: r.name || "", pct: r.pct, score: r.score, total: r.total, passed: quiz.passState(r.pct, st), at: r.submittedAt || 0, times: by[k].n }; }).sort((a, b) => a.at - b.at);
         }
+        if (taken.length) { try { await Promise.race([require("../_lib/gexport").syncProgram(p.id), new Promise((r) => setTimeout(r, 6000))]); } catch (e) { context.log.error("sync att", e && e.message); } } // tự đồng bộ danh sách tham gia vào Drive
         return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi

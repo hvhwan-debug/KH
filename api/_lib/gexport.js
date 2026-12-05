@@ -109,6 +109,24 @@ async function examTables(onlyId) {
   }
   return out;
 }
+
+// Mỗi chương trình đào tạo có bài kiểm tra = MỘT Google Sheet "Danh sách tham gia" (những người đã nộp bài): STT, MCN, Họ tên, Khu vực, Quản lý, Ghi chú
+async function progTables(onlyId) {
+  const progs = (await programs.list()).filter((p) => p.examId && (!onlyId || p.id === onlyId));
+  if (!progs.length) return [];
+  const all = (await quiz.getIndex()).filter((r) => r.status === "submitted" && !r.practice), cands = {};
+  (await quiz.getCandidates()).forEach((c) => { cands[quiz.normCode(c.code)] = c; });
+  const out = [];
+  for (const p of progs) {
+    const by = {};
+    all.filter((r) => String(r.period || "") === String(p.examId)).forEach((r) => { const k = quiz.normCode(r.code); if (!by[k] || (r.submittedAt || 0) < (by[k].submittedAt || 0)) by[k] = r; });
+    const list = Object.keys(by).map((k) => by[k]).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0)); if (!list.length) continue;
+    const rows = list.map((r, i) => { const c = cands[quiz.normCode(r.code)] || {}; return [i + 1, String(r.code || "").toUpperCase(), r.name || c.name || "", c.province || "", c.manager || r.manager || "", ""]; });
+    const info = [p.when || (p.startAt ? vn(p.startAt) : ""), p.where || "", p.speaker ? "Người chia sẻ: " + p.speaker : "", rows.length + " người tham gia"].filter(Boolean).join(" · ");
+    out.push({ key: "att:" + p.id, name: ("KH - Danh sách tham gia - " + p.title).slice(0, 140), tab: "Tham gia", title: "Danh sách tham gia chương trình đào tạo: " + p.title, extra: info, build: async () => csv(["STT", "MCN", "Họ tên", "Khu vực", "Quản lý", "Ghi chú"], rows) });
+  }
+  return out;
+}
 const TABLES = [
   { key: "reg", name: "KH - Đăng ký chương trình đào tạo", tab: "Đăng ký", title: "Đăng ký chương trình đào tạo", build: tableRegistrations },
   { key: "pro", name: "KH - Hồ sơ nhân sự (đầy đủ)", tab: "Hồ sơ", title: "Hồ sơ nhân sự", build: tableProfiles },
@@ -174,17 +192,17 @@ async function run(opt) {
   if (!(await gd.ready())) return { skipped: "Drive chưa kết nối" };
   const st = (await store.get(KEY)) || {};
   if (!o.force && st.last && now - st.last < EVERY_MS) return { skipped: "chưa đến giờ" };
-  const files = Object.assign({}, st.files), out = {}, plan = TABLES.concat(await examTables().catch(() => []));
+  const files = Object.assign({}, st.files), out = {}, plan = TABLES.concat(await examTables().catch(() => []), await progTables().catch(() => []));
   for (const t of plan) { try { out[t.key] = await writeOne(t, files, now); } catch (e) { out[t.key] = "lỗi: " + String(e && e.message || e).slice(0, 120); } }
   const keep = {}; plan.forEach((t) => { if (files[t.key]) keep[t.key] = files[t.key]; });
   await store.put(KEY, { last: now, files: keep });
   return { ok: true, files: out };
 }
 // Chạy từng bảng một (nút bấm có thanh tiến trình): plan() liệt kê, one(key) ghi một bảng, done() chốt thời điểm
-async function plan() { const all = TABLES.concat(await examTables().catch(() => [])); return all.map((t) => ({ key: t.key, name: t.name })); }
+async function plan() { const all = TABLES.concat(await examTables().catch(() => []), await progTables().catch(() => [])); return all.map((t) => ({ key: t.key, name: t.name })); }
 async function one(key) {
   if (!(await gd.ready())) throw new Error("Drive chưa kết nối");
-  const t = key.indexOf("ex:") === 0 ? (await examTables(key.slice(3)))[0] : TABLES.find((x) => x.key === key);
+  const t = key.indexOf("ex:") === 0 ? (await examTables(key.slice(3)))[0] : key.indexOf("att:") === 0 ? (await progTables(key.slice(4)))[0] : TABLES.find((x) => x.key === key);
   if (!t) return { key, skipped: true };
   const st = (await store.get(KEY)) || {}, files = Object.assign({}, st.files), now = Date.now();
   const res = await writeOne(t, files, now);
@@ -197,5 +215,12 @@ async function done(keys) {
   await store.put(KEY, { last: Date.now(), files: keep });
   return { ok: true };
 }
+// Đồng bộ ngay danh sách tham gia của MỘT chương trình (gọi nền khi admin mở trang chi tiết; tối đa 1 lần / 5 phút / chương trình)
+async function syncProgram(id) {
+  if (!(await gd.ready())) return { skipped: "Drive chưa kết nối" };
+  const st = (await store.get(KEY)) || {}, k = "att:" + id, f = (st.files || {})[k];
+  if (f && Date.now() - (f.at || 0) < 300000) return { skipped: "mới đồng bộ" };
+  const r = await one(k); return r;
+}
 async function status() { const st = (await store.get(KEY)) || {}; return { last: st.last || 0, files: st.files || {} }; }
-module.exports = { run, plan, one, done, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; }, examTables } };
+module.exports = { syncProgram, run, plan, one, done, status, runMonthly, buildMonth, monthlyStatus, _tables: { csv, cell, flat, buildTable, get TABLES() { return TABLES; }, examTables } };
