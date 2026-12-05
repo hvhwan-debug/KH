@@ -176,7 +176,7 @@ module.exports = async function (context, req) {
       const tts = require("../_lib/tts"), prov = tts.provider(), text = String(b.text || "").trim().slice(0, 900);
       if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov });
       if (!prov) return reply(context, 200, { ok: false, code: 503, error: "Chưa cấu hình giọng đọc cho hệ thống." });
-      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate }); return reply(context, 200, { ok: true, mime: buf.mime || "audio/mpeg", b64: buf.toString("base64") }); }
+      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate, accent: b.accent }); return reply(context, 200, { ok: true, mime: buf.mime || "audio/mpeg", b64: buf.toString("base64") }); }
       catch (e) { try { context.log("tts lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, error: "Không tạo được giọng đọc, thử lại." }); }
     }
     }

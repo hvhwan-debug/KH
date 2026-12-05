@@ -36,8 +36,11 @@ async function speak(text, o) {
   if (p === "gemini") {
     const key = E.GEMINI_API_KEY || E.GOOGLE_API_KEY, model = E.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts", vn = (male ? E.GEMINI_TTS_VOICE_MALE : E.GEMINI_TTS_VOICE) || (male ? "Charon" : "Kore");
     const pace = rate < 0.95 ? "chậm rãi" : rate > 1.05 ? "nhanh hơn một chút" : "nhịp vừa phải";
-    const body = { contents: [{ parts: [{ text: "Đọc bằng tiếng Việt, giọng " + (male ? "nam" : "nữ") + " ấm áp, tự nhiên, " + pace + ", như giảng viên đào tạo bán hàng đang giảng cho nhân viên: " + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vn } } } } };
-    const buf = await post("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": key, "Content-Type": "application/json" }, body, true, 60000);
+    const AC = { bac: "giọng miền Bắc chuẩn (Hà Nội)", nam: "giọng miền Nam chuẩn (Sài Gòn)", trung: "giọng miền Trung (Đà Nẵng)" }, ac = AC[o.accent] || AC.bac;
+    const prompt = "Đọc bằng tiếng Việt, " + (male ? "giọng nam" : "giọng nữ") + " " + ac + ", phát âm rõ đủ dấu thanh, ấm áp, tự nhiên, " + pace + ", như giảng viên đào tạo bán hàng. Giữ nguyên MỘT chất giọng và một âm sắc từ đầu đến cuối, không đổi vùng miền, đọc liền mạch không ngắt giữa chừng: " + text;
+    const mk = (cfg) => ({ contents: [{ parts: [{ text: prompt }] }], generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vn } } } }, cfg) });
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", hd = { "x-goog-api-key": key, "Content-Type": "application/json" };
+    let buf; try { buf = await post(url, hd, mk({ temperature: 0.2, seed: 7 }), true, 90000); } catch (e) { if (e && e.status === 400) buf = await post(url, hd, mk({}), true, 90000); else throw e; }
     let d = null; try { d = JSON.parse(buf.toString("utf8")); } catch (e) { d = null; }
     const part = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.find((x) => x.inlineData && x.inlineData.data);
     if (!part) throw Object.assign(new Error("empty audio"), { status: 502 });

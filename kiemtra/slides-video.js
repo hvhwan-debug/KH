@@ -1,5 +1,5 @@
 // Thuyết trình có lồng tiếng và xuất video. window.KHVideo.init({ deck, go, cur, esc, id, canEdit, stageEl, fit, fitCur })
-// - Phát: giọng trình duyệt (speechSynthesis), tự chuyển slide khi đọc xong. Ai cũng dùng được.
+// - Phát: giọng đọc AI từ máy chủ (Gemini / Azure Speech / OpenAI), tự chuyển slide khi đọc xong, nội dung hiện theo lời đọc. Ai cũng dùng được.
 // - Quay video (admin): giọng đọc từ máy chủ (Azure Speech / OpenAI), ghi hình trang slide bằng chia sẻ tab, trộn tiếng trực tiếp vào video, tải về .mp4 hoặc .webm.
 (function(){
   var C = null, st = { on: false, token: 0, rec: false }, $ = function(i){ return document.getElementById(i); };
@@ -60,8 +60,9 @@
     var b = document.createElement('button'); b.id = 'vbtn'; b.type = 'button'; b.innerHTML = ic + 'Thuyết minh';
     var dl = document.querySelector('.bar .dl'); dl.parentNode.insertBefore(b, dl);
     var d = document.createElement('div'); d.id = 'vp'; d.innerHTML = '<div class="box"><button class="x" id="vx" type="button" aria-label="Đóng">×</button><h3>Thuyết trình có lồng tiếng</h3><p>Tự đọc lời thuyết minh và chuyển từng slide, như một giảng viên đang giảng.</p>' +
-      '<label for="vg">Giọng đọc (khi hệ thống có giọng máy chủ)</label><select id="vg"><option value="female">Giọng nữ</option><option value="male">Giọng nam</option></select>' +
-      '<label for="vv">Giọng trình duyệt (dự phòng)</label><select id="vv"></select><div id="vhint" style="font-size:12px;color:#5b6f8f;margin-top:4px"></div>' +
+      '<label for="vg">Giọng đọc</label><select id="vg"><option value="female">Giọng nữ</option><option value="male">Giọng nam</option></select>' +
+      '<label for="vac">Vùng miền</label><select id="vac"><option value="bac" selected>Miền Bắc (chuẩn)</option><option value="nam">Miền Nam</option><option value="trung">Miền Trung</option></select>' +
+      '<div id="vhint" style="font-size:12px;color:#5b6f8f;margin-top:6px"></div>' +
       '<label for="vr">Tốc độ đọc</label><select id="vr"><option value="0.9">Chậm</option><option value="1" selected>Vừa</option><option value="1.12">Nhanh</option></select>' +
       '<div class="row"><button class="pri" id="vplay" type="button">Phát từ slide đang xem</button></div>' +
       '<div id="vadm" style="display:none"><div class="sep"></div><div class="hd">Dành cho quản trị</div>' +
@@ -73,76 +74,44 @@
     var bar = document.createElement('div'); bar.id = 'vbar'; bar.innerHTML = '<span id="vbt">Đang thuyết trình</span><button id="vpa" type="button">Tạm dừng</button><button id="vst" type="button">Dừng</button>'; document.body.appendChild(bar);
   }
   function say(t, err, pct){ var e = $('vs'); e.className = err ? 'err' : ''; e.innerHTML = t + (pct != null ? '<i><b style="width:' + Math.round(pct * 100) + '%"></b></i>' : ''); }
-  function voices(){
-    var sel = $('vv'), vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], vi = vs.filter(function(v){ return /^vi/i.test(v.lang); }).sort(function(a, b){ var q = function(v){ return /natural|neural/i.test(v.name) ? 0 : /online|google/i.test(v.name) ? 1 : 2; }; return q(a) - q(b); });
-    sel.innerHTML = vi.length ? vi.map(function(v){ return '<option value="' + C.esc(v.name) + '">' + C.esc(v.name.replace(/Microsoft |Google /, '')) + '</option>'; }).join('') : '<option value="">Không có giọng tiếng Việt trên thiết bị này</option>';
-  }
-  function voice(){ var n = $('vv').value, vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; return vs.filter(function(v){ return v.name === n; })[0] || vs.filter(function(v){ return /^vi/i.test(v.lang); })[0] || null; }
-  function natural(){ var v = voice(); return !!v && /natural|neural/i.test(v.name); }
-
-  // ----- phát bằng giọng trình duyệt
-  function chunks(t){ var out = [], cur = ''; String(t).split(/(?<=[.!?:;])\s+/).forEach(function(p){ if ((cur + ' ' + p).length > 170 && cur) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }); if (cur) out.push(cur); return out; }
-  function speak(text, token){
-    return new Promise(function(res){
-      var v = voice(), rate = parseFloat($('vr').value) || 1;
-      if (!window.speechSynthesis || !v) { var ms = Math.max(2500, text.split(/\s+/).length * 380 / rate); setTimeout(res, ms); return; } // không có giọng: chạy theo thời gian đọc ước tính
-      var q = chunks(text), k = 0;
-      (function next(){
-        if (token !== st.token) return res();
-        if (k >= q.length) return res();
-        var u = new SpeechSynthesisUtterance(sayVi(q[k++])); u.voice = v; u.lang = v.lang || 'vi-VN'; u.rate = rate;
-        u.onend = next; u.onerror = function(){ next(); };
-        speechSynthesis.speak(u);
-      })();
-    });
-  }
   function wait(ms, token){ return new Promise(function(r){ var t0 = Date.now(); (function tick(){ if (token !== st.token || Date.now() - t0 >= ms) return r(); setTimeout(tick, 120); })(); }); }
   // Giọng máy chủ (tự nhiên hơn): tải trước câu kế tiếp trong lúc đang đọc câu hiện tại
   var cache = {};
   function srvAudio(text){
-    var key = text + '|' + $('vg').value + '|' + $('vr').value;
-    if (!cache[key]) cache[key] = api({ op: 'tts', text: text, voice: $('vg').value, rate: parseFloat($('vr').value) || 1 }).then(function(j){ if (!j || !j.ok) throw new Error('tts'); var bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u8], { type: j.mime || 'audio/mpeg' })); });
+    var key = text + '|' + $('vg').value + '|' + $('vr').value + '|' + $('vac').value;
+    if (!cache[key]) cache[key] = api({ op: 'tts', text: text, voice: $('vg').value, rate: parseFloat($('vr').value) || 1, accent: $('vac').value }).then(function(j){ if (!j || !j.ok) throw new Error('tts'); var bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u8], { type: j.mime || 'audio/mpeg' })); });
     cache[key].catch(function(){ delete cache[key]; });
     return cache[key];
   }
   function playUrl(url, token, onStart){ return new Promise(function(res){ var a = new Audio(url); st.audio = a; a.onloadedmetadata = function(){ onStart && onStart(a.duration * 1000); onStart = null; }; a.onended = a.onerror = function(){ res(); }; var t = setInterval(function(){ if (token !== st.token) { clearInterval(t); try { a.pause(); } catch (e) {} res(); } else if (st.paused && !a.paused) a.pause(); else if (!st.paused && a.paused && !a.ended) a.play().catch(function(){}); }, 150); a.addEventListener('ended', function(){ clearInterval(t); }); a.play().catch(function(){ clearInterval(t); res(); }); }); }
-  async function speakSegs(segs, grp, token){
-    if (st.srv) {
-      var ok = true;
-      try { srvAudio(segs[0]); } catch (e) {}
-      for (var n = 0; n < segs.length && ok; n++) {
-        if (token !== st.token) return;
-        try { var url = await srvAudio(segs[n]); if (segs[n + 1]) srvAudio(segs[n + 1]); await playUrl(url, token, function(ms){ revealSeg(grp[n] || [], ms, token); }); }
-        catch (e) { ok = false; st.srv = false; var rest = segs.slice(n), rg = grp.slice(n); await speakBrowser(rest, rg, token); }
-      }
-      return;
-    }
-    return speakBrowser(segs, grp, token);
+  // Đọc cả slide bằng MỘT lần gọi: giọng liền mạch, không ngắt giữa các câu, không đổi chất giọng; ý hiện theo tỉ lệ độ dài câu
+  async function speakSlide(text, segs, grp, token){
+    var url = null;
+    for (var tr = 0; tr < 3 && !url && token === st.token; tr++) { try { url = await srvAudio(text); } catch (e) { await wait(2000 * (tr + 1), token); } }
+    if (token !== st.token) return true;
+    if (!url) return false;
+    var tot = segs.join(' ').length || 1;
+    await playUrl(url, token, function(ms){ $('vbt').textContent = $('vbt').textContent.replace(' (đang chuẩn bị giọng đọc…)', ''); var acc = 0; segs.forEach(function(sg, si){ var t0 = ms * acc / tot, len = ms * sg.length / tot; acc += sg.length; setTimeout(function(){ if (token === st.token) revealSeg(grp[si] || [], len, token); }, t0); }); });
+    return true;
   }
-  async function speakBrowser(segs, grp, token){
-    var rate = parseFloat($('vr').value) || 1;
-    for (var i = 0; i < segs.length; i++) {
-      if (token !== st.token) return;
-      revealSeg(grp[i] || [], segs[i].length * 70 / rate, token);
-      await speak(segs[i], token);
-    }
-  }
+  function fail(msg){ stop(); $('vp').classList.add('on'); if (C.canEdit()) $('vadm').style.display = ''; say(msg, true); }
   async function playLive(from){
     var token = ++st.token; st.on = true; $('vbar').classList.add('on'); $('vp').classList.remove('on');
-    if (st.srvFor !== 1) { try { var cf = await api({ op: 'tts', text: '' }); st.srv = !!(cf && cf.ok && cf.configured); } catch (e) { st.srv = false; } st.srvFor = 1; }
-    try { speechSynthesis.cancel(); } catch (e) {}
+    var cf = null; try { cf = await api({ op: 'tts', text: '' }); } catch (e) { cf = null; }
+    if (!cf || !cf.ok || !cf.configured) return fail('Hệ thống chưa có giọng đọc AI. Cần thêm khoá giọng đọc (ví dụ GEMINI_API_KEY) vào cấu hình Azure, rồi tải lại trang.');
     var n = C.deck().slides.length;
     for (var k = from; k < n; k++) {
       if (token !== st.token) return;
-      C.go(k); $('vbt').textContent = 'Slide ' + (k + 1) + ' / ' + n;
-      var s = C.deck().slides[k], t = narText(s), els = prep(s), segs = segsOf(t);
-      await speakSegs(segs, groups(els, segs.length), token); if (token === st.token) els.forEach(function(e){ e.classList.remove('rvh'); });
+      C.go(k); $('vbt').textContent = 'Slide ' + (k + 1) + ' / ' + n + ' (đang chuẩn bị giọng đọc…)';
+      var s = C.deck().slides[k], t = narText(s), els = prep(s), segs = segsOf(t), nx = C.deck().slides[k + 1];
+      if (nx) { var nt = narText(nx); if (nt) srvAudio(nt).catch(function(){}); } // tải trước slide kế tiếp trong lúc đang đọc
+      var okSeg = await speakSlide(t, segs, groups(els, segs.length), token); if (!okSeg && token === st.token) return fail('Giọng đọc AI đang lỗi hoặc bị giới hạn lượt gọi. Đợi một phút rồi bấm Phát lại từ slide ' + (k + 1) + '.'); if (token === st.token) els.forEach(function(e){ e.classList.remove('rvh'); });
       await wait(holdMs(s, t), token);
       while (st.paused && token === st.token) await wait(200, token);
     }
     if (token === st.token) stop();
   }
-  function stop(){ showAll(); st.token++; st.on = false; st.paused = false; try { speechSynthesis.cancel(); } catch (e) {} $('vbar').classList.remove('on'); $('vpa').textContent = 'Tạm dừng'; }
+  function stop(){ showAll(); st.token++; st.on = false; st.paused = false; $('vbar').classList.remove('on'); $('vpa').textContent = 'Tạm dừng'; }
 
   // ----- AI soạn lời thuyết minh
   function api(body){ return fetch('/api/ai-deck', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'livotec' }, body: JSON.stringify(body) }).then(function(r){ return r.json().catch(function(){ return null; }); }); }
@@ -159,9 +128,9 @@
   // ----- quay video: giọng máy chủ + ghi tab
   async function fetchAudio(ac, text, voiceName, rate){
     for (var tr = 0; tr < 2; tr++) {
-      var j = await api({ op: 'tts', text: text, voice: voiceName, rate: rate });
+      var j = await api({ op: 'tts', text: text, voice: voiceName, rate: rate, accent: $('vac').value });
       if (j && j.ok) { var bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return await ac.decodeAudioData(u8.buffer); }
-      if (j && j.code === 503) throw new Error('Hệ thống chưa cấu hình giọng đọc (cần khoá Azure Speech hoặc OpenAI). Bạn vẫn có thể dùng nút "Phát" với giọng trình duyệt.');
+      if (j && j.code === 503) throw new Error('Hệ thống chưa cấu hình giọng đọc (cần khoá Azure Speech hoặc OpenAI).');
     }
     throw new Error('Không tạo được giọng đọc cho một slide, thử lại.');
   }
@@ -171,7 +140,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) { say('Trình duyệt này chưa hỗ trợ quay video. Hãy dùng Chrome hoặc Edge trên máy tính.', true); btn.disabled = false; return; }
     var deck = C.deck(), n = deck.slides.length, AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), bufs = [], texts = [], vname = $('vg').value, rate = parseFloat($('vr').value) || 1;
     try {
-      var cfg = await api({ op: 'tts', text: '' }); if (!cfg || !cfg.ok) throw new Error('Không kiểm tra được giọng đọc.'); if (!cfg.configured) throw new Error('Hệ thống chưa cấu hình giọng đọc (cần khoá Azure Speech hoặc OpenAI). Bạn vẫn có thể dùng nút "Phát" với giọng trình duyệt.');
+      var cfg = await api({ op: 'tts', text: '' }); if (!cfg || !cfg.ok) throw new Error('Không kiểm tra được giọng đọc.'); if (!cfg.configured) throw new Error('Hệ thống chưa cấu hình giọng đọc (cần khoá Azure Speech hoặc OpenAI).');
       for (var k = 0; k < n; k++) { texts[k] = narText(deck.slides[k]); say('Đang tạo giọng đọc slide ' + (k + 1) + ' / ' + n + '…', false, k / n); bufs[k] = texts[k] ? await fetchAudio(ac, texts[k], vname, rate) : null; }
     } catch (e) { say(e.message || 'Có lỗi khi tạo giọng đọc.', true); btn.disabled = false; return; }
     say('Chọn <b>Tab này</b> trong hộp thoại chia sẻ của trình duyệt để bắt đầu quay.');
@@ -205,13 +174,13 @@
   }
 
   window.KHVideo = { init: function(o){
-    C = o; css(); if (window.speechSynthesis) { voices(); speechSynthesis.onvoiceschanged = voices; } else voices();
-    $('vbtn').onclick = function(){ $('vp').classList.add('on'); say(''); $('vhint').textContent = natural() ? 'Đang dùng giọng tự nhiên của trình duyệt.' : 'Giọng này của thiết bị nghe còn máy móc. Dùng Microsoft Edge để có giọng tiếng Việt tự nhiên (HoaiMy, NamMinh) miễn phí.'; if (C.canEdit()) $('vadm').style.display = ''; };
+    C = o; css();
+    $('vbtn').onclick = function(){ $('vp').classList.add('on'); say(''); $('vhint').textContent = ''; if (C.canEdit()) $('vadm').style.display = ''; api({ op: 'tts', text: '' }).then(function(j){ var N = { gemini: 'Gemini (Google)', 'azure-speech': 'Azure Speech', 'azure-openai': 'Azure OpenAI', openai: 'OpenAI' }; $('vhint').textContent = j && j.ok && j.configured ? 'Giọng đọc AI: ' + (N[j.provider] || j.provider) : 'Chưa có giọng đọc AI. Cần thêm khoá (ví dụ GEMINI_API_KEY) vào cấu hình Azure.'; }).catch(function(){}); };
     $('vx').onclick = function(){ $('vp').classList.remove('on'); };
     $('vp').addEventListener('click', function(e){ if (e.target === $('vp') && !st.rec) $('vp').classList.remove('on'); });
     $('vplay').onclick = function(){ playLive(C.cur()); };
     $('vst').onclick = stop;
-    $('vpa').onclick = function(){ st.paused = !st.paused; try { if (st.paused) speechSynthesis.pause(); else speechSynthesis.resume(); } catch (e) {} $('vpa').textContent = st.paused ? 'Tiếp tục' : 'Tạm dừng'; };
+    $('vpa').onclick = function(){ st.paused = !st.paused; $('vpa').textContent = st.paused ? 'Tiếp tục' : 'Tạm dừng'; };
     $('vnar').onclick = narrate; $('vrec').onclick = record;
   } };
 })();
