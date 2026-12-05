@@ -182,6 +182,6 @@
     $('vst').onclick = stop;
     $('vpa').onclick = function(){ st.paused = !st.paused; $('vpa').textContent = st.paused ? 'Tiếp tục' : 'Tạm dừng'; };
     $('vnar').onclick = narrate; $('vrec').onclick = record;
-    var m = $('dlm'); if (m && C.canEdit()) { var vb = document.createElement('button'); vb.type = 'button'; vb.id = 'dlVid'; vb.innerHTML = '<span>Video có lồng tiếng<small>Tự quay, lồng giọng AI, tải về máy</small></span>'; m.appendChild(vb); vb.onclick = function(){ m.classList.remove('on'); $('vp').classList.add('on'); $('vadm').style.display = ''; say('Bấm "Quay video thuyết minh" bên dưới, rồi chọn thẻ <b>Tab này</b> khi trình duyệt hỏi.'); }; }
+    var m = $('dlm'); if (m && C.canEdit()) { var vb = document.createElement('button'); vb.type = 'button'; vb.id = 'dlVid'; vb.innerHTML = '<span>Video có lồng tiếng<small>Tự tạo giọng đọc AI, quay và tải về (.mp4)</small></span>'; m.appendChild(vb); vb.onclick = function(){ m.classList.remove('on'); if (st.rec) return; $('vp').classList.add('on'); $('vadm').style.display = ''; say('Đang chuẩn bị video…'); record(); }; }
   } };
 })();
