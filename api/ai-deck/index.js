@@ -348,6 +348,8 @@ module.exports = async function (context, req) {
       const VISUAL = S_SLIDE.slice(S_SLIDE.indexOf("TUYỆT ĐỐI KHÔNG dùng emoji"));
       const BASE = "Bạn là chuyên gia hàng đầu về thiết kế bài giảng và trình bày cho đào tạo bán hàng (nắm nguyên tắc: mỗi slide MỘT thông điệp, tiêu đề là câu khẳng định, hình ảnh thay lời, kể chuyện bằng tình huống tại quầy, người học nhìn vài giây là hiểu, giảng viên mới là người giải thích). Slide là CÔNG CỤ DẠY HỌC có kịch bản riêng, KHÔNG phải outline chép lại: tuyệt đối không chép nguyên văn outline lên slide. CHỈ trả về MỘT đối tượng JSON đúng dạng yêu cầu. Tiếng Việt có dấu, không emoji, không bịa số liệu/chính sách/tên người; số liệu chỉ lấy từ outline hoặc tài liệu nội bộ. " + SLIDE_RULES;
       const J = async (sys, user, max) => json(await run(BASE + sys, user, max));
+      const ROLE_VN = { hook: "mở bài", proof: "bằng chứng", demo: "làm mẫu", compare: "so sánh", practice: "thực hành", recap: "tóm tắt" }, TYPE_VN = { poll: "câu hỏi tương tác", arg: "bằng chứng", steps: "quy trình", content: "nội dung", quote: "tình huống", compare: "so sánh", grid: "khái niệm", table: "bảng", stat: "số liệu" };
+      const tally = (list, map) => { const c = {}; list.forEach((x) => { const k = map[x] || x; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).map((k) => k + (c[k] > 1 ? " x" + c[k] : "")).join(", "); };
       const norm = (x) => String(x || "").replace(/\*\*/g, "").trim().toLowerCase();
       try {
         if (step === 1) {
@@ -357,7 +359,7 @@ module.exports = async function (context, req) {
           secs.forEach((sc, i) => { const f = flow[i] || (flow[i] = { sec: i, slides: [] }); sc.subs.forEach((u, k) => { if (!f.slides.some((x) => x.layout === "arg" && x.sub === k)) f.slides.push({ sub: k, role: "proof", layout: "arg", headline: u.claim || u.title, takeaway: u.claim || "", visual: "" }); }); });
           if (flow.some((f) => !f.slides.length)) return reply(context, 200, { ok: false, error: "AI chưa dựng được kịch bản slide." });
           const n = flow.reduce((a, f) => a + f.slides.length, 0);
-          return reply(context, 200, { ok: true, step, result: { flow }, summary: n + " slide nội dung cho " + secs.length + " phần: " + flow.map((f) => f.slides.map((x) => x.role).join(" > ")).join(" | ").slice(0, 260) });
+          return reply(context, 200, { ok: true, step, result: { flow }, summary: n + " slide nội dung cho " + secs.length + " phần. " + flow.map((f, i) => "Phần " + (i + 1) + ": " + f.slides.length + " slide (" + tally(f.slides.map((x) => x.role), ROLE_VN) + ")").join("; ") });
         }
         if (step === 2) {
           const i = Math.round(Number(b.sec)) || 0, sc = secs[i], f = arr(S.plan && S.plan.flow, 14)[i];
@@ -367,7 +369,7 @@ module.exports = async function (context, req) {
           if (!sl.length) return reply(context, 200, { ok: false, error: "AI chưa thiết kế được slide cho phần này." });
           // Bám kịch bản: slide arg lấy đúng tên tiểu mục và luận điểm trong outline
           let ai = 0; sl.forEach((x, k) => { const pl = f.slides[k]; if (x.type === "arg" || (pl && pl.layout === "arg")) { const u = sc.subs[(pl && pl.sub) || ai] || sc.subs[ai]; ai++; x.type = "arg"; x.bullets = []; if (u) { x.title = u.title; if (!x.sub) x.sub = u.claim; if (!x.args.length) x.args = u.args; } } });
-          return reply(context, 200, { ok: true, step, sec: i, result: { slides: sl }, summary: "Phần " + (i + 1) + " (" + sc.title + "): " + sl.length + " slide - " + sl.map((x) => x.type).join(", ") });
+          return reply(context, 200, { ok: true, step, sec: i, result: { slides: sl }, summary: "Phần " + (i + 1) + " (" + sc.title + "): " + sl.length + " slide - " + tally(sl.map((x) => x.type), TYPE_VN) });
         }
         if (step === 3) {
           const r = await J("BƯỚC 3: KẾT BÀI. Dạng JSON: {\"subtitle\":\"dòng phụ của slide tên bài, 1 câu\",\"endTitle\":\"tiêu đề slide tổng kết nêu thông điệp chính, bọc 1 cụm từ khoá bằng ** **\",\"endBullets\":[\"3-4 dòng nhắc lại thông điệp cốt lõi của từng phần và một hành động cụ thể tuần này, mỗi dòng dưới 16 từ\"],\"endNotes\":\"lời dẫn cho giảng viên khi kết bài\"}", ctx + "THÔNG ĐIỆP TỪNG PHẦN:\n" + secs.map((x, i) => (i + 1) + ". " + x.title + ": " + x.claim).join("\n"), 1500);
