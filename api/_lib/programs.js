@@ -98,6 +98,8 @@ async function save(b, by) {
   if (out && out.program && out.program.startAt) {
     try { await ensureCalendarEvent(out.program); } catch (e) { /* không chặn việc lưu chương trình; lần đăng ký/lưu sau sẽ thử lại */ }
   }
+  // Khảo sát sau đào tạo đi kèm: tự tạo cùng lúc với chương trình (không ghi đè nếu đã có)
+  if (out && out.program && !b.id) { try { await require("./trainreport").ensureSurvey(out.program); } catch (e) { /* không chặn việc tạo chương trình; mở chi tiết sẽ tự bù */ } }
   return out;
 }
 // Bài kiểm tra đi kèm chương trình: mã "ct-<mã chương trình>", chỉ những người ĐÃ ĐĂNG KÝ chương trình mới được vào làm
@@ -800,4 +802,4 @@ async function photoCodes(pid) {
   try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
 }
 
-module.exports = { savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+module.exports = { greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };

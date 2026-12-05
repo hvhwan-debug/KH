@@ -43,6 +43,7 @@ const handler = async function (context, req) {
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
         // Mở trang chi tiết: nếu chương trình này chưa có sự kiện lịch (hoặc chưa có link Meet) thì đồng bộ ngay để admin thấy luôn, không cần đợi.
+        try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { /* không chặn */ }
         if (p.startAt && (!p.gcalEventId || !p.gcalMeetLink)) { try { await P.ensureCalendarEvent(p); } catch (e) { /* không chặn việc xem chi tiết */ } }
         const R = await P.regs(p.id);
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
@@ -71,6 +72,22 @@ const handler = async function (context, req) {
         if (code) { const c = (await quiz.getCandidates()).find((x) => P.up(x.code) === code); if (c) cand = { code, name: c.name || "" }; }
         const m = await P.inviteMail(p, cand, { taken: Object.keys(R.regs).length });
         return reply(context, 200, { ok: true, html: m.previewHtml, subject: m.subject });
+      }
+      if (op === "surveyInfo") { // trạng thái khảo sát sau đào tạo của chương trình
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const TR = require("../_lib/trainreport"), ks = require("../_lib/survey"), code = TR.surveyCode(p), sv = await ks.getSurvey(code);
+        return reply(context, 200, { ok: true, exists: !!sv, code, link: "/kiemtra/ks=" + code, responses: sv ? await ks.countResponses(code).catch(() => 0) : 0 });
+      }
+      if (op === "previewReport") { // xem trước BÁO CÁO ĐÀO TẠO gửi quản lí; code = email người nhận để xem (mặc định người đầu tiên)
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const TR = require("../_lib/trainreport"), data = await TR.collect(p), rcps = await TR.recipients(data), log = await TR.sentLog(p.id);
+        if (!rcps.length) return reply(context, 400, { ok: false, error: "Chưa có quản lí nào có email trong danh sách người xem để nhận báo cáo." });
+        const want = String(q.code || "").trim().toLowerCase(), r0 = rcps.find((x) => x.email === want) || rcps[0], m = TR.render(p, r0);
+        const sentN = rcps.filter((x) => log.sent[x.email]).length;
+        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
+          note: rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
       if (op === "previewRemind") { // xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (remindMail) — dùng trước khi "Gửi nhắc nhở"
         const p = await P.get(String(q.id || ""));
@@ -155,6 +172,33 @@ const handler = async function (context, req) {
         } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
       if (sent.length) await P.markInvited(p.id, sent);
+      return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
+    if (b.op === "surveyCreate") { // tạo khảo sát sau đào tạo (mẫu "[KDGT] KHẢO SÁT SAU ĐÀO TẠO") cho chương trình
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      const TR = require("../_lib/trainreport"), t = TR.surveyTemplate(p);
+      try { await TR.ensureSurvey(p); } catch (e) { return reply(context, 400, { ok: false, error: e.message }); }
+      return reply(context, 200, { ok: true, code: t.code, link: "/kiemtra/ks=" + t.code });
+    }
+    if (b.op === "reportSend") { // GỬI báo cáo đào tạo cho quản lí (quản trị viên bấm thủ công sau khi xem trước)
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
+      const TR = require("../_lib/trainreport"), data = await TR.collect(p), rcps = await TR.recipients(data);
+      const want = (Array.isArray(b.emails) ? b.emails : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+      const list = want.length ? rcps.filter((x) => want.indexOf(x.email) >= 0) : rcps;
+      if (!list.length) return reply(context, 400, { ok: false, error: "Chưa có người nhận." });
+      if (list.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
+      const sent = [], failed = [];
+      for (const r of list) {
+        const m = TR.render(p, r);
+        try {
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: r.email, subject: m.subject, html: m.html, text: m.text });
+          if (ok) sent.push(r.email); else failed.push({ code: r.email, reason: "Máy chủ chưa gửi được email" });
+        } catch (e) { failed.push({ code: r.email, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
+      }
+      if (sent.length) await TR.markSent(p.id, sent, String((typeof user !== "undefined" && user && user.email) || "admin"));
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
     if (b.op === "remind") { // Thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ — dành cho người ĐÃ ĐƯỢC MỜI nhưng CHƯA đăng ký (giống "send" ở trên,
