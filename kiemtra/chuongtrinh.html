@@ -738,6 +738,7 @@ function mountDeck(p){
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
       var j = await slideRun(ta.value);
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
+      if (j.cancelled) { st('Đã hủy, bộ slide giữ nguyên như cũ.'); return; }
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
       deckObj = j.deck; var c = j.check || { items: [], passed: 0, total: 0 };
       slideBox().innerHTML = '<div class="aia-ck"><b>Đã soạn ' + deckObj.slides.length + ' slide. Kiểm tra tiêu chuẩn slide đào tạo: ' + c.passed + '/' + c.total + ' đạt</b>' + c.items.map(function(x){ return '<div class="' + (x.ok ? 'y' : 'n') + '"><i></i><span>' + esc(x.name) + (x.note && !x.ok ? ' <em>(' + esc(x.note) + ')</em>' : '') + '</span></div>'; }).join('') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn pri" id="dkOpen">Lưu và mở slide</button><span id="dkOk" style="font-size:13px"></span></div>';
@@ -755,7 +756,7 @@ function mountDeck(p){
   function stepsUI(heading, STEPS, op){
     var ov = document.createElement('div'), t0 = Date.now(), cur = 0, det = [], stat = [];
     ov.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(10,30,70,.5);display:grid;place-items:center;padding:16px;backdrop-filter:blur(2px)';
-    ov.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:24px 24px 18px;box-shadow:0 24px 60px #0a1e4655"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase">' + heading + '</div><span class="dgS" style="font-size:12.5px;color:var(--muted)"></span></div><div style="height:8px;border-radius:8px;background:#e3edfb;overflow:hidden;margin:12px 0 14px"><div class="dgB" style="height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#0872e8,#36b4ff,#0872e8);background-size:200% 100%;transition:width .5s;animation:dgSh 1.4s linear infinite"></div></div><style>@keyframes dgSh{from{background-position:0 0}to{background-position:-200% 0}}</style><div class="dgL"></div><div style="font-size:12px;color:var(--muted);margin-top:8px">Vui lòng giữ trang này cho đến khi xong.</div></div>';
+    ov.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:24px 24px 18px;box-shadow:0 24px 60px #0a1e4655"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase">' + heading + '</div><span class="dgS" style="font-size:12.5px;color:var(--muted)"></span></div><div style="height:8px;border-radius:8px;background:#e3edfb;overflow:hidden;margin:12px 0 14px"><div class="dgB" style="height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#0872e8,#36b4ff,#0872e8);background-size:200% 100%;transition:width .5s;animation:dgSh 1.4s linear infinite"></div></div><style>@keyframes dgSh{from{background-position:0 0}to{background-position:-200% 0}}</style><div class="dgL"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:12px;color:var(--muted)">Vui lòng giữ trang này cho đến khi xong, hoặc hủy nếu không cần.</span><button type="button" class="dgX btn sm" style="flex:none;color:#b3261e;border-color:#f0c9c6;background:#fff6f5;font-weight:700">Hủy</button></div></div>';
     document.body.appendChild(ov);
     function draw(){
       var sec = Math.floor((Date.now() - t0) / 1000), done = stat.filter(function(x){ return x === 2; }).length;
@@ -769,17 +770,20 @@ function mountDeck(p){
       }).join('');
     }
     draw(); var iv = setInterval(draw, 500);
-    var U = { stat:stat, det:det, draw:draw, begin:function(i){ cur = i; stat[i] = 1; draw(); }, done:function(i, t){ if (t != null) det[i] = t; stat[i] = 2; draw(); }, end:function(){ clearInterval(iv); ov.remove(); },
+    var cancelFn, U = { cancelled:false, cancelP:new Promise(function(res){ cancelFn = res; }), stat:stat, det:det, draw:draw, begin:function(i){ cur = i; stat[i] = 1; draw(); }, done:function(i, t){ if (t != null) det[i] = t; stat[i] = 2; draw(); }, end:function(){ clearInterval(iv); ov.remove(); },
       call: async function(body){
         var j = {}, tries = 0, base = det[cur] || '';
         while (tries < 3) {
-          var r = await api('POST', '/api/ai-deck', Object.assign({ op:op, id:p.id, minutes:mins }, body)); j = r.j || {};
+          if (U.cancelled) return { ok:false, error:'Đã hủy.', cancelled:true };
+          var r = await Promise.race([api('POST', '/api/ai-deck', Object.assign({ op:op, id:p.id, minutes:mins }, body)), U.cancelP]); j = (r && r.j) || {};
+          if (U.cancelled) return { ok:false, error:'Đã hủy.', cancelled:true };
           if (j.ok || !j.code || j.code === 503 || tries === 2) return j;
           tries++; det[cur] = (base ? base + ' | ' : '') + 'AI chưa trả lời được (mã ' + j.code + '), đang thử lại lần ' + tries + '…'; draw();
           await new Promise(function(r2){ setTimeout(r2, 4000 * tries); });
         }
         return j;
       } };
+    ov.querySelector('.dgX').onclick = function(){ U.cancelled = true; U.end(); cancelFn({ j:{ cancelled:true } }); };
     return U;
   }
   // Slide: thiết kế riêng (kịch bản -> từng phần -> kết bài -> ghép khuôn chuẩn), không phải chép lại outline
@@ -801,8 +805,9 @@ function mountDeck(p){
       U.begin(3); j = await U.call(Object.assign({ step:4, state:st_ }, base)); if (!j.ok) throw new Error(j.error);
       U.done(3, j.check ? 'Đạt ' + j.check.passed + '/' + j.check.total + ' tiêu chuẩn slide đào tạo' : '');
       await new Promise(function(r){ setTimeout(r, 900); });
+      if (U.cancelled) return { ok:false, cancelled:true, error:'Đã hủy.' };
       U.end(); return j;
-    } catch (e) { U.end(); return { ok:false, error:(e && e.message) || 'AI chưa thiết kế được slide, thử lại.' }; }
+    } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được slide, thử lại.' }; }
   }
   async function designRun(){
     var STEPS = ['Phân tích nhu cầu và người học', 'Đặt mục tiêu và cách kiểm tra', 'Dựng cấu trúc và mạch học', 'Viết luận cứ và dẫn chứng', 'Thiết kế hoạt động và chuyển hoá', 'Soát lại và ghép outline'];
@@ -828,13 +833,15 @@ function mountDeck(p){
       U.begin(5); j = await call({ step:6, state:state }); if (!j.ok) throw new Error(j.error);
       U.done(5, j.summary);
       await new Promise(function(r){ setTimeout(r, 900); });
+      if (U.cancelled) return { ok:false, cancelled:true, error:'Đã hủy.' };
       U.end(); return { ok:true, text:j.text, title:j.title };
-    } catch (e) { U.end(); return { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
+    } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
   }
   $('dkMk').onclick = async function(){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang thiết kế…'; st('');
     var j = await designRun();
     b.disabled = false; b.textContent = $('dkOl').innerHTML ? 'Tạo lại outline' : 'Tạo outline';
+    if (j.cancelled) { st('Đã hủy, outline giữ nguyên như cũ.'); return; }
     if (!j.ok) { st(j.error || 'Không soạn được outline, thử lại.', true); return; }
     showOutline(j.text, j.title); b.textContent = 'Tạo lại outline';
   };
