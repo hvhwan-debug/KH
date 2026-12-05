@@ -715,8 +715,10 @@ function mountTaken(p, taken){
   $('tkTh').onclick = async function(){
     if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
     var r0 = await api('GET', '/api/kt-program?op=previewThanks&id=' + encodeURIComponent(S.cur.id)); if (!r0.j.ok) return toast(r0.j.error || 'Lỗi.');
-    var rc = r0.j.recipients || []; if (!rc.length) return toast('Không còn ai để gửi (chưa có người đăng ký có email, hoặc đã gửi hết).');
-    previewBeforeSend('previewThanks', 'Xem trước thư cảm ơn và mời khảo sát', rc[0].code, rc.length, async function(){
+    var rc = r0.j.recipients || [];
+    // Luôn mở bản xem trước (thư mẫu nếu chưa có người nhận); chưa có ai thì bấm Gửi chỉ báo lý do
+    previewBeforeSend('previewThanks', 'Xem trước thư cảm ơn và mời khảo sát', rc.length ? rc[0].code : '', rc.length, async function(){
+      if (!rc.length) return toast('Chưa có ai để gửi: cần người đã đăng ký, đã làm bài kiểm tra và có email (hoặc đã gửi hết).');
       var ok = 0, fail = 0;
       for (var i = 0; i < rc.length; i += 20){ var r = await api('POST', '/api/kt-program', { op:'thanksSend', id:S.cur.id, codes:rc.slice(i, i + 20).map(function(x){ return x.code; }) }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += Math.min(20, rc.length - i); } }
       toast('Đã gửi thư cảm ơn và mời khảo sát cho ' + ok + ' người.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
