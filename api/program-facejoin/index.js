@@ -116,10 +116,11 @@ module.exports = async function (context, req) {
         return reply(context, 200, { ok: true, program: pub(await brief(p)), face: process.env.FACE_LOGIN !== "off" });
       }
       const out = [];
-      for (const p of await P.list()) { const b = await brief(p); if (b.state === "open" || b.state === "full") out.push(pub(b)); } // lớp hết chỗ vẫn hiện (ghi "Hết chỗ")
+      for (const p of await P.list()) { const b = await brief(p); out.push(pub(b)); } // MỌI chương trình đều hiện; đóng/hết hạn/đủ chỗ ghi "Hết suất"
       // Chương trình nào diễn ra SỚM NHẤT lên đầu danh sách (dễ thấy cái sắp diễn ra); chương trình chưa đặt ngày giờ
       // cụ thể (startAt = 0) thì xếp xuống cuối, không ưu tiên lên đầu.
-      out.sort((a, b) => (a.startAt || Infinity) - (b.startAt || Infinity));
+      const nowT = Date.now(), done = (x) => !!x.startAt && x.startAt < nowT - 3 * 3600e3;
+      out.sort((a, b) => (done(a) - done(b)) || (done(a) ? b.startAt - a.startAt : (a.startAt || Infinity) - (b.startAt || Infinity)));
       return reply(context, 200, { ok: true, programs: out, face: process.env.FACE_LOGIN !== "off" });
     }
     if (req.method !== "POST") return reply(context, 405, { ok: false, error: "Phương thức không hợp lệ." });

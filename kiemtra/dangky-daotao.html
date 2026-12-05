@@ -710,8 +710,8 @@ function lsDate(p){ var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(p.when |
 function lsMode(p){ var w = String(p.where || ''); if (!w) return ''; return /tr[ựu]c tuy[ếe]n|online|meet|zoom|teams/i.test(w) ? 'Trực tuyến' : 'Trực tiếp'; }
 function lsAud(p, a){ var t = String(p.target || '').toUpperCase(); return a === 'ASM / RSM' ? /ASM|RSM/.test(t) : t.indexOf(a) >= 0; }
 function lsStatus(p){
-  if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Hết chỗ', true];
-  if (p.state && STATE_TXT[p.state]) return ['ls-full', p.state === 'full' ? 'Hết chỗ' : 'Đã đóng', true];
+  if (p.capacity && p.left != null && p.left <= 0) return ['ls-full', 'Hết suất', true];
+  if (p.state && STATE_TXT[p.state]) return ['ls-full', 'Hết suất', true];
   if (p.deadline && p.deadline > Date.now() && p.deadline - Date.now() < 3 * 86400e3) return ['ls-soon', 'Sắp hết hạn' + (p.left != null && p.left > 0 ? '<span class="ls-sub">còn ' + p.left + ' chỗ</span>' : ''), false];
   return ['ls-open', p.left != null && p.left > 0 ? 'Còn ' + p.left + ' chỗ' : 'Còn chỗ', false];
 }
@@ -768,7 +768,7 @@ function pcArt(p){ return PC_MAP[p.id || p.title] || pcPref(p); }
 function pcardHtml(p, i){
   var st = lsStatus(p), d = lsDate(p), mode = lsMode(p), full = st[2];
   var when = String(p.when || '').replace(/\s*\|\s*/g, ' · '), where = String(p.where || '').replace(/\s*\|\s*/g, ' · ');
-  var badge = st[0] === 'ls-soon' ? 'Sắp hết hạn' : full ? (st[1] === 'Hết chỗ' ? 'Hết chỗ' : 'Đã đóng') : 'Đang nhận đăng ký';
+  var badge = st[0] === 'ls-soon' ? 'Sắp hết hạn' : full ? 'Hết suất' : 'Đang nhận đăng ký';
   var rows = (when ? '<div class="pcb-r">' + LS_CAL + '<span>' + esc(when) + '</span></div>' : '') +
     (where ? '<div class="pcb-r">' + (mode === 'Trực tiếp' ? LS_GRP : LS_PC) + '<span>' + esc(where) + '</span></div>' : '') +
     (p.target ? '<div class="pcb-r">' + LS_GRP + '<span>Đối tượng: <b>' + esc(p.target) + '</b></span></div>' : '') +
@@ -800,7 +800,7 @@ function pvardHtml(p, i){
   var dur = dmin > 0 ? (dmin >= 60 ? (Math.floor(dmin / 60) + 'h' + (dmin % 60 ? ('0' + dmin % 60).slice(-2) : '')) : dmin + ' phút') : '';
   var date = dm ? (('0' + dm[1]).slice(-2) + '/' + ('0' + dm[2]).slice(-2) + '/' + dm[3]) : '';
   var taken = p.capacity && p.left != null ? Math.max(0, p.capacity - p.left) : null;
-  var flag = st[0] === 'ls-soon' ? '<span class="pv-flag s">' + LS_B_STAR + 'Sắp hết hạn</span>' : full ? '<span class="pv-flag f">' + LS_B_LOCK + (st[1] === 'Hết chỗ' ? 'Hết chỗ' : 'Đã đóng') + '</span>' : '';
+  var flag = st[0] === 'ls-soon' ? '<span class="pv-flag s">' + LS_B_STAR + 'Sắp hết hạn</span>' : full ? '<span class="pv-flag f">' + LS_B_LOCK + 'Hết suất' + '</span>' : '';
   return '<article class="pcb pv ls-course-card" data-i="' + i + '"><div class="pv-img"><img src="/kiemtra/slide-art-' + art + '.webp" alt="" loading="lazy" decoding="async">' + flag + '<span class="pv-on">' + (/zoom|teams/i.test(String(p.where || '')) ? '<i></i>' : PV_MEET) + 'Online</span>' +
     (dur ? '<span class="pv-time"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>' + dur + '</span>' : '') + '</div>' +
     '<div class="pv-body"><span class="pv-tag ' + tag[1] + '">' + tag[0] + '</span><h3 class="pv-title">' + esc(p.title) + '</h3>' +
@@ -849,7 +849,7 @@ async function home(){
     '<div class="ls-fg"><div class="ls-gt"><svg class="gi" viewBox="0 0 24 24"><path d="M8 2.6a1 1 0 0 1 1 1V5h6V3.6a1 1 0 1 1 2 0V5h.5A3.5 3.5 0 0 1 21 8.5v9a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 17.5v-9A3.5 3.5 0 0 1 6.5 5H7V3.6a1 1 0 0 1 1-1zM5 10v7.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V10zm3 2.4h3v2.6H8zm5 0h3v2.6h-3z" fill="currentColor" stroke="none"/></svg>Thời gian</div><label class="ls-opt"><input type="radio" name="lsTime" value="all" checked>Tất cả</label><label class="ls-opt"><input type="radio" name="lsTime" value="week">Trong tuần này</label><label class="ls-opt"><input type="radio" name="lsTime" value="month">Trong tháng này</label><label class="ls-opt"><input type="radio" name="lsTime" value="next">Tháng sau</label><label class="ls-day"><span>Chọn ngày trên lịch</span><input type="date" id="lsDay"></label></div>' +
     '<button type="button" class="ls-reset" id="lsReset">↻ &nbsp; Đặt lại bộ lọc</button><button type="button" class="ls-apply" id="lsApply">Lọc · <span id="lsApplyN">0</span> chương trình</button></aside>' +
     '<main class="ls-main"><div class="ls-head"><div class="ls-count"><b id="lsCount">0</b>chương trình</div><div class="ls-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="lsSearch" placeholder="Tìm theo tên chương trình..." maxlength="150"></div><button type="button" class="ls-mft" id="lsMft" aria-expanded="false">☷ &nbsp; Bộ lọc</button></div>' +
-    '<div class="ls-tabs" role="group" aria-label="Lọc theo trạng thái">' + [['all', 'Tất cả'], ['open', 'Còn chỗ'], ['soon', 'Sắp hết hạn'], ['full', 'Hết chỗ']].map(function(t){ return '<button type="button" class="ls-tab' + (t[0] === 'all' ? ' on' : '') + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="ls-tabs" role="group" aria-label="Lọc theo trạng thái">' + [['all', 'Tất cả'], ['open', 'Còn chỗ'], ['soon', 'Sắp hết hạn'], ['full', 'Hết suất']].map(function(t){ return '<button type="button" class="ls-tab' + (t[0] === 'all' ? ' on' : '') + '" data-st="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="ls-list" id="gridArea"></div></main></div>';
   LS_ST = 'all';
   document.getElementById('lsSearch').addEventListener('input', renderGrid);

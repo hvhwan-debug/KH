@@ -372,6 +372,7 @@ a.nv{text-decoration:none}
 .kpi .v small{font-size:13px;color:var(--muted);font-weight:600}
 @media(max-width:700px){.kpis4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .hdr-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ptabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.ptabs button{font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:inline-flex;gap:8px;align-items:center}.ptabs button b{font-size:12px;background:#eef3fa;border-radius:999px;padding:1px 8px;color:var(--muted)}.ptabs button.on{background:var(--brand,#1d6fe0);border-color:var(--brand,#1d6fe0);color:#fff}.ptabs button.on b{background:rgba(255,255,255,.22);color:#fff}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit}
 .pc:hover{border-color:#9DC0EE;box-shadow:0 12px 30px -18px rgba(11,63,148,.45)}
@@ -501,6 +502,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
       <div class="hdr-act"><button class="btn pri" type="button" id="bNew">+ Tạo chương trình</button></div></div>
     <div id="mailWarn" class="msg w hide">Máy chủ chưa cấu hình gửi email (SMTP) nên chưa gửi được thư mời.</div>
     <div id="hisBox" class="card hide" style="margin:0 0 14px;padding:16px 18px"></div>
+    <div class="ptabs" id="ptabs" role="tablist"></div>
     <div class="plist" id="plist"></div>
   </div>
 
@@ -624,11 +626,18 @@ async function loadList(){
   if (!r.j.ok) return state('stError', r.j.error || '');
   S.list = r.j.programs || []; S.mail = r.j.mail !== false; S.askDefault = r.j.askDefault || S.askDefault;
   $('mailWarn').classList.toggle('hide', S.mail);
-  $('plist').innerHTML = S.list.length ? S.list.map(function(p){ var s = stLabel(p);
+  var now = Date.now(), isPast = function(p){ return !!p.startAt && (p.endAt || p.startAt + 3 * 3600e3) < now; };
+  var up = S.list.filter(function(p){ return !isPast(p); }).sort(function(a, b){ return (a.startAt || 9e15) - (b.startAt || 9e15); });
+  var past = S.list.filter(isPast).sort(function(a, b){ return b.startAt - a.startAt; });
+  if (S.view !== 'past' && S.view !== 'up') S.view = 'up';
+  $('ptabs').innerHTML = [['up', 'Sắp tới', up.length], ['past', 'Các khóa đã qua', past.length]].map(function(t){ return '<button type="button" role="tab" aria-selected="' + (S.view === t[0]) + '" class="' + (S.view === t[0] ? 'on' : '') + '" data-v="' + t[0] + '">' + t[1] + ' <b>' + t[2] + '</b></button>'; }).join('');
+  [].forEach.call($('ptabs').querySelectorAll('button'), function(b){ b.onclick = function(){ S.view = b.dataset.v; loadList(); }; });
+  var rows = S.view === 'past' ? past : up;
+  $('plist').innerHTML = rows.length ? rows.map(function(p){ var s = stLabel(p);
     return '<button type="button" class="pc" data-id="' + esc(p.id) + '"><div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between"><h3>' + esc(p.title) + '</h3><span class="chip ' + s[1] + '">' + s[0] + '</span></div>' +
       '<div class="meta">' + (p.when ? '<span><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> ' + esc(p.when) + '</span>' : '') + (p.where ? '<span><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(p.where) + '</span>' : '') + (p.deadline ? '<span>⏳ Hạn đăng ký ' + esc(vn(p.deadline)) + '</span>' : '') + '</div>' +
       '<div class="nums"><div><b>' + p.invited + '</b><span>Đã mời</span></div><div class="g"><b>' + p.regs + (p.capacity ? '<small style="font-size:12px;color:var(--muted)">/' + p.capacity + '</small>' : '') + '</b><span>Đã đăng ký</span></div><div><b>' + (p.invited ? Math.round(p.regs / p.invited * 100) + '%' : '–') + '</b><span>Tỉ lệ đăng ký</span></div>' + (p.ask !== false ? '<div><b>' + (p.answered || 0) + '</b><span>Đã chia sẻ</span></div>' : '') + '</div></button>'; }).join('')
-    : '<div class="card" style="grid-column:1/-1"><div class="state"><div><b>Chưa có chương trình nào</b>Bấm “+ Tạo chương trình” để bắt đầu.</div></div></div>';
+    : '<div class="card" style="grid-column:1/-1"><div class="state"><div><b>' + (S.list.length ? (S.view === 'past' ? 'Chưa có khóa nào đã qua' : 'Chưa có chương trình sắp tới') : 'Chưa có chương trình nào') + '</b>' + (S.list.length ? '' : 'Bấm “+ Tạo chương trình” để bắt đầu.') + '</div></div></div>';
   state('vList'); loadHis();
 }
 /* ---------- chi tiết ---------- */
