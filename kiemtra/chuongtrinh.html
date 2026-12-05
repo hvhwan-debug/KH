@@ -641,10 +641,132 @@ async function loadList(){
   state('vList'); loadHis();
 }
 /* ---------- chi tiết ---------- */
+
+// ---- Bài giảng: tạo outline (bảng) -> sửa -> tạo slide từ outline -> lưu và mở. AI soạn qua /api/ai-deck; chưa lưu slide cho tới khi bấm "Lưu và mở slide".
+
+// Điểm danh: nhân viên đã nộp bài kiểm tra của chương trình (tự cập nhật khi mở trang chi tiết)
+
+// Xuất danh sách điểm danh ra file Excel (.xlsx) thật, dựng ngay trong trình duyệt bằng JSZip
+function takenXlsx(p, taken){
+  function go(){
+    var regs = S.regs || {}, X = function(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    function tm(t){ if (!t) return ''; var d = new Date(t), z = function(n){ return ('0' + n).slice(-2); }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+    var head = ['STT','MCN','Họ tên','Khu vực','Quản lý','Ghi chú'];
+    var cb = {}; (S.cands || []).forEach(function(c){ cb[String(c.code).toUpperCase()] = c; });
+    var rows = taken.map(function(t, i){ var c = cb[String(t.code).toUpperCase()] || {}; return [i + 1, t.code, t.name || c.name || '', c.province || '', c.manager || '', '']; });
+    var info = [['Chương trình', p.title], ['Thời gian', p.when || ''], ['Hình thức / địa điểm', p.where || ''], ['Người chia sẻ', p.speaker || ''], ['Số người tham gia', taken.length]];
+    var sum = info;
+    var title = 'DANH SÁCH THAM GIA CHƯƠNG TRÌNH ĐÀO TẠO';
+    var all = [[title], ['Ngày xuất: ' + tm(Date.now())], []].concat(info.map(function(r){ return [r[0], '', r[1]]; })).concat([[]], [head], rows);
+    var HR = 4 + sum.length + 1; // dòng tiêu đề bảng (đánh số từ 1)
+    var CEN = { 0:1, 1:1 };
+    function col(i){ return String.fromCharCode(65 + i); }
+    var sd = all.map(function(r, ri){
+      var rn = ri + 1, isSum = rn >= 4 && rn < 4 + sum.length, isHead = rn === HR, isRow = rn > HR;
+      return '<row r="' + rn + '">' + r.map(function(v, ci){
+        var st = rn === 1 ? 1 : rn === 2 ? 5 : isHead ? 2 : isSum ? (ci === 0 ? 6 : ci === 2 ? 9 : 0) : isRow ? (CEN[ci] ? 4 : 3) : 0;
+        var at = st ? ' s="' + st + '"' : '';
+        if (isSum && ci !== 0 && ci !== 2) return '<c r="' + col(ci) + rn + '"' + at + '/>';
+        if (typeof v === 'number') return '<c r="' + col(ci) + rn + '"' + at + '><v>' + v + '</v></c>';
+        return '<c r="' + col(ci) + rn + '" t="inlineStr"' + at + '><is><t>' + X(v) + '</t></is></c>';
+      }).join('') + '</row>'; }).join('');
+    var widths = [7,13,30,20,26,28];
+    var z = new window.JSZip();
+    z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+    z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    z.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Điểm danh" sheetId="1" r:id="rId1"/></sheets></workbook>');
+    z.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+    var bd = '<border><left style="thin"><color rgb="FFB8C7DE"/></left><right style="thin"><color rgb="FFB8C7DE"/></right><top style="thin"><color rgb="FFB8C7DE"/></top><bottom style="thin"><color rgb="FFB8C7DE"/></bottom><diagonal/></border>';
+    z.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF0A2A6B"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5B6F8F"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A64D8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF2FD"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + bd + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf></cellXfs></styleSheet>');
+    var mg = ''; for (var k = 0; k < sum.length; k++) mg += '<mergeCell ref="A' + (4 + k) + ':B' + (4 + k) + '"/><mergeCell ref="C' + (4 + k) + ':F' + (4 + k) + '"/>';
+    z.file('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="' + HR + '" topLeftCell="A' + (HR + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map(function(w, i){ return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + sd + '</sheetData><mergeCells count="' + (sum.length * 2) + '">' + mg + '</mergeCells></worksheet>');
+    z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }).then(function(b){
+      var a = document.createElement('a'), nm = 'Danh sach tham gia ' + String(p.examId || p.id).replace(/[^A-Za-z0-9_-]/g, '') + '.xlsx';
+      a.href = URL.createObjectURL(b); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    });
+  }
+  if (window.JSZip) go(); else { var sc = document.createElement('script'); sc.src = '/kiemtra/vendor/export/zip-make.js'; sc.onload = go; sc.onerror = function(){ toast('Không nạp được thư viện xuất Excel.'); }; document.head.appendChild(sc); }
+}
+function mountTaken(p, taken){
+  if (!p.examId) return;
+  var regs = S.regs || {}, nReg = Object.keys(regs).length, n = taken.length;
+  var rows = taken.map(function(t, i){
+    var c = t.passed === true ? '<span style="color:#0e8a4f;font-weight:700">Đạt</span>' : t.passed === false ? '<span style="color:#d23a3a;font-weight:700">Chưa đạt</span>' : '<span style="color:var(--muted)">—</span>';
+    var d = t.at ? new Date(t.at) : null, tm = d ? ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) : '';
+    return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.code) + '</b></td><td>' + esc(t.name) + '</td><td>' + (t.pct != null ? Math.round(t.pct) + '%' : '') + '</td><td>' + c + '</td><td class="nw">' + tm + (t.times > 1 ? ' <span style="color:var(--muted)">· ' + t.times + ' lượt</span>' : '') + '</td><td>' + (regs[t.code] ? 'Đã đăng ký' : '<span style="color:var(--muted)">Không đăng ký</span>') + '</td></tr>';
+  }).join('');
+  var html = '<div class="card" id="tkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Điểm danh làm bài kiểm tra</b><span style="margin-left:auto;font-size:13px;color:var(--muted)">' + n + ' người đã làm' + (nReg ? ' / ' + nReg + ' đăng ký' : '') + '</span>' + (n ? '<button type="button" class="btn sm pri" id="tkXl" style="margin-left:10px">Tải Excel</button>' : '') + '</div><div class="dcard-b">' +
+    (n ? '<div style="overflow:auto"><table class="t" style="width:100%"><thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Điểm</th><th>Kết quả</th><th>Nộp lúc</th><th>Đăng ký</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div style="color:var(--muted);font-size:13.5px">Chưa có nhân viên nào nộp bài. Nhân viên quét mã QR ở mục Bài kiểm tra để làm bài, danh sách này sẽ hiện ở đây.</div>') + '</div></div>';
+  $('dCards').insertAdjacentHTML('beforeend', html);
+  if ($('tkXl')) $('tkXl').onclick = function(){ takenXlsx(p, taken); };
+}
+function mountDeck(p){
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
+  var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
+  function st(t, err){ $('dkSt').style.color = err ? '#B3261E' : 'var(--muted)'; $('dkSt').textContent = t || ''; }
+  function slideBox(){ return $('dkSl'); }
+  function showOutline(text, ttl){
+    title = ttl || title || p.title; deckObj = null; slideBox().innerHTML = '';
+    $('dkOl').innerHTML = '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Outline theo khuôn: Mục tiêu, Phần I, II (luận điểm, hoạt động), tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá, bấm + để thêm.</div><div class="otw"></div><textarea hidden></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="dkSave">Lưu outline</button><button type="button" class="btn pri" id="dkSlides">Tạo slide từ outline</button></div>';
+    var ta = $('dkOl').querySelector('textarea'); ta.value = text; window.KHDeck.outlineTable($('dkOl').querySelector('.otw'), ta);
+    $('dkSave').onclick = async function(){ var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value }); st(r.j && r.j.ok ? 'Đã lưu outline.' : ((r.j && r.j.error) || 'Không lưu được.'), !(r.j && r.j.ok)); };
+    $('dkSlides').onclick = async function(){
+      var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang viết slide (khoảng 30-60 giây)…'; st('');
+      await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
+      var r = await api('POST', '/api/ai-deck', { op:'slides', id:p.id, title:title, minutes:mins, text:ta.value }), j = r.j || {};
+      b.disabled = false; b.textContent = 'Tạo slide từ outline';
+      if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
+      deckObj = j.deck; var c = j.check || { items: [], passed: 0, total: 0 };
+      slideBox().innerHTML = '<div class="aia-ck"><b>Đã soạn ' + deckObj.slides.length + ' slide. Kiểm tra tiêu chuẩn slide đào tạo: ' + c.passed + '/' + c.total + ' đạt</b>' + c.items.map(function(x){ return '<div class="' + (x.ok ? 'y' : 'n') + '"><i></i><span>' + esc(x.name) + (x.note && !x.ok ? ' <em>(' + esc(x.note) + ')</em>' : '') + '</span></div>'; }).join('') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn pri" id="dkOpen">Lưu và mở slide</button><span id="dkOk" style="font-size:13px"></span></div>';
+      $('dkOpen').onclick = async function(){
+        var o = $('dkOpen'); o.disabled = true; o.textContent = 'Đang lưu…';
+        var k = await api('POST', '/api/ai-deck', { op:'save', id:p.id, deck:deckObj }), kj = k.j || {};
+        o.disabled = false; o.textContent = 'Lưu và mở slide';
+        if (kj.ok) { $('dkOk').innerHTML = '<span style="color:#128a4a;font-weight:700">Đã lưu ' + kj.slides + ' slide</span> · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(kj.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>'; window.open('/kiemtra/slides.html?id=' + encodeURIComponent(kj.id), '_blank'); }
+        else $('dkOk').innerHTML = '<span style="color:#B3261E">' + esc(kj.error || 'Không lưu được.') + '</span>';
+      };
+    };
+  }
+  $('dkMk').onclick = async function(){
+    var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang soạn outline…'; st('');
+    var r = await api('POST', '/api/ai-deck', { op:'outline', id:p.id, minutes:mins }), j = r.j || {};
+    b.disabled = false; b.textContent = $('dkOl').innerHTML ? 'Tạo lại outline' : 'Tạo outline';
+    if (!j.ok) { st(j.error || 'Không soạn được outline, thử lại.', true); return; }
+    showOutline(j.text, j.title); b.textContent = 'Tạo lại outline';
+  };
+  api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }).then(function(r){
+    var j = r.j || {}; if (!j.ok) return;
+    if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; }
+    if (j.deck) st('Đã có bộ slide (' + j.slides + ' slide).'), $('dkSt').innerHTML = 'Đã có bộ slide (' + j.slides + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>';
+  });
+}
+
+// ---- Mã QR để nhân viên quét và vào làm bài kiểm tra của chương trình (/kiemtra/?exam=<mã đề>)
+function examQr(p){
+  var url = location.origin + '/kiemtra/?exam=' + encodeURIComponent(p.examId);
+  function mk(){
+    var q = window.qrcode(0, 'M'); q.addData(url); q.make(); return q.createDataURL(10, 3);
+  }
+  function show(){
+    var img; try { img = mk(); } catch (e) { toast('Không tạo được mã QR.'); return; }
+    var o = document.createElement('div'); o.id = 'qrOv'; o.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(10,30,70,.55);display:grid;place-items:center;padding:16px';
+    o.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(430px,100%);padding:24px 24px 20px;text-align:center;box-shadow:0 24px 60px #0a1e4655"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase">Quét mã để làm bài kiểm tra</div><div style="font-size:18px;font-weight:800;color:#0a2a6b;margin:6px 0 14px;line-height:1.3">' + esc(p.title) + '</div><div style="display:inline-block;padding:12px;border:2px solid #cfe1fa;border-radius:18px;background:#fff"><img id="qrImg" src="' + img + '" alt="Mã QR làm bài kiểm tra" style="width:260px;height:260px;display:block;image-rendering:pixelated"></div><div style="font-size:12.5px;color:#5b6f8f;margin:12px 0 4px;word-break:break-all">' + esc(url) + '</div><div style="font-size:12.5px;color:#5b6f8f">Dùng camera điện thoại quét mã, nhập mã nhân viên rồi làm bài.</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button type="button" class="btn" id="qrCopy">Sao chép link</button><button type="button" class="btn" id="qrDl">Tải ảnh QR</button><button type="button" class="btn" id="qrPrint">In</button><button type="button" class="btn pri" id="qrClose">Đóng</button></div></div>';
+    document.body.appendChild(o);
+    function close(){ o.remove(); document.removeEventListener('keydown', onk); }
+    function onk(e){ if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onk);
+    o.addEventListener('click', function(e){ if (e.target === o) close(); });
+    $('qrClose').onclick = close;
+    $('qrCopy').onclick = function(){ try { navigator.clipboard.writeText(url).then(function(){ toast('Đã sao chép link làm bài.'); }); } catch (e) { toast(url); } };
+    $('qrDl').onclick = function(){ var a = document.createElement('a'); a.href = img; a.download = 'QR lam bai ' + String(p.examId).replace(/[^A-Za-z0-9_-]/g, '') + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+    $('qrPrint').onclick = function(){ var w = window.open('', '_blank'); if (!w) { toast('Trình duyệt chặn cửa sổ in.'); return; } w.document.write('<title>QR làm bài</title><body style="font-family:system-ui;text-align:center;padding:40px"><div style="font-size:14px;font-weight:800;letter-spacing:.12em;color:#0a64d8">QUÉT MÃ ĐỂ LÀM BÀI KIỂM TRA</div><h1 style="margin:8px 0 24px;color:#0a2a6b">' + esc(p.title) + '</h1><img src="' + img + '" style="width:340px;height:340px;image-rendering:pixelated"><p style="color:#5b6f8f">' + esc(url) + '</p><script>setTimeout(function(){print()},300)<\/script>'); w.document.close(); };
+  }
+  if (window.qrcode) show(); else { var sc = document.createElement('script'); sc.src = '/kiemtra/vendor/export/qr-make.js'; sc.onload = show; sc.onerror = function(){ toast('Không nạp được thư viện mã QR.'); }; document.head.appendChild(sc); }
+}
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -705,7 +827,7 @@ function renderDetail(){
   var cIntro = '<div class="card"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('doc', 16) + '</i><b>Giới thiệu chương trình</b></div><div class="dcard-b">' + (D.intro.length ? D.intro.map(boldHtml).join('<br>') : '<span style="color:var(--muted)">Chưa có mô tả.</span>') + '</div></div>';
   var cGains = '<div class="card"><div class="dcard-h"><i style="background:var(--ok-bg);color:var(--ok)">' + dico('target', 16) + '</i><b>Bạn sẽ nhận được gì?</b></div><div class="dcard-b">' + (D.gains.length ? '<ul class="gains">' + D.gains.map(function(g){ return '<li><i>' + dico('check', 11) + '</i><span>' + boldHtml(g) + '</span></li>'; }).join('') + '</ul>' : '<span style="color:var(--muted)">Chưa có gạch đầu dòng nào trong mô tả.</span>') + '</div></div>';
   var xrows = [];
-  xrows.push(['doc', 'Bài kiểm tra', '<b><a href="/kiemtra/admin.html#questions/' + encodeURIComponent(p.examId) + '" target="_blank">Mã đề: ' + esc(p.examId) + '</a></b>']);
+  xrows.push(['doc', 'Bài kiểm tra', '<b><a href="/kiemtra/admin.html#questions/' + encodeURIComponent(p.examId) + '" target="_blank">Mã đề: ' + esc(p.examId) + '</a></b><button type="button" class="btn" id="bExQr" style="margin-left:8px;padding:3px 10px;font-size:12.5px;white-space:nowrap">Mã QR làm bài</button>']);
   var syncBtn = '<button type="button" class="btn" id="bSyncMeet" style="margin-left:8px;padding:3px 10px;font-size:12.5px;white-space:nowrap">Tạo / đồng bộ lại</button>';
   if (p.gcalMeetLink) xrows.push(['link', 'Link Google Meet', '<b><a href="' + esc(p.gcalMeetLink) + '" target="_blank">' + esc(p.gcalMeetLink) + '</a></b>']);
   else if (p.gcalMeetError) xrows.push(['link', 'Link Google Meet', '<b class="bad">Chưa tạo được: ' + esc(p.gcalMeetError) + '</b>' + syncBtn]);
@@ -718,6 +840,9 @@ function renderDetail(){
   $('dCards').innerHTML = cIntro + cGains + cExtra;
   var fu = location.origin + '/kiemtra/dangky-khuonmat.html?p=' + encodeURIComponent(p.id);
   $('dCards').insertAdjacentHTML('beforeend', '<div class="card" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('link', 16) + '</i><b>Link đăng ký bằng khuôn mặt (gửi vào nhóm Zalo / email)</b></div><div class="dcard-b"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input readonly id="faceUrl" value="' + esc(fu) + '" style="flex:1;min-width:220px;border:1.5px solid #D3E1F5;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px" onclick="this.select()"><button type="button" class="btn pri" id="bCopyFace" style="white-space:nowrap">Sao chép link</button></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">Người nhận mở link, quét mặt là đăng ký xong (cần đã có dữ liệu khuôn mặt từ các lần làm bài).</div></div></div>');
+  mountTaken(p, S.taken || []);
+  mountDeck(p);
+  if ($('bExQr')) $('bExQr').onclick = function(){ examQr(p); };
   $('bCopyFace').onclick = function(){ var u = $('faceUrl'); u.select(); try { navigator.clipboard.writeText(u.value).then(function(){ toast('Đã sao chép link đăng ký bằng khuôn mặt.'); }, function(){ document.execCommand('copy'); toast('Đã sao chép link.'); }); } catch (e) { try { document.execCommand('copy'); toast('Đã sao chép link.'); } catch (e2) {} } };
   var bSync = $('bSyncMeet');
   if (bSync) bSync.onclick = async function(){

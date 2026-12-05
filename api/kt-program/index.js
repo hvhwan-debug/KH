@@ -47,7 +47,14 @@ const handler = async function (context, req) {
         const R = await P.regs(p.id);
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
         const photos = await P.photoCodes(p.id);
-        return reply(context, 200, { ok: true, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+        // Điểm danh theo bài kiểm tra: những người đã NỘP bài của đề gắn với chương trình (mỗi người một dòng, lấy lần điểm cao nhất)
+        let taken = [];
+        if (p.examId) {
+          const st = await quiz.getSettings(), by = {};
+          (await quiz.getIndex()).filter((r) => r.status === "submitted" && String(r.period || "") === String(p.examId)).forEach((r) => { const k = quiz.normCode(r.code); const o = by[k]; if (!o) by[k] = { r, n: 1 }; else { o.n++; if (quiz.betterResult(r, o.r)) o.r = r; } });
+          taken = Object.keys(by).map((k) => { const r = by[k].r; return { code: P.up(r.code), name: r.name || "", pct: r.pct, score: r.score, total: r.total, passed: quiz.passState(r.pct, st), at: r.submittedAt || 0, times: by[k].n }; }).sort((a, b) => a.at - b.at);
+        }
+        return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi
       // thật cho một người/một đợt cụ thể (xem trang quản trị — mọi nút gửi email đều mở xem trước trước khi gửi), hệ

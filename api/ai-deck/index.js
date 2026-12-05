@@ -158,6 +158,13 @@ module.exports = async function (context, req) {
       return reply(context, 200, { ok: true, id, slides: deck.slides.length });
     }
 
+    if (b.op === "outlineGet" || b.op === "outlineSave") {
+      const id = String(b.id || ""); if (!okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
+      const ok = "kt/outline/" + id + ".json";
+      if (b.op === "outlineSave") { const text = String(b.text || "").slice(0, 30000); await store.put(ok, { text, title: clip(b.title, 150), by: String(u.email).toLowerCase(), updatedAt: Date.now() }); return reply(context, 200, { ok: true }); }
+      const o = await store.get(ok), d = await store.get(key(id));
+      return reply(context, 200, { ok: true, text: o ? o.text : "", title: o ? o.title : "", deck: !!d, slides: d && d.deck ? d.deck.slides.length : 0 });
+    }
     const topic = clip(b.topic, 300), audience = clip(b.audience, 200), minutes = Math.max(10, Math.min(480, Math.round(Number(b.minutes)) || 60));
     let prog = null;
     if (b.id && okId(b.id)) prog = (await programs.list()).find((p) => p.id === String(b.id)) || null;
