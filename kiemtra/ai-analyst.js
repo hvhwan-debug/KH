@@ -187,11 +187,11 @@
       log.scrollTop = log.scrollHeight;
     };
   }
-  async function progAsk(q){
+  async function progAsk(q, curId){
     if (busy) return; busy = true; btn.disabled = true;
     add('u', q); var w = add('t', 'Đang soạn...');
     try {
-      var r = await fetch('/api/ai-program', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify({ question: q, history: hist }) });
+      var r = await fetch('/api/ai-program', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify({ question: curId ? q + ' (đang xem chương trình có mã ' + curId + ')' : q, history: hist }) });
       var j = null; try { j = await r.json(); } catch(e){}
       w.remove();
       if (j && j.ok) { if (j.action === 'deck') deckFlow(j); else if (j.changes && j.changes.length) card(j); else add('a', j.message || ''); hist.push({ role:'user', content:q }, { role:'assistant', content: j.message || '' }); hist = hist.slice(-8); }
@@ -215,6 +215,12 @@
   box.querySelector('.aia-x').addEventListener('click', function(){ box.classList.remove('on'); });
   [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(c){ c.addEventListener('click', function(){ scope = c.dataset.s; ta.placeholder = scope === 'prog' ? 'Ví dụ: Tạo khoá Kỹ năng thuyết trình 14h thứ Sáu tuần sau, 30 chỗ. Hoặc: Soạn outline và slide về xử lý từ chối, 60 phút...' : 'Hỏi về số liệu...'; [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x === c); }); }); });
   box.querySelector('.aia-chip[data-a]').addEventListener('click', function(){ ask({ mode:'analyze' }, 'Phân tích trang này'); });
-  box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; if (scope === 'prog') progAsk(q); else ask({ question: q }, q); });
+  box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = '';
+    // Lệnh soạn outline / slide / bài giảng luôn chuyển sang chế độ lập khoá học, kể cả khi đang ở "Trang này" hoặc "Toàn web" và gõ sai chính tả (ouline, outlin...)
+    if (scope !== 'prog' && /ou?t?-?\s?line|ouline|outlin|slide|bài giảng|giáo án|trình chiếu|bố cục/i.test(q)) {
+      scope = 'prog'; ta.placeholder = 'Ví dụ: Soạn outline và slide về xử lý từ chối, 60 phút...';
+      [].forEach.call(box.querySelectorAll('.aia-chip[data-s]'), function(x){ x.classList.toggle('on', x.dataset.s === 'prog'); });
+    }
+    if (scope === 'prog') { var mm = /#p\/([A-Za-z0-9_-]{3,40})/.exec(location.hash); progAsk(q, mm ? mm[1] : ''); } else ask({ question: q }, q); });
   ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('form').requestSubmit(); } });
 })();
