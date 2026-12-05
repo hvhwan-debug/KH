@@ -45,7 +45,7 @@ async function speakWith(p, text, o) {
     const key = E.GEMINI_API_KEY || E.GOOGLE_API_KEY, model = E.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts", vn = (male ? E.GEMINI_TTS_VOICE_MALE : E.GEMINI_TTS_VOICE) || (male ? "Charon" : "Kore");
     const pace = rate < 0.95 ? "chậm rãi" : rate > 1.05 ? "nhanh hơn một chút" : "nhịp vừa phải";
     const AC = { bac: "giọng miền Bắc chuẩn (Hà Nội)", nam: "giọng miền Nam chuẩn (Sài Gòn)", trung: "giọng miền Trung (Đà Nẵng)" }, ac = AC[o.accent] || AC.bac;
-    const prompt = "Đọc bằng tiếng Việt, " + (male ? "giọng nam" : "giọng nữ") + " " + ac + ", phát âm rõ đủ dấu thanh, ấm áp, tự nhiên, " + pace + ", như giảng viên đào tạo bán hàng. Giữ nguyên MỘT chất giọng và một âm sắc từ đầu đến cuối, không đổi vùng miền, đọc liền mạch không ngắt giữa chừng: " + text;
+    const prompt = "Đọc bằng tiếng Việt, " + (male ? "giọng nam" : "giọng nữ") + " " + ac + ", theo phong cách giảng viên dẫn bài giảng trực tuyến chuyên nghiệp: giọng ấm, trầm vừa, rõ ràng đủ dấu thanh, tự tin và gần gũi như đang trò chuyện với một học viên, " + pace + ". Nhấn nhẹ vào từ khoá và con số quan trọng, ngắt nghỉ ngắn tự nhiên giữa các ý và khoảng lặng ngắn sau câu hỏi để người học kịp suy nghĩ, lên giọng nhẹ ở câu hỏi, hạ giọng ở câu chốt ý, không đọc đều đều như máy và không quá kịch tính. Giữ nguyên MỘT chất giọng và một âm sắc từ đầu đến cuối, không đổi vùng miền: " + text;
     const mk = (cfg) => ({ contents: [{ parts: [{ text: prompt }] }], generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vn } } } }, cfg) });
     const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", hd = { "x-goog-api-key": key, "Content-Type": "application/json" };
     let buf; try { buf = await post(url, hd, mk({ temperature: 0.2, seed: 7 }), true, 90000); } catch (e) { if (e && e.status === 400) buf = await post(url, hd, mk({}), true, 90000); else throw e; }
@@ -56,7 +56,7 @@ async function speakWith(p, text, o) {
   }
   if (p === "azure-speech") {
     const voice = (male ? E.AZURE_SPEECH_VOICE_MALE : E.AZURE_SPEECH_VOICE) || (male ? "vi-VN-NamMinhNeural" : "vi-VN-HoaiMyNeural");
-    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN"><voice name="' + voice + '"><prosody rate="' + Math.round((rate - 1) * 100) + '%">' + esc(text) + "</prosody></voice></speak>";
+    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN"><voice name="' + voice + '"><prosody rate="' + Math.round((rate - 1) * 100 - 3) + '%">' + esc(text).replace(/([.!…])\s+/g, '$1<break time="420ms"/> ').replace(/(\?)\s+/g, '$1<break time="700ms"/> ').replace(/([,;:])\s+/g, '$1<break time="160ms"/> ') + "</prosody></voice></speak>";
     return post("https://" + E.AZURE_SPEECH_REGION + ".tts.speech.microsoft.com/cognitiveservices/v1", { "Ocp-Apim-Subscription-Key": E.AZURE_SPEECH_KEY, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3", "User-Agent": "kh-slides" }, ssml, false);
   }
   const voice = male ? "onyx" : "nova", instr = "Đọc tiếng Việt chuẩn giọng " + (male ? "nam" : "nữ") + ", ấm áp, rõ ràng, tốc độ vừa phải như giảng viên đào tạo bán hàng.";
