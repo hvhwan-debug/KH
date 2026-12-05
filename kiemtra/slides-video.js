@@ -175,7 +175,7 @@
 
   window.KHVideo = { init: function(o){
     C = o; css();
-    $('vbtn').onclick = function(){ $('vp').classList.add('on'); say(''); $('vhint').textContent = ''; if (C.canEdit()) $('vadm').style.display = ''; api({ op: 'tts', text: '' }).then(function(j){ var N = { gemini: 'Gemini (Google)', 'azure-speech': 'Azure Speech', 'azure-openai': 'Azure OpenAI', openai: 'OpenAI' }; $('vhint').textContent = j && j.ok && j.configured ? 'Giọng đọc AI: ' + (N[j.provider] || j.provider) : 'Chưa có giọng đọc AI. Cần thêm khoá (ví dụ GEMINI_API_KEY) vào cấu hình Azure.'; }).catch(function(){}); };
+    $('vbtn').onclick = function(){ $('vp').classList.add('on'); say(''); $('vhint').textContent = ''; if (C.canEdit()) $('vadm').style.display = ''; api({ op: 'tts', text: '' }).then(function(j){ var N = { gemini: 'Gemini (Google)', 'azure-speech': 'Azure Speech', 'azure-openai': 'Azure OpenAI', openai: 'OpenAI' }; $('vhint').textContent = j && j.ok && j.configured ? 'Giọng đọc AI: ' + (j.providers && j.providers.length ? j.providers.map(function(x, q){ return (q ? 'dự phòng ' : '') + (N[x] || x); }).join(', ') : (N[j.provider] || j.provider)) : 'Chưa có giọng đọc AI. Cần thêm khoá (ví dụ GEMINI_API_KEY) vào cấu hình Azure.'; }).catch(function(){}); };
     $('vx').onclick = function(){ $('vp').classList.remove('on'); };
     $('vp').addEventListener('click', function(e){ if (e.target === $('vp') && !st.rec) $('vp').classList.remove('on'); });
     $('vplay').onclick = function(){ playLive(C.cur()); };

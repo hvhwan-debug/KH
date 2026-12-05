@@ -174,10 +174,10 @@ module.exports = async function (context, req) {
     // Giọng đọc: op tts với text rỗng chỉ báo hệ thống đã cấu hình giọng đọc hay chưa
     if (b.op === "tts") {
       const tts = require("../_lib/tts"), prov = tts.provider(), text = String(b.text || "").trim().slice(0, 900);
-      if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov });
+      if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov, providers: tts.providers() });
       if (!prov) return reply(context, 200, { ok: false, code: 503, error: "Chưa cấu hình giọng đọc cho hệ thống." });
-      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate, accent: b.accent }); return reply(context, 200, { ok: true, mime: buf.mime || "audio/mpeg", b64: buf.toString("base64") }); }
-      catch (e) { try { context.log("tts lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, error: "Không tạo được giọng đọc, thử lại." }); }
+      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate, accent: b.accent }); return reply(context, 200, { ok: true, mime: buf.mime || "audio/mpeg", b64: buf.toString("base64"), provider: buf.provider }); }
+      catch (e) { try { context.log("tts lỗi", e && e.provider, e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, provider: (e && e.provider) || "", error: "Không tạo được giọng đọc, thử lại." }); }
     }
     }
     if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });

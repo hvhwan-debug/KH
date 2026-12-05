@@ -1,6 +1,14 @@
 // Giọng đọc tiếng Việt cho video thuyết minh. Ưu tiên Azure Speech (giọng thần kinh vi-VN), sau đó Azure OpenAI TTS, sau đó OpenAI TTS.
 // Cấu hình: GEMINI_API_KEY (Google AI Studio, tuỳ chọn GEMINI_TTS_MODEL, GEMINI_TTS_VOICE, GEMINI_TTS_VOICE_MALE), hoặc AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (tuỳ chọn AZURE_SPEECH_VOICE), hoặc AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_KEY + AZURE_OPENAI_TTS_DEPLOYMENT, hoặc OPENAI_API_KEY.
 const E = process.env;
+function providers() {
+  const l = [];
+  if (E.GEMINI_API_KEY || E.GOOGLE_API_KEY) l.push("gemini");
+  if (E.AZURE_SPEECH_KEY && E.AZURE_SPEECH_REGION) l.push("azure-speech");
+  if (E.AZURE_OPENAI_ENDPOINT && E.AZURE_OPENAI_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) l.push("azure-openai");
+  if (E.OPENAI_API_KEY) l.push("openai");
+  return l;
+}
 function provider() {
   if (E.GEMINI_API_KEY || E.GOOGLE_API_KEY) return "gemini";
   if (E.AZURE_SPEECH_KEY && E.AZURE_SPEECH_REGION) return "azure-speech";
@@ -29,10 +37,10 @@ function wav(pcm, sr) {
   return Buffer.concat([h, pcm]);
 }
 // voice: "female" | "male"; rate: 0.8..1.3
-async function speak(text, o) {
+async function speakWith(p, text, o) {
   o = o || {}; text = say(text).slice(0, 1500);
   if (!text) throw Object.assign(new Error("empty"), { status: 400 });
-  const male = o.voice === "male", rate = Math.max(0.7, Math.min(1.4, Number(o.rate) || 1)), p = provider();
+  const male = o.voice === "male", rate = Math.max(0.7, Math.min(1.4, Number(o.rate) || 1));
   if (p === "gemini") {
     const key = E.GEMINI_API_KEY || E.GOOGLE_API_KEY, model = E.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts", vn = (male ? E.GEMINI_TTS_VOICE_MALE : E.GEMINI_TTS_VOICE) || (male ? "Charon" : "Kore");
     const pace = rate < 0.95 ? "chậm rãi" : rate > 1.05 ? "nhanh hơn một chút" : "nhịp vừa phải";
@@ -63,4 +71,19 @@ async function speak(text, o) {
   }
   throw Object.assign(new Error("none"), { status: 503 });
 }
-module.exports = { provider, speak };
+
+
+// Thử lần lượt các giọng đã cấu hình: Gemini lỗi hoặc hết lượt thì chuyển sang Azure Speech, rồi Azure OpenAI, OpenAI.
+// Giọng bị lỗi được cho nghỉ 60 giây để các slide sau không phải chờ lại.
+const cool = {};
+async function speak(text, o) {
+  const all = providers(); if (!all.length) throw Object.assign(new Error("none"), { status: 503 });
+  const now = Date.now(), ready = all.filter((x) => !(cool[x] > now)), order = ready.length ? ready : all;
+  let last = null;
+  for (const p of order) {
+    try { const b = await speakWith(p, text, o); if (!b.mime) b.mime = "audio/mpeg"; b.provider = p; return b; }
+    catch (e) { last = e; last.provider = p; if (e && e.status === 400 && /empty/.test(String(text))) throw e; cool[p] = Date.now() + 60000; try { console.log("tts " + p + " lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } }
+  }
+  throw last;
+}
+module.exports = { provider, providers, speak };
