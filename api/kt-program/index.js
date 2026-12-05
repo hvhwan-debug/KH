@@ -84,10 +84,12 @@ const handler = async function (context, req) {
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
         const TR = require("../_lib/trainreport"), data = await TR.collect(p), rcps = await TR.recipients(data), log = await TR.sentLog(p.id);
         if (!rcps.length) return reply(context, 400, { ok: false, error: "Chưa có quản lí nào có email trong danh sách người xem để nhận báo cáo." });
-        const want = String(q.code || "").trim().toLowerCase(), r0 = rcps.find((x) => x.email === want) || rcps[0], m = TR.render(p, r0);
+        const want = String(q.code || "").trim().toLowerCase(), r0 = rcps.find((x) => x.email === want) || rcps[0];
+        // Chưa có phiếu khảo sát: dựng bản MẪU với số liệu khảo sát minh hoạ (chỉ để xem; thư thật gửi đi vẫn dùng số liệu thật)
+        const demo = !(r0.survey && r0.survey.n), m = TR.render(p, demo ? Object.assign({}, r0, { survey: TR.sampleSurvey(), demo: true }) : r0);
         const sentN = rcps.filter((x) => log.sent[x.email]).length;
         return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
-          note: rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
+          note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
       if (op === "previewThanks") { // xem trước THƯ CẢM ƠN + MỜI KHẢO SÁT sau buổi; code = mã NV người nhận để xem (mặc định mẫu)
         const p = await P.get(String(q.id || ""));
