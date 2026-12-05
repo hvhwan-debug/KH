@@ -65,10 +65,10 @@ async function drawHero(p) {
   c.font = F(400, 24); c.fillStyle = "#3D5A8A";
   wrap(c, tag, 640).slice(0, 2).forEach((l, i) => c.fillText(l, X, y + 14 + i * 34));
   // chữ viết tay
-  c.save(); c.translate(880, 78); c.rotate(-0.16); c.fillStyle = BLUE; c.font = '600 40px "Dancing Script"';
+  c.save(); c.translate(Array.isArray(p.script) && p.script.length === 2 ? 850 : 880, 78); c.rotate(-0.16); c.fillStyle = BLUE; c.font = '600 40px "Dancing Script"';
   const sc = Array.isArray(p.script) && p.script.length ? p.script.slice(0, 3) : ["Học để", "phát triển", "cùng nhau"];
-  sc.forEach((t, i) => c.fillText(String(t).slice(0, 14), i === 2 ? 22 : 0, i * 44));
-  c.beginPath(); c.moveTo(40, 118); c.quadraticCurveTo(130, 100, 215, 98); c.lineWidth = 3.5; c.strokeStyle = BLUE; c.lineCap = "round"; c.stroke();
+  sc.forEach((t, i) => c.fillText(String(t).slice(0, 20), i === 2 ? 22 : 0, i * 44));
+  const uy = (sc.length - 1) * 44 + 22; c.beginPath(); c.moveTo(40, uy + 20); c.quadraticCurveTo(130, uy + 2, 215, uy); c.lineWidth = 3.5; c.strokeStyle = BLUE; c.lineCap = "round"; c.stroke();
   c.restore();
   return cv.encode("jpeg", 88);
 }

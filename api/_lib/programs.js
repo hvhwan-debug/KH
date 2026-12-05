@@ -331,7 +331,7 @@ function leftText(ms) {
 }
 function nameParts(name) {
   const h = require("./honorific").honorific(name, true), parts = String(name || "").trim().split(/\s+/), given = parts[parts.length - 1] || "";
-  return { call: h ? h + " " + given : (name || "bạn"), short: h ? h + " " + given : (given || "bạn") };
+  return { call: h ? h + " " + given : (name || "bạn"), pron: h ? h.toLowerCase() : "bạn", short: h ? h + " " + given : (given || "bạn") };
 }
 function greet(name) { return "Thân gửi " + nameParts(name).call + ","; }
 // Phần giới thiệu: các dòng bắt đầu bằng "-", "•", "+" hoặc "*" là LỢI ÍCH; còn lại là đoạn mô tả.
@@ -663,7 +663,7 @@ async function attendMail(p, cand) {
   const np = nameParts(cand.name), org = p.org || ORG_DEFAULT;
   const C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
   const FF = "'Be Vietnam Pro',Segoe UI,Arial,Helvetica,sans-serif";
-  const heroP = Object.assign({}, p, { label: "MỜI THAM GIA ĐÀO TẠO", script: ["Mời", "bạn tham", "gia học"] });
+  const heroP = Object.assign({}, p, { label: "MỜI THAM GIA ĐÀO TẠO", script: ["Nâng cao kỹ năng", "Gia Tăng thu nhập!"] });
   const atts = [], cid = (k) => "cid:pg-" + k;
   let hero = null, I = null;
   try { const A = require("./inviteart"); hero = await A.hero(heroP); I = await A.icons(); } catch (e) { hero = null; I = null; }
@@ -681,9 +681,9 @@ async function attendMail(p, cand) {
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
   // để trống thì dùng nội dung mặc định bên dưới.
-  const introText = String(p.attendIntro || "").trim() || ("Nhằm hỗ trợ " + np.call + " cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc từ đó tăng thu nhập.");
+  const introText = String(p.attendIntro || "").trim() || ("Nhằm hỗ trợ " + np.pron + " cập nhật kiến thức, phát triển năng lực và chia sẻ kinh nghiệm thực tiễn, góp phần nâng cao hiệu quả công việc từ đó tăng thu nhập.");
   const intro = richHtml(introText) + '<br>' +
-    esc(org) + ' mời ' + esc(np.call) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
+    esc(org) + ' mời ' + esc(np.pron) + ' tham gia chương trình đào tạo <b style="color:' + C.navy + '">' + esc(p.title) + '</b>.';
   // when.main thường đã có sẵn chữ "Ngày " ở đầu (ví dụ "Ngày 24/12/2026") nên bỏ chữ đó đi, tránh lặp "ngày Ngày ...".
   const whenDateOnly = when.main.replace(/^ngày\s+/i, "");
   const closing = "Chân thành cảm ơn và hẹn gặp lại" + (whenDateOnly ? " ngày " + esc(whenDateOnly) : "") + "!";
@@ -707,12 +707,12 @@ async function attendMail(p, cand) {
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
-    '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' mời ' + esc(np.call) + ' tham gia buổi đào tạo "' + esc(p.title) + '".&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(org) + ' mời ' + esc(np.pron) + ' tham gia buổi đào tạo "' + esc(p.title) + '".&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
     '<tr><td style="padding:0;background:#EAF2FD">' + (hero ? '<img src="' + esc(heroSrc) + '" width="640" alt="Mời tham gia đào tạo: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0">'
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DBEAFE;color:#1D4ED8;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">MỜI THAM GIA ĐÀO TẠO</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
-    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
+    '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
     gcalBtn +
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
@@ -724,12 +724,12 @@ async function attendMail(p, cand) {
       '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Thư mời này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
+      'Thư mời này được gửi riêng đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" +
     stripRich(introText) + "\n" +
-    org + " mời " + np.call + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
+    org + " mời " + np.pron + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
     (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
@@ -738,7 +738,7 @@ async function attendMail(p, cand) {
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + zaloNum].join("") +
     "\n\nTrân trọng,\n" + org +
-    "\n\n---\nThư mời này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "), người đã đăng ký chương trình. Vui lòng không trả lời email này.";
+    "\n\n---\nThư mời này được gửi riêng đến " + np.pron + " (Mã nhân viên: " + cand.code + "), người đã đăng ký chương trình. Vui lòng không trả lời email này.";
   const subject = "Thư mời tham gia đào tạo: " + p.title;
   if (p.startAt && cand.email) {
     try {
