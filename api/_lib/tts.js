@@ -1,7 +1,8 @@
 // Giọng đọc tiếng Việt cho video thuyết minh. Ưu tiên Azure Speech (giọng thần kinh vi-VN), sau đó Azure OpenAI TTS, sau đó OpenAI TTS.
-// Cấu hình: AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (tuỳ chọn AZURE_SPEECH_VOICE), hoặc AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_KEY + AZURE_OPENAI_TTS_DEPLOYMENT, hoặc OPENAI_API_KEY.
+// Cấu hình: GEMINI_API_KEY (Google AI Studio, tuỳ chọn GEMINI_TTS_MODEL, GEMINI_TTS_VOICE, GEMINI_TTS_VOICE_MALE), hoặc AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (tuỳ chọn AZURE_SPEECH_VOICE), hoặc AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_KEY + AZURE_OPENAI_TTS_DEPLOYMENT, hoặc OPENAI_API_KEY.
 const E = process.env;
 function provider() {
+  if (E.GEMINI_API_KEY || E.GOOGLE_API_KEY) return "gemini";
   if (E.AZURE_SPEECH_KEY && E.AZURE_SPEECH_REGION) return "azure-speech";
   if (E.AZURE_OPENAI_ENDPOINT && E.AZURE_OPENAI_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) return "azure-openai";
   if (E.OPENAI_API_KEY) return "openai";
@@ -22,11 +23,26 @@ function say(x) {
   return String(x || "").replace(/\*\*/g, "").replace(/\bPC\b/g, "pi xi").replace(/\bGT\b/g, "gờ tê").replace(/\bSR\b/g, "ét rờ").replace(/\bKRF\b/g, "ca rô phi").replace(/\bLVT\b/g, "li vô téc")
     .replace(/(\d+)\s*%/g, "$1 phần trăm").replace(/(\d+)\s*[-–]\s*(\d+)/g, "$1 đến $2").replace(/\s*[–—]\s*/g, ", ").replace(/\s*\/\s*/g, " trên ").replace(/[“”"()\[\]]/g, "").replace(/\s+/g, " ").trim();
 }
+// Gemini trả PCM 16-bit 24kHz mono: bọc thêm tiêu đề WAV để trình duyệt giải mã được
+function wav(pcm, sr) {
+  const h = Buffer.alloc(44); h.write("RIFF", 0); h.writeUInt32LE(36 + pcm.length, 4); h.write("WAVEfmt ", 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(sr, 24); h.writeUInt32LE(sr * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write("data", 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
 // voice: "female" | "male"; rate: 0.8..1.3
 async function speak(text, o) {
   o = o || {}; text = say(text).slice(0, 1500);
   if (!text) throw Object.assign(new Error("empty"), { status: 400 });
   const male = o.voice === "male", rate = Math.max(0.7, Math.min(1.4, Number(o.rate) || 1)), p = provider();
+  if (p === "gemini") {
+    const key = E.GEMINI_API_KEY || E.GOOGLE_API_KEY, model = E.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts", vn = (male ? E.GEMINI_TTS_VOICE_MALE : E.GEMINI_TTS_VOICE) || (male ? "Charon" : "Kore");
+    const pace = rate < 0.95 ? "chậm rãi" : rate > 1.05 ? "nhanh hơn một chút" : "nhịp vừa phải";
+    const body = { contents: [{ parts: [{ text: "Đọc bằng tiếng Việt, giọng " + (male ? "nam" : "nữ") + " ấm áp, tự nhiên, " + pace + ", như giảng viên đào tạo bán hàng đang giảng cho nhân viên: " + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vn } } } } };
+    const buf = await post("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": key, "Content-Type": "application/json" }, body, true, 60000);
+    let d = null; try { d = JSON.parse(buf.toString("utf8")); } catch (e) { d = null; }
+    const part = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts.find((x) => x.inlineData && x.inlineData.data);
+    if (!part) throw Object.assign(new Error("empty audio"), { status: 502 });
+    const m = /rate=(\d+)/.exec(part.inlineData.mimeType || ""), out = wav(Buffer.from(part.inlineData.data, "base64"), m ? Number(m[1]) : 24000); out.mime = "audio/wav"; return out;
+  }
   if (p === "azure-speech") {
     const voice = (male ? E.AZURE_SPEECH_VOICE_MALE : E.AZURE_SPEECH_VOICE) || (male ? "vi-VN-NamMinhNeural" : "vi-VN-HoaiMyNeural");
     const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN"><voice name="' + voice + '"><prosody rate="' + Math.round((rate - 1) * 100) + '%">' + esc(text) + "</prosody></voice></speak>";
