@@ -57,7 +57,7 @@
   function bar(sl){}
   function barH(sl){ sl.addShape('rect', { x: 0.8, y: 0.42, w: 0.9, h: 0.07, fill: { color: BLUE }, line: { color: BLUE, width: 0 } }); }
 
-  function build(pptx, deck, logo, qr, examUrl, duo){
+  function build(pptx, deck, logo, qr, examUrl, duo, phGoal, phAgenda){
     var sec = 0, sub = 0, n = deck.slides.length;
     deck.slides.forEach(function(s, k){
       var sl = pptx.addSlide(), b = s.bullets || [];
@@ -92,11 +92,13 @@
         sl.addText(examUrl || '', { x: 8.5, y: 5.45, w: 3.9, h: 0.7, align: 'center', valign: 'top', fontFace: FONT, fontSize: 10, color: MUTE, margin: 0 });
       } else if (s.type === 'goal' || s.type === 'agenda') {
         bar(sl); title(sl, s.title || (s.type === 'goal' ? 'Mục tiêu bài học' : 'Nội dung chính'));
+        var ph = s.type === 'goal' ? phGoal : phAgenda, rw = ph ? W - 1.6 - 4.0 : W - 1.6;
+        if (ph) sl.addImage({ data: ph.data, x: W - 0.8 - 3.6, y: 1.85, w: 3.6, h: 4.7, sizing: { type: 'cover', w: 3.6, h: 4.7 } });
         var m = Math.min(b.length, 6), gap = Math.min(0.95, 4.9 / Math.max(m, 1));
         b.slice(0, 6).forEach(function(t, q){
-          var y = 1.85 + q * gap; sl.addShape('roundRect', { x: 0.8, y: y, w: W - 1.6, h: gap - 0.14, rectRadius: 0.1, fill: { color: PALE }, line: { color: LINE, width: 0.75 } });
+          var y = 1.85 + q * gap; sl.addShape('roundRect', { x: 0.8, y: y, w: rw, h: gap - 0.14, rectRadius: 0.1, fill: { color: PALE }, line: { color: LINE, width: 0.75 } });
           circle(sl, 1.0, y + (gap - 0.14 - 0.5) / 2, 0.5, BLUE, s.type === 'agenda' ? (ROM[q] || q + 1) : q + 1, 15);
-          sl.addText(clean(t), { x: 1.75, y: y, w: W - 3.2, h: gap - 0.14, valign: 'middle', fontFace: FONT, fontSize: 19, bold: true, color: NAVY, margin: 0 });
+          sl.addText(clean(t), { x: 1.75, y: y, w: rw - 1.6, h: gap - 0.14, valign: 'middle', fontFace: FONT, fontSize: 19, bold: true, color: NAVY, margin: 0 });
         });
         if (s.type === 'agenda' && s.sub) sl.addText(s.sub, { x: 0.8, y: H - 0.65, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, color: MUTE, margin: 0 });
       } else if (s.type === 'arg') {
@@ -147,9 +149,9 @@
   window.KHPptx = function(deck, examUrl){
     var btn = document.getElementById('dl'), old = btn ? btn.textContent : '';
     if (btn) btn.textContent = 'Đang tạo PPT…';
-    Promise.all([loadLib(), toData('/kiemtra/logo-kh.png?v=5'), examUrl ? qrData(examUrl) : Promise.resolve(''), toData('/kiemtra/slide-duo.webp')]).then(function(r){
+    Promise.all([loadLib(), toData('/kiemtra/logo-kh.png?v=5'), examUrl ? qrData(examUrl) : Promise.resolve(''), toData('/kiemtra/slide-duo.webp'), toData('/kiemtra/reg-visual.webp'), toData('/kiemtra/slide-art-team.webp')]).then(function(r){
       var pptx = new r[0](); pptx.layout = 'LAYOUT_WIDE'; pptx.title = deck.title || 'Bài giảng'; pptx.author = 'Knowledge Hub';
-      build(pptx, deck, r[1], r[2], examUrl, r[3]);
+      build(pptx, deck, r[1], r[2], examUrl, r[3], r[4], r[5]);
       var nm = String(deck.title || 'Bai giang').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 80) || 'Bai giang';
       return pptx.writeFile({ fileName: nm + '.pptx' });
     }).catch(function(e){ alert((e && e.message) || 'Không tạo được file PowerPoint.'); }).then(function(){ if (btn) btn.textContent = old; });
