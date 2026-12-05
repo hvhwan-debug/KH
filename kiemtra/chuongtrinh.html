@@ -769,7 +769,7 @@ function mountDeck(p){
         var o = $('dkOpen'); o.disabled = true; o.textContent = 'Đang lưu…';
         var k = await api('POST', '/api/ai-deck', { op:'save', id:p.id, deck:deckObj }), kj = k.j || {};
         o.disabled = false; o.textContent = 'Lưu và mở slide';
-        if (kj.ok) { $('dkOk').innerHTML = '<span style="color:#128a4a;font-weight:700">Đã lưu ' + kj.slides + ' slide</span> · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(kj.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>'; window.open('/kiemtra/slides.html?id=' + encodeURIComponent(kj.id), '_blank'); }
+        if (kj.ok) { try { window.__dkAddQz && window.__dkAddQz(); } catch (e) {} $('dkOk').innerHTML = '<span style="color:#128a4a;font-weight:700">Đã lưu ' + kj.slides + ' slide</span> · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(kj.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>'; window.open('/kiemtra/slides.html?id=' + encodeURIComponent(kj.id), '_blank'); }
         else $('dkOk').innerHTML = '<span style="color:#B3261E">' + esc(kj.error || 'Không lưu được.') + '</span>';
       };
     };
@@ -871,8 +871,21 @@ function mountDeck(p){
   api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }).then(function(r){
     var j = r.j || {}; if (!j.ok) return;
     if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; }
-    if (j.deck) st('Đã có bộ slide (' + j.slides + ' slide).'), $('dkSt').innerHTML = 'Đã có bộ slide (' + j.slides + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>';
+    if (j.deck) st('Đã có bộ slide (' + j.slides + ' slide).'), $('dkSt').innerHTML = 'Đã có bộ slide (' + j.slides + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>', addQz();
   });
+  function addQz(){
+    if (!p.examId || $('dkQz')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'dkQz'; b.textContent = 'Soạn câu hỏi nháp từ slide';
+    b.onclick = async function(){
+      b.disabled = true; b.textContent = 'AI đang soạn câu hỏi…'; $('dkSt').style.color = 'var(--muted)';
+      var r = await api('POST', '/api/kt-program', { op:'quizFromDeck', id:p.id, count:8 }), j = r.j || {};
+      b.disabled = false; b.textContent = 'Soạn câu hỏi nháp từ slide';
+      if (!j.ok) { $('dkSt').style.color = '#B3261E'; $('dkSt').textContent = j.error || 'Không soạn được câu hỏi.'; return; }
+      $('dkSt').innerHTML = j.added ? 'Đã thêm <b>' + j.added + '</b> câu hỏi NHÁP' + (j.dup ? ' (bỏ ' + j.dup + ' câu trùng)' : '') + ' · <a href="/kiemtra/admin.html#questions/' + encodeURIComponent(j.examId) + '" target="_blank" rel="noopener">Xem và duyệt câu hỏi</a>' : 'Không có câu mới (AI chỉ ra câu trùng với đề hiện có).';
+    };
+    $('dkTop').insertBefore(b, $('dkSt'));
+  }
+  window.__dkAddQz = addQz;
 }
 
 // ---- Mã QR để nhân viên quét và vào làm bài kiểm tra của chương trình (/kiemtra/?exam=<mã đề>)

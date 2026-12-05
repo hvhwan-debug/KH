@@ -68,6 +68,9 @@ function build(opts) {
   const base = String((cfgFn && cfgFn().appUrl) || "https://kh.io.vn").replace(/\/+$/, "");
   const img = (n, w, extra) => '<img src="' + base + "/mail-assets/" + n + '.png" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + "px;height:" + w + "px;border:0;" + (extra || "") + '">';
 
+  if (!isCourse && !opts.legacy) { // bài kiểm tra: dùng mẫu "Thư mời" mới
+    return require("./invitemail").build({ hon, name, org: opts.org || "", title, duration, deadlineMs: opts.deadlineMs, openMs: opts.openMs, ctaUrl: opts.ctaUrl, note: fill(opts.note, hon), closing: fill(opts.closing, hon), materials: opts.materials, support, compliance: opts.compliance || null, replaces: !!opts.replaces });
+  }
   const guide = opensLater
     ? hon + " vui lòng nhấn nút bên dưới để vào trang " + (isCourse ? "học" : "làm bài") + " từ " + opensLater + (deadline ? " và hoàn thành trước " + deadline : "") + ". Trước giờ mở, trang sẽ hiện đồng hồ đếm ngược."
     : hon + " vui lòng nhấn nút bên dưới để truy cập hệ thống và hoàn thành " + (isCourse ? "khóa học" : "bài kiểm tra") + (deadline ? " trước thời hạn quy định." : ".");

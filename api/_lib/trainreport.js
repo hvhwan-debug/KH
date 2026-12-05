@@ -43,12 +43,12 @@ async function recipients(data) {
   const viewers = (await quiz.getViewers()).filter((v) => v && /^\S+@\S+\.\S+$/.test(String(v.email || "").trim()));
   const cands = new Map((await quiz.getCandidates()).map((c) => [up(c.code), c]));
   const out = [];
-  viewers.forEach((v) => {
+  for (const v of viewers) {
     const admin = !!v.isAdmin || require("./config").isAdmin(v.email);
     const rows = admin ? data.rows : data.rows.filter((r) => quiz.inScope(v, cands.get(r.code) || { manager: r.manager }));
-    if (!admin && !rows.length) return;
-    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", admin, rows, n: rows.length, survey: surveyStats(data.survey || [], admin ? null : new Set(rows.map((r) => r.code))) });
-  });
+    if (!admin && !rows.length) continue;
+    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", admin, rows, n: rows.length, survey: await enrich(surveyStats(data.survey || [], admin ? null : new Set(rows.map((r) => r.code)))) });
+  }
   const seen = new Set(); return out.filter((r) => (seen.has(r.email) ? false : (seen.add(r.email), true)));
 }
 
@@ -100,7 +100,30 @@ function surveyStats(resp, codeSet) {
   const avg = (id) => { const v = rs.map((r) => A(r, id)).filter((x) => Number.isFinite(x)); return v.length ? Math.round((100 * v.reduce((a, b) => a + b, 0)) / v.length) / 100 : null; };
   const txt = (id) => rs.map((r) => String(A(r, id) || "").replace(/\s+/g, " ").trim()).filter((x) => x.length > 1);
   const tally = (arr) => { const t = {}, nm = {}; arr.forEach((x) => { const k = x.toLowerCase().replace(/[.,;!]+$/g, ""); t[k] = (t[k] || 0) + 1; nm[k] = nm[k] || x; }); return Object.keys(t).map((k) => [nm[k], t[k]]).sort((a, b) => b[1] - a[1]); };
-  return { n: rs.length, org: avg("q4"), ins: avg("q5"), use: avg("q6"), apply: tally(txt("q7")).slice(0, 6), improve: tally(txt("q8")).slice(0, 6), next: tally(txt("q9")).slice(0, 8) };
+  return { n: rs.length, org: avg("q4"), ins: avg("q5"), use: avg("q6"), apply: tally(txt("q7")).slice(0, 6), improve: tally(txt("q8")).slice(0, 6), next: tally(txt("q9")).slice(0, 8), raw: { apply: txt("q7").slice(0, 60), improve: txt("q8").slice(0, 60), next: txt("q9").slice(0, 60) } };
+}
+
+// Gom phản hồi tự do thành nhóm chủ đề (tiêu đề + mô tả + biểu tượng) để thư đúng mẫu. AI chỉ GOM và VIẾT LẠI ý đã có, số người tính từ chỉ số phiếu (không để AI tự đếm); lỗi AI thì dùng bản đếm chữ.
+const GICONS = ["clock", "chat", "book", "wifi", "thumb", "cap", "drop", "users", "board", "star", "heart", "box", "home", "snow", "chart", "shield", "grid"];
+const ICKEY = [[/thời lượng|dài|thời gian|giờ/i, "clock"], [/tương tác|hỏi đáp|trao đổi|thảo luận|giải đáp/i, "chat"], [/chuyên sâu|tài liệu|kiến thức|bài giảng/i, "book"], [/âm thanh|đường truyền|mạng|kỹ thuật|kết nối/i, "wifi"], [/nước|lọc|hydro|kiềm/i, "drop"], [/mới|model/i, "box"], [/gia dụng|nồi|quạt|máy sinh tố/i, "home"], [/điều hòa|điều hoà|lạnh/i, "snow"], [/kỹ năng|bán hàng|doanh số|tư vấn/i, "chart"], [/bảo hành|an toàn/i, "shield"], [/bếp/i, "grid"], [/giảng viên|truyền đạt/i, "board"], [/tổ chức|chu đáo/i, "heart"]];
+const iconFor = (t, i) => { const x = ICKEY.find((k) => k[0].test(t)); return x ? x[1] : GICONS[(i * 3 + 1) % GICONS.length]; };
+async function enrich(sv) {
+  if (!sv || !sv.n || !sv.raw) return sv;
+  const R = sv.raw, mk = (a) => a.map((x, i) => (i + 1) + ". " + x.slice(0, 220)).join("\n");
+  const fb = (arr, d) => arr.map((x, i) => ({ t: x[0].slice(0, 90), d: "", n: x[1], ic: iconFor(x[0], i) })).slice(0, d);
+  sv.th = { improve: fb(sv.improve, 5), apply: fb(sv.apply, 6), next: sv.next.map((x, i) => ({ l: x[0].slice(0, 60), n: x[1], ic: iconFor(x[0], i) })).slice(0, 8) };
+  if (!R.apply.length && !R.improve.length && !R.next.length) return sv;
+  try {
+    const llm = require("./llm");
+    const raw = await llm.chat([{ role: "system", content: "Bạn tổng hợp phản hồi khảo sát sau đào tạo bằng tiếng Việt. Chỉ dùng ý có trong phản hồi, không bịa. CHỈ trả về JSON: {\"improve\":[{\"t\":\"tiêu đề 2-6 từ\",\"d\":\"mô tả 1 câu ngắn dưới 20 từ\",\"ic\":\"một trong: " + GICONS.join(",") + "\",\"idx\":[số thứ tự phản hồi thuộc nhóm]}],\"apply\":[...cùng dạng],\"next\":[{\"l\":\"tên chủ đề ngắn\",\"ic\":\"...\",\"idx\":[...]}]}. improve tối đa 5 nhóm, apply tối đa 6, next tối đa 8, sắp theo số phản hồi giảm dần. Mỗi phản hồi thuộc tối đa một nhóm; bỏ phản hồi vô nghĩa. Không dùng từ 'học viên', dùng 'người tham gia' hoặc 'nhân viên'." },
+      { role: "user", content: "PHẢN HỒI VỀ ĐIỂM CẦN CẢI THIỆN:\n" + mk(R.improve) + "\n\nNỘI DUNG ÁP DỤNG ĐƯỢC VÀO CÔNG VIỆC:\n" + mk(R.apply) + "\n\nCHỦ ĐỀ MONG MUỐN TIẾP THEO:\n" + mk(R.next) }], { temperature: 0.2, max_tokens: 1800, json: true, timeoutMs: 40000, task: "report" });
+    const j = JSON.parse((/\{[\s\S]*\}/.exec(raw) || ["{}"])[0]), ok = (ic, t, i) => (GICONS.indexOf(ic) >= 0 ? ic : iconFor(t, i));
+    const cnt = (g, src) => new Set((Array.isArray(g.idx) ? g.idx : []).map(Number).filter((k) => k >= 1 && k <= src.length)).size;
+    const conv = (arr, src, max, wd) => (Array.isArray(arr) ? arr : []).map((g, i) => ({ t: String((wd ? g.t : g.l) || "").slice(0, 90), d: wd ? String(g.d || "").slice(0, 160) : "", n: cnt(g, src), ic: ok(g.ic, String(g.t || g.l || ""), i) })).filter((x) => x.t && x.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
+    const im = conv(j.improve, R.improve, 5, true), ap = conv(j.apply, R.apply, 6, true), nx = conv(j.next, R.next, 8, false).map((x) => ({ l: x.t, n: x.n, ic: x.ic }));
+    if (im.length) sv.th.improve = im; if (ap.length) sv.th.apply = ap; if (nx.length) sv.th.next = nx;
+  } catch (e) { /* giữ bản đếm chữ */ }
+  return sv;
 }
 // ---- Giao diện thư: theo mẫu "Thư cảm ơn" (nền xanh nhạt, dải KẾT QUẢ xanh đậm, 3 ô thông tin) ----
 const BR = { navy: "#0A3D91", brand: "#0F58C0", soft: "#EAF3FF", line: "#D5E4F7", ink: "#1B2F55", muted: "#5B6F8F", ok: "#12A05A", bad: "#D23A3A", warn: "#E08A00" };
@@ -140,14 +163,16 @@ function render(p, rcp) {
   const IC = (n) => '<img src="https://kh.io.vn/kiemtra/rp-ic' + n + '.png" width="54" height="54" alt="" style="display:block;margin:0 auto 10px;border:0">';
   const rcell = (label, sub, valHtml, st, last, ic) => '<td width="25%" valign="top" align="center" style="padding:18px 8px 16px;' + (last ? "" : "border-right:1px solid " + BR.line + ";") + '">' + (ic ? IC(ic) : "") + '<div style="font-size:13px;font-weight:700;color:' + BR.ink + ';line-height:1.35">' + label + '</div><div style="font-size:11.5px;color:' + BR.muted + ';min-height:30px;line-height:1.35;margin-top:2px">' + sub + '</div><div style="margin-top:6px;font-size:34px;font-weight:800;color:' + BR.brand + ';line-height:1">' + valHtml + "</div>" + st + "</td>";
   const r5 = (v) => (v != null ? v.toFixed(2) : "—") + '<span style="font-size:14px;font-weight:600;color:' + BR.muted + '"> / 5</span>';
-  const evalBlock = sv ? '<div style="height:18px"></div><div style="background:' + BR.brand + ';color:#fff;text-align:center;font-size:19px;font-weight:800;letter-spacing:.02em;padding:13px 10px;border-radius:16px 16px 0 0">KẾT QUẢ ĐÁNH GIÁ CHUNG</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff;border:1px solid ' + BR.line + ';border-radius:0 0 16px 16px"><tr>' +
+  const evalBlock = sv ? '<p style="margin:20px 0 10px;font-size:15px;color:' + BR.navy + '">Dưới đây là báo cáo chi tiết về chương trình:</p><div style="background:' + BR.brand + ';color:#fff;text-align:center;font-size:19px;font-weight:800;letter-spacing:.02em;padding:13px 10px;border-radius:16px 16px 0 0">KẾT QUẢ ĐÁNH GIÁ CHUNG</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff;border:1px solid ' + BR.line + ';border-radius:0 0 16px 16px"><tr>' +
     rcell("Công tác tổ chức khóa học", "(thời gian, tài liệu, hậu cần…)", r5(sv.org), sv.org != null ? stars(sv.org) : "", false, 1) + rcell("Đánh giá giảng viên", "(truyền đạt, thực tế, tương tác)", r5(sv.ins), sv.ins != null ? stars(sv.ins) : "", false, 2) + rcell("Mức độ hữu ích của nội dung", "đối với công việc", r5(sv.use), sv.use != null ? stars(sv.use) : "", false, 3) +
     rcell("Điểm trung bình bài kiểm tra", "sau đào tạo", avg10 + '<span style="font-size:14px;font-weight:600;color:' + BR.muted + '"> / 10</span>', s.avg != null ? stars(s.avg / 20) : "", true, 4) +
     '</tr></table><div style="font-size:12px;color:' + BR.muted + ';text-align:center;margin-top:6px">Theo ' + sv.n + " phiếu khảo sát" + (s.registered ? " (" + Math.round((100 * sv.n) / s.registered) + "% số đăng ký)" : "") + "</div>" : "";
-  const col = (title, body) => '<td class="rc" width="33%" valign="top" style="padding:0 5px"><div style="background:#fff;border:1px solid ' + BR.line + ';border-radius:14px;overflow:hidden"><div style="background:' + BR.brand + ';color:#fff;font-size:12.5px;font-weight:800;padding:10px 12px;text-transform:uppercase;line-height:1.35;min-height:34px">' + title + '</div><div style="padding:4px 12px 10px">' + body + "</div></div></td>";
-  const items = (arr) => (arr && arr.length ? arr.map((x) => '<div style="padding:9px 0;border-bottom:1px solid ' + BR.line + ';font-size:13px;line-height:1.5;color:' + BR.ink + '"><b style="color:' + BR.brand + '">' + esc(x[0].slice(0, 120)) + "</b>" + (x[1] > 1 ? ' <span style="color:' + BR.muted + '">· ' + x[1] + " người</span>" : "") + "</div>").join("") : '<div style="padding:12px 0;font-size:13px;color:' + BR.muted + '">Chưa có phản hồi.</div>');
-  const bars = (arr) => { const m = arr && arr.length ? arr[0][1] : 1; return arr && arr.length ? arr.map((x) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:9px 0;font-size:12.5px;color:' + BR.ink + '"><tr><td colspan="2" style="padding-bottom:3px">' + esc(x[0].slice(0, 70)) + '</td></tr><tr><td><div style="background:' + (x[1] === m ? BR.brand : "#8DB6EC") + ';height:9px;border-radius:5px;width:' + Math.max(10, Math.round((100 * x[1]) / m)) + '%"></div></td><td width="26" align="right" style="font-weight:800;color:' + BR.brand + '">' + x[1] + "</td></tr></table>").join("") : '<div style="padding:12px 0;font-size:13px;color:' + BR.muted + '">Chưa có phản hồi.</div>'; };
-  const svPanels = sv ? '<style>@media(max-width:600px){.rc{display:block!important;width:100%!important;padding:6px 0!important}}</style><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px -5px 0;width:calc(100% + 10px)"><tr>' + col("Điểm cần cải thiện <span style=\"font-size:10.5px;text-transform:none;font-weight:600\">(phản hồi từ người tham gia)</span>", items(sv.improve)) + col("Nội dung học viên áp dụng được vào công việc", items(sv.apply)) + col("Chủ đề đào tạo mong muốn tiếp theo", bars(sv.next)) + "</tr></table>" : "";
+  const G = (n, w) => '<img src="https://kh.io.vn/kiemtra/rp-g-' + n + '.png" width="' + (w || 30) + '" height="' + (w || 30) + '" alt="" style="display:block;border:0">';
+  const th = (sv && sv.th) || { improve: [], apply: [], next: [] };
+  const col = (title, body) => '<td class="rc" width="33%" valign="top" style="padding:0 5px"><div style="background:#fff;border:1px solid ' + BR.line + ';border-radius:14px;overflow:hidden"><div style="background:' + BR.brand + ';color:#fff;font-size:12.5px;font-weight:800;padding:11px 12px;text-transform:uppercase;line-height:1.35;min-height:36px">' + title + '</div><div style="padding:6px 12px 10px">' + body + "</div></div></td>";
+  const items = (arr) => (arr && arr.length ? arr.map((x, k) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="' + (k ? "border-top:1px solid " + BR.line + ";" : "") + '"><tr><td width="42" valign="top" style="padding:11px 0">' + G(x.ic, 30) + '</td><td valign="top" style="padding:10px 0 10px 8px"><div style="font-size:13.5px;font-weight:800;color:' + BR.brand + ';line-height:1.35;text-transform:uppercase">' + esc(x.t) + (x.n > 1 ? ' <span style="font-size:11.5px;font-weight:600;color:' + BR.muted + ';text-transform:none">· ' + x.n + " người</span>" : "") + "</div>" + (x.d ? '<div style="font-size:12.5px;line-height:1.5;color:' + BR.ink + ';margin-top:2px">' + esc(x.d) + "</div>" : "") + "</td></tr></table>").join("") : '<div style="padding:14px 0;font-size:13px;color:' + BR.muted + '">Chưa có phản hồi.</div>');
+  const bars = (arr) => { const m = arr && arr.length ? arr[0].n : 1; return arr && arr.length ? arr.map((x) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:6px 0"><tr><td width="34" valign="middle" style="padding:4px 0">' + G(x.ic, 24) + '</td><td width="38%" valign="middle" style="font-size:12.5px;line-height:1.35;color:' + BR.ink + ';padding:0 6px 0 4px">' + esc(x.l) + '</td><td valign="middle"><table role="presentation" cellspacing="0" cellpadding="0" style="width:' + Math.max(14, Math.round((100 * x.n) / m)) + '%"><tr><td height="10" style="height:10px;line-height:10px;font-size:0;border-radius:5px;background:' + (x.n === m ? BR.brand : x.n * 2 >= m ? "#6E9FE6" : "#A9C8F2") + '">&nbsp;</td></tr></table></td><td width="26" align="right" valign="middle" style="font-size:13px;font-weight:800;color:' + BR.brand + '">' + x.n + "</td></tr></table>").join("") : '<div style="padding:14px 0;font-size:13px;color:' + BR.muted + '">Chưa có phản hồi.</div>'; };
+  const svPanels = sv ? '<style>@media(max-width:600px){.rc{display:block!important;width:100%!important;padding:6px 0!important}}</style><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px -5px 0;width:calc(100% + 10px)"><tr>' + col("Điểm cần cải thiện <span style=\"font-size:10.5px;text-transform:none;font-weight:600\">(phản hồi từ người tham gia)</span>", items(th.improve)) + col("Nội dung người tham gia tâm đắc nhất", items(th.apply)) + col("Chủ đề đào tạo mong muốn tiếp theo", bars(th.next)) + "</tr></table>" : "";
   const tp = {}; rcp.rows.forEach((r) => (r.opts || []).forEach((o) => { tp[o] = (tp[o] || 0) + 1; }));
   const tk = Object.keys(tp).sort((a, b) => tp[b] - tp[a]).slice(0, 6), mx = tk.length ? tp[tk[0]] : 1;
   const topics = tk.length && !sv ? panel("Điều người tham gia kỳ vọng nhất", tk.map((o) => '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0;font-size:13px;color:' + BR.ink + '"><tr><td width="46%" style="padding-right:8px">' + esc(o) + '</td><td><div style="background:' + BR.brand + ';height:10px;border-radius:5px;width:' + Math.max(8, Math.round((100 * tp[o]) / mx)) + '%"></div></td><td width="28" align="right" style="font-weight:800;color:' + BR.brand + '">' + tp[o] + "</td></tr></table>").join("")) : "";
@@ -198,4 +223,4 @@ function xlsx(p, rcp) {
 }
 async function sentLog(id) { return (await store.get(SENT_KEY(id)).catch(() => null)) || { sent: {} }; }
 async function markSent(id, emails, by) { await store.update(SENT_KEY(id), (cur) => { const c = cur && cur.sent ? cur : { sent: {} }; emails.forEach((e) => { c.sent[e] = { at: Date.now(), by }; }); return c; }); }
-module.exports = { xlsx, ensureSurvey, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
+module.exports = { enrich, xlsx, ensureSurvey, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };

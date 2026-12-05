@@ -283,6 +283,38 @@ const handler = async function (context, req) {
       }
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
+    if (b.op === "quizFromDeck") { // Soạn câu hỏi NHÁP cho bài kiểm tra của chương trình, chỉ dựa trên slide đã gắn vào chương trình (không bịa ngoài slide)
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (!p.examId) return reply(context, 400, { ok: false, error: "Chương trình chưa có bài kiểm tra đi kèm." });
+      const d = await store.get("kt/deck/" + p.id + ".json");
+      if (!d || !d.deck || !Array.isArray(d.deck.slides) || !d.deck.slides.length) return reply(context, 400, { ok: false, error: "Chương trình chưa có bộ slide. Hãy tạo slide trước." });
+      const L = [], t = (x) => String(x == null ? "" : x).replace(/\*\*/g, "").trim();
+      d.deck.slides.forEach((sl, i) => {
+        L.push("Slide " + (i + 1) + ": " + t(sl.title) + (sl.sub ? " — " + t(sl.sub) : ""));
+        (sl.bullets || []).forEach((x) => L.push("- " + t(x)));
+        (sl.cols || []).forEach((c) => { L.push(t(c.h) + ":"); (c.items || []).forEach((x) => L.push("- " + t(x))); });
+        if (sl.table && Array.isArray(sl.table.rows)) { L.push((sl.table.head || []).map(t).join(" | ")); sl.table.rows.forEach((r) => L.push((r || []).map(t).join(" | "))); }
+        (sl.args || []).forEach((a) => L.push("- " + t(a.t) + (a.e ? " (" + t(a.e) + ")" : "")));
+        if (sl.notes) L.push("Ghi chú giảng viên: " + t(sl.notes));
+        L.push("");
+      });
+      const text = L.join("\n").slice(0, 14000);
+      if (text.length < 200) return reply(context, 400, { ok: false, error: "Slide quá ngắn để soạn câu hỏi." });
+      const per = p.examId, list = await quiz.getQuestions(), existing = list.filter((q) => (q.period || "") === per).map((q) => q.text);
+      const r = await require("../_lib/examai").generateDraft(p.title, Math.min(15, Math.max(1, parseInt(b.count, 10) || 8)), p.title, existing, { name: "Slide: " + p.title, text });
+      if (!r.ok) return reply(context, 200, { ok: false, error: r.error || "AI chưa soạn được câu hỏi." });
+      const seen = new Set(existing.map((x) => quiz.normText(x)));
+      let added = 0, dup = 0, bad = 0;
+      (r.questions || []).forEach((q) => {
+        const nq = quiz.normalizeQuestionInput(q); if (nq.error) { bad++; return; }
+        const k = quiz.normText(nq.fields.text); if (seen.has(k)) { dup++; return; } seen.add(k);
+        list.push(Object.assign({ id: quiz.genId(), category: p.title, active: false, period: per }, nq.fields, quiz.cleanQuestionMeta(Object.assign({}, q, { bankId: undefined }))));
+        list[list.length - 1].active = false; added++;
+      });
+      if (added) await quiz.saveQuestions(list);
+      return reply(context, 200, { ok: true, added, dup, bad, examId: per });
+    }
     if (b.op === "attend") { // Thư MỜI THAM GIA ĐÀO TẠO (khác hẳn email xác nhận đăng ký) — chỉ quản trị viên chủ động gửi,
       // dành cho người ĐÃ đăng ký, nhắc lịch học + link Meet mới nhất lấy từ chính thông tin chương trình.
       const p = await P.get(String(b.id || ""));

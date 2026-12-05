@@ -26,7 +26,7 @@ async function inviteMsg(exam, settings, c, link, replaces) {
   const materials = await examMaterials(exam.id);
   const matUrl = (id) => cfg().appUrl + "/kiemtra/hoclieu.html?exam=" + encodeURIComponent(exam.id) + (id ? "#" + encodeURIComponent(id) : "");
   return assignmail.build({ name: c.name, title: settings.examTitle || exam.title || exam.id, description: exam.description || "", questions, duration, attempts,
-    openMs: exam.openAt || 0, deadlineMs: exam.closeAt || 0, ctaUrl: link, manager: c.manager || "", note: exam.inviteNote || "", closing: exam.inviteClosing || "", replaces: !!replaces,
+    openMs: exam.openAt || 0, deadlineMs: exam.closeAt || 0, ctaUrl: link, manager: c.manager || "", note: exam.inviteNote || "", compliance: settings.complianceEnabled ? { hi: settings.complianceHighMin, mid: settings.complianceMidMin, low: settings.complianceLowMin } : null, closing: exam.inviteClosing || "", replaces: !!replaces,
     materials: materials.map((m) => ({ title: m.title, type: m.type, url: matUrl(m.id) })) });
 }
 const { cfg } = require("./config");
