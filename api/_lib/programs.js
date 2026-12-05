@@ -13,9 +13,9 @@ const regKey = (id) => "kt/program/" + id + ".json";
 const TOKEN_AGE = 180 * 24 * 3600 * 1000;
 // Câu hỏi sau khi đăng ký (không bắt buộc): kỳ vọng + tình huống muốn chia sẻ. Quản trị viên sửa được từng chương trình.
 const ASK_DEFAULT = {
-  q1: "Bạn kỳ vọng điều gì nhất sau buổi học?",
+  q1: "Bạn kỳ vọng điều gì nhất sau buổi đào tạo?",
   opts: ["Kỹ năng chốt đơn", "Xử lý lời từ chối", "Kiến thức sản phẩm", "Tư vấn đúng nhu cầu khách", "Chăm sóc khách sau bán", "Học kinh nghiệm từ người giỏi"],
-  q2: "Có tình huống thực tế nào bạn muốn được giải đáp hoặc chia sẻ trong buổi học không?"
+  q2: "Có tình huống thực tế nào bạn muốn được giải đáp hoặc chia sẻ trong buổi đào tạo không?"
 };
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
 const up = (s) => String(s || "").trim().toUpperCase();

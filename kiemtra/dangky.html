@@ -163,7 +163,7 @@ function openAskModal(j){
   var wrap = document.createElement('div'); wrap.className = 'ask-wrap';
   var bg = document.createElement('div'); bg.className = 'ask-bg';
   var box = document.createElement('div'); box.className = 'ask'; box.id = 'ask';
-  box.innerHTML = '<div class="h"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9 9 0 0 1-3.6-.8L3 20l1-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> Giúp buổi học sát với bạn hơn</b><span>Bắt buộc</span></div>' +
+  box.innerHTML = '<div class="h"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9 9 0 0 1-3.6-.8L3 20l1-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> Giúp buổi đào tạo sát với bạn hơn</b><span>Bắt buộc</span></div>' +
     '<p class="sub">Vui lòng cho biết kỳ vọng và tình huống của bạn trước khi hoàn tất — người chia sẻ sẽ dựa vào đây để chuẩn bị nội dung và ví dụ sát thực tế.</p>' +
     '<label class="q">' + esc(a.q1) + ' <span class="req">*</span></label>' +
     (a.opts && a.opts.length ? '<div class="chips" id="chips">' + a.opts.map(function(o){ return '<button type="button" data-o="' + esc(o) + '" class="' + (sel[o] ? 'on' : '') + '" aria-pressed="' + !!sel[o] + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '') +

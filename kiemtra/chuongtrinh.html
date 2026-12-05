@@ -702,7 +702,7 @@ function mountTaken(p, taken){
     var d = t.at ? new Date(t.at) : null, tm = d ? ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) : '';
     return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(t.code) + '</b></td><td>' + esc(t.name) + '</td><td>' + (t.pct != null ? Math.round(t.pct) + '%' : '') + '</td><td>' + c + '</td><td class="nw">' + tm + (t.times > 1 ? ' <span style="color:var(--muted)">· ' + t.times + ' lượt</span>' : '') + '</td><td>' + (regs[t.code] ? 'Đã đăng ký' : '<span style="color:var(--muted)">Không đăng ký</span>') + '</td></tr>';
   }).join('');
-  var html = '<div class="card" id="tkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Điểm danh làm bài kiểm tra</b><span style="margin-left:auto;font-size:13px;color:var(--muted)">' + n + ' người đã làm' + (nReg ? ' / ' + nReg + ' đăng ký' : '') + '</span>' + (n ? '<button type="button" class="btn sm pri" id="tkXl" style="margin-left:10px">Tải Excel</button>' : '') + '<button type="button" class="btn sm" id="tkSv" style="margin-left:8px">Khảo sát sau đào tạo</button><button type="button" class="btn sm" id="tkRp" style="margin-left:8px">Báo cáo cho quản lí</button>' + '</div><div class="dcard-b">' +
+  var html = '<div class="card" id="tkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Điểm danh làm bài kiểm tra</b><span style="margin-left:auto;font-size:13px;color:var(--muted)">' + n + ' người đã làm' + (nReg ? ' / ' + nReg + ' đăng ký' : '') + '</span>' + (n ? '<button type="button" class="btn sm pri" id="tkXl" style="margin-left:10px">Tải Excel</button>' : '') + '<button type="button" class="btn sm" id="tkSv" style="margin-left:8px">Khảo sát sau đào tạo</button><button type="button" class="btn sm" id="tkTh" style="margin-left:8px">Thư cảm ơn + khảo sát</button><button type="button" class="btn sm" id="tkRp" style="margin-left:8px">Báo cáo cho quản lí</button>' + '</div><div class="dcard-b">' +
     (n ? '<div style="overflow:auto"><table class="t" style="width:100%"><thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Điểm</th><th>Kết quả</th><th>Nộp lúc</th><th>Đăng ký</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div style="color:var(--muted);font-size:13.5px">Chưa có nhân viên nào nộp bài. Nhân viên quét mã QR ở mục Bài kiểm tra để làm bài, danh sách này sẽ hiện ở đây.</div>') + '</div></div>';
   $('dCards').insertAdjacentHTML('beforeend', html);
   if ($('tkXl')) $('tkXl').onclick = function(){ takenXlsx(p, taken); };
@@ -711,6 +711,16 @@ function mountTaken(p, taken){
     var url = location.origin + r.j.link;
     if (!r.j.exists){ if (!confirm('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; người làm khảo sát nhập mã nhân viên.)')) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
     try { await navigator.clipboard.writeText(url); toast('Đã chép link khảo sát: ' + url + (r.j.responses ? ' (đã có ' + r.j.responses + ' phiếu)' : '')); } catch(e){ prompt('Link khảo sát (chép gửi học viên):', url); }
+  };
+  $('tkTh').onclick = async function(){
+    if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
+    var r0 = await api('GET', '/api/kt-program?op=previewThanks&id=' + encodeURIComponent(S.cur.id)); if (!r0.j.ok) return toast(r0.j.error || 'Lỗi.');
+    var rc = r0.j.recipients || []; if (!rc.length) return toast('Không còn ai để gửi (chưa có người đăng ký có email, hoặc đã gửi hết).');
+    previewBeforeSend('previewThanks', 'Xem trước thư cảm ơn và mời khảo sát', rc[0].code, rc.length, async function(){
+      var ok = 0, fail = 0;
+      for (var i = 0; i < rc.length; i += 20){ var r = await api('POST', '/api/kt-program', { op:'thanksSend', id:S.cur.id, codes:rc.slice(i, i + 20).map(function(x){ return x.code; }) }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += Math.min(20, rc.length - i); } }
+      toast('Đã gửi thư cảm ơn và mời khảo sát cho ' + ok + ' người.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
+    });
   };
   $('tkRp').onclick = function(){ previewBeforeSend('previewReport', 'Xem trước báo cáo gửi quản lí', '', 2, async function(){
     if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');

@@ -89,6 +89,16 @@ const handler = async function (context, req) {
         return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
           note: rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
+      if (op === "previewThanks") { // xem trước THƯ CẢM ƠN + MỜI KHẢO SÁT sau buổi; code = mã NV người nhận để xem (mặc định mẫu)
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const TM = require("../_lib/thanksmail");
+        try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { /* khảo sát chưa tạo được thì vẫn cho xem thư */ }
+        const rc = await TM.recipients(p), code = P.up(q.code || ""), one = rc.find((x) => x.code === code), m = TM.render(p, one || { code: "T000000000", name: "Nguyễn Văn An" });
+        const ok = rc.filter((x) => x.email && !x.sentAt), sent = rc.filter((x) => x.sentAt).length, noMail = rc.filter((x) => !x.email).length;
+        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, recipients: ok.map((x) => ({ code: x.code, name: x.name, email: x.email })),
+          note: ok.length + " người đã tham gia (đăng ký và làm bài kiểm tra) sẽ nhận thư" + (sent ? " (bỏ qua " + sent + " người đã nhận trước đó)" : "") + (noMail ? ", " + noMail + " người chưa có email nên không gửi được" : "") + ". Thư kèm đường dẫn khảo sát: " + TM.link(p) });
+      }
       if (op === "previewRemind") { // xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (remindMail) — dùng trước khi "Gửi nhắc nhở"
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
@@ -199,6 +209,30 @@ const handler = async function (context, req) {
         } catch (e) { failed.push({ code: r.email, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }
       if (sent.length) await TR.markSent(p.id, sent, String((typeof user !== "undefined" && user && user.email) || "admin"));
+      return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
+    if (b.op === "thanksSend") { // GỬI thư cảm ơn + mời làm khảo sát (quản trị viên bấm thủ công sau khi xem trước)
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
+      const TM = require("../_lib/thanksmail"), codes = (Array.isArray(b.codes) ? b.codes : []).map(P.up).filter(Boolean);
+      if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người nhận." });
+      if (codes.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
+      try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { return reply(context, 400, { ok: false, error: "Chưa tạo được khảo sát: " + e.message }); }
+      const rc = await TM.recipients(p), byCode = {}; rc.forEach((x) => { byCode[x.code] = x; });
+      const sent = [], failed = [];
+      for (const code of codes) {
+        const x = byCode[code];
+        if (!x) { failed.push({ code, reason: "Chưa tham gia (chưa đăng ký hoặc chưa làm bài)" }); continue; }
+        if (!x.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
+        if (x.sentAt) { failed.push({ code, reason: "Đã gửi trước đó" }); continue; }
+        const m = TM.render(p, x);
+        try {
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: x.email, subject: m.subject, html: m.html, text: m.text });
+          if (ok) sent.push(code); else failed.push({ code, reason: "Máy chủ chưa gửi được email" });
+        } catch (e) { failed.push({ code, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
+      }
+      if (sent.length) await TM.markSent(p.id, sent, String((u && u.email) || "admin"));
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }
     if (b.op === "remind") { // Thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ — dành cho người ĐÃ ĐƯỢC MỜI nhưng CHƯA đăng ký (giống "send" ở trên,
