@@ -11,9 +11,9 @@
   var p = location.pathname, h = location.hash;
   var cur = /dangky-daotao|lichsu\.html|tailieu/.test(p) ? 'daotao' : /hoclieu/.test(p) ? 'hoclieu' : /tracuu/.test(p) ? (h === '#lichsu' ? 'lichsu' : 'tracuu') : /ketqua/.test(p) ? 'tracuu' : 'home';
   var ITEMS = [
+    ['daotao', 'a', '/kiemtra/dangky-daotao.html', 'Đăng ký đào tạo'],
     ['hoclieu', 'a', '/kiemtra/hoclieu.html', 'Học liệu'],
     ['tracuu', 'a', '/kiemtra/tracuu.html', 'Xác thực kết quả'], ['lichsu', 'a', '/kiemtra/tracuu.html#lichsu', 'Lịch sử làm bài'],
-    ['daotao', 'a', '/kiemtra/dangky-daotao.html', 'Đăng ký đào tạo'],
     ['support', 'button', '', 'Hỗ trợ']
   ];
   var css = ''

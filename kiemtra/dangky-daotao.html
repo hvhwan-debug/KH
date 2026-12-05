@@ -629,7 +629,7 @@ var NAVICON = {
   hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/></svg>' };
 (function initNav(){
-  var items = [ ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Xác thực kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'], ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'] ];
+  var items = [ ['cal', 'Đăng ký đào tạo', 'dangky-daotao.html'], ['book', 'Học liệu', 'hoclieu.html'], ['srch', 'Xác thực kết quả', 'tracuu.html'], ['hlb', 'Lịch sử làm bài', 'tracuu.html#lichsu'] ];
   var slot = document.getElementById('navSlot'); if (!slot) return;
   slot.innerHTML = items.map(function(it){ return '<a href="' + it[2] + '"' + (it[0] === 'cal' ? ' aria-current="page"' : '') + '>' + NAVICON[it[0]] + '<span>' + it[1] + '</span></a>'; }).join('');
   var ham = document.getElementById('hamBtn');
@@ -664,11 +664,10 @@ function regBodyHtml(p){
   var seats = (p.state && STATE_TXT[p.state]) ? '<div class="rg-cap rg-closed"><div class="rg-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="10" rx="2.500" fill="currentColor" fill-opacity=".15"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.500"/></svg></div><div class="rg-out">Hết suất</div><div class="rg-out-s">' + (p.state === 'full' ? 'Đã đủ số lượng đăng ký' : p.state === 'expired' ? 'Đã quá hạn đăng ký' : 'Đã ngừng nhận đăng ký') + '</div></div>' : p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
     '<div class="rg-cap-n">' + p.left + (p.capacity ? ' <small>/ ' + p.capacity + '</small>' : '') + '</div>' +
     (p.capacity ? '<div class="rg-prog"><span style="width:' + pct + '%"></span></div>' : '') + '</div>' : '';
-  var feats = ['Nội dung thực tiễn', 'Có bài kiểm tra đánh giá'];
   return '<div class="rg-course"><div class="rg-main"><div class="rg-ctitle">' + RG_I.book + '<span>' + esc(p.title) + '</span></div>' +
     (p.desc ? '<p class="rg-desc">' + esc(p.desc) + '</p>' : '') +
     '<div class="rg-details">' + rows.map(function(r){ return '<div class="rg-detail">' + RG_I[r[0]] + '<span>' + r[1] + ': <strong>' + esc(r[2]) + '</strong></span></div>'; }).join('') + '</div></div>' +
-    '<aside class="rg-aside">' + seats + '<div class="rg-ben">' + feats.map(function(f){ return '<div class="rg-b"><span class="rg-ck">✓</span>' + esc(f) + '</div>'; }).join('') + '</div></aside></div>';
+    '<aside class="rg-aside">' + seats + '</aside></div>';
 }
 function progCard(p){
   var cm = catMeta(p.title);
