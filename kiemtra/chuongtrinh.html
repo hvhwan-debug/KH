@@ -711,6 +711,22 @@ function mountDeck(p){
   $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
   var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
   function st(t, err){ $('dkSt').style.color = err ? '#B3261E' : 'var(--muted)'; $('dkSt').textContent = t || ''; }
+  function prog(stages, est, host){
+    var t0 = Date.now(), ov = document.createElement('div'), box = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(10,30,70,.5);display:grid;place-items:center;padding:16px;backdrop-filter:blur(2px)';
+    box.style.cssText = 'background:#fff;border-radius:20px;width:min(520px,100%);padding:26px 26px 22px;box-shadow:0 24px 60px #0a1e4655;color:var(--muted)';
+    ov.appendChild(box); document.body.appendChild(ov);
+    box.innerHTML = '<div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase;margin-bottom:12px">AI đang làm việc, vui lòng giữ trang này</div>' + '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px"><b class="pgT" style="color:var(--brand)"></b><span class="pgS"></span></div><div style="height:8px;border-radius:8px;background:#e3edfb;overflow:hidden"><div class="pgB" style="height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#0872e8,#36b4ff);transition:width .5s"></div></div><div class="pgL" style="font-size:13px;margin-top:12px;line-height:1.9;display:flex;flex-direction:column"></div>';
+    function tick(){
+      var sec = (Date.now() - t0) / 1000, pc = Math.min(94, 100 * (1 - Math.exp(-sec / (est / 2.2)))), k = 0;
+      stages.forEach(function(x, i){ if (sec >= x[0]) k = i; });
+      box.querySelector('.pgB').style.width = pc.toFixed(1) + '%'; box.querySelector('.pgT').textContent = Math.round(pc) + '% · ' + stages[k][1];
+      box.querySelector('.pgS').textContent = Math.floor(sec) + ' giây';
+      box.querySelector('.pgL').innerHTML = stages.map(function(x, i){ return '<span style="color:' + (i < k ? '#128a4a' : i === k ? 'var(--brand)' : '#9aa8c2') + ';font-weight:' + (i === k ? 700 : 500) + '">' + (i < k ? '✓ ' : i === k ? '● ' : '○ ') + x[1] + '</span>'; }).join('');
+    }
+    tick(); var iv = setInterval(tick, 500);
+    return function(){ clearInterval(iv); ov.remove(); };
+  }
   function slideBox(){ return $('dkSl'); }
   function showOutline(text, ttl){
     title = ttl || title || p.title; deckObj = null; slideBox().innerHTML = '';
@@ -720,7 +736,9 @@ function mountDeck(p){
     $('dkSlides').onclick = async function(){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang viết slide (khoảng 30-60 giây)…'; st('');
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
+      var stopS = prog([[0,'Đọc outline'],[6,'Dựng khung slide'],[16,'Viết nội dung từng slide'],[35,'Chọn ảnh và bố cục'],[50,'Kiểm tra chuẩn']], 60);
       var r = await api('POST', '/api/ai-deck', { op:'slides', id:p.id, title:title, minutes:mins, text:ta.value }), j = r.j || {};
+      stopS();
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
       deckObj = j.deck; var c = j.check || { items: [], passed: 0, total: 0 };
@@ -736,7 +754,9 @@ function mountDeck(p){
   }
   $('dkMk').onclick = async function(){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang soạn outline…'; st('');
+    var stopP = prog([[0,'Phân tích đối tượng'],[8,'Đặt mục tiêu'],[18,'Viết luận điểm'],[32,'Luận cứ và dẫn chứng'],[50,'Soát độ sâu']], 70);
     var r = await api('POST', '/api/ai-deck', { op:'outline', id:p.id, minutes:mins }), j = r.j || {};
+    stopP(); st('');
     b.disabled = false; b.textContent = $('dkOl').innerHTML ? 'Tạo lại outline' : 'Tạo outline';
     if (!j.ok) { st(j.error || 'Không soạn được outline, thử lại.', true); return; }
     showOutline(j.text, j.title); b.textContent = 'Tạo lại outline';
