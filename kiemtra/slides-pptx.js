@@ -57,7 +57,7 @@
   function bar(sl){}
   function barH(sl){ sl.addShape('rect', { x: 0.8, y: 0.42, w: 0.9, h: 0.07, fill: { color: BLUE }, line: { color: BLUE, width: 0 } }); }
 
-  function build(pptx, deck, logo, qr, examUrl, duo, phGoal, phAgenda){
+  function build(pptx, deck, logo, qr, examUrl, duo, phGoal, phAgenda, arts){
     var sec = 0, sub = 0, n = deck.slides.length;
     deck.slides.forEach(function(s, k){
       var sl = pptx.addSlide(), b = s.bullets || [];
@@ -69,6 +69,8 @@
         if (s.sub || deck.subtitle) sl.addText(s.sub || deck.subtitle, { x: 0.8, y: 4.9, w: 9, h: 0.9, valign: 'top', fontFace: FONT, fontSize: 20, color: 'CFE4FF', margin: 0 });
       } else if (s.type === 'section') {
         sec++; darkBg(sl);
+        var pa = arts && arts[s.icon];
+        if (pa) { sl.addImage({ data: pa.data, x: 5.2, y: 0, w: W - 5.2, h: H, sizing: { type: 'cover', w: W - 5.2, h: H } }); sl.addShape('rect', { x: 0, y: 0, w: W, h: H, fill: { color: '06357F', transparency: 38 }, line: { color: '06357F', width: 0, transparency: 100 } }); sl.addShape('rect', { x: 0, y: 0, w: 7.4, h: H, fill: { color: '04215A', transparency: 12 }, line: { color: '04215A', width: 0, transparency: 100 } }); sl.addShape('rect', { x: 7.4, y: 0, w: 1.6, h: H, fill: { color: '04215A', transparency: 55 }, line: { color: '04215A', width: 0, transparency: 100 } }); sl.addShape('roundRect', { x: 0.8, y: H - 0.85, w: 1.5, h: 0.08, rectRadius: 0.04, fill: { color: YEL }, line: { color: YEL, width: 0 } }); }
         sl.addText('PHẦN ' + (ROM[sec - 1] || sec), { x: 0.8, y: 2.0, w: 6, h: 0.4, fontFace: FONT, fontSize: 14, bold: true, color: YEL, charSpacing: 4, margin: 0 });
         sl.addText(runs(s.title, { fontFace: FONT, fontSize: 40, bold: true, color: 'FFFFFF' }, YEL), { x: 0.8, y: 2.5, w: 11, h: 1.8, valign: 'top', margin: 0 });
         if (s.sub) { sl.addShape('roundRect', { x: 0.8, y: 4.6, w: 8.6, h: 1.0, rectRadius: 0.12, fill: { color: 'FFFFFF', transparency: 85 }, line: { color: 'FFFFFF', width: 0.75, transparency: 60 } }); sl.addText(s.sub, { x: 1.05, y: 4.6, w: 8.1, h: 1.0, valign: 'middle', fontFace: FONT, fontSize: 18, bold: true, color: 'FFFFFF', margin: 0 }); }
@@ -109,7 +111,7 @@
         var A = (s.args || []).slice(0, 5), room = H - y0 - 0.7, ah = Math.min(1.5, (room - 0.12 * (A.length - 1)) / Math.max(A.length, 1)), big = A.length <= 2;
         A.forEach(function(a, q){
           var y = y0 + q * (ah + 0.12); sl.addShape('roundRect', { x: 0.8, y: y, w: W - 1.6, h: ah, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: LINE, width: 0.75 } });
-          circle(sl, 1.0, y + 0.18, 0.46, BLUE, 'abcdefgh'.charAt(q + (s.off || 0)), 15);
+          sl.addShape('rect', { x: 0.8, y: y + 0.1, w: 0.07, h: ah - 0.2, fill: { color: BLUE }, line: { color: BLUE, width: 0 } }); circle(sl, 1.0, y + 0.18, 0.46, BLUE, 'abcdefgh'.charAt(q + (s.off || 0)), 15);
           var txt = [{ text: clean(a.t), options: { fontFace: FONT, fontSize: big ? 21 : 17, bold: true, color: NAVY, breakLine: !!a.e } }];
           if (a.e) txt.push({ text: String(a.e).replace(/^\s*Ví dụ (?:minh hoạ|minh họa|thực tế)\s*:\s*/i, ''), options: { fontFace: FONT, fontSize: big ? 17 : 14, color: '3B4F73' } });
           sl.addText(txt, { x: 1.7, y: y, w: W - 3.2, h: ah, valign: 'middle', margin: 0 });
@@ -121,10 +123,11 @@
         sl.addTable(rows, { x: 0.8, y: 1.75, w: W - 1.6, border: { type: 'solid', color: LINE, pt: 0.75 }, margin: [0.08, 0.12, 0.08, 0.12] });
       } else if (s.type === 'steps') {
         bar(sl); title(sl, s.title); var m2 = Math.min(b.length, 5), cw = (W - 1.6 - 0.2 * (m2 - 1)) / Math.max(m2, 1);
-        b.slice(0, 5).forEach(function(t, q){ var x = 0.8 + q * (cw + 0.2); sl.addShape('roundRect', { x: x, y: 2.0, w: cw, h: 3.6, rectRadius: 0.12, fill: { color: PALE }, line: { color: LINE, width: 0.75 } }); circle(sl, x + 0.25, 2.25, 0.6, BLUE, q + 1, 20); sl.addText(clean(t), { x: x + 0.2, y: 3.1, w: cw - 0.4, h: 2.3, valign: 'top', fontFace: FONT, fontSize: 17, bold: true, color: NAVY, margin: 0 }); });
+        b.slice(0, 5).forEach(function(t, q){ var x = 0.8 + q * (cw + 0.2); sl.addShape('roundRect', { x: x, y: 2.0, w: cw, h: 3.6, rectRadius: 0.12, fill: { color: PALE }, line: { color: LINE, width: 0.75 } }); circle(sl, x + 0.25, 2.25, 0.6, q === m2 - 1 && m2 > 2 ? 'FF9F1C' : ['4AA4FF', '2B8CF0', '0A67E0', '0653B8'][Math.min(q, 3)], q + 1, 20); if (q === m2 - 1 && m2 > 2) sl.addShape('rect', { x: x + 0.12, y: 5.5, w: cw - 0.24, h: 0.07, fill: { color: YEL }, line: { color: YEL, width: 0 } }); sl.addText(clean(t), { x: x + 0.2, y: 3.1, w: cw - 0.4, h: 2.3, valign: 'top', fontFace: FONT, fontSize: 17, bold: true, color: NAVY, margin: 0 }); });
       } else if (s.type === 'compare' && s.cols && s.cols.length) {
         bar(sl); title(sl, s.title); var cw2 = (W - 1.6 - 0.3) / 2;
-        s.cols.slice(0, 2).forEach(function(c, q){ var x = 0.8 + q * (cw2 + 0.3), col = q ? 'D23A3A' : '0E8A4F'; sl.addShape('roundRect', { x: x, y: 1.9, w: cw2, h: 4.4, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: col, width: 1.5 } }); sl.addShape('rect', { x: x, y: 1.9, w: cw2, h: 0.7, fill: { color: col }, line: { color: col, width: 0 } }); sl.addText(clean(c.h), { x: x + 0.25, y: 1.9, w: cw2 - 0.5, h: 0.7, valign: 'middle', fontFace: FONT, fontSize: 19, bold: true, color: 'FFFFFF', margin: 0 }); sl.addText(c.items.map(function(t){ return { text: clean(t), options: { bullet: true, breakLine: true, fontFace: FONT, fontSize: 16, color: INK, paraSpaceAfter: 8 } }; }), { x: x + 0.25, y: 2.8, w: cw2 - 0.5, h: 3.3, valign: 'top', margin: 0 }); });
+        s.cols.slice(0, 2).forEach(function(c, q){ var two = s.cols.length === 2, ok = !two || q === 0, x = 0.8 + q * (cw2 + 0.3), col = ok ? '12A05A' : 'E5532A', tint = ok ? 'EEFAF3' : 'FFF4F0', mk = ok ? '✓' : '✕'; sl.addShape('roundRect', { x: x, y: 1.9, w: cw2, h: 4.4, rectRadius: 0.14, fill: { color: tint }, line: { color: col, width: 1 }, shadow: { type: 'outer', color: '0A3A8C', opacity: 0.12, blur: 10, offset: 3, angle: 90 } }); sl.addShape('rect', { x: x + 0.14, y: 1.9, w: cw2 - 0.28, h: 0.09, fill: { color: col }, line: { color: col, width: 0 } }); circle(sl, x + 0.3, 2.2, 0.62, col, mk, 20); sl.addText(clean(c.h), { x: x + 1.1, y: 2.2, w: cw2 - 1.4, h: 0.62, valign: 'middle', fontFace: FONT, fontSize: 22, bold: true, color: col, margin: 0 }); c.items.slice(0, 5).forEach(function(t, qi){ var yy = 3.15 + qi * 0.62; circle(sl, x + 0.35, yy + 0.08, 0.34, col, mk, 11); sl.addText(clean(t), { x: x + 0.85, y: yy, w: cw2 - 1.15, h: 0.5, valign: 'middle', fontFace: FONT, fontSize: 17, color: INK, margin: 0 }); }); });
+        if (s.cols.length === 2) circle(sl, W / 2 - 0.35, 3.9, 0.7, NAVY, 'VS', 14);
       } else if (s.type === 'grid') {
         bar(sl); title(sl, s.title); var g = b.slice(0, 6), cols = g.length > 4 ? 3 : 2, cw3 = (W - 1.6 - 0.25 * (cols - 1)) / cols, rh = g.length > 3 ? 2.1 : 3.8;
         g.forEach(function(t, q){ var x = 0.8 + (q % cols) * (cw3 + 0.25), y = 1.9 + Math.floor(q / cols) * (rh + 0.25), p = clean(t).split(/:\s+/), hd = p.length > 1 ? p[0] : '', bd = p.length > 1 ? p.slice(1).join(': ') : clean(t); sl.addShape('roundRect', { x: x, y: y, w: cw3, h: rh, rectRadius: 0.12, fill: { color: PALE }, line: { color: LINE, width: 0.75 } }); sl.addText('0' + (q + 1), { x: x + 0.25, y: y + 0.12, w: 1, h: 0.4, fontFace: FONT, fontSize: 16, bold: true, color: BLUE, margin: 0 }); var tx = []; if (hd) tx.push({ text: hd, options: { bold: true, fontSize: 18, color: NAVY, fontFace: FONT, breakLine: true } }); tx.push({ text: bd, options: { fontSize: 15, color: INK, fontFace: FONT } }); sl.addText(tx, { x: x + 0.25, y: y + 0.55, w: cw3 - 0.5, h: rh - 0.7, valign: 'top', margin: 0 }); });
@@ -149,9 +152,10 @@
   window.KHPptx = function(deck, examUrl){
     var btn = document.getElementById('dl'), old = btn ? btn.textContent : '';
     if (btn) btn.textContent = 'Đang tạo PPT…';
-    Promise.all([loadLib(), toData('/kiemtra/logo-kh.png?v=5'), examUrl ? qrData(examUrl) : Promise.resolve(''), toData('/kiemtra/slide-duo.webp'), toData('/kiemtra/reg-visual.webp'), toData('/kiemtra/slide-art-team.webp')]).then(function(r){
+    var ic = {}; deck.slides.forEach(function(x){ if (x.type === 'section' && x.icon) ic[x.icon] = 1; }); var icn = Object.keys(ic);
+    Promise.all(icn.map(function(k){ return toData('/kiemtra/slide-art-' + k + '.webp'); })).then(function(ar){ var arts = {}; icn.forEach(function(k, i){ if (ar[i]) arts[k] = ar[i]; }); return Promise.all([loadLib(), toData('/kiemtra/logo-kh.png?v=5'), examUrl ? qrData(examUrl) : Promise.resolve(''), toData('/kiemtra/slide-duo.webp'), toData('/kiemtra/reg-visual.webp'), toData('/kiemtra/slide-art-team.webp')]).then(function(r){ r.push(arts); return r; }); }).then(function(r){
       var pptx = new r[0](); pptx.layout = 'LAYOUT_WIDE'; pptx.title = deck.title || 'Bài giảng'; pptx.author = 'Knowledge Hub';
-      build(pptx, deck, r[1], r[2], examUrl, r[3], r[4], r[5]);
+      build(pptx, deck, r[1], r[2], examUrl, r[3], r[4], r[5], r[6]);
       var nm = String(deck.title || 'Bai giang').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 80) || 'Bai giang';
       return pptx.writeFile({ fileName: nm + '.pptx' });
     }).catch(function(e){ alert((e && e.message) || 'Không tạo được file PowerPoint.'); }).then(function(){ if (btn) btn.textContent = old; });
