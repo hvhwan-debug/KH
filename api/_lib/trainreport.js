@@ -64,7 +64,7 @@ function surveyTemplate(p) {
     description: "Cảm ơn Anh/Chị đã tham gia chương trình. Khảo sát chỉ mất khoảng 2 phút; ý kiến của Anh/Chị giúp Phòng Đào tạo cải thiện các chương trình tiếp theo.",
     thanks: "Cảm ơn Anh/Chị đã dành thời gian đánh giá chương trình!",
     questions: [
-      q("q1", "multi", "Tên giảng viên/người hướng dẫn:", sp.length >= 1 ? { options: sp.length > 1 ? sp : sp.concat(["Khác"]), allowOther: true, min: 1 } : { options: ["Khác", "Chưa rõ"], allowOther: true, min: 1 }),
+      q("q1", "multi", "Tên giảng viên/người hướng dẫn:", sp.length >= 2 ? { options: sp, allowOther: true, min: 1 } : { options: [sp[0] || "Đào tạo Kinh doanh", "Giảng viên khác"], allowOther: false, min: 1 }),
       q("q2", "single", "Tên chương trình:", { options: [p.title || "Chương trình đào tạo", "Chương trình khác"], allowOther: false }),
       q("q3", "date", "Ngày tổ chức chương trình:"),
       q("q4", "rating", "Anh/Chị đánh giá công tác tổ chức khóa học (thời gian, tài liệu, hậu cần…) như thế nào?", { max: 5, low: "Chưa tốt", high: "Rất tốt" }),
@@ -79,9 +79,14 @@ function surveyTemplate(p) {
 // Tự tạo khảo sát sau đào tạo cho chương trình (không ghi đè nếu đã có). Gọi khi lưu chương trình mới và khi mở chi tiết chương trình cũ.
 async function ensureSurvey(p) {
   const ks = require("./survey"), t = surveyTemplate(p), old = await ks.getSurvey(t.code);
-  if (old) return { code: t.code, existed: true };
+  if (old) {
+    if (String(old.updatedBy || "").indexOf("program:") === 0 && old.tv !== 2 && !(await ks.countResponses(t.code).catch(() => 1))) { // bản mẫu cũ chưa có phiếu nào: cập nhật câu hỏi theo mẫu mới
+      old.questions = ks.cleanQuestions(t.questions); old.title = t.title; old.tv = 2; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
+    }
+    return { code: t.code, existed: true };
+  }
   const questions = ks.cleanQuestions(t.questions);
-  await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "emp", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id });
+  await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "emp", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id, tv: 2 });
   return { code: t.code, existed: false };
 }
 async function surveyRows(p) {

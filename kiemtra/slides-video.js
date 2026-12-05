@@ -52,7 +52,7 @@
       '#vp .sep{height:1px;background:#e3edfb;margin:16px 0 2px}#vp .hd{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0872e8;margin-top:14px}' +
       '#vs{margin-top:12px;font-size:13px;color:#0a2a6b;min-height:20px;line-height:1.45}#vs.err{color:#c4391a}#vs i{display:block;height:6px;border-radius:6px;background:#e3edfb;margin-top:8px;overflow:hidden}#vs i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#0560d8,#36b4ff);transition:width .3s}' +
       '#vp .x{float:right;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#5b6f8f}' +
-      '#vbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;display:none;align-items:center;gap:10px;background:#0a2a6bee;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font-size:13px;box-shadow:0 10px 30px #0006}#vbar.on{display:flex}#vbar button{border:0;border-radius:999px;background:#ffffff26;color:#fff;font:700 12px inherit;font-family:inherit;padding:7px 14px;cursor:pointer}' +
+      '#vbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;display:none;align-items:center;flex-wrap:wrap;gap:8px 10px;background:#0a2a6bee;color:#fff;border-radius:26px;padding:8px 10px 10px 16px;font-size:13px;min-width:min(520px,92vw);box-shadow:0 10px 30px #0006}#vbar.on{display:flex}#vbp{display:block;flex:0 0 100%;order:5;height:5px;border-radius:5px;background:#ffffff30;overflow:hidden;margin-top:2px}#vbp b{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#36b4ff,#8fe6ff);transition:width .5s ease}#vbp.wait b{animation:vbw 1.1s ease-in-out infinite alternate}@keyframes vbw{from{margin-left:0;width:30%}to{margin-left:70%;width:30%}}#vbt{flex:1;min-width:0}#vbar button{border:0;border-radius:999px;background:#ffffff26;color:#fff;font:700 12px inherit;font-family:inherit;padding:7px 14px;cursor:pointer}' +
       '.rvt{transition:opacity .6s ease,transform .6s ease}.rvh{opacity:0!important;transform:translateY(1.6cqw) scale(.985)!important}' +
       'body.vid .bar,body.vid .prog,body.vid .ctl,body.vid .notes,body.vid #vbar,body.vid #edp{display:none!important}body.vid .wrap{padding:0!important;margin:0!important}body.vid{background:#000}';
     document.head.appendChild(st1);
@@ -71,7 +71,7 @@
       '<p style="margin-top:10px">Khi quay, trình duyệt sẽ hỏi chia sẻ: chọn thẻ <b>Tab này</b> (Chrome hoặc Edge trên máy tính). Giữ nguyên thẻ này đến khi video tải về, lúc quay không chuyển sang thẻ khác. Video có tiếng sẽ tự tải xuống khi hết bài.</p></div>' +
       '<div id="vs"></div></div>';
     document.body.appendChild(d);
-    var bar = document.createElement('div'); bar.id = 'vbar'; bar.innerHTML = '<span id="vbt">Đang thuyết trình</span><button id="vpa" type="button">Tạm dừng</button><button id="vst" type="button">Dừng</button>'; document.body.appendChild(bar);
+    var bar = document.createElement('div'); bar.id = 'vbar'; bar.innerHTML = '<span id="vbt">Đang thuyết trình</span><button id="vpa" type="button">Tạm dừng</button><button id="vst" type="button">Dừng</button><i id="vbp"><b></b></i>'; document.body.appendChild(bar);
   }
   function say(t, err, pct){ var e = $('vs'); e.className = err ? 'err' : ''; e.innerHTML = t + (pct != null ? '<i><b style="width:' + Math.round(pct * 100) + '%"></b></i>' : ''); }
   function wait(ms, token){ return new Promise(function(r){ var t0 = Date.now(); (function tick(){ if (token !== st.token || Date.now() - t0 >= ms) return r(); setTimeout(tick, 120); })(); }); }
@@ -91,10 +91,11 @@
     if (token !== st.token) return true;
     if (!url) return false;
     var tot = segs.join(' ').length || 1;
-    await playUrl(url, token, function(ms){ $('vbt').textContent = $('vbt').textContent.replace(' (đang chuẩn bị giọng đọc…)', ''); var acc = 0; segs.forEach(function(sg, si){ var t0 = ms * acc / tot, len = ms * sg.length / tot; acc += sg.length; setTimeout(function(){ if (token === st.token) revealSeg(grp[si] || [], len, token); }, t0); }); });
+    await playUrl(url, token, function(ms){ setBar(st.k, st.n, false); var acc = 0; segs.forEach(function(sg, si){ var t0 = ms * acc / tot, len = ms * sg.length / tot; acc += sg.length; setTimeout(function(){ if (token === st.token) revealSeg(grp[si] || [], len, token); }, t0); }); });
     return true;
   }
   function fail(msg){ stop(); $('vp').classList.add('on'); if (C.canEdit()) $('vadm').style.display = ''; say(msg, true); }
+  function setBar(k, n, wait){ var p = $('vbp'); $('vbt').textContent = 'Slide ' + (k + 1) + ' / ' + n + (wait ? ' · đang tạo giọng đọc…' : ' · ' + Math.round((k + 1) * 100 / n) + '%'); p.classList.toggle('wait', !!wait); p.firstChild.style.width = wait ? '' : Math.round((k + 1) * 100 / n) + '%'; if (wait) p.firstChild.style.width = '30%'; }
   async function playLive(from){
     var token = ++st.token; st.on = true; $('vbar').classList.add('on'); $('vp').classList.remove('on');
     var cf = null; try { cf = await api({ op: 'tts', text: '' }); } catch (e) { cf = null; }
@@ -102,7 +103,7 @@
     var n = C.deck().slides.length;
     for (var k = from; k < n; k++) {
       if (token !== st.token) return;
-      C.go(k); $('vbt').textContent = 'Slide ' + (k + 1) + ' / ' + n + ' (đang chuẩn bị giọng đọc…)';
+      C.go(k); setBar(k, n, true); st.n = n; st.k = k;
       var s = C.deck().slides[k], t = narText(s), els = prep(s), segs = segsOf(t), nx = C.deck().slides[k + 1];
       if (nx) { var nt = narText(nx); if (nt) srvAudio(nt).catch(function(){}); } // tải trước slide kế tiếp trong lúc đang đọc
       var okSeg = await speakSlide(t, segs, groups(els, segs.length), token); if (!okSeg && token === st.token) return fail('Giọng đọc AI đang lỗi hoặc bị giới hạn lượt gọi. Đợi một phút rồi bấm Phát lại từ slide ' + (k + 1) + '.'); if (token === st.token) els.forEach(function(e){ e.classList.remove('rvh'); });
