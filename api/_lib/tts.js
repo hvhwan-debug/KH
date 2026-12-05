@@ -1,18 +1,20 @@
 // Giọng đọc tiếng Việt cho video thuyết minh. Ưu tiên Azure Speech (giọng thần kinh vi-VN), sau đó Azure OpenAI TTS, sau đó OpenAI TTS.
 // Cấu hình: GEMINI_API_KEY (Google AI Studio, tuỳ chọn GEMINI_TTS_MODEL, GEMINI_TTS_VOICE, GEMINI_TTS_VOICE_MALE), hoặc AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (tuỳ chọn AZURE_SPEECH_VOICE), hoặc AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_KEY + AZURE_OPENAI_TTS_DEPLOYMENT, hoặc OPENAI_API_KEY.
 const E = process.env;
+// Giọng đọc có thể nằm ở tài nguyên Azure OpenAI khác vùng với AI soạn bài: ưu tiên AZURE_OPENAI_TTS_ENDPOINT / AZURE_OPENAI_TTS_KEY
+const AZ_EP = E.AZURE_OPENAI_TTS_ENDPOINT || E.AZURE_OPENAI_ENDPOINT, AZ_KEY = E.AZURE_OPENAI_TTS_KEY || E.AZURE_OPENAI_KEY;
 function providers() {
   const l = [];
   if (E.GEMINI_API_KEY || E.GOOGLE_API_KEY) l.push("gemini");
+  if (AZ_EP && AZ_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) l.push("azure-openai");
   if (E.AZURE_SPEECH_KEY && E.AZURE_SPEECH_REGION) l.push("azure-speech");
-  if (E.AZURE_OPENAI_ENDPOINT && E.AZURE_OPENAI_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) l.push("azure-openai");
   if (E.OPENAI_API_KEY) l.push("openai");
   return l;
 }
 function provider() {
   if (E.GEMINI_API_KEY || E.GOOGLE_API_KEY) return "gemini";
+  if (AZ_EP && AZ_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) return "azure-openai";
   if (E.AZURE_SPEECH_KEY && E.AZURE_SPEECH_REGION) return "azure-speech";
-  if (E.AZURE_OPENAI_ENDPOINT && E.AZURE_OPENAI_KEY && E.AZURE_OPENAI_TTS_DEPLOYMENT) return "azure-openai";
   if (E.OPENAI_API_KEY) return "openai";
   return "";
 }
@@ -38,7 +40,14 @@ function wav(pcm, sr) {
 }
 // voice: "female" | "male"; rate: 0.8..1.3
 async function speakWith(p, text, o) {
-  o = o || {}; text = say(text).slice(0, 1500);
+  o = o || {}; text = say(text).slice(0, 3200);
+  // gpt-4o-mini-tts chỉ nhận khoảng 2000 token mỗi lần: lời dài thì cắt theo câu rồi nối các đoạn mp3
+  if ((p === "azure-openai" || p === "openai") && text.length > 850) {
+    const sens = text.split(/(?<=[.!?…])\s+/), parts = []; let cur = "";
+    sens.forEach((x) => { if (cur && (cur + " " + x).length > 850) { parts.push(cur); cur = x; } else cur = cur ? cur + " " + x : x; }); if (cur) parts.push(cur);
+    const bufs = []; for (const c of parts) bufs.push(await speakWith(p, c, o));
+    const out = Buffer.concat(bufs); out.mime = "audio/mpeg"; return out;
+  }
   if (!text) throw Object.assign(new Error("empty"), { status: 400 });
   const male = o.voice === "male", rate = Math.max(0.7, Math.min(1.4, Number(o.rate) || 1));
   if (p === "gemini") {
@@ -61,8 +70,8 @@ async function speakWith(p, text, o) {
   }
   const voice = male ? "onyx" : "nova", instr = "Đọc tiếng Việt chuẩn giọng " + (male ? "nam" : "nữ") + ", ấm áp, rõ ràng, tốc độ vừa phải như giảng viên đào tạo bán hàng.";
   if (p === "azure-openai") {
-    const ep = E.AZURE_OPENAI_ENDPOINT.replace(/\/+$/, "");
-    return post(ep + "/openai/deployments/" + encodeURIComponent(E.AZURE_OPENAI_TTS_DEPLOYMENT) + "/audio/speech?api-version=2025-03-01-preview", { "api-key": E.AZURE_OPENAI_KEY, "Content-Type": "application/json" }, { model: E.AZURE_OPENAI_TTS_DEPLOYMENT, input: text, voice, speed: rate, response_format: "mp3", instructions: instr }, true);
+    const ep = AZ_EP.replace(/\/+$/, "");
+    return post(ep + "/openai/deployments/" + encodeURIComponent(E.AZURE_OPENAI_TTS_DEPLOYMENT) + "/audio/speech?api-version=2025-03-01-preview", { "api-key": AZ_KEY, "Content-Type": "application/json" }, { model: E.AZURE_OPENAI_TTS_DEPLOYMENT, input: text, voice, speed: rate, response_format: "mp3", instructions: instr }, true);
   }
   if (p === "openai") {
     const m = E.OPENAI_TTS_MODEL || "gpt-4o-mini-tts", body = { model: m, input: text, voice, response_format: "mp3" };
