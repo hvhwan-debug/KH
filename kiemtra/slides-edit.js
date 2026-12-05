@@ -54,6 +54,7 @@
     }
     if (f.indexOf('cols') >= 0) h += [0, 1].map(function(c){ var col = s.cols[c] || { h:'', items:[] }; return '<label>Cột ' + (c + 1) + ': tiêu đề</label><input type="text" data-f="colh" data-c="' + c + '" value="' + esc(col.h) + '"><label>Cột ' + (c + 1) + ': các ý (mỗi ý một dòng)</label><textarea data-f="coli" data-c="' + c + '" rows="4">' + esc((col.items || []).join('\n')) + '</textarea>'; }).join('');
     if (f.indexOf('table') >= 0) h += '<label>Tiêu đề các cột (cách nhau bằng dấu |)</label><input type="text" data-f="thead" value="' + esc(s.table.head.join(' | ')) + '"><label>Các dòng (mỗi dòng một hàng, các ô cách nhau bằng dấu |)</label><textarea data-f="trows" rows="8">' + esc(s.table.rows.map(function(r){ return r.join(' | '); }).join('\n')) + '</textarea>';
+    h += '<label>Lời thuyết minh (đọc thành tiếng khi phát và khi quay video; để trống sẽ tự đọc nội dung slide)</label><textarea data-f="nar" rows="5">' + esc(s.nar || '') + '</textarea>';
     h += '<label>Ghi chú cho giảng viên (học viên không thấy)</label><textarea data-f="notes" rows="6">' + esc(s.notes) + '</textarea></div>';
     h += '<div class="ef"><div class="st" id="edSt"></div><div class="row"><button type="button" class="pri" id="edSave" data-a="save">Lưu bộ slide</button><button type="button" data-a="restore">Khôi phục slide này</button></div><div class="row"><button type="button" data-a="add">+ Thêm slide sau</button><button type="button" data-a="dup">Nhân bản</button><button type="button" data-a="up">Lên</button><button type="button" data-a="down">Xuống</button><button type="button" class="dn" data-a="del">Xoá slide</button></div></div>';
     panel.innerHTML = h; status();
@@ -66,7 +67,7 @@
     var s = cur(); ensure(s);
     if (f === 'type') { s.type = t.value; ensure(s); dirty = true; H.rebuild(idx); render(); return; }
     var q = +t.getAttribute('data-q'), c = +t.getAttribute('data-c');
-    if (f === 'title' || f === 'sub' || f === 'notes') s[f] = t.value;
+    if (f === 'title' || f === 'sub' || f === 'notes' || f === 'nar') s[f] = t.value;
     else if (f === 'art') s.art = t.value;
     else if (f === 'bullets') s.bullets = lines(t.value);
     else if (f === 'argt') s.args[q].t = t.value;

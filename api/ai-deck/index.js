@@ -75,7 +75,7 @@ function cleanDeck(d) {
     const cols = type === "compare" && Array.isArray(s.cols) ? s.cols.slice(0, 2).map((c) => ({ h: clip(c && c.h, 80), items: (Array.isArray(c && c.items) ? c.items : []).map((x) => clip(x, 160)).filter(Boolean).slice(0, 5) })) : [];
     const table = type === "table" ? cleanTable(s.table) : null;
     const args = type === "arg" ? (Array.isArray(s.args) ? s.args : []).slice(0, 5).map((a) => ({ t: clip(a && a.t, 260), e: clip(a && a.e, 300) })).filter((a) => a.t) : [];
-    return { off: type === "arg" ? Math.max(0, Math.min(4, Math.round(Number(s.off)) || 0)) : 0, type: type === "table" && !table ? "content" : (type === "arg" && !args.length ? "content" : type), table, args, cols, icon: ICONS.indexOf(String(s.icon || "").trim().toLowerCase()) >= 0 ? String(s.icon).trim().toLowerCase() : "", art: ["target", "chat", "rules", "data", "promo", "idea", "focus", "care", "puzzle", "team", "consult", "study", "growth", "steps"].indexOf(s.art) >= 0 ? s.art : "", title: clip(s.title, 140), sub: clip(s.sub, 200), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((x) => clip(x, 220)).filter(Boolean).slice(0, type === "poll" ? 4 : 7), notes: clip(s.notes, 800) };
+    return { off: type === "arg" ? Math.max(0, Math.min(4, Math.round(Number(s.off)) || 0)) : 0, type: type === "table" && !table ? "content" : (type === "arg" && !args.length ? "content" : type), table, args, cols, icon: ICONS.indexOf(String(s.icon || "").trim().toLowerCase()) >= 0 ? String(s.icon).trim().toLowerCase() : "", art: ["target", "chat", "rules", "data", "promo", "idea", "focus", "care", "puzzle", "team", "consult", "study", "growth", "steps"].indexOf(s.art) >= 0 ? s.art : "", title: clip(s.title, 140), sub: clip(s.sub, 200), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((x) => clip(x, 220)).filter(Boolean).slice(0, type === "poll" ? 4 : 7), notes: clip(s.notes, 800), nar: clip(s.nar, 1000) };
   }).filter((s) => s.title || s.bullets.length || s.cols.length || s.table || s.args.length);
   return { title: clip(d.title, 150), subtitle: clip(d.subtitle, 200), examId: clip(d.examId, 80), slides };
 }
@@ -197,6 +197,34 @@ module.exports = async function (context, req) {
     const ng = prog ? nganhOf(prog.target) : 0, ngTxt = /ngành ?1|sr ?1/i.test(topic + " " + audience) ? 1 : /ngành ?2|sr ?2/i.test(topic + " " + audience) ? 2 : ng;
     ctx = ORG_CTX + (prog && (prog.target || []).length ? "Người tham gia (theo chức danh): " + programs.targetText(prog) + ". " : "") +
       (ngTxt === 1 ? "BÀI NÀY CHỈ DÀNH CHO NGÀNH 1: mọi tình huống, ví dụ, thông số và lời thoại phải về MÁY LỌC NƯỚC (Karofi, Livotec); tuyệt đối không dùng sản phẩm gia dụng ngành 2. " : ngTxt === 2 ? "BÀI NÀY CHỈ DÀNH CHO NGÀNH 2: mọi tình huống, ví dụ, thông số và lời thoại phải về ĐIỆN GIA DỤNG Livotec (bình nước nóng, bếp từ...); tuyệt đối không dùng máy lọc nước ngành 1. " : "Bài dành cho cả hai ngành: chọn ví dụ cân bằng giữa máy lọc nước (ngành 1) và điện gia dụng (ngành 2), ghi rõ ví dụ thuộc ngành nào, kỹ năng dùng chung phải đúng cho cả hai. ") + ctx;
+    // Giọng đọc: op tts với text rỗng chỉ báo hệ thống đã cấu hình giọng đọc hay chưa
+    if (b.op === "tts") {
+      const tts = require("../_lib/tts"), prov = tts.provider(), text = String(b.text || "").trim();
+      if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov });
+      if (!prov) return reply(context, 200, { ok: false, code: 503, error: "Chưa cấu hình giọng đọc cho hệ thống." });
+      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate }); return reply(context, 200, { ok: true, mime: "audio/mpeg", b64: buf.toString("base64") }); }
+      catch (e) { try { context.log("tts lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, error: "Không tạo được giọng đọc, thử lại." }); }
+    }
+    // Soạn lời thuyết minh cho từng slide (văn nói tự nhiên, như giảng viên đang giảng), lưu vào slide.nar
+    if (b.op === "narrate") {
+      const id = String(b.id || ""); if (!okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
+      const d = await store.get(key(id)); if (!d || !d.deck) return reply(context, 404, { ok: false, error: "Chưa có slide." });
+      const deck = d.deck, brief = (s, k) => k + ". [" + s.type + "] " + [s.title, s.sub, (s.bullets || []).join("; "), (s.cols || []).map((c) => c.h + ": " + c.items.join("; ")).join(" | "), (s.args || []).map((a) => a.t + (a.e ? " (ví dụ: " + a.e + ")" : "")).join("; "), s.table ? "bảng: " + (s.table.head || []).join(", ") : "", s.notes ? "ghi chú: " + s.notes : ""].filter(Boolean).join(" — ").slice(0, 700);
+      const SYS = "Bạn là giảng viên đào tạo bán hàng giàu kinh nghiệm cho kênh GT của Karofi (máy lọc nước) và Livotec (gia dụng), đang thuyết minh bài giảng bằng GIỌNG NÓI. Với MỖI slide được đưa, viết lời thuyết minh tiếng Việt văn nói tự nhiên, thân thiện, 2 đến 4 câu (25 đến 60 từ): dẫn dắt vào ý chính, nêu lý do hoặc ví dụ thực tế tại quầy, rồi kết bằng ý cần nhớ. KHÔNG đọc lại nguyên văn tiêu đề và gạch đầu dòng, KHÔNG dùng ký hiệu, emoji, dấu sao, ngoặc, viết tắt khó đọc; viết số và đơn vị đúng cách đọc. Slide title: chào và nêu chủ đề. Slide section: giới thiệu phần mới. Slide poll: nêu tình huống, đọc các lựa chọn bằng 'một là, hai là', mời người học suy nghĩ vài giây. Slide qr: mời quét mã làm bài kiểm tra. Slide thanks hoặc end: tổng kết, kêu gọi hành động. Các câu kể liền mạch, nhắc tên slide trước/sau tự nhiên để cả bài mạch lạc. CHỈ trả về JSON dạng {\"nars\":[\"lời cho slide đầu\", ...]} đúng số slide và đúng thứ tự.";
+      const out = new Array(deck.slides.length).fill("");
+      for (let a0 = 0; a0 < deck.slides.length; a0 += 10) {
+        const part = deck.slides.slice(a0, a0 + 10);
+        let r; try { r = await llm.chat([{ role: "system", content: SYS }, { role: "user", content: "Bài giảng: " + (deck.title || "") + "\nSlide:\n" + part.map((s, q) => brief(s, a0 + q + 1)).join("\n") }], { max_tokens: 3000, temperature: 0.6, timeoutMs: 80000, json: true }); }
+        catch (e) { const c = (e && e.status) || 0; return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : "AI đang bận, thử lại sau ít phút." }); }
+        const j = json(r);
+        const arr = j && Array.isArray(j.nars) ? j.nars : (Array.isArray(j) ? j : []);
+        part.forEach((s, q) => { out[a0 + q] = String(arr[q] || "").replace(/[*_#`~]/g, "").replace(/\s+/g, " ").trim().slice(0, 1000); });
+      }
+      deck.slides.forEach((s, k) => { s.nar = out[k] || s.nar || ""; });
+      await store.put(key(id), { deck, by: String(u.email).toLowerCase(), updatedAt: Date.now() });
+      return reply(context, 200, { ok: true, nars: out });
+    }
+
     try {
       const kb = require("../_lib/kai-kb"), vnNow = new Date(Date.now() + 7 * 3600e3);
       const g = kb.pickRelevant((prog ? prog.title + " " + (prog.desc || "") + " " : "") + topic, 7000, await kb.getSections(), vnNow);

@@ -351,10 +351,12 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
       $('ed').onclick = function(){ window.KHSlideEd && window.KHSlideEd.open(); };
     }
     build(); fillQr();
+    window.KHVideo && window.KHVideo.init({ id: id, deck: function(){ return deck; }, cur: function(){ return i; }, go: go, esc: esc, canEdit: function(){ return canEdit; }, stageEl: function(){ return $('stage'); }, fit: function(){ fit(); var a = $('stage').querySelector('.sl.on'); if (a) fitSlide(a); } });
   }).catch(function(){ say('Không kết nối được máy chủ.'); });
 })();
 </script>
 <script src="/kiemtra/slides-pptx.js"></script>
 <script src="/kiemtra/slides-edit.js"></script>
+<script src="/kiemtra/slides-video.js"></script>
 </body>
 </html>
