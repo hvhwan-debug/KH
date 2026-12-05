@@ -17,9 +17,14 @@ async function post(url, headers, body, isJson, ms) {
   } catch (e) { if (e && e.name === "AbortError") { const x = new Error("timeout"); x.status = 504; throw x; } throw e; }
   finally { clearTimeout(t); }
 }
+// Chuẩn hoá để giọng đọc tự nhiên: viết tắt đọc thành chữ, ký hiệu thành lời
+function say(x) {
+  return String(x || "").replace(/\*\*/g, "").replace(/\bPC\b/g, "pi xi").replace(/\bGT\b/g, "gờ tê").replace(/\bSR\b/g, "ét rờ").replace(/\bKRF\b/g, "ca rô phi").replace(/\bLVT\b/g, "li vô téc")
+    .replace(/(\d+)\s*%/g, "$1 phần trăm").replace(/(\d+)\s*[-–]\s*(\d+)/g, "$1 đến $2").replace(/\s*[–—]\s*/g, ", ").replace(/\s*\/\s*/g, " trên ").replace(/[“”"()\[\]]/g, "").replace(/\s+/g, " ").trim();
+}
 // voice: "female" | "male"; rate: 0.8..1.3
 async function speak(text, o) {
-  o = o || {}; text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 1500);
+  o = o || {}; text = say(text).slice(0, 1500);
   if (!text) throw Object.assign(new Error("empty"), { status: 400 });
   const male = o.voice === "male", rate = Math.max(0.7, Math.min(1.4, Number(o.rate) || 1)), p = provider();
   if (p === "azure-speech") {

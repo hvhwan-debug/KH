@@ -170,6 +170,16 @@ module.exports = async function (context, req) {
     }
     if (req.method !== "POST") return reply(context, 405, { ok: false, error: "Phương thức không hợp lệ." });
     if (!requireAjax(context, req)) return;
+    { const b = req.body || {};
+    // Giọng đọc: op tts với text rỗng chỉ báo hệ thống đã cấu hình giọng đọc hay chưa
+    if (b.op === "tts") {
+      const tts = require("../_lib/tts"), prov = tts.provider(), text = String(b.text || "").trim().slice(0, 900);
+      if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov });
+      if (!prov) return reply(context, 200, { ok: false, code: 503, error: "Chưa cấu hình giọng đọc cho hệ thống." });
+      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate }); return reply(context, 200, { ok: true, mime: "audio/mpeg", b64: buf.toString("base64") }); }
+      catch (e) { try { context.log("tts lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, error: "Không tạo được giọng đọc, thử lại." }); }
+    }
+    }
     if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });
     const b = req.body || {};
 
@@ -197,14 +207,6 @@ module.exports = async function (context, req) {
     const ng = prog ? nganhOf(prog.target) : 0, ngTxt = /ngành ?1|sr ?1/i.test(topic + " " + audience) ? 1 : /ngành ?2|sr ?2/i.test(topic + " " + audience) ? 2 : ng;
     ctx = ORG_CTX + (prog && (prog.target || []).length ? "Người tham gia (theo chức danh): " + programs.targetText(prog) + ". " : "") +
       (ngTxt === 1 ? "BÀI NÀY CHỈ DÀNH CHO NGÀNH 1: mọi tình huống, ví dụ, thông số và lời thoại phải về MÁY LỌC NƯỚC (Karofi, Livotec); tuyệt đối không dùng sản phẩm gia dụng ngành 2. " : ngTxt === 2 ? "BÀI NÀY CHỈ DÀNH CHO NGÀNH 2: mọi tình huống, ví dụ, thông số và lời thoại phải về ĐIỆN GIA DỤNG Livotec (bình nước nóng, bếp từ...); tuyệt đối không dùng máy lọc nước ngành 1. " : "Bài dành cho cả hai ngành: chọn ví dụ cân bằng giữa máy lọc nước (ngành 1) và điện gia dụng (ngành 2), ghi rõ ví dụ thuộc ngành nào, kỹ năng dùng chung phải đúng cho cả hai. ") + ctx;
-    // Giọng đọc: op tts với text rỗng chỉ báo hệ thống đã cấu hình giọng đọc hay chưa
-    if (b.op === "tts") {
-      const tts = require("../_lib/tts"), prov = tts.provider(), text = String(b.text || "").trim();
-      if (!text) return reply(context, 200, { ok: true, configured: !!prov, provider: prov });
-      if (!prov) return reply(context, 200, { ok: false, code: 503, error: "Chưa cấu hình giọng đọc cho hệ thống." });
-      try { const buf = await tts.speak(text, { voice: b.voice, rate: b.rate }); return reply(context, 200, { ok: true, mime: "audio/mpeg", b64: buf.toString("base64") }); }
-      catch (e) { try { context.log("tts lỗi", e && e.status, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, 200, { ok: false, code: (e && e.status) || 0, error: "Không tạo được giọng đọc, thử lại." }); }
-    }
     // Soạn lời thuyết minh cho từng slide (văn nói tự nhiên, như giảng viên đang giảng), lưu vào slide.nar
     if (b.op === "narrate") {
       const id = String(b.id || ""); if (!okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
