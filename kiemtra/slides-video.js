@@ -127,12 +127,14 @@
 
   // ----- quay video: giọng máy chủ + ghi tab
   async function fetchAudio(ac, text, voiceName, rate){
+    var last = '';
     for (var tr = 0; tr < 2; tr++) {
       var j = await api({ op: 'tts', text: text, voice: voiceName, rate: rate, accent: $('vac').value });
       if (j && j.ok) { var bin = atob(j.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return await ac.decodeAudioData(u8.buffer); }
+      if (j && j.detail) last = j.detail;
       if (j && j.code === 503) throw new Error('Hệ thống chưa cấu hình giọng đọc (cần khoá Azure Speech hoặc OpenAI).');
     }
-    throw new Error('Không tạo được giọng đọc cho một slide, thử lại.');
+    throw new Error('Không tạo được giọng đọc cho một slide, thử lại.' + (last ? ' [' + last + ']' : ''));
   }
   function pickMime(){ var L = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; for (var i = 0; i < L.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(L[i])) return L[i]; return ''; }
   async function record(){
