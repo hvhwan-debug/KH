@@ -75,7 +75,7 @@ function cleanDeck(d) {
     const cols = type === "compare" && Array.isArray(s.cols) ? s.cols.slice(0, 2).map((c) => ({ h: clip(c && c.h, 80), items: (Array.isArray(c && c.items) ? c.items : []).map((x) => clip(x, 160)).filter(Boolean).slice(0, 5) })) : [];
     const table = type === "table" ? cleanTable(s.table) : null;
     const args = type === "arg" ? (Array.isArray(s.args) ? s.args : []).slice(0, 5).map((a) => ({ t: clip(a && a.t, 260), e: clip(a && a.e, 300) })).filter((a) => a.t) : [];
-    return { type: type === "table" && !table ? "content" : (type === "arg" && !args.length ? "content" : type), table, args, cols, icon: ICONS.indexOf(String(s.icon || "").trim().toLowerCase()) >= 0 ? String(s.icon).trim().toLowerCase() : "", art: ["target", "chat", "rules", "data", "promo", "idea", "focus", "care", "puzzle", "team", "consult", "study", "growth", "steps"].indexOf(s.art) >= 0 ? s.art : "", title: clip(s.title, 140), sub: clip(s.sub, 200), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((x) => clip(x, 220)).filter(Boolean).slice(0, type === "poll" ? 4 : 7), notes: clip(s.notes, 800) };
+    return { off: type === "arg" ? Math.max(0, Math.min(4, Math.round(Number(s.off)) || 0)) : 0, type: type === "table" && !table ? "content" : (type === "arg" && !args.length ? "content" : type), table, args, cols, icon: ICONS.indexOf(String(s.icon || "").trim().toLowerCase()) >= 0 ? String(s.icon).trim().toLowerCase() : "", art: ["target", "chat", "rules", "data", "promo", "idea", "focus", "care", "puzzle", "team", "consult", "study", "growth", "steps"].indexOf(s.art) >= 0 ? s.art : "", title: clip(s.title, 140), sub: clip(s.sub, 200), bullets: (Array.isArray(s.bullets) ? s.bullets : []).map((x) => clip(x, 220)).filter(Boolean).slice(0, type === "poll" ? 4 : 7), notes: clip(s.notes, 800) };
   }).filter((s) => s.title || s.bullets.length || s.cols.length || s.table || s.args.length);
   return { title: clip(d.title, 150), subtitle: clip(d.subtitle, 200), examId: clip(d.examId, 80), slides };
 }
@@ -238,6 +238,11 @@ module.exports = async function (context, req) {
         if (si >= 0) { at = si + 1; while (at < deck.slides.length && deck.slides[at].type !== "section" && deck.slides[at].type !== "end") at++; }
         deck.slides.splice(at, 0, { type: "table", table: tb, cols: [], icon: "", art: "", title: sc.title, sub: "", bullets: [], notes: "" });
       }));
+      // Slide luận cứ quá dài (hơn 3 luận cứ) tách thành hai slide liền nhau để chữ luôn đủ lớn, không tràn trang
+      const spl = []; deck.slides.forEach((x) => {
+        if (x.type === "arg" && x.args.length > 3) { const h = Math.ceil(x.args.length / 2); spl.push(Object.assign({}, x, { args: x.args.slice(0, h), off: 0 }), Object.assign({}, x, { args: x.args.slice(h), off: h, notes: x.notes })); } else spl.push(x);
+      });
+      deck.slides = spl;
       // Phần kết cố định: mời quét QR làm bài kiểm tra (nếu chương trình có bài kiểm tra) rồi lời cảm ơn trân trọng
       deck.slides = deck.slides.filter((x) => x.type !== "qr" && x.type !== "thanks");
       const blank = { cols: [], table: null, args: [], bullets: [], icon: "", art: "", notes: "" };

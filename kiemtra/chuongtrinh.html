@@ -401,6 +401,12 @@ a.nv{text-decoration:none}
 .dstrip .it i svg{width:19px;height:19px}
 .dstrip .it span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
 .dstrip .it b{display:block;font-size:14px;color:var(--navy);font-weight:700;line-height:1.3;margin-top:1px}
+.dsecs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px #0a3a8c10}
+.dsecs button{flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;padding:11px 14px;border-radius:12px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.dsecs button:hover{background:var(--soft)}.dsecs button.on{background:linear-gradient(135deg,#0a64d8,#2b9cff);color:#fff;box-shadow:0 6px 16px #0a64d83d}
+.dsecs button i{display:grid;place-items:center;width:20px;height:20px}.dsecs button em{font-style:normal;font-size:11.5px;font-weight:800;background:#0a64d81a;color:var(--brand);border-radius:99px;padding:1px 8px}.dsecs button.on em{background:#ffffff33;color:#fff}
+.dsec-h{display:none}
+@media(max-width:700px){.dsecs button{min-width:calc(50% - 8px);padding:10px 8px;font-size:13px}}
 .dgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
 .dgrid3>.card{height:100%}
 .dcard-h{display:flex;align-items:center;gap:9px;padding:16px 18px 0}
@@ -512,6 +518,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
       <div class="dttl-row"><h1 class="pg" id="dTitle" style="margin:0"></h1><div id="dChips"></div></div></div>
       <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
     <div class="card"><div class="card-b"><div class="dstrip" id="dStrip"></div></div></div>
+    <div class="dsecs" id="dSecs" role="tablist"></div>
     <div class="dgrid3" id="dCards"></div>
     <div class="card" style="margin-top:14px"><div class="card-b"><div class="kpis4" id="dKpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div></div>
     <div class="card" style="margin-top:14px"><div class="card-b">
@@ -766,7 +773,7 @@ function examQr(p){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) S.sec = 'ov'; S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -814,6 +821,23 @@ document.addEventListener('click', function(e){
   else { ta.value = v.slice(0, s) + mark + v.slice(s, en) + mark + v.slice(en); ta.selectionStart = s + L; ta.selectionEnd = en + L; }
   ta.focus();
 });
+
+// Chia trang chi tiết chương trình thành 4 nhóm chức năng (tab): Tổng quan · Đăng ký và mời · Điểm danh · Bài giảng
+function applySec(p, nReg, nInv, nTaken){
+  var cards = $('dCards').children, face = null;
+  [].forEach.call(cards, function(c, i){ var id = c.id; c.dataset.sec = id === 'tkCard' ? 'att' : id === 'dkCard' ? 'deck' : i < 3 ? 'ov' : 'reg'; });
+  var kpi = $('dKpi').closest('.card'), lst = $('pInv').closest('.card'); kpi.dataset.sec = 'reg'; lst.dataset.sec = 'reg';
+  var hasEx = !!p.examId;
+  var tabs = [['ov', 'Tổng quan', 'info', ''], ['reg', 'Đăng ký và mời', 'group', nReg + '/' + nInv], ['att', 'Điểm danh', 'check', hasEx ? String(nTaken) : ''], ['deck', 'Bài giảng', 'doc', '']];
+  if (!S.sec || (S.sec === 'att' && !hasEx)) S.sec = 'ov';
+  function show(){
+    $('dSecs').innerHTML = tabs.map(function(t){ return '<button type="button" role="tab" data-s="' + t[0] + '" class="' + (S.sec === t[0] ? 'on' : '') + '"><i>' + dico(t[2], 16) + '</i>' + t[1] + (t[3] ? '<em>' + t[3] + '</em>' : '') + '</button>'; }).join('');
+    [].forEach.call(document.querySelectorAll('#vDetail [data-sec]'), function(c){ c.style.display = c.dataset.sec === S.sec ? '' : 'none'; });
+    var dc = $('dCards'); dc.style.display = [].some.call(dc.children, function(c){ return c.dataset.sec === S.sec; }) ? '' : 'none';
+    [].forEach.call($('dSecs').querySelectorAll('button'), function(b){ b.onclick = function(){ S.sec = b.dataset.s; show(); }; });
+  }
+  show();
+}
 function renderDetail(){
   var p = S.cur, s = stLabel(p), nReg = Object.keys(S.regs).length, nInv = Object.keys(S.invited).length;
   $('dTitle').textContent = p.title;
@@ -856,6 +880,7 @@ function renderDetail(){
     .map(function(k){ return '<div class="kpi"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div><div class="s">' + k[2] + '</div></div>'; }).join('');
   $('tReg').textContent = 'Danh sách đăng ký (' + nReg + ')';
   fillFilters(); renderInv(); renderReg(); renderAns();
+  applySec(p, nReg, nInv, (S.taken || []).length);
 }
 function fillFilters(){
   var t = {}, m = {}; S.cands.forEach(function(c){ if (c.title) t[c.title] = 1; if (c.manager) m[c.manager] = 1; });

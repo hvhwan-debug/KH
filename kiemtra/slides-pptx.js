@@ -33,7 +33,7 @@
   function lecturerNotes(s){
     var nt = s.notes || '';
     if (s.type === 'arg' || s.type === 'section') {
-      var ex = (s.sub ? 'Luận điểm: ' + s.sub + '. ' : '') + (s.args || []).map(function(a, q){ return 'Luận cứ ' + 'abcdefgh'.charAt(q) + ': ' + a.t + (a.e ? ' Dẫn chứng: ' + a.e : ''); }).join(' | ');
+      var ex = (s.sub ? 'Luận điểm: ' + s.sub + '. ' : '') + (s.args || []).map(function(a, q){ return 'Luận cứ ' + 'abcdefgh'.charAt(q + (s.off || 0)) + ': ' + a.t + (a.e ? ' Dẫn chứng: ' + a.e : ''); }).join(' | ');
       if (ex && nt.indexOf('Luận điểm') < 0) nt = (nt ? nt + ' — ' : '') + ex;
     }
     return nt;
@@ -98,14 +98,14 @@
         });
         if (s.type === 'agenda' && s.sub) sl.addText(s.sub, { x: 0.8, y: H - 0.65, w: 6, h: 0.3, fontFace: FONT, fontSize: 12, color: MUTE, margin: 0 });
       } else if (s.type === 'arg') {
-        sub++; bar(sl);
+        if (!s.off) sub++; bar(sl);
         sl.addText([{ text: sub + '. ', options: { color: BLUE, bold: true, fontFace: FONT, fontSize: 30 } }].concat(runs(String(s.title || '').replace(/^\s*(\*\*)?\d+[.)]\s*/, '$1'), { fontFace: FONT, fontSize: 30, bold: true, color: NAVY })), { x: 0.8, y: 0.55, w: W - 1.6, h: 0.9, valign: 'middle', margin: 0 });
         var y0 = 1.6;
         if (s.sub) { sl.addShape('roundRect', { x: 0.8, y: y0, w: W - 1.6, h: 0.75, rectRadius: 0.1, fill: { color: CREAM }, line: { color: CREAMLN, width: 0.75 } }); sl.addText(s.sub, { x: 1.05, y: y0, w: W - 2.1, h: 0.75, valign: 'middle', fontFace: FONT, fontSize: 18, bold: true, color: BROWN, margin: 0 }); y0 += 0.95; }
         var A = (s.args || []).slice(0, 5), room = H - y0 - 0.7, ah = Math.min(1.5, (room - 0.12 * (A.length - 1)) / Math.max(A.length, 1)), big = A.length <= 2;
         A.forEach(function(a, q){
           var y = y0 + q * (ah + 0.12); sl.addShape('roundRect', { x: 0.8, y: y, w: W - 1.6, h: ah, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: LINE, width: 0.75 } });
-          circle(sl, 1.0, y + 0.18, 0.46, BLUE, 'abcdefgh'.charAt(q), 15);
+          circle(sl, 1.0, y + 0.18, 0.46, BLUE, 'abcdefgh'.charAt(q + (s.off || 0)), 15);
           var txt = [{ text: clean(a.t), options: { fontFace: FONT, fontSize: big ? 21 : 17, bold: true, color: NAVY, breakLine: !!a.e } }];
           if (a.e) txt.push({ text: String(a.e).replace(/^\s*Ví dụ (?:minh hoạ|minh họa|thực tế)\s*:\s*/i, ''), options: { fontFace: FONT, fontSize: big ? 17 : 14, color: '3B4F73' } });
           sl.addText(txt, { x: 1.7, y: y, w: W - 3.2, h: ah, valign: 'middle', margin: 0 });

@@ -108,9 +108,9 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
 .gr .i{font-size:calc(3cqw * var(--f));font-weight:800;letter-spacing:.02em;background:linear-gradient(120deg,#0560d8,#36b4ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:1cqw;line-height:1}
 .sl.table h2{margin-bottom:2cqw}.sl.table{justify-content:flex-start;padding-top:5cqw}
 .tbw{width:100%;border-radius:1.6cqw;overflow:hidden;border:1px solid #d5e6fc;box-shadow:0 1cqw 2.4cqw #0a3a8c14;background:#fff}
-.tb{width:100%;border-collapse:collapse;font-size:calc(1.65cqw * var(--f));line-height:1.35;color:#24385f}
-.tb th{background:linear-gradient(120deg,#0560d8,#2b9cff);color:#fff;text-align:left;font-weight:700;padding:1.1cqw 1.6cqw;font-size:calc(1.75cqw * var(--f))}
-.tb td{padding:.9cqw 1.6cqw;border-top:1px solid #e3edfb;vertical-align:top}.tb tr:nth-child(even) td{background:#f5f9ff}.tb td:first-child b{color:#0a2a6b}
+.tb{width:100%;border-collapse:collapse;font-size:calc(2.2cqw * var(--f));line-height:1.35;color:#24385f}
+.tb th{background:linear-gradient(120deg,#0560d8,#2b9cff);color:#fff;text-align:left;font-weight:700;padding:1.5cqw 1.8cqw;font-size:calc(2.3cqw * var(--f))}
+.tb td{padding:1.4cqw 1.8cqw;vertical-align:middle;border-top:1px solid #e3edfb;vertical-align:top}.tb tr:nth-child(even) td{background:#f5f9ff}.tb td:first-child b{color:#0a2a6b}
 .sl.table{background:linear-gradient(180deg,#fff,#f4f9ff)}.sl.table h2{position:relative;z-index:1}
 .sl.poll{background:linear-gradient(135deg,#f3f9ff,#dcefff 55%,#eaf5ff);overflow:hidden;padding:0}
 .pbg{position:absolute;inset:0;width:100%;height:100%}
@@ -147,6 +147,13 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
 .sl.qr .qb{flex:none;width:30cqw;padding:2cqw;border-radius:2.4cqw;background:#fff;border:.35cqw solid #cfe1fa;box-shadow:0 1.2cqw 3.2cqw #0a3a8c1f;text-align:center}.sl.qr .qb img{width:100%;display:block;image-rendering:pixelated}.sl.qr .qb small{display:block;margin-top:1cqw;font-size:1.25cqw;color:#5b6f8f;word-break:break-all}
 .dl{position:relative}.dlm{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:#fff;border-radius:12px;box-shadow:0 12px 36px #0006;padding:6px;display:none;z-index:50}.dlm.on{display:block}.dlm button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;color:#10265f;border-radius:8px;padding:10px 12px;font:700 13px inherit;font-family:inherit;text-align:left;cursor:pointer}.dlm button:hover{background:#eaf3ff}.dlm small{display:block;font-weight:500;color:#5b6f8f;font-size:11.5px}
 @media print{@page{size:277mm 155.8mm;margin:0}html,body{height:auto;overflow:visible;background:#fff}.bar,.prog,.ctl,.notes,.dlm{display:none!important}.wrap{display:block;padding:0}.stage{container-type:inline-size!important;width:277mm!important;height:auto!important;border-radius:0;box-shadow:none;overflow:visible}.sl{position:relative!important;display:flex!important;inset:auto;width:100%;height:155.8mm;aspect-ratio:auto;page-break-after:always;break-after:page;overflow:hidden;animation:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Cân đối bố cục theo quy chuẩn bài giảng: tiêu đề luôn cùng vị trí phía trên, phần thân lấp đầy và căn giữa vùng còn lại, lề đều bốn phía */
+.sl.goal,.sl.agenda,.sl.arg,.sl.table,.sl.steps,.sl.compare,.sl.grid,.sl.stat,.sl.poll{justify-content:flex-start;padding-top:5cqw;padding-bottom:6.4cqw}
+.sl.table,.sl.steps,.sl.compare,.sl.grid{background:linear-gradient(180deg,#fff,#f4f9ff)}
+.sl.arg .args,.sl.goal .goals,.sl.agenda .agd{flex:1;min-height:0;align-content:center;grid-auto-rows:minmax(0,17cqw)}
+.sl.arg .ar,.sl.goal .gl,.sl.agenda .ag{align-items:center}.sl.arg .ar>div{min-width:0}
+.sl.table .tbw,.sl.steps .stp,.sl.compare .cmp,.sl.grid .gr{margin-top:auto;margin-bottom:auto}
+.sl.agenda .agd{grid-auto-rows:minmax(0,12cqw)}.sl.goal .goals{grid-auto-rows:minmax(0,15cqw)}
 </style>
 </head>
 <body>
@@ -195,7 +202,7 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
       else if (s.type === 'qr') h = '<div class="tx"><span class="tag">Kiểm tra sau đào tạo</span><h2>' + hl(s.title || 'Quét mã để **làm bài kiểm tra**') + '</h2>' + (s.sub ? '<div style="font-size:calc(2.3cqw * var(--f));color:#3b4f73;line-height:1.4">' + esc(s.sub) + '</div>' : '') + '<div class="qs"><div><i>1</i>Mở camera điện thoại</div><div><i>2</i>Quét mã bên cạnh</div><div><i>3</i>Nhập mã nhân viên và làm bài</div></div></div><div class="qb"><div class="qimg"></div><small>' + esc(examUrl()) + '</small></div>';
       else if (s.type === 'goal') h = '<div class="bar2"></div><h2>' + hl(s.title || 'Mục tiêu bài học') + '</h2><div class="goals">' + s.bullets.map(function(b, q){ return '<div class="gl"><i>' + svgI(['target','check','growth','star','idea'][q % 5]) + '</i><span>' + esc(b) + '</span></div>'; }).join('') + '</div>';
       else if (s.type === 'agenda') h = '<div class="bar2"></div><h2>' + hl(s.title || 'Nội dung chính') + '</h2><div class="agd">' + s.bullets.map(function(b, q){ return '<div class="ag"><b>' + (ROM[q] || q + 1) + '</b><span>' + esc(b) + '</span></div>'; }).join('') + '</div>' + (s.sub ? '<div class="agn">' + esc(s.sub) + '</div>' : '');
-      else if (s.type === 'arg') { sub++; h = '<div class="bar2"></div><h2><span class="sn">' + sub + '.</span>' + hl(String(s.title || '').replace(/^\s*(\*\*)?\d+[.)]\s*/, '$1')) + '</h2>' + (s.sub ? '<div class="claim">' + esc(s.sub) + '</div>' : '') + '<div class="args n' + Math.min(s.args.length, 3) + '">' + s.args.map(function(a, q){ return '<div class="ar"><i>' + 'abcdefgh'.charAt(q) + '</i><div><p>' + esc(a.t) + '</p>' + (a.e ? '<em>' + esc(String(a.e).replace(/^\s*Ví dụ (?:minh hoạ|minh họa|thực tế)\s*:\s*/i, '')) + '</em>' : '') + '</div></div>'; }).join('') + '</div>'; }
+      else if (s.type === 'arg') { if (!s.off) sub++; h = '<div class="bar2"></div><h2><span class="sn">' + sub + '.</span>' + hl(String(s.title || '').replace(/^\s*(\*\*)?\d+[.)]\s*/, '$1')) + '</h2>' + (s.sub ? '<div class="claim">' + esc(s.sub) + '</div>' : '') + '<div class="args n' + Math.min(s.args.length, 3) + '">' + s.args.map(function(a, q){ return '<div class="ar"><i>' + 'abcdefgh'.charAt(q + (s.off || 0)) + '</i><div><p>' + esc(a.t) + '</p>' + (a.e ? '<em>' + esc(String(a.e).replace(/^\s*Ví dụ (?:minh hoạ|minh họa|thực tế)\s*:\s*/i, '')) + '</em>' : '') + '</div></div>'; }).join('') + '</div>'; }
       else if (s.type === 'table' && s.table) h = '<div class="bar2"></div><h2>' + hl(s.title) + '</h2>' + tblHtml(s.table);
       else if (s.type === 'poll') h = POLLBG + '<div class="pq"><span class="bub"><svg viewBox="0 0 24 24"><path d="M5 4h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#ffd23f"/><text x="12" y="13.800" text-anchor="middle" font-size="10.500" font-weight="800" fill="#0a2a6b" font-family="inherit">?</text></svg></span><h2>' + hl(s.title) + '</h2><svg class="swoosh" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M4 14C70 4 190 3 396 9" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div><div class="popt n' + Math.min(4, s.bullets.length) + '">' + s.bullets.slice(0, 4).map(function(b, q){ var two = s.bullets.length === 2, ic = two ? (q === 0 ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.500l4 4L18 8"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>') : String.fromCharCode(65 + q); return '<button type="button" class="pb"><i>' + ic + '</i><span>' + esc(b) + '</span></button>'; }).join('') + '</div><div class="phint"><svg viewBox="0 0 24 24" fill="none" stroke="#0a2a6b" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.500a1.500 1.500 0 0 1 3 0V10l5.200 1.300A2 2 0 0 1 18.700 13l-.8 5.200A2.500 2.500 0 0 1 15.400 20.500H11a3 3 0 0 1-2.300-1.100L5.200 15a1.500 1.500 0 0 1 2.200-2z" fill="#fff"/><path d="M4.500 4l1.200 1.200M3 8h1.600M9 2.200v1.600" stroke="#f5b800"/></svg><span>Anh/chị hãy lựa chọn đáp án</span></div>';
       else if (s.type === 'stat') h = '<div class="big">' + esc(s.title) + '</div>' + (s.sub ? '<div class="cap">' + esc(s.sub) + '</div>' : '') + (s.bullets.length ? '<ul>' + s.bullets.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '');
@@ -207,13 +214,26 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
     fit();
     go(Math.max(0, Math.min(n - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)));
   }
+  // Tự co chữ cho vừa khung: nội dung dài (nhiều luận cứ, bảng nhiều dòng) giảm cỡ chữ dần, không tràn trang hay tràn lề
+  function fitSlide(el){
+    var cs = parseFloat(getComputedStyle($('stage')).getPropertyValue('--f')) || 1, k = cs;
+    el.style.setProperty('--f', cs);
+    var over = function(){ // chỉ xét các khối nằm trong luồng (bỏ hình trang trí tuyệt đối): chạm đáy hoặc lề phải thì còn tràn
+      var r = el.getBoundingClientRect(), mb = 0, mr = 0; [].forEach.call(el.children, function(c){ if (getComputedStyle(c).position === 'absolute') return; var q = c.getBoundingClientRect(); mb = Math.max(mb, q.bottom); mr = Math.max(mr, q.right); });
+      return mb > r.bottom - r.height * 0.07 || mr > r.right - r.width * 0.04;
+    };
+    while (over() && k > cs * 0.45) { k -= cs * 0.04; el.style.setProperty('--f', k.toFixed(3)); }
+  }
+  function fitAll(){ var all = $('stage').querySelectorAll('.sl'), cur = i; [].forEach.call(all, function(el){ var was = el.classList.contains('on'); el.classList.add('on'); fitSlide(el); if (!was) el.classList.remove('on'); }); }
+  addEventListener('beforeprint', fitAll);
   function go(k){
     var all = $('stage').querySelectorAll('.sl'); if (!all.length) return; i = Math.max(0, Math.min(all.length - 1, k));
     [].forEach.call(all, function(el, x){ el.classList.toggle('on', x === i); });
+    fitSlide(all[i]);
     $('cnt').textContent = (i + 1) + ' / ' + all.length; $('pg').style.width = ((i + 1) / all.length * 100) + '%';
     $('pv').disabled = i === 0; $('nx').disabled = i === all.length - 1;
     var sx = deck.slides[i], nt = sx.notes;
-    if (sx.type === 'arg' || sx.type === 'section') { var ex = (sx.sub ? 'Luận điểm: ' + sx.sub + '. ' : '') + (sx.args || []).map(function(a, q){ return 'Luận cứ ' + 'abcdefgh'.charAt(q) + ': ' + a.t + (a.e ? ' Dẫn chứng: ' + a.e : ''); }).join(' | '); if (ex && (!nt || nt.indexOf('Luận điểm') < 0)) nt = (nt ? nt + ' — ' : '') + ex; }
+    if (sx.type === 'arg' || sx.type === 'section') { var ex = (sx.sub ? 'Luận điểm: ' + sx.sub + '. ' : '') + (sx.args || []).map(function(a, q){ return 'Luận cứ ' + 'abcdefgh'.charAt(q + (sx.off || 0)) + ': ' + a.t + (a.e ? ' Dẫn chứng: ' + a.e : ''); }).join(' | '); if (ex && (!nt || nt.indexOf('Luận điểm') < 0)) nt = (nt ? nt + ' — ' : '') + ex; }
     $('notes').innerHTML = nt ? '<b>Ghi chú người giảng:</b> ' + esc(nt) : '<b>Slide này chưa có ghi chú.</b>';
     try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
   }
@@ -222,7 +242,7 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
     var portrait = innerWidth < 700 && innerHeight > innerWidth * 1.1, r = portrait ? 4 / 5 : 16 / 9, w = Math.max(200, Math.min(W, H * r));
     st.style.width = w + 'px'; st.style.height = (w / r) + 'px'; st.style.setProperty('--f', portrait ? '1.5' : '1');
   }
-  addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
+  addEventListener('resize', function(){ fit(); var a = $('stage').querySelector('.sl.on'); if (a) fitSlide(a); }); document.addEventListener('fullscreenchange', function(){ fit(); var a = $('stage').querySelector('.sl.on'); if (a) fitSlide(a); });
   $('pv').onclick = function(){ go(i - 1); }; $('nx').onclick = function(){ go(i + 1); };
   $('bn').onclick = function(){ $('notes').classList.toggle('on'); fit(); };
   $('dl').onclick = function(e){ e.stopPropagation(); $('dlm').classList.toggle('on'); };
@@ -243,7 +263,9 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
   fetch('/api/ai-deck?id=' + encodeURIComponent(id), { credentials: 'same-origin' }).then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ return { s: r.status, j: j }; }); }).then(function(o){
     if (o.s === 401 || o.s === 403) { say('Bạn cần đăng nhập để xem slide. <br><a href="/kiemtra/hoclieu.html">Đăng nhập</a>'); return; }
     if (!o.j || !o.j.ok) { say(esc((o.j && o.j.error) || 'Không tải được slide.')); return; }
-    deck = o.j.deck; canEdit = !!o.j.canEdit; if (canEdit) { $('bn').style.display = ''; }
+    deck = o.j.deck;
+    var spl = []; deck.slides.forEach(function(x){ if (x.type === 'arg' && x.args && x.args.length > 3 && !x.off) { var h = Math.ceil(x.args.length / 2); spl.push(Object.assign({}, x, { args: x.args.slice(0, h) }), Object.assign({}, x, { args: x.args.slice(h), off: h })); } else spl.push(x); }); deck.slides = spl; // slide quá nhiều luận cứ tách đôi (cả bài đã lưu trước đây)
+    canEdit = !!o.j.canEdit; if (canEdit) { $('bn').style.display = ''; }
     build(); fillQr();
   }).catch(function(){ say('Không kết nối được máy chủ.'); });
 })();
