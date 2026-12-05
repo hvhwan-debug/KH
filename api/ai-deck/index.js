@@ -34,6 +34,7 @@ function outlineToText(o) {
   (o.sections || []).forEach((s, i) => {
     let t = "# " + (ROMAN[i] || i + 1) + ". " + s.title + (s.minutes ? " (" + s.minutes + " phút)" : "");
     if (s.claim) t += "\n> Luận điểm: " + s.claim;
+    if (s.method) t += "\n> Hoạt động: " + s.method;
     (s.subs || []).forEach((u, k) => {
       t += "\n## " + (k + 1) + ". " + u.title;
       if (u.claim) t += "\n> Luận điểm: " + u.claim;
@@ -54,9 +55,10 @@ function textToSections(t) {
     else if ((m = /^#\s*(.*?)(?:\s*\((\d{1,3})\s*phút\))?$/i.exec(ln)) && /^#/.test(ln)) {
       flush(); sub = null; const title = clip(m[1].replace(/^(?:phần\s+)?[IVXLC]+[.):\-]\s+/i, ""), 120);
       if (/^mục tiêu\b/i.test(title)) { inObj = true; cur = null; }
-      else { inObj = false; cur = { title, minutes: m[2] ? +m[2] : 0, claim: "", subs: [], points: [], tables: [] }; if (cur.title) out.push(cur); else cur = null; }
+      else { inObj = false; cur = { title, minutes: m[2] ? +m[2] : 0, claim: "", method: "", subs: [], points: [], tables: [] }; if (cur.title) out.push(cur); else cur = null; }
     }
     else if (inObj) { const p = clip(ln.replace(/^[-*•]\s*/, ""), 200); if (p && objectives.length < 6) objectives.push(p); }
+    else if (cur && /^>\s*hoạt động\s*:/i.test(ln)) { cur.method = clip(ln.replace(/^>\s*hoạt động\s*:\s*/i, ""), 220); }
     else if (cur && /^>/.test(ln)) { const c = clip(ln.replace(/^>\s*(?:luận điểm\s*:\s*)?/i, ""), 220); if (sub) sub.claim = c; else cur.claim = c; }
     else if (cur && ln[0] === "|") { if (/^\|[\s|:-]+\|?$/.test(ln)) return; (rows = rows || []).push(ln.replace(/^\||\|$/g, "").split("|").map((x) => x.trim())); }
     else if (cur && (m = /^[-*•]\s*[a-h][.)]\s+(.*)$/i.exec(ln))) { flush(); if (!sub) { sub = { title: "", claim: "", args: [] }; } const [tt, ee] = m[1].split(/\s*\|\|\s*/); if (sub.args.length < 4) sub.args.push({ t: clip(tt, 200), e: clip((ee || "").replace(/^dẫn chứng\s*:\s*/i, ""), 220) }); }
@@ -106,6 +108,7 @@ function checkDeck(deck, secs, minutes, srcText) {
   add(!bad.length, "Số liệu trong luận cứ và dẫn chứng đều có trong outline (không bịa)", bad.length ? "Cần kiểm tra: " + Array.from(new Set(bad)).slice(0, 5).join(", ") : "");
   const long = sl.filter((x) => ["content", "steps", "grid", "end"].includes(x.type) && (x.bullets.length > 5 || x.bullets.some((b) => words(b) > 20)));
   add(!long.length && sl.every((x) => words(x.title) <= 16), "Chữ gọn: tối đa 5 ý mỗi slide, mỗi ý dưới 20 từ, tiêu đề ngắn", long.length ? long.length + " slide quá dài" : "");
+  add(secs.every((sc) => sc.method), "Mỗi phần có hoạt động học tập (thảo luận, tình huống, thực hành)");
   add(sl.some((x) => x.type === "table"), "Có ít nhất 1 bảng");
   add(sl.some((x) => x.type === "poll"), "Có ít nhất 1 câu hỏi tương tác");
   const need = sl.filter((x) => ["arg", "content", "table", "poll", "steps", "compare", "grid"].includes(x.type)), nn = need.filter((x) => x.notes).length;
@@ -116,8 +119,8 @@ function checkDeck(deck, secs, minutes, srcText) {
   return { items, passed: items.filter((x) => x.ok).length, total: items.length };
 }
 const S_OUT = "Bạn là chuyên viên thiết kế chương trình đào tạo nội bộ cho doanh nghiệp bán lẻ gia dụng Việt Nam. CHỈ trả về MỘT đối tượng JSON dạng: " +
-  '{"title":"tên bài giảng","objectives":["mục tiêu 1"],"sections":[{"title":"tên phần","minutes":15,"claim":"luận điểm chính của phần","subs":[{"title":"tiểu mục","claim":"luận điểm của tiểu mục","args":[{"t":"luận cứ","e":"dẫn chứng"}]}],"table":{"head":["cột 1","cột 2"],"rows":[["ô","ô"]]}}],"message":"1 câu tiếng Việt giới thiệu outline"}. ' +
-  "KHUÔN BẮT BUỘC: (1) objectives: 3-4 mục tiêu học tập đo được, mỗi mục bắt đầu bằng động từ (Nhận biết, Áp dụng, Phân biệt...). (2) sections: 3-5 phần theo mạch logic bối cảnh -> kiến thức nền -> phương pháp/quy trình -> thực hành -> tổng kết; phần sau dựa trên phần trước, không lặp ý. " +
+  '{"title":"tên bài giảng","objectives":["mục tiêu 1"],"sections":[{"title":"tên phần","minutes":15,"claim":"luận điểm chính của phần","method":"hoạt động học tập của phần","subs":[{"title":"tiểu mục","claim":"luận điểm của tiểu mục","args":[{"t":"luận cứ","e":"dẫn chứng"}]}],"table":{"head":["cột 1","cột 2"],"rows":[["ô","ô"]]}}],"message":"1 câu tiếng Việt giới thiệu outline"}. ' +
+  "THIẾT KẾ THEO PHƯƠNG PHÁP GIẢNG DẠY KHOA HỌC (backward design): xác định mục tiêu học tập trước, rồi nội dung và hoạt động phục vụ đúng mục tiêu đó. KHUÔN BẮT BUỘC: (1) objectives: 3-4 mục tiêu học tập đo được theo thang Bloom, mỗi mục bắt đầu bằng động từ hành vi quan sát được (Nhận biết, Giải thích, Áp dụng, Phân tích, Đánh giá...), đi từ thấp đến cao, mỗi mục gắn với ít nhất một phần của bài. Mỗi phần có method là hoạt động học tập cụ thể và thời lượng hợp lý (thuyết giảng ngắn không quá 10 phút liên tục rồi đến thảo luận, tình huống, đóng vai hoặc câu hỏi tương tác); phần cuối là thực hành hoặc kiểm tra mức đạt mục tiêu. (2) sections: 3-5 phần theo mạch logic bối cảnh -> kiến thức nền -> phương pháp/quy trình -> thực hành -> tổng kết; phần sau dựa trên phần trước, không lặp ý. " +
   "(3) Mỗi phần có claim là LUẬN ĐIỂM: một câu khẳng định rõ thông điệp người học cần tin. Mỗi phần có 2-3 subs (tiểu mục 1, 2, 3). Mỗi sub có claim (luận điểm nhỏ phục vụ luận điểm của phần) và 2-3 args (a, b, c): t là LUẬN CỨ (lý do vì sao luận điểm đúng), e là DẪN CHỨNG (tình huống thực tế, ví dụ minh hoạ, nguyên lý, quy trình hoặc quy định do người dùng cung cấp). Luận điểm -> luận cứ -> dẫn chứng phải khớp nhau, đủ sức thuyết phục người học tin thông điệp. " +
   "TRUNG THỰC: tuyệt đối không bịa số liệu, thống kê, tên người, nghiên cứu hay chính sách công ty. Nếu không có dẫn chứng thật, dùng ví dụ tình huống và ghi rõ là 'Ví dụ minh hoạ: ...' hoặc để trống e. " +
   "Câu ngắn gọn, tiếng Việt tự nhiên (mỗi ô dưới 25 từ); tổng số phút xấp xỉ thời lượng được cho. BẢNG: ít nhất 1-2 phần kèm bảng trường table (2-4 cột, 3-6 dòng, mỗi ô dưới 14 từ) dùng để so sánh, phân loại, tình huống - cách xử lý hoặc tiêu chí, dòng nào cũng đủ ô.";
@@ -165,7 +168,7 @@ module.exports = async function (context, req) {
 
     if (b.op === "outline") {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.", 1800); } catch (e) { return fail(e); }
-      const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title) : [];
+      const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title) : [];
       if (!secs.length) return reply(context, 200, { ok: false, error: "AI chưa soạn được outline, bạn thử diễn đạt lại chủ đề." });
       const title = clip(j.title, 150) || (prog && prog.title) || topic;
       const objectives = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
@@ -193,6 +196,7 @@ module.exports = async function (context, req) {
         if (si < 0) { const ei = sl.findIndex((x) => x.type === "end"); si = ei < 0 ? sl.length : ei; sl.splice(si, 0, { type: "section", title: sc.title, sub: sc.claim, bullets: [], cols: [], table: null, args: [], icon: "", art: "", notes: "" }); }
         let end = si + 1; while (end < sl.length && sl[end].type !== "section" && sl[end].type !== "end") end++;
         if (!sl[si].sub && sc.claim) sl[si].sub = sc.claim;
+        if (sc.method && !/hoạt động/i.test(sl[si].notes || "")) sl[si].notes = (sl[si].notes ? sl[si].notes + " " : "") + "Hoạt động: " + sc.method;
         sc.subs.forEach((u, k) => {
           if (sl.slice(si, end).some((x) => x.type === "arg" && normT(x.title) === normT(u.title))) return;
           sl.splice(end, 0, { type: "arg", title: u.title, sub: u.claim, args: u.args, bullets: [], cols: [], table: null, icon: "", art: "", notes: "" }); end++;
