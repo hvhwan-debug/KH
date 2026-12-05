@@ -93,7 +93,7 @@ function stripEmoji(deck) {
 function checkDeck(deck, secs, minutes, srcText) {
   const sl = deck.slides, items = [], add = (ok, name, note) => items.push({ ok: !!ok, name, note: note || "" });
   const types = sl.map((x) => x.type), at = (i) => types[i];
-  add(at(0) === "title" && at(1) === "goal" && at(2) === "agenda" && types[types.length - 1] === "end", "Khuôn cố định: tên chương trình, mục tiêu, nội dung chính ... tổng kết");
+  add(at(0) === "title" && at(1) === "goal" && at(2) === "agenda" && types.filter((x) => x !== "qr" && x !== "thanks").slice(-1)[0] === "end", "Khuôn cố định: tên chương trình, mục tiêu, nội dung chính ... tổng kết");
   const goal = sl.find((x) => x.type === "goal");
   add(goal && goal.bullets.length >= 3 && goal.bullets.length <= 5, "Mục tiêu bài học: 3 đến 5 mục tiêu", goal ? goal.bullets.length + " mục tiêu" : "chưa có");
   const secSl = sl.filter((x) => x.type === "section");
@@ -133,6 +133,19 @@ const S_OUT = "Bạn là chuyên gia hàng đầu về thiết kế đào tạo 
   "TƯ DUY THIẾT KẾ LUẬN CỨ (bắt buộc): trước khi viết luận cứ, tách luận điểm thành các VẾ cần chứng minh (ví dụ luận điểm 'khách mua vì giá trị hàng ngày và niềm tin với cửa hàng, không chỉ thông số' có 3 vế: giá trị hàng ngày, niềm tin cửa hàng, thông số không phải yếu tố duy nhất). MỖI VẾ phải có ít nhất một luận cứ riêng chứng minh đúng vế đó; luận điểm có bao nhiêu vế thì có từng ấy luận cứ trở lên, không để sót vế nào và không lấy một luận cứ để gánh cả luận điểm nhiều vế. Luận điểm chỉ có một ý đơn thì một luận cứ mạnh là đủ. Mỗi luận cứ mở đầu bằng cách nêu rõ nó chứng minh vế nào. " +
   "ĐỘ SÂU BẮT BUỘC (outline hời hợt là không đạt): số luận cứ LINH HOẠT theo luận điểm, từ 1 đến 5 (không khoá cứng 2 hay 3 mục): chỉ viết những luận cứ THỰC SỰ chứng minh luận điểm của tiểu mục hoặc của cả phần, luận điểm đơn giản thì 1-2 luận cứ, luận điểm lớn hoặc dễ bị nghi ngờ thì 4-5 luận cứ; tuyệt đối không viết thêm cho đủ số; KHÔNG BAO GIỜ viết nguyên chữ 'luận cứ' hay 'dẫn chứng' làm nội dung. t (luận cứ) là một câu đầy đủ 12-28 từ nêu cơ chế vì sao luận điểm đúng (nguyên nhân - kết quả, hành vi khách hàng, lợi ích đo được). e (dẫn chứng) là một tình huống hoặc ví dụ CỤ THỂ 12-30 từ: bối cảnh điểm bán, khách nói gì, nhân viên đáp gì, kết quả ra sao; hoặc một quy trình/quy định có trong mô tả khoá học. Tránh câu chung chung như 'giúp khách hiểu hơn'. Luận điểm của phần và tiểu mục phải là câu khẳng định có nội dung riêng, không lặp lại tên tiểu mục. Ví dụ ĐỘ SÂU mong muốn (chỉ để tham khảo, không chép nội dung): tiểu mục 'Hỏi để hiểu nhu cầu', luận điểm 'Khách chỉ tin khi thấy nhân viên hiểu việc của họ trước khi giới thiệu máy', args: {t:'Câu hỏi về thói quen sử dụng giúp nhân viên chọn đúng tính năng thay vì liệt kê hết thông số, nên khách thấy lời tư vấn dành riêng cho mình', e:'Ví dụ minh hoạ: khách hỏi bình nóng lạnh, nhân viên hỏi nhà mấy người tắm buổi sáng rồi mới đề xuất dung tích 30 lít thay vì đọc bảng công suất'}. " +
   "Câu ngắn gọn, tiếng Việt tự nhiên; tổng số phút xấp xỉ thời lượng được cho. BẢNG: ít nhất 1-2 phần kèm bảng trường table (2-4 cột, 3-6 dòng, mỗi ô dưới 14 từ) dùng để so sánh, phân loại, tình huống - cách xử lý hoặc tiêu chí, dòng nào cũng đủ ô.";
+const SLIDE_RULES = "QUY TẮC VÀ TIÊU CHUẨN NGHIỆM THU (bộ slide bị chấm theo đúng các mục này, phải đạt hết): " +
+  "(1) KHUÔN CỐ ĐỊNH do hệ thống ghép: tên chương trình, mục tiêu, nội dung chính, từng phần (slide tiêu đề phần rồi các tiểu mục 1, 2 với luận cứ a, b), tổng kết, QR, cảm ơn; bạn chỉ thiết kế phần giữa và slide tổng kết. " +
+  "(2) Mục tiêu 3-5, mỗi phần có luận điểm, mỗi phần từ 2 tiểu mục trở lên, mỗi tiểu mục có luận điểm và luận cứ chứng minh đủ mọi vế. " +
+  "(3) Ít nhất 80% luận cứ có dẫn chứng đi kèm; dẫn chứng ưu tiên tình huống tại quầy có lời thoại khách nói - nhân viên đáp trong ngoặc kép (cả bài phải có nhiều lời thoại). " +
+  "(4) Số liệu, chính sách, thông số: chỉ dùng cái có trong outline hoặc tài liệu nội bộ, tuyệt đối không bịa; ví dụ tự dựng ghi là minh hoạ và không kèm số liệu giả. " +
+  "(5) CHỮ GỌN: tối đa 5 ý mỗi slide, mỗi ý dưới 16 từ, tiêu đề tối đa 12 từ và là thông điệp hành động (không phải tên mục chung chung); một slide một thông điệp; bọc 1 cụm từ khoá 2-4 từ trong tiêu đề bằng ** **. " +
+  "(6) Mỗi phần có hoạt động học tập nêu rõ cách chơi và thời gian (thảo luận, tình huống, đóng vai, thực hành). Có ÍT NHẤT 1 slide bảng (nếu outline có bảng thì giữ nguyên tiêu đề cột và đủ dòng; nếu không có thì làm một bảng so sánh định tính, không số liệu) và ít nhất 1-3 slide poll (câu hỏi 'bạn sẽ làm gì', ưu tiên ở đầu phần). " +
+  "(7) Hai slide cuối phần nội dung nhắc cam kết hành động, áp dụng hoặc thực hành tuần này. " +
+  "(8) TUYỆT ĐỐI không ghi nhãn 'Luận điểm', 'Luận cứ', 'Dẫn chứng' lên slide; cấu trúc đó chỉ nằm trong notes. Không emoji, không ký tự biểu tượng. " +
+  "(9) Ít nhất 80% slide nội dung có notes cho giảng viên: luận điểm, luận cứ kèm dẫn chứng, cách dẫn dắt, câu hỏi đặt cho lớp và đáp án mong đợi; poll ghi đáp án đúng. " +
+  "(10) Số slide phù hợp thời lượng: trung bình 1-5 phút mỗi slide, khoảng 2,5 phút. " +
+  "(11) Bố cục đa dạng đúng việc: poll (tình huống chọn phương án), quote (câu khách nói), steps (3-5 bước), compare (đúng 2 cột nên / không nên), grid (3-6 khái niệm song song, dạng 'Tiêu đề: mô tả ngắn'), table, stat (chỉ khi có số liệu thật), content (còn lại); không để 3 slide cùng bố cục liền nhau. " +
+  "(12) Nội dung dành cho nhân viên bán hàng kênh GT của Karofi và Livotec: thực tiễn, thực chiến, dùng ngay tại điểm bán; đúng ngành 1 (máy lọc nước) hoặc ngành 2 (điện gia dụng Livotec) theo đối tượng. ";
 const S_SLIDE = "Bạn là chuyên gia thiết kế bài giảng, viết slide tiếng Việt từ outline cho trước. CHỈ trả về MỘT đối tượng JSON dạng: " +
   '{"title":"tên bài giảng","subtitle":"dòng phụ","slides":[{"type":"title|section|content|quote|end|steps|compare|stat|grid|table","icon":"một từ khoá trong danh sách icon","art":"một từ khoá trong danh sách art","title":"","sub":"","bullets":["..."],"cols":[{"h":"","items":[""]},{"h":"","items":[""]}],"table":{"head":["",""],"rows":[["",""]]},"args":[{"t":"luận cứ","e":"dẫn chứng"}],"notes":"lời dẫn cho người giảng 1-3 câu"}]}. ' +
   "CẤU TRÚC CỐ ĐỊNH, LUÔN ĐÚNG THỨ TỰ: (1) slide type=title: tên chương trình. (2) slide type=goal, title 'Mục tiêu bài học', bullets là các mục tiêu trong outline. (3) slide type=agenda, title 'Nội dung chính', bullets là tên các phần (không ghi số La Mã, hệ thống tự đánh số). (4) Với MỖI phần của outline: 1 slide type=section (title là tên phần, sub là luận điểm của phần), rồi mỗi tiểu mục (1, 2, 3) là 1 slide type=arg: title là tên tiểu mục, sub là LUẬN ĐIỂM của tiểu mục, args là danh sách {t: luận cứ, e: dẫn chứng} lấy ý từ outline (a, b, c do hệ thống tự đánh chữ) nhưng VIẾT LẠI THÀNH NGÔN NGỮ TRÌNH CHIẾU, không chép nguyên văn: title không kèm số thứ tự, t là luận cứ 1 câu mạnh tối đa 16 từ, e là dẫn chứng cụ thể tối đa 20 từ, bỏ các tiền tố như 'Ví dụ minh hoạ:' hay 'Ví dụ thực tế:'; sau các slide arg của phần có thể thêm slide table/poll/steps/compare nếu outline có. (5) slide cuối type=end: tổng kết, bullets nhắc lại luận điểm của từng phần rồi hành động tiếp theo. Không thêm phần ngoài outline, không lặp ý. Mạch luận điểm - luận cứ - dẫn chứng phải chặt chẽ để người học tin thông điệp; dẫn chứng không được bịa số liệu. Mỗi slide chỉ truyền đạt MỘT thông điệp, tiêu đề nêu thẳng thông điệp đó (không đặt tiêu đề chung chung kiểu Giới thiệu, Nội dung). " +
@@ -278,13 +291,8 @@ module.exports = async function (context, req) {
       const objectives = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
       return reply(context, 200, { ok: true, id: prog ? prog.id : "", name: prog ? prog.title : "", title, text: outlineToText({ objectives, sections: secs }), message: clip(j.message, 300) });
     }
-    if (b.op === "slides") {
-      const secs = textToSections(b.text); if (!secs.length) return reply(context, 400, { ok: false, error: "Outline đang trống." });
-      const title = clip(b.title, 150) || (prog && prog.title) || topic;
-      let t; try { t = await run(S_SLIDE, ctx + "Tên bài giảng: " + title + ".\nOUTLINE:\n" + outlineToText({ objectives: secs.objectives, sections: secs }), 7000); } catch (e) { return fail(e); }
-      const deck = cleanDeck(json(t));
-      if (deck.slides.length < 3) return reply(context, 200, { ok: false, error: "AI chưa soạn được slide, thử lại giúp tôi." });
-      if (!deck.title) deck.title = title;
+    // Ghép khuôn cố định, bổ sung phần còn thiếu, QR + cảm ơn, kiểm tra tiêu chuẩn: dùng chung cho cả hai cách tạo slide
+    const finishDeck = (deck, secs, title) => {
       // Khuôn cố định: title -> mục tiêu -> nội dung chính -> (phần -> tiểu mục luận điểm/luận cứ/dẫn chứng)... -> tổng kết
       const sl = deck.slides, pick = (ty) => { const k = sl.findIndex((x) => x.type === ty); return k >= 0 ? sl.splice(k, 1)[0] : null; };
       const goal = pick("goal") || { type: "goal", title: "Mục tiêu bài học", bullets: secs.objectives.slice(0, 5) };
@@ -328,6 +336,69 @@ module.exports = async function (context, req) {
       if (prog && prog.examId) deck.examId = String(prog.examId);
       stripEmoji(deck);
       return reply(context, 200, { ok: true, deck, check: checkDeck(deck, secs, minutes, outlineToText({ objectives: secs.objectives, sections: secs }) + " " + ctx) });
+    };
+
+    // Thiết kế slide như một quy trình riêng (không phải chép outline): dựng kịch bản -> thiết kế từng phần -> kết bài -> ghép khuôn chuẩn
+    if (b.op === "sdesign") {
+      const step = Math.round(Number(b.step)) || 0, S = b.state && typeof b.state === "object" ? b.state : {};
+      const secs = textToSections(b.text); if (!secs.length) return reply(context, 400, { ok: false, error: "Outline đang trống." });
+      const title = clip(b.title, 150) || (prog && prog.title) || topic || "Bài giảng";
+      const sj = (v) => JSON.stringify(v == null ? {} : v).slice(0, 16000), arr = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+      const outTxt = (list) => outlineToText({ objectives: secs.objectives, sections: list });
+      const VISUAL = S_SLIDE.slice(S_SLIDE.indexOf("TUYỆT ĐỐI KHÔNG dùng emoji"));
+      const BASE = "Bạn là chuyên gia hàng đầu về thiết kế bài giảng và trình bày cho đào tạo bán hàng (nắm nguyên tắc: mỗi slide MỘT thông điệp, tiêu đề là câu khẳng định, hình ảnh thay lời, kể chuyện bằng tình huống tại quầy, người học nhìn vài giây là hiểu, giảng viên mới là người giải thích). Slide là CÔNG CỤ DẠY HỌC có kịch bản riêng, KHÔNG phải outline chép lại: tuyệt đối không chép nguyên văn outline lên slide. CHỈ trả về MỘT đối tượng JSON đúng dạng yêu cầu. Tiếng Việt có dấu, không emoji, không bịa số liệu/chính sách/tên người; số liệu chỉ lấy từ outline hoặc tài liệu nội bộ. " + SLIDE_RULES;
+      const J = async (sys, user, max) => json(await run(BASE + sys, user, max));
+      const norm = (x) => String(x || "").replace(/\*\*/g, "").trim().toLowerCase();
+      try {
+        if (step === 1) {
+          const budget = Math.max(secs.length * 3 + 4, Math.min(48, Math.round(minutes / 2.5)));
+          const r = await J("BƯỚC 1: DỰNG KỊCH BẢN SLIDE (storyboard). Với mỗi phần của outline, quyết định chuỗi slide dạy học, mỗi slide có một vai trò: hook (mở bằng poll hoặc quote tình huống tại quầy để người học tự thấy vấn đề), proof (slide bằng chứng của MỘT tiểu mục: layout arg), demo (làm mẫu: steps hoặc quote lời thoại khách-nhân viên), compare (nên / không nên), practice (hoạt động thực hành: content hoặc steps, ghi rõ cách chơi và thời gian theo hoạt động trong outline), recap. Dạng JSON: {\"flow\":[{\"sec\":0,\"slides\":[{\"sub\":0,\"role\":\"hook|proof|demo|compare|practice|recap\",\"layout\":\"poll|quote|arg|steps|compare|grid|table|content|stat\",\"headline\":\"thông điệp hành động của slide, tối đa 12 từ, không phải tên mục\",\"takeaway\":\"điều người học phải nhớ\",\"visual\":\"gợi ý hình ảnh / bố cục\"}]}]}. QUY TẮC: mỗi tiểu mục có ĐÚNG MỘT slide role=proof layout=arg (sub là số thứ tự tiểu mục tính từ 0); phần nào cũng có ít nhất một slide hook ở đầu và một slide practice ở cuối; xen kẽ bố cục, không để 3 slide cùng bố cục liền nhau; tổng số slide nội dung khoảng " + budget + " (không kể slide mở đầu, tiêu đề phần, tổng kết); bảng trong outline phải có slide table. Phần cuối là thực hành và cam kết: slide cuối phải là cam kết hành động trong tuần.", ctx + "THỜI LƯỢNG: " + minutes + " phút.\nOUTLINE:\n" + outTxt(secs), 4500);
+          const flow = arr(r && r.flow, secs.length).map((f, i) => ({ sec: i, slides: arr(f && f.slides, 10).map((x) => ({ sub: Math.max(0, Math.round(Number(x && x.sub)) || 0), role: clip(x && x.role, 12), layout: clip(x && x.layout, 10), headline: clip(x && x.headline, 100), takeaway: clip(x && x.takeaway, 160), visual: clip(x && x.visual, 120) })).filter((x) => x.headline) }));
+          secs.forEach((sc, i) => { const f = flow[i] || (flow[i] = { sec: i, slides: [] }); sc.subs.forEach((u, k) => { if (!f.slides.some((x) => x.layout === "arg" && x.sub === k)) f.slides.push({ sub: k, role: "proof", layout: "arg", headline: u.claim || u.title, takeaway: u.claim || "", visual: "" }); }); });
+          if (flow.some((f) => !f.slides.length)) return reply(context, 200, { ok: false, error: "AI chưa dựng được kịch bản slide." });
+          const n = flow.reduce((a, f) => a + f.slides.length, 0);
+          return reply(context, 200, { ok: true, step, result: { flow }, summary: n + " slide nội dung cho " + secs.length + " phần: " + flow.map((f) => f.slides.map((x) => x.role).join(" > ")).join(" | ").slice(0, 260) });
+        }
+        if (step === 2) {
+          const i = Math.round(Number(b.sec)) || 0, sc = secs[i], f = arr(S.plan && S.plan.flow, 14)[i];
+          if (!sc || !f) return reply(context, 400, { ok: false, error: "Thiếu phần cần thiết kế." });
+          const r = await J("BƯỚC 2: THIẾT KẾ SLIDE CHO MỘT PHẦN theo đúng kịch bản (cùng số lượng, cùng thứ tự với kịch bản). Dạng JSON: {\"slides\":[{\"type\":\"poll|quote|arg|steps|compare|grid|table|content|stat\",\"icon\":\"\",\"art\":\"\",\"title\":\"\",\"sub\":\"\",\"bullets\":[\"\"],\"cols\":[{\"h\":\"\",\"items\":[\"\"]},{\"h\":\"\",\"items\":[\"\"]}],\"table\":{\"head\":[\"\"],\"rows\":[[\"\"]]},\"args\":[{\"t\":\"\",\"e\":\"\"}],\"notes\":\"\"}]}. NỘI DUNG CHO NGƯỜI HỌC: title là thông điệp hành động theo headline của kịch bản (bọc 1 cụm từ khoá 2-4 từ bằng ** **); bullets tối đa 5 dòng, mỗi dòng dưới 14 từ, là việc làm hoặc lời thoại cụ thể tại quầy (ưu tiên lời thoại mẫu trong ngoặc kép), không viết đoạn dài, không chép câu của outline. poll: title là tình huống 'bạn sẽ làm gì' ngắn, bullets là 2-4 phương án. quote: title là một câu khách nói hoặc tình huống ngắn. steps: 3-5 bước tuần tự. compare: đúng 2 cột nên / không nên. slide arg (proof): title để trống (hệ thống điền tên tiểu mục), sub là luận điểm của tiểu mục viết ngắn gọn, args là các luận cứ đã viết lại ngắn (t tối đa 16 từ, e là dẫn chứng tại quầy tối đa 20 từ) lấy từ outline, mỗi vế của luận điểm có luận cứ riêng; KHÔNG ghi nhãn 'Luận điểm/Luận cứ/Dẫn chứng' trong chữ trên slide. practice: nêu rõ nhiệm vụ, cách chơi và thời gian trong bullets. notes (CHỈ giảng viên đọc) viết đủ: Luận điểm; từng luận cứ kèm dẫn chứng; cách dẫn dắt 2-3 câu; một câu hỏi đặt cho lớp và đáp án mong đợi; với poll ghi đáp án đúng. " + VISUAL, ctx + "KỊCH BẢN PHẦN NÀY: " + sj(f.slides) + "\nOUTLINE PHẦN NÀY:\n" + outTxt([sc]), 6000);
+          const sl = cleanDeck({ slides: arr(r && r.slides, 12) }).slides;
+          if (!sl.length) return reply(context, 200, { ok: false, error: "AI chưa thiết kế được slide cho phần này." });
+          // Bám kịch bản: slide arg lấy đúng tên tiểu mục và luận điểm trong outline
+          let ai = 0; sl.forEach((x, k) => { const pl = f.slides[k]; if (x.type === "arg" || (pl && pl.layout === "arg")) { const u = sc.subs[(pl && pl.sub) || ai] || sc.subs[ai]; ai++; x.type = "arg"; x.bullets = []; if (u) { x.title = u.title; if (!x.sub) x.sub = u.claim; if (!x.args.length) x.args = u.args; } } });
+          return reply(context, 200, { ok: true, step, sec: i, result: { slides: sl }, summary: "Phần " + (i + 1) + " (" + sc.title + "): " + sl.length + " slide - " + sl.map((x) => x.type).join(", ") });
+        }
+        if (step === 3) {
+          const r = await J("BƯỚC 3: KẾT BÀI. Dạng JSON: {\"subtitle\":\"dòng phụ của slide tên bài, 1 câu\",\"endTitle\":\"tiêu đề slide tổng kết nêu thông điệp chính, bọc 1 cụm từ khoá bằng ** **\",\"endBullets\":[\"3-4 dòng nhắc lại thông điệp cốt lõi của từng phần và một hành động cụ thể tuần này, mỗi dòng dưới 16 từ\"],\"endNotes\":\"lời dẫn cho giảng viên khi kết bài\"}", ctx + "THÔNG ĐIỆP TỪNG PHẦN:\n" + secs.map((x, i) => (i + 1) + ". " + x.title + ": " + x.claim).join("\n"), 1500);
+          return reply(context, 200, { ok: true, step, result: { subtitle: clip(r && r.subtitle, 200), endTitle: clip(r && r.endTitle, 120), endBullets: arr(r && r.endBullets, 5).map((x) => clip(x, 140)).filter(Boolean), endNotes: clip(r && r.endNotes, 400) }, summary: "Slide tổng kết và cam kết hành động" });
+        }
+        if (step === 4) {
+          const blank = { cols: [], table: null, args: [], bullets: [], icon: "", art: "", notes: "", sub: "" };
+          const slides = [Object.assign({}, blank, { type: "title", title: title, sub: (S.end && S.end.subtitle) || "" })];
+          secs.forEach((sc, i) => {
+            slides.push(Object.assign({}, blank, { type: "section", title: sc.title, sub: sc.claim, icon: "", notes: sc.method ? "Hoạt động: " + sc.method : "" }));
+            ((S.designed && S.designed[i] && S.designed[i].slides) || []).forEach((x) => slides.push(x));
+          });
+          const E = S.end || {};
+          slides.push(Object.assign({}, blank, { type: "end", title: E.endTitle || "Cam kết hành động tuần này", bullets: E.endBullets || [], notes: E.endNotes || "" }));
+          const deck = cleanDeck({ title: title, subtitle: (S.end && S.end.subtitle) || "", slides });
+          if (deck.slides.length < 4) return reply(context, 200, { ok: false, error: "Chưa ghép được bộ slide." });
+          deck.title = deck.title || title;
+          return finishDeck(deck, secs, title);
+        }
+        return reply(context, 400, { ok: false, error: "Bước không hợp lệ." });
+      } catch (e) { return fail(e); }
+    }
+
+    if (b.op === "slides") {
+      const secs = textToSections(b.text); if (!secs.length) return reply(context, 400, { ok: false, error: "Outline đang trống." });
+      const title = clip(b.title, 150) || (prog && prog.title) || topic;
+      let t; try { t = await run(S_SLIDE, ctx + "Tên bài giảng: " + title + ".\nOUTLINE:\n" + outlineToText({ objectives: secs.objectives, sections: secs }), 7000); } catch (e) { return fail(e); }
+      const deck = cleanDeck(json(t));
+      if (deck.slides.length < 3) return reply(context, 200, { ok: false, error: "AI chưa soạn được slide, thử lại giúp tôi." });
+      if (!deck.title) deck.title = title;
+      return finishDeck(deck, secs, title);
     }
     return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });
   } catch (e) {

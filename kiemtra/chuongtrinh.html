@@ -734,11 +734,9 @@ function mountDeck(p){
     var ta = $('dkOl').querySelector('textarea'); ta.value = text; window.KHDeck.outlineTable($('dkOl').querySelector('.otw'), ta);
     $('dkSave').onclick = async function(){ var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value }); st(r.j && r.j.ok ? 'Đã lưu outline.' : ((r.j && r.j.error) || 'Không lưu được.'), !(r.j && r.j.ok)); };
     $('dkSlides').onclick = async function(){
-      var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang viết slide (khoảng 30-60 giây)…'; st('');
+      var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
-      var stopS = prog([[0,'Đọc outline'],[6,'Dựng khung slide'],[16,'Viết nội dung từng slide'],[35,'Chọn ảnh và bố cục'],[50,'Kiểm tra chuẩn']], 60);
-      var r = await api('POST', '/api/ai-deck', { op:'slides', id:p.id, title:title, minutes:mins, text:ta.value }), j = r.j || {};
-      stopS();
+      var j = await slideRun(ta.value);
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
       deckObj = j.deck; var c = j.check || { items: [], passed: 0, total: 0 };
@@ -753,55 +751,82 @@ function mountDeck(p){
     };
   }
   // Chạy thiết kế theo từng bước như chuyên gia; mỗi bước gọi AI thật và hiện kết quả ngay trên hộp tiến trình
-  async function designRun(){
-    var STEPS = ['Phân tích nhu cầu và người học', 'Đặt mục tiêu và cách kiểm tra', 'Dựng cấu trúc và mạch học', 'Viết luận cứ và dẫn chứng', 'Thiết kế hoạt động và chuyển hoá', 'Soát lại và ghép outline'];
+  // Hộp tiến trình từng bước dùng chung (outline và slide): mỗi bước hiện kết quả thật ngay khi xong
+  function stepsUI(heading, STEPS, op){
     var ov = document.createElement('div'), t0 = Date.now(), cur = 0, det = [], stat = [];
     ov.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(10,30,70,.5);display:grid;place-items:center;padding:16px;backdrop-filter:blur(2px)';
-    ov.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:24px 24px 18px;box-shadow:0 24px 60px #0a1e4655"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase">AI thiết kế bài giảng theo từng bước</div><span class="dgS" style="font-size:12.5px;color:var(--muted)"></span></div><div style="height:8px;border-radius:8px;background:#e3edfb;overflow:hidden;margin:12px 0 14px"><div class="dgB" style="height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#0872e8,#36b4ff);transition:width .5s"></div></div><div class="dgL"></div><div style="font-size:12px;color:var(--muted);margin-top:8px">Vui lòng giữ trang này cho đến khi xong.</div></div>';
+    ov.innerHTML = '<div style="background:#fff;border-radius:20px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:24px 24px 18px;box-shadow:0 24px 60px #0a1e4655"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#0a64d8;text-transform:uppercase">' + heading + '</div><span class="dgS" style="font-size:12.5px;color:var(--muted)"></span></div><div style="height:8px;border-radius:8px;background:#e3edfb;overflow:hidden;margin:12px 0 14px"><div class="dgB" style="height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#0872e8,#36b4ff);transition:width .5s"></div></div><div class="dgL"></div><div style="font-size:12px;color:var(--muted);margin-top:8px">Vui lòng giữ trang này cho đến khi xong.</div></div>';
     document.body.appendChild(ov);
     function draw(){
       var sec = Math.floor((Date.now() - t0) / 1000), done = stat.filter(function(x){ return x === 2; }).length;
-      ov.querySelector('.dgS').textContent = sec + ' giây'; ov.querySelector('.dgB').style.width = Math.min(97, 3 + done * 16 + (cur < 6 ? 5 : 0)) + '%';
+      ov.querySelector('.dgS').textContent = sec + ' giây'; ov.querySelector('.dgB').style.width = Math.min(97, 3 + done * (94 / STEPS.length) + 4) + '%';
       ov.querySelector('.dgL').innerHTML = STEPS.map(function(n, i){
         var st_ = stat[i] || 0, col = st_ === 2 ? '#128a4a' : st_ === 1 ? '#0a64d8' : '#9aa8c2', mk = st_ === 2 ? '✓' : st_ === 1 ? '●' : '○';
         return '<div style="padding:7px 0;border-bottom:1px solid #edf2fa"><div style="font-size:14px;font-weight:' + (st_ ? 700 : 500) + ';color:' + col + '">' + mk + ' Bước ' + (i + 1) + '. ' + n + '</div>' + (det[i] ? '<div style="font-size:12.5px;color:#4b5d7c;line-height:1.5;margin:3px 0 0 18px">' + esc(det[i]) + '</div>' : '') + '</div>';
       }).join('');
     }
     draw(); var iv = setInterval(draw, 500);
-    function end(){ clearInterval(iv); ov.remove(); }
-    async function call(body){
-      var j = {}, tries = 0, base = det[cur] || '';
-      while (tries < 3) {
-        var r = await api('POST', '/api/ai-deck', Object.assign({ op:'design', id:p.id, minutes:mins }, body)); j = r.j || {};
-        if (j.ok || !j.code || j.code === 503 || tries === 2) return j;
-        tries++; det[cur] = (base ? base + ' | ' : '') + 'AI chưa trả lời được (mã ' + j.code + '), đang thử lại lần ' + tries + '…'; draw();
-        await new Promise(function(r2){ setTimeout(r2, 4000 * tries); });
+    var U = { stat:stat, det:det, draw:draw, begin:function(i){ cur = i; stat[i] = 1; draw(); }, done:function(i, t){ if (t != null) det[i] = t; stat[i] = 2; draw(); }, end:function(){ clearInterval(iv); ov.remove(); },
+      call: async function(body){
+        var j = {}, tries = 0, base = det[cur] || '';
+        while (tries < 3) {
+          var r = await api('POST', '/api/ai-deck', Object.assign({ op:op, id:p.id, minutes:mins }, body)); j = r.j || {};
+          if (j.ok || !j.code || j.code === 503 || tries === 2) return j;
+          tries++; det[cur] = (base ? base + ' | ' : '') + 'AI chưa trả lời được (mã ' + j.code + '), đang thử lại lần ' + tries + '…'; draw();
+          await new Promise(function(r2){ setTimeout(r2, 4000 * tries); });
+        }
+        return j;
+      } };
+    return U;
+  }
+  // Slide: thiết kế riêng (kịch bản -> từng phần -> kết bài -> ghép khuôn chuẩn), không phải chép lại outline
+  async function slideRun(text){
+    var STEPS = ['Dựng kịch bản slide (hook, bằng chứng, làm mẫu, thực hành)', 'Thiết kế slide từng phần', 'Viết slide tổng kết và cam kết', 'Ghép khuôn chuẩn và kiểm tra'];
+    var U = stepsUI('AI thiết kế slide theo từng bước', STEPS, 'sdesign'), base = { title:title, text:text }, st_ = {}, j;
+    try {
+      U.begin(0); j = await U.call(Object.assign({ step:1 }, base)); if (!j.ok) throw new Error(j.error);
+      st_.plan = j.result; U.done(0, j.summary);
+      U.begin(1); st_.designed = {}; var n = st_.plan.flow.length, lines = [];
+      for (var i = 0; i < n; i++){
+        U.det[1] = lines.concat(['Đang thiết kế phần ' + (i + 1) + '/' + n + '…']).join(' | '); U.draw();
+        j = await U.call(Object.assign({ step:2, sec:i, state:{ plan:st_.plan } }, base)); if (!j.ok) throw new Error(j.error);
+        st_.designed[i] = j.result; lines.push(j.summary);
       }
-      return j;
-    }
+      U.done(1, lines.join(' | '));
+      U.begin(2); j = await U.call(Object.assign({ step:3 }, base)); if (!j.ok) throw new Error(j.error);
+      st_.end = j.result; U.done(2, j.summary);
+      U.begin(3); j = await U.call(Object.assign({ step:4, state:st_ }, base)); if (!j.ok) throw new Error(j.error);
+      U.done(3, j.check ? 'Đạt ' + j.check.passed + '/' + j.check.total + ' tiêu chuẩn slide đào tạo' : '');
+      await new Promise(function(r){ setTimeout(r, 900); });
+      U.end(); return j;
+    } catch (e) { U.end(); return { ok:false, error:(e && e.message) || 'AI chưa thiết kế được slide, thử lại.' }; }
+  }
+  async function designRun(){
+    var STEPS = ['Phân tích nhu cầu và người học', 'Đặt mục tiêu và cách kiểm tra', 'Dựng cấu trúc và mạch học', 'Viết luận cứ và dẫn chứng', 'Thiết kế hoạt động và chuyển hoá', 'Soát lại và ghép outline'];
+    var U = stepsUI('AI thiết kế bài giảng theo từng bước', STEPS, 'design'), call = U.call;
     var state = {};
     try {
       var j;
-      stat[0] = 1; cur = 0; draw(); j = await call({ step:1 }); if (!j.ok) throw new Error(j.error);
-      state.need = j.result; det[0] = (j.facts || []).join(' · ') + (j.summary ? ' — Vấn đề: ' + j.summary : ''); stat[0] = 2;
-      stat[1] = 1; cur = 1; draw(); j = await call({ step:2, state:{ need:state.need } }); if (!j.ok) throw new Error(j.error);
-      state.goals = j.result; det[1] = j.summary; stat[1] = 2;
-      stat[2] = 1; cur = 2; draw(); j = await call({ step:3, state:{ need:state.need, goals:state.goals } }); if (!j.ok) throw new Error(j.error);
-      state.structure = j.result; det[2] = j.summary; stat[2] = 2;
-      stat[3] = 1; cur = 3; state.detail = {}; var n = state.structure.sections.length, lines = [];
+      U.begin(0); j = await call({ step:1 }); if (!j.ok) throw new Error(j.error);
+      state.need = j.result; U.done(0, (j.facts || []).join(' · ') + (j.summary ? ' — Vấn đề: ' + j.summary : ''));
+      U.begin(1); j = await call({ step:2, state:{ need:state.need } }); if (!j.ok) throw new Error(j.error);
+      state.goals = j.result; U.done(1, j.summary);
+      U.begin(2); j = await call({ step:3, state:{ need:state.need, goals:state.goals } }); if (!j.ok) throw new Error(j.error);
+      state.structure = j.result; U.done(2, j.summary);
+      U.begin(3); state.detail = {}; var n = state.structure.sections.length, lines = [];
       for (var i = 0; i < n; i++){
-        det[3] = lines.concat(['Đang viết phần ' + (i + 1) + '/' + n + '…']).join(' | '); draw();
+        U.det[3] = lines.concat(['Đang viết phần ' + (i + 1) + '/' + n + '…']).join(' | '); U.draw();
         j = await call({ step:4, sec:i, state:{ need:state.need, structure:state.structure } }); if (!j.ok) throw new Error(j.error);
         state.detail[i] = j.result; lines.push(j.summary);
       }
-      det[3] = lines.join(' | '); stat[3] = 2;
-      stat[4] = 1; cur = 4; draw(); j = await call({ step:5, state:{ goals:state.goals, structure:state.structure } }); if (!j.ok) throw new Error(j.error);
-      state.activities = j.result; det[4] = j.summary; stat[4] = 2;
-      stat[5] = 1; cur = 5; draw(); j = await call({ step:6, state:state }); if (!j.ok) throw new Error(j.error);
-      det[5] = j.summary; stat[5] = 2; draw();
+      U.done(3, lines.join(' | '));
+      U.begin(4); j = await call({ step:5, state:{ goals:state.goals, structure:state.structure } }); if (!j.ok) throw new Error(j.error);
+      state.activities = j.result; U.done(4, j.summary);
+      U.begin(5); j = await call({ step:6, state:state }); if (!j.ok) throw new Error(j.error);
+      U.done(5, j.summary);
       await new Promise(function(r){ setTimeout(r, 900); });
-      end(); return { ok:true, text:j.text, title:j.title };
-    } catch (e) { end(); return { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
+      U.end(); return { ok:true, text:j.text, title:j.title };
+    } catch (e) { U.end(); return { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
   }
   $('dkMk').onclick = async function(){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang thiết kế…'; st('');
