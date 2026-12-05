@@ -123,6 +123,7 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .rg-primary{border:0;background:linear-gradient(100deg,#0864d5,#0875ed);color:#fff;font:inherit;font-size:17px;font-weight:800;padding:18px 34px;border-radius:17px;min-width:390px;box-shadow:0 6px 0 #064bb2,0 10px 18px #0864d533;cursor:pointer}
 .rg-primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .rg-secondary{color:#075bc5;text-decoration:underline;font-size:14px;white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
+.rg-cap.rg-closed{text-align:center;background:linear-gradient(180deg,#fff6f4,#ffe9e5);border:1px solid #f5c9c2;padding:24px 14px 18px!important;margin-top:0}.rg-lock{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#c4352b;box-shadow:0 6px 14px #c4352b22}.rg-lock svg{width:24px;height:24px}.rg-out{color:#b3261e;font-size:26px;font-weight:800;letter-spacing:.01em;line-height:1.15}.rg-out-s{font-size:13px;color:#8a5a55;margin-top:4px}
 .rg-err{background:#FBE3E0;color:#B3261E;border-radius:14px;padding:14px 22px;font-weight:700;font-size:15px}
 body.rg .foot{display:none}
 @media(min-width:1001px){.wrap.regwide{padding:22px 4% 22px}.rg-layout{min-height:max(600px,calc(100vh - 102px))}.rg-visual{min-height:0}.rg-panel{justify-content:center}}
@@ -660,7 +661,7 @@ function regBodyHtml(p){
   if (p.when) rows.push(['cal', 'Thời gian', p.when]); if (p.where) rows.push(['pc', 'Địa điểm', p.where]); if (p.speaker) rows.push(['one', 'Giảng viên', p.speaker]); if (p.target) rows.push(['grp', 'Đối tượng', p.target]);
   if (p.deadline) rows.push(['clock', 'Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['phone', 'Liên hệ', p.contact]);
   var pct = (p.left != null && p.capacity) ? Math.max(4, Math.min(100, Math.round(((p.capacity - p.left) / p.capacity) * 100))) : 0;
-  var seats = p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
+  var seats = (p.state && STATE_TXT[p.state]) ? '<div class="rg-cap rg-closed"><div class="rg-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="10" rx="2.500" fill="currentColor" fill-opacity=".15"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.500"/></svg></div><div class="rg-out">Hết suất</div><div class="rg-out-s">' + (p.state === 'full' ? 'Đã đủ số lượng đăng ký' : p.state === 'expired' ? 'Đã quá hạn đăng ký' : 'Đã ngừng nhận đăng ký') + '</div></div>' : p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
     '<div class="rg-cap-n">' + p.left + (p.capacity ? ' <small>/ ' + p.capacity + '</small>' : '') + '</div>' +
     (p.capacity ? '<div class="rg-prog"><span style="width:' + pct + '%"></span></div>' : '') + '</div>' : '';
   var feats = ['Nội dung thực tiễn', 'Có bài kiểm tra đánh giá'];
@@ -685,7 +686,7 @@ async function api(method, body, q){
   try { j = await r.json(); } catch (e) {}
   return { s:r.status, j:j || { ok:false, error:'Máy chủ không trả lời đúng.' } };
 }
-var STATE_TXT = { closed:'Chương trình đã đóng đăng ký.', expired:'Đã hết hạn đăng ký chương trình này.', full:'Chương trình đã đủ số lượng đăng ký.' };
+var STATE_TXT = { closed:'Hết suất · chương trình đã đóng đăng ký.', expired:'Hết suất · đã quá hạn đăng ký chương trình này.', full:'Hết suất · chương trình đã đủ số lượng đăng ký.' };
 
 /* ---------- Trang đầu: chọn / xem chương trình ---------- */
 // Chip lọc trên trang danh sách — tính trực tiếp từ dữ liệu đã có (không bịa trạng thái "đã tham gia" vì trang
