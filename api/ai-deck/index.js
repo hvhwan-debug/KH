@@ -190,7 +190,7 @@ module.exports = async function (context, req) {
     } catch (e) { /* không có kho tài liệu thì bỏ qua */ }
     if (!ctx.trim()) return reply(context, 400, { ok: false, error: "Hãy cho biết chủ đề hoặc chọn khoá học." });
     const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: max, temperature: 0.5, timeoutMs: 80000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; throw err; } };
-    const fail = (e) => reply(context, 503, { ok: false, error: e && e.status === 503 ? "Chưa cấu hình AI cho hệ thống." : "AI đang bận, thử lại sau ít phút." });
+    const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : "AI đang bận, thử lại sau ít phút." }); };
 
     // Thiết kế theo từng bước như chuyên gia: client gọi lần lượt step 1..6, mỗi bước dùng dữ liệu thật (khoá học, đăng ký, bài kiểm tra, tài liệu nội bộ) và trả kết quả của bước đó
     if (b.op === "design") {

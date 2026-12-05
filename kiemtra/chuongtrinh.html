@@ -769,7 +769,16 @@ function mountDeck(p){
     }
     draw(); var iv = setInterval(draw, 500);
     function end(){ clearInterval(iv); ov.remove(); }
-    async function call(body){ var r = await api('POST', '/api/ai-deck', Object.assign({ op:'design', id:p.id, minutes:mins }, body)); return r.j || {}; }
+    async function call(body){
+      var j = {}, tries = 0, base = det[cur] || '';
+      while (tries < 3) {
+        var r = await api('POST', '/api/ai-deck', Object.assign({ op:'design', id:p.id, minutes:mins }, body)); j = r.j || {};
+        if (j.ok || !j.code || j.code === 503 || tries === 2) return j;
+        tries++; det[cur] = (base ? base + ' | ' : '') + 'AI chưa trả lời được (mã ' + j.code + '), đang thử lại lần ' + tries + '…'; draw();
+        await new Promise(function(r2){ setTimeout(r2, 4000 * tries); });
+      }
+      return j;
+    }
     var state = {};
     try {
       var j;
