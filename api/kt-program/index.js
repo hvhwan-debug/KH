@@ -241,6 +241,10 @@ const handler = async function (context, req) {
         } else if (notify) failed.push({ code, reason: c ? "Chưa có email" : "Không có trong danh sách nhân sự" });
         entries.push(e);
       }
+      // người đã đăng ký thì gỡ luôn đăng ký (lưu vào "đã huỷ" như thao tác Gỡ)
+      await store.update("kt/program/" + p.id + ".json", (cur) => { const c = cur || {}; c.regs = c.regs || {}; c.cancels = c.cancels || {};
+        codes.forEach((k) => { if (c.regs[k]) { c.cancels[k] = Object.assign({}, c.regs[k], { at: Date.now(), regAt: c.regs[k].at, byAdmin: who }); delete c.regs[k]; } }); return c; });
+      for (const k of codes) { try { await P.syncExam(await P.get(p.id), k, false); } catch (e) { /* không chặn */ } }
       const r = await P.setExcluded(p.id, entries, who, false);
       return reply(context, 200, { ok: true, excluded: entries.length, mailed: entries.filter((x) => x.mailed).length, failed, program: r && r.program });
     }

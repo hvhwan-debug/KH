@@ -596,6 +596,16 @@ function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function vn(ms){ if (!ms) return ''; var d = new Date(ms + 7 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
 function toLocal(ms){ if (!ms) return ''; var d = new Date(ms + 7 * 3600e3); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
 function fromLocal(v){ var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 7 * 3600e3 : 0; }
+function askC(msg){ return new Promise(function(res){
+  var o = document.createElement('div'); o.className = 'ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+  o.innerHTML = '<div class="ov-box" style="max-width:440px"><div style="font-size:15px;line-height:1.6;white-space:pre-line;color:var(--ink)"></div><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn pri" type="button" data-y>Đồng ý</button></div></div>';
+  o.querySelector('.ov-box > div').textContent = msg; document.body.appendChild(o);
+  function done(v){ document.removeEventListener('keydown', key); o.remove(); res(v); }
+  function key(e){ if (e.key === 'Escape') done(false); }
+  document.addEventListener('keydown', key);
+  o.onclick = function(e){ if (e.target === o) done(false); };
+  o.querySelector('[data-n]').onclick = function(){ done(false); }; o.querySelector('[data-y]').onclick = function(){ done(true); }; o.querySelector('[data-y]').focus();
+}); }
 function toast(t){ var e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(toast._t); toast._t = setTimeout(function(){ e.classList.add('hide'); }, 3000); }
 async function api(method, path, body){
   var r = await fetch(path, { method:method, headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: body ? JSON.stringify(body) : undefined });
@@ -711,7 +721,7 @@ function mountTaken(p, taken){
   $('tkSv').onclick = async function(){
     var r = await api('GET', '/api/kt-program?op=surveyInfo&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
     var url = location.origin + r.j.link;
-    if (!r.j.exists){ if (!confirm('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; người làm khảo sát nhập mã nhân viên.)')) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
+    if (!r.j.exists){ if (!(await askC('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; người làm khảo sát nhập mã nhân viên.)'))) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
     try { await navigator.clipboard.writeText(url); toast('Đã chép link khảo sát: ' + url + (r.j.responses ? ' (đã có ' + r.j.responses + ' phiếu)' : '')); } catch(e){ prompt('Link khảo sát (chép gửi học viên):', url); }
   };
   $('tkTh').onclick = async function(){
@@ -1085,7 +1095,7 @@ function renderReg(){
   $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
     (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' +
       '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
-      '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button></td></tr>'; }).join('')
+      '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button> <button class="btn sm" type="button" data-ex="' + esc(x.code) + '" title="Loại khỏi chương trình (nhập lý do, gửi thư thông báo)">Loại</button></td></tr>'; }).join('')
       : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
     (cs.length ? '<tbody><tr><td colspan="10" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
 }
@@ -1195,7 +1205,7 @@ $('dlgOk').addEventListener('click', saveForm);
 $('back').addEventListener('click', function(e){ e.preventDefault(); location.hash = ''; });
 $('plist').addEventListener('click', function(e){ var b = e.target.closest('[data-id]'); if (b) location.hash = '#p/' + b.dataset.id; });
 $('bToggle').addEventListener('click', async function(){ var r = await api('POST', '/api/kt-program', { op:'setStatus', id:S.cur.id, status: S.cur.status === 'closed' ? 'open' : 'closed' }); if (r.j.ok){ toast(r.j.program.status === 'closed' ? 'Đã đóng đăng ký.' : 'Đã mở lại đăng ký.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
-$('bDel').addEventListener('click', async function(){ if (!confirm('Xoá chương trình "' + S.cur.title + '" và toàn bộ danh sách đăng ký? Liên kết trong các email đã gửi sẽ không dùng được nữa.')) return; var r = await api('POST', '/api/kt-program', { op:'delete', id:S.cur.id }); if (r.j.ok){ toast('Đã xoá chương trình.'); location.hash = ''; } else toast(r.j.error || 'Lỗi.'); });
+$('bDel').addEventListener('click', async function(){ if (!(await askC('Xoá chương trình "' + S.cur.title + '" và toàn bộ danh sách đăng ký? Liên kết trong các email đã gửi sẽ không dùng được nữa.'))) return; var r = await api('POST', '/api/kt-program', { op:'delete', id:S.cur.id }); if (r.j.ok){ toast('Đã xoá chương trình.'); location.hash = ''; } else toast(r.j.error || 'Lỗi.'); });
 function fitPvFrame(){ try { var f = $('pvF'), doc = f.contentWindow && f.contentWindow.document; if (!doc || !doc.body) return; var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight); f.style.height = Math.min(h + 4, Math.round(window.innerHeight * 0.8)) + 'px'; } catch (e) {} }
 // Mở hộp xem trước TRƯỚC KHI GỬI THẬT: admin bấm "Gửi mời học" / "Gửi lại xác nhận" (từng người hoặc cả loạt) đều dừng
 // lại ở đây trước — xem đúng nội dung (render bằng dữ liệu thật của firstCode, người đầu tiên trong đợt) rồi mới bấm
@@ -1227,17 +1237,18 @@ $('invT').addEventListener('change', function(e){
 });
 $('bSend').addEventListener('click', send);
 $('bRemind').addEventListener('click', remind);
-$('bExcl').addEventListener('click', function(){
-  var codes = selList(); if (!codes.length) return;
+function openExcl(codes){
+  S.exCodes = codes;
   $('exS').textContent = 'Loại ' + codes.length + ' người đã chọn khỏi danh sách chương trình "' + S.cur.title + '". Họ sẽ không còn nhận thư mời, nhắc nhở và không tính trong báo cáo.';
   $('exR').value = ''; $('ex').classList.remove('hide'); $('exR').focus();
-});
+}
+$('bExcl').addEventListener('click', function(){ var c = selList(); if (c.length) openExcl(c); });
 $('exX').addEventListener('click', function(){ $('ex').classList.add('hide'); });
 $('exGo').addEventListener('click', function(){
-  var codes = selList(), reason = $('exR').value.trim(), notify = $('exN').checked;
+  var codes = S.exCodes || [], reason = $('exR').value.trim(), notify = $('exN').checked;
   if (reason.length < 3) return toast('Vui lòng nhập lý do loại.');
   $('ex').classList.add('hide');
-  if (!notify){ if (confirm('Loại ' + codes.length + ' người, không gửi thư thông báo?')) exclNow(codes, reason, false); return; }
+  if (!notify){ askC('Loại ' + codes.length + ' người, không gửi thư thông báo?').then(function(y){ if (y) exclNow(codes, reason, false); }); return; }
   S.pvQ = '&reason=' + encodeURIComponent(reason);
   previewBeforeSend('previewExclude', 'Xem trước thư thông báo loại khỏi chương trình', codes[0], codes.length, function(){ return exclNow(codes, reason, true); });
 });
@@ -1301,7 +1312,8 @@ $('regT').addEventListener('click', function(e){
   if (pb){ showRegPhoto(pb.dataset.ph, pb); return; }
   var rb = e.target.closest('[data-resend]');
   if (rb){ var c2 = rb.dataset.resend; previewBeforeSend('previewConfirm', 'Xem trước thư xác nhận đăng ký', c2, 1, function(){ return resendConfirm([c2]); }); return; }
-  var b = e.target.closest('[data-rm]'); if (!b || !confirm('Gỡ ' + b.dataset.rm + ' khỏi danh sách đăng ký?')) return; api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:b.dataset.rm }).then(function(r){ if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
+  var xb = e.target.closest('[data-ex]'); if (xb){ openExcl([xb.dataset.ex]); return; }
+  var b = e.target.closest('[data-rm]'); if (!b) return; var rmc = b.dataset.rm; askC('Gỡ ' + rmc + ' khỏi danh sách đăng ký?').then(function(y){ if (!y) return; api('POST', '/api/kt-program', { op:'removeReg', id:S.cur.id, code:rmc }).then(function(r){ if (r.j.ok){ toast('Đã gỡ.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); }); });
 });
 $('bResendAll').addEventListener('click', function(){
   var codes = Object.keys(S.regs).filter(function(k){ return S.regs[k].email; });
