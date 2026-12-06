@@ -91,6 +91,13 @@ const handler = async function (context, req) {
         return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
           note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
+      if (op === "previewExclude") { // xem trước thư THÔNG BÁO LOẠI KHỎI chương trình
+        const p = await P.get(String(q.id || ""));
+        if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+        const code = P.up(q.code || ""), c = (await quiz.getCandidates()).find((x) => P.up(x.code) === code) || { code: "T000000000", name: "Nguyễn Văn An" };
+        const m = require("../_lib/excludemail").render(p, c, String(q.reason || ""));
+        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, note: "Thư gửi tự động tới từng người bị loại (nếu có email); lý do là nội dung bạn nhập." });
+      }
       if (op === "previewThanks") { // xem trước THƯ CẢM ƠN + MỜI KHẢO SÁT sau buổi; code = mã NV người nhận để xem (mặc định mẫu)
         const p = await P.get(String(q.id || ""));
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
@@ -212,6 +219,30 @@ const handler = async function (context, req) {
       }
       if (sent.length) await TR.markSent(p.id, sent, String((typeof user !== "undefined" && user && user.email) || "admin"));
       return reply(context, 200, { ok: true, sent: sent.length, failed });
+    }
+    if (b.op === "exclude" || b.op === "restore") { // LOẠI khỏi chương trình (bắt buộc có lý do, tự gửi thư báo) / KHÔI PHỤC
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      const codes = (Array.isArray(b.codes) ? b.codes : []).map(P.up).filter(Boolean);
+      if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người." });
+      if (codes.length > 200) return reply(context, 400, { ok: false, error: "Tối đa 200 người mỗi lần." });
+      const who = String((u && u.email) || "admin");
+      if (b.op === "restore") { const r = await P.setExcluded(p.id, codes, who, true); return reply(context, 200, { ok: true, restored: codes.length, program: r && r.program }); }
+      const reason = String(b.reason || "").trim();
+      if (reason.length < 3) return reply(context, 400, { ok: false, error: "Vui lòng nhập lý do loại khỏi chương trình." });
+      const EM = require("../_lib/excludemail"), cands = await quiz.getCandidates(), byC = {}; cands.forEach((c) => { byC[P.up(c.code)] = c; });
+      const notify = b.notify !== false && mailConfigured(), entries = [], failed = [];
+      for (const code of codes) {
+        const c = byC[code], e = { code, reason, mailed: false, mailAt: 0 };
+        if (notify && c && c.email) {
+          const m = EM.render(p, c, reason);
+          try { if (await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: m.subject, html: m.html, text: m.text })) { e.mailed = true; e.mailAt = Date.now(); } else failed.push({ code, reason: "Chưa gửi được email" }); }
+          catch (er) { failed.push({ code, reason: "Gửi thất bại: " + String((er && er.message) || er).slice(0, 80) }); }
+        } else if (notify) failed.push({ code, reason: c ? "Chưa có email" : "Không có trong danh sách nhân sự" });
+        entries.push(e);
+      }
+      const r = await P.setExcluded(p.id, entries, who, false);
+      return reply(context, 200, { ok: true, excluded: entries.length, mailed: entries.filter((x) => x.mailed).length, failed, program: r && r.program });
     }
     if (b.op === "thanksSend") { // GỬI thư cảm ơn + mời làm khảo sát (quản trị viên bấm thủ công sau khi xem trước)
       const p = await P.get(String(b.id || ""));

@@ -33,7 +33,8 @@ async function regs(id) {
 // Chức danh -> khoá so khớp đối tượng: bỏ khoảng trắng, in hoa ("SR 1" -> "SR1")
 const titleKey = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCase();
 // Nhân viên có thuộc đối tượng của chương trình không. CHƯA CHỌN ĐỐI TƯỢNG = KHÔNG AI đăng ký / được mời được (phải chọn rõ đối tượng).
-function eligible(p, cand) { const t = (p && p.target) || []; return t.length > 0 && t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
+function isExcluded(p, cand) { return !!(p && p.excluded && cand && p.excluded[String(cand.code || "").trim().toUpperCase()]); }
+function eligible(p, cand) { if (isExcluded(p, cand)) return false; const t = (p && p.target) || []; return t.length > 0 && t.indexOf(titleKey(cand && (cand.title || "PC"))) >= 0; }
 const targetText = (p) => ((p && p.target) || []).join(", ") || "chưa chọn đối tượng";
 
 // Dòng "Thời gian" hiển thị (dấu | tách dòng chính / phụ) ghép từ ngày giờ đã chọn (giờ Việt Nam)
@@ -74,9 +75,23 @@ function clean(b, old) {
     // sự kiện, khiến ensureCalendarEvent() tạo MỘT sự kiện lịch MỚI — bỏ rơi sự kiện cũ (và link Meet đã có, nếu có) — rồi
     // lần tạo mới lại dính đúng giới hạn "domain-wide delegation" nên báo lỗi y như chưa từng cấu hình).
     gcalEventId: (old && old.gcalEventId) || "", gcalLink: (old && old.gcalLink) || "", gcalMeetLink: (old && old.gcalMeetLink) || "", gcalMeetError: (old && old.gcalMeetError) || "",
+    excluded: (old && old.excluded && typeof old.excluded === "object") ? old.excluded : {}, // người bị loại khỏi chương trình: { MÃ: {reason, at, by, mailed, mailAt} }
     createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now(), by: (old && old.by) || clip(b.by, 120)
   };
   return { program: p };
+}
+// Loại / khôi phục người khỏi chương trình. entries: [{code, reason, mailed, mailAt}] (loại) hoặc codes cần khôi phục (restore=true)
+async function setExcluded(pid, entries, by, restore) {
+  let out = null;
+  await store.update(LIST, (cur) => {
+    const c = cur && Array.isArray(cur.list) ? cur : { list: [] };
+    const p = c.list.find((x) => x.id === pid);
+    if (!p) { out = { error: "Không tìm thấy chương trình." }; return c; }
+    p.excluded = p.excluded && typeof p.excluded === "object" ? p.excluded : {};
+    entries.forEach((e) => { const k = up(e.code || e); if (!k) return; if (restore) delete p.excluded[k]; else p.excluded[k] = { reason: String(e.reason || "").slice(0, 500), at: Date.now(), by: String(by || "").slice(0, 120), mailed: !!e.mailed, mailAt: e.mailAt || 0 }; });
+    p.updatedAt = Date.now(); out = { program: p }; return c;
+  });
+  return out;
 }
 async function save(b, by) {
   let out = null;
@@ -802,4 +817,4 @@ async function photoCodes(pid) {
   try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
 }
 
-module.exports = { greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+module.exports = { setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };

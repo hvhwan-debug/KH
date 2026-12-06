@@ -531,8 +531,9 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
           <label class="ck"><input type="checkbox" id="fHideReg" checked> Ẩn người đã đăng ký</label>
         </div>
         <div class="tw"><table class="t" id="invT"></table></div>
-        <div class="sendbar"><b id="selN">Chưa chọn ai</b><div class="prog hide" id="prog"><i id="progI"></i></div><span class="sp"></span><span class="small" id="sendS" style="color:var(--muted);font-size:12.5px"></span><button class="btn" type="button" id="bRemind" disabled title="Nhắc những người đã chọn (chưa đăng ký) hoàn tất đăng ký">Gửi nhắc nhở</button><button class="btn pri" type="button" id="bSend" disabled><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg> Gửi email mời</button></div>
+        <div class="sendbar"><b id="selN">Chưa chọn ai</b><div class="prog hide" id="prog"><i id="progI"></i></div><span class="sp"></span><span class="small" id="sendS" style="color:var(--muted);font-size:12.5px"></span><button class="btn" type="button" id="bExcl" disabled title="Loại những người đã chọn khỏi danh sách chương trình (nhập lý do, tự gửi thư thông báo)">Loại khỏi chương trình</button><button class="btn" type="button" id="bRemind" disabled title="Nhắc những người đã chọn (chưa đăng ký) hoàn tất đăng ký">Gửi nhắc nhở</button><button class="btn pri" type="button" id="bSend" disabled><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg> Gửi email mời</button></div>
         <div id="sendMsg"></div>
+        <div id="exList"></div>
       </div>
       <div id="pAns" class="hide"></div>
       <div id="pReg" class="hide">
@@ -582,6 +583,7 @@ Chủ động sắp xếp công việc để tham gia đầy đủ và đúng gi
   <div id="dlgMsg"></div>
   <div class="ov-f"><button class="btn" type="button" id="dlgNo">Huỷ</button><button class="btn pri" type="button" id="dlgOk">Lưu</button></div>
 </div></div>
+<div id="ex" class="ov hide" role="dialog" aria-modal="true"><div class="ov-box" style="max-width:520px"><h3>Loại khỏi chương trình</h3><div id="exS" style="font-size:13px;color:var(--muted);margin:-6px 0 10px"></div><label style="font-size:13px;font-weight:700;color:var(--navy)">Lý do loại (bắt buộc, sẽ ghi trong thư thông báo)</label><textarea id="exR" rows="3" maxlength="300" style="width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="Ví dụ: Đã tham gia chương trình này trước đây"></textarea><label class="ck" style="margin-top:10px"><input type="checkbox" id="exN" checked> Tự động gửi thư thông báo cho người bị loại</label><div class="ov-f"><button class="btn" type="button" id="exX">Hủy</button><button class="btn pri" type="button" id="exGo">Xem trước thư</button></div></div></div>
 <div id="pv" class="ov hide" role="dialog" aria-modal="true"><div class="ov-box" style="max-width:760px"><h3 id="pvT">Xem trước thư mời đăng ký</h3><div id="pvS" style="font-size:13px;color:var(--muted);margin:-6px 0 10px"></div><iframe class="pv-frame" id="pvF" title="Xem trước email" sandbox="allow-same-origin"></iframe><div class="ov-f"><button class="btn" type="button" id="pvX">Đóng</button><button class="btn pri hide" type="button" id="pvSend">Gửi</button></div></div></div>
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
 <script>
@@ -1033,7 +1035,9 @@ function fillFilters(){
 }
 function invRows(){
   var q = fold($('fq').value), ft = $('fTitle').value, fm = $('fMgr').value, hi = $('fHideInv').checked, hr = $('fHideReg').checked;
+  var ex = (S.cur && S.cur.excluded) || {};
   return S.cands.filter(function(c){
+    if (ex[c.code]) return false;
     if (ft && c.title !== ft) return false; if (fm && c.manager !== fm) return false;
     if (hi && S.invited[c.code]) return false; if (hr && S.regs[c.code]) return false;
     return !q || fold(c.code + ' ' + c.name + ' ' + c.email + ' ' + c.manager).indexOf(q) >= 0;
@@ -1052,7 +1056,11 @@ function renderInv(){
     (l.length ? l.slice(0, 600).map(function(c){ var dis = !c.email || S.regs[c.code];
       return '<tr><td><input type="checkbox" data-c="' + esc(c.code) + '"' + (S.sel[c.code] ? ' checked' : '') + (dis ? ' disabled title="' + (c.email ? 'Đã đăng ký' : 'Chưa có email') + '"' : '') + '></td><td class="code nw">' + esc(c.code) + '</td><td><b style="color:var(--navy)">' + esc(c.name) + '</b></td><td>' + esc(c.title) + '</td><td>' + esc(c.manager) + '</td><td>' + (c.email ? esc(c.email) : '<span style="color:var(--bad)">Chưa có email</span>') + '</td><td>' + stOf(c) + '</td></tr>'; }).join('')
       : '<tr><td colspan="7" style="text-align:center;padding:22px;color:var(--muted)">Không có nhân sự nào khớp bộ lọc.</td></tr>') + '</tbody>';
-  updSel();
+  renderEx(); updSel();
+}
+function renderEx(){
+  var ex = (S.cur && S.cur.excluded) || {}, ks = Object.keys(ex), byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
+  $('exList').innerHTML = ks.length ? '<div style="margin-top:16px"><b style="color:var(--navy)">Đã loại khỏi chương trình (' + ks.length + ')</b><div class="tw"><table class="t"><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Lý do</th><th>Thời gian</th><th>Thư báo</th><th></th></tr></thead><tbody>' + ks.map(function(k){ var e = ex[k], c = byC[k] || {}; return '<tr><td class="code nw">' + esc(k) + '</td><td>' + esc(c.name || '') + '</td><td>' + esc(e.reason) + '</td><td class="nw">' + esc(vn(e.at)) + '</td><td>' + (e.mailed ? 'Đã gửi' : 'Chưa gửi') + '</td><td><button class="btn sm" type="button" data-restore="' + esc(k) + '">Khôi phục</button></td></tr>'; }).join('') + '</tbody></table></div></div>' : '';
 }
 function selList(){ return Object.keys(S.sel).filter(function(k){ return S.sel[k] && !S.regs[k]; }); }
 function updSel(){
@@ -1061,6 +1069,7 @@ function updSel(){
   $('sendS').textContent = again ? again + ' người đã được mời trước đó sẽ nhận lại email' : '';
   $('bSend').disabled = !n || S.sending || S.cur.status === 'closed' || !S.mail;
   $('bSend').title = S.cur.status === 'closed' ? 'Chương trình đang đóng đăng ký' : !S.mail ? 'Máy chủ chưa cấu hình gửi email' : '';
+  $('bExcl').disabled = !n || S.sending;
   $('bRemind').disabled = !n || S.sending || S.cur.status === 'closed' || !S.mail;
 }
 function renderReg(){
@@ -1193,7 +1202,7 @@ function fitPvFrame(){ try { var f = $('pvF'), doc = f.contentWindow && f.conten
 // "Gửi" trong hộp xem trước để gửi thật cho đúng danh sách (allCount) người đã chọn, tránh gửi nhầm nội dung.
 function previewBeforeSend(op, title, firstCode, allCount, onSend){
   (async function(){
-    var url = '/api/kt-program?op=' + op + '&id=' + encodeURIComponent(S.cur.id) + (firstCode ? '&code=' + encodeURIComponent(firstCode) : '');
+    var url = '/api/kt-program?op=' + op + '&id=' + encodeURIComponent(S.cur.id) + (firstCode ? '&code=' + encodeURIComponent(firstCode) : '') + (S.pvQ || ''); S.pvQ = '';
     var r = await api('GET', url); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
     $('pvT').textContent = title; $('pvF').srcdoc = r.j.html;
     $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>' +
@@ -1218,6 +1227,33 @@ $('invT').addEventListener('change', function(e){
 });
 $('bSend').addEventListener('click', send);
 $('bRemind').addEventListener('click', remind);
+$('bExcl').addEventListener('click', function(){
+  var codes = selList(); if (!codes.length) return;
+  $('exS').textContent = 'Loại ' + codes.length + ' người đã chọn khỏi danh sách chương trình "' + S.cur.title + '". Họ sẽ không còn nhận thư mời, nhắc nhở và không tính trong báo cáo.';
+  $('exR').value = ''; $('ex').classList.remove('hide'); $('exR').focus();
+});
+$('exX').addEventListener('click', function(){ $('ex').classList.add('hide'); });
+$('exGo').addEventListener('click', function(){
+  var codes = selList(), reason = $('exR').value.trim(), notify = $('exN').checked;
+  if (reason.length < 3) return toast('Vui lòng nhập lý do loại.');
+  $('ex').classList.add('hide');
+  if (!notify){ if (confirm('Loại ' + codes.length + ' người, không gửi thư thông báo?')) exclNow(codes, reason, false); return; }
+  S.pvQ = '&reason=' + encodeURIComponent(reason);
+  previewBeforeSend('previewExclude', 'Xem trước thư thông báo loại khỏi chương trình', codes[0], codes.length, function(){ return exclNow(codes, reason, true); });
+});
+async function exclNow(codes, reason, notify){
+  var r = await api('POST', '/api/kt-program', { op:'exclude', id:S.cur.id, codes:codes, reason:reason, notify:notify });
+  if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
+  S.sel = {};
+  var f = r.j.failed || [];
+  $('sendMsg').innerHTML = '<div class="msg ' + (f.length ? 'w' : 'ok') + '">Đã loại ' + r.j.excluded + ' người khỏi chương trình' + (notify ? ', gửi thư thông báo cho ' + r.j.mailed + ' người.' : '.') + (f.length ? ' Chưa gửi được thư cho ' + f.length + ' người:<br>' + f.map(function(x){ return esc(x.code + ' — ' + x.reason); }).join('<br>') : '') + '</div>';
+  await openDetail(S.cur.id);
+}
+$('exList').addEventListener('click', async function(e){
+  var b = e.target.closest('button[data-restore]'); if (!b) return;
+  var r = await api('POST', '/api/kt-program', { op:'restore', id:S.cur.id, codes:[b.dataset.restore] });
+  if (!r.j.ok) return toast(r.j.error || 'Lỗi.'); toast('Đã khôi phục.'); await openDetail(S.cur.id);
+});
 $('fAsk').addEventListener('change', function(){ $('askW').classList.toggle('off', !this.checked); });
 $('pAns').addEventListener('click', function(e){
   if (e.target.id !== 'bAnsCsv') return;
