@@ -364,6 +364,9 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
 .sl.v5 .sp i{background:#0a2a6b;border-radius:.6cqw}.sl.v4 .sp i{border-color:#fff}
 .sl.v3 .ld b,.sl.v3 .ld span,.sl.v3 .ld i{color:#fff}.sl.v5 .spe span{color:#0a2a6b}
 .sl.v4 .dg.l .db{color:#fff!important}.sl.v3 .cvh i{color:var(--c,#0872e8)!important;background:#fff!important}
+
+.vis.il svg{position:relative;z-index:1;width:72%;height:72%;filter:drop-shadow(0 1.2cqw 1.6cqw #06357f55)}
+.vis .cr{position:absolute;right:1cqw;bottom:.8cqw;z-index:2;font-size:max(9px,1.25cqw);color:#fff;background:#0a2a6bb3;border-radius:1cqw;padding:.3cqw 1cqw;text-decoration:none;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -372,6 +375,7 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
 <div class="wrap"><div class="stage" id="stage"><div class="msg" id="msg">Đang tải…</div></div></div>
 <div class="notes" id="notes"></div>
 <div class="ctl"><button id="pv" type="button" aria-label="Slide trước" disabled>‹</button><span id="cnt">–</span><button id="nx" type="button" aria-label="Slide sau" disabled>›</button></div>
+<script src="/kiemtra/slide-illus.js"></script>
 <script>
 (function(){
   'use strict';
@@ -438,7 +442,7 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
       else if (s.type === 'spectrum' && s.bullets.length >= 3) { var sn = s.bullets.length, ax2 = String(s.sub || '').split('|'); h = '<div class="bar2"></div><h2>' + hl(s.title) + '</h2><div class="spw"><div class="spb"></div><div class="spm" style="grid-template-columns:repeat(' + sn + ',1fr)">' + s.bullets.map(function(b, q){ var sp = pair(b); return '<div class="sp"><i style="--c:' + PAL[q % PAL.length] + '">' + (q + 1) + '</i><b>' + esc(sp[0]) + '</b>' + (sp[1] ? '<span>' + esc(sp[1]) + '</span>' : '') + '</div>'; }).join('') + '</div>' + (ax2[0] || ax2[1] ? '<div class="spe"><span>' + esc((ax2[0] || '').trim()) + '</span><span>' + esc((ax2[1] || '').trim()) + '</span></div>' : '') + '</div>'; }
       else if (s.type === 'iconrow' && s.bullets.length >= 3) { var inn = s.bullets.length, ik = ['target', 'chat', 'idea', 'data', 'promo', 'rules']; h = '<div class="bar2"></div><h2>' + hl(s.title) + '</h2><div class="irw" style="grid-template-columns:repeat(' + inn + ',1fr)">' + s.bullets.map(function(b, q){ var sp = pair(b); return '<div class="ir" style="--c:' + PAL[q % PAL.length] + '"><div class="iri">' + svgI(ik[q % ik.length]) + '</div><b>' + esc(sp[0]) + '</b>' + (sp[1] ? '<span>' + esc(sp[1]) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }
       else if (s.type === 'grid') h = '<div class="bar2"></div><h2>' + hl(s.title) + '</h2><div class="gr">' + s.bullets.map(function(b, q){ b = b.replace(/^[^A-Za-zÀ-ỹ0-9]+/, ''); var k = b.indexOf(':'), t = k > 0 ? b.slice(0, k) : b, d = k > 0 ? b.slice(k + 1).trim() : ''; return '<div class="g"><div class="i">' + (q < 9 ? '0' : '') + (q + 1) + '</div><b>' + esc(t) + '</b><span>' + esc(d) + '</span></div>'; }).join('') + '</div>';
-      else { vi++; h = '<div class="tx"><h2>' + hl(s.title) + '</h2>' + (s.bullets.length ? '<ul>' + s.bullets.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + (ART[s.art] ? '<div class="vis img"><img src="/kiemtra/slide-art-' + s.art + '.webp" alt=""></div>' : '<div class="vis' + VIS[vi % 3] + '"><i>' + svgI(IC[s.icon] ? s.icon : ['idea','target','growth','star'][vi % 4]) + '</i></div>'); }
+      else { vi++; h = '<div class="tx"><h2>' + hl(s.title) + '</h2>' + (s.bullets.length ? '<ul>' + s.bullets.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + (s.img ? '<div class="vis img"><img src="' + esc(s.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' + (s.imgc ? '<a class="cr" ' + (s.imgl ? 'href="' + esc(s.imgl) + '" target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(s.imgc) + '</a>' : '') + '</div>' : (s.illus && window.KHIllus && window.KHIllus[s.illus]) ? '<div class="vis il' + VIS[vi % 3] + '">' + window.KHIllus[s.illus] + '</div>' : ART[s.art] ? '<div class="vis img"><img src="/kiemtra/slide-art-' + s.art + '.webp" alt=""></div>' : '<div class="vis' + VIS[vi % 3] + '"><i>' + svgI(IC[s.icon] ? s.icon : ['idea','target','growth','star'][vi % 4]) + '</i></div>'); }
       return '<section class="sl ' + s.type + (s.v > 1 && VARS.indexOf(s.type) >= 0 ? ' v' + s.v : '') + '" data-k="' + k + '">' + h + '<div class="ft">' + (k + 1) + ' / ' + n + '</div></section>';
     }).join('');
     $('ttl').textContent = deck.title || 'Slide bài giảng'; document.title = (deck.title || 'Slide') + ' - Knowledge Hub';
