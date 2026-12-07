@@ -75,7 +75,7 @@ async function chat(messages, opt) {
   const list = providers(opt);
   if (!list.length) { const e = new Error("not configured"); e.status = 503; throw e; }
   const deadline = Date.now() + Math.max(1500, opt.timeoutMs || 25000);
-  let lastErr = null;
+  let lastErr = null, firstErr = null; const trail = [];
   for (let i = 0; i < list.length; i++) {
     const P = list[i], isLast = i === list.length - 1;
     for (let attempt = 0; attempt < (isLast ? 3 : 1); attempt++) {
@@ -87,7 +87,7 @@ async function chat(messages, opt) {
       try {
         return await post(P.url, P.headers, body, budget);
       } catch (e) {
-        lastErr = e; e.provider = P.name;
+        lastErr = e; e.provider = P.name; if (!firstErr) firstErr = e; if (!trail.length || trail[trail.length - 1].split(':')[0] !== P.name) trail.push(P.name + ':' + (e.status || e.message)); else trail[trail.length - 1] = P.name + ':' + (e.status || e.message);
         console.warn("[llm] " + P.name + " lỗi " + (e.status || e.message));   // ghi rõ nhà cung cấp nào lỗi, mã gì (xem trong Log của Azure)
         if (e.status === 400 && Object.keys(P.extra).length) { // tuỳ chọn không được hỗ trợ: gửi lại ngay, bỏ tuỳ chọn
           P.extra = {};
@@ -103,7 +103,9 @@ async function chat(messages, opt) {
       }
     }
   }
-  throw lastErr || Object.assign(new Error("failed"), { status: 502 });
+  // Báo lỗi của nguồn ĐẦU (nguồn chính) vì nó cho biết nguyên nhân thật; lỗi của nguồn dự phòng cuối (vd. Groq 413 do giới hạn nhỏ) dễ gây hiểu nhầm
+  const err = firstErr || lastErr || Object.assign(new Error("failed"), { status: 502 }); err.trail = trail.join(', ');
+  throw err;
 }
 function mock(o) {
   if (o.task === "ks_draft") return JSON.stringify({ title: "Khảo sát mẫu (AI giả lập)", description: "Mô tả do AI giả lập soạn.", questions: [

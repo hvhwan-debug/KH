@@ -12,6 +12,20 @@ const flat = (v) => (v && typeof v === "object" ? (Array.isArray(v) ? v : Object
 const clip = (v, n) => flat(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
 // Báo đúng nguyên nhân (kèm mã) để dễ xử lý: quá tải, quá lâu, nội dung quá dài, hết hạn mức hay khoá sai
 const msgOf = (c) => (c === 429 ? "AI đang quá tải hoặc hết hạn mức, thử lại sau ít phút (mã 429)." : c === 504 ? "AI trả lời quá lâu nên bị ngắt, anh thử lại hoặc rút ngắn nội dung (mã 504)." : c === 400 || c === 413 ? "Nội dung gửi cho AI quá dài hoặc không hợp lệ, anh rút ngắn prompt rồi thử lại (mã " + c + ")." : c === 401 || c === 403 ? "Khoá AI không hợp lệ hoặc hết quyền, cần kiểm tra cấu hình (mã " + c + ")." : c === 502 ? "AI trả về nội dung rỗng, anh thử lại (mã 502)." : "AI đang bận, thử lại sau ít phút" + (c ? " (mã " + c + ")" : "") + ".");
+
+// Lập kịch bản HIỂN THỊ từng slide cho mỗi phần của outline (cột "Slide hiển thị"): dòng "Slide n: nội dung trên slide đó", đánh số liền mạch toàn bài.
+// Chỉ điền khi phần chưa có; lỗi AI thì bỏ qua (outline vẫn dùng được, bước tạo slide tự dựng kịch bản).
+async function fillSlides(run, secs, objectives, minutes, brief) {
+  try {
+    if (!secs.length || secs.every((x) => (x.slides || []).length)) return;
+    const want = Math.max(secs.length * 2 + 2, Math.min(60, Math.round(minutes / 2)));
+    const txt = outlineToText({ objectives, sections: secs.map((x) => Object.assign({}, x, { slides: [] })) });
+    const sys = PERSONA + "Bạn lên KỊCH BẢN HIỂN THỊ từng slide cho bài giảng đào tạo. Với MỖI phần của outline, liệt kê các slide theo thứ tự trình chiếu, mỗi phần 2 đến 9 slide, mỗi slide một dòng dạng 'Slide n: nội dung hiển thị trên slide đó' (n liền mạch từ 1 đến hết bài). Nội dung mỗi slide tối đa 30 từ: tiêu đề là câu khẳng định rồi 2 đến 4 ý ngắn, hoặc mô tả đúng thứ hiện trên slide (câu hỏi tương tác, tình huống tại quầy kèm lời thoại, bảng đối chiếu, các bước, bài tập, bảng tự đánh giá). Mỗi tiểu mục và mỗi luận cứ của outline phải xuất hiện trên ít nhất một slide. Không viết màu sắc, phông chữ, bố cục hình. Số liệu và tên sản phẩm chỉ dùng khi có trong outline hoặc prompt, không bịa thêm. Phần cuối kết bằng slide cam kết hành động. Tổng khoảng " + want + " slide. Trả JSON {\"sections\":[{\"slides\":[\"Slide 1: ...\",\"Slide 2: ...\"]}]} đúng số phần và đúng thứ tự phần.";
+    const r = json(await run(sys, "OUTLINE:\n" + txt + (brief ? "\nPROMPT GỐC CỦA NGƯỜI SOẠN (bám đúng từng slide người soạn đã liệt kê, giữ nguyên văn lời thoại và số liệu):\n" + String(brief).slice(0, 14000) : ""), 4000));
+    const list = r && Array.isArray(r.sections) ? r.sections : []; let n = 0;
+    secs.forEach((x, i) => { x.slides = (Array.isArray(list[i] && list[i].slides) ? list[i].slides : []).slice(0, 12).map((v) => clip(v, 300).replace(/^\s*slide\s*\d+\s*[:.\-]\s*/i, "")).filter(Boolean).map((v) => "Slide " + (++n) + ": " + v); });
+  } catch (e) { /* bỏ qua */ }
+}
 const key = (id) => "kt/deck/" + id + ".json";
 const okId = (id) => /^[A-Za-z0-9_-]{3,40}$/.test(String(id || ""));
 const json = (text) => { try { const m = /\{[\s\S]*\}/.exec(text); return m && JSON.parse(m[0]); } catch (e) { return null; } };
@@ -39,6 +53,7 @@ function outlineToText(o) {
     let t = "# " + (ROMAN[i] || i + 1) + ". " + s.title + (s.minutes ? " (" + s.minutes + " phút)" : "");
     if (s.claim) t += "\n> Luận điểm: " + s.claim;
     if (s.method) t += "\n> Hoạt động: " + s.method;
+    (s.slides || []).forEach((l) => { t += "\n@ " + l; });
     (s.subs || []).forEach((u, k) => {
       t += "\n## " + (k + 1) + ". " + u.title;
       if (u.claim) t += "\n> Luận điểm: " + u.claim;
@@ -59,9 +74,10 @@ function textToSections(t) {
     else if ((m = /^#\s*(.*?)(?:\s*\((\d{1,3})\s*phút\))?$/i.exec(ln)) && /^#/.test(ln)) {
       flush(); sub = null; const title = clip(m[1].replace(/^(?:phần\s+)?[IVXLC]+[.):\-]\s+/i, ""), 120);
       if (/^mục tiêu\b/i.test(title)) { inObj = true; cur = null; }
-      else { inObj = false; cur = { title, minutes: m[2] ? +m[2] : 0, claim: "", method: "", subs: [], points: [], tables: [] }; if (cur.title) out.push(cur); else cur = null; }
+      else { inObj = false; cur = { title, minutes: m[2] ? +m[2] : 0, claim: "", method: "", slides: [], subs: [], points: [], tables: [] }; if (cur.title) out.push(cur); else cur = null; }
     }
     else if (inObj) { const p = clip(ln.replace(/^[-*•]\s*/, ""), 200); if (p && objectives.length < 6) objectives.push(p); }
+    else if (cur && /^@\s*/.test(ln)) { const sl = clip(ln.replace(/^@\s*/, ""), 300); if (sl && cur.slides.length < 14) cur.slides.push(sl); }
     else if (cur && /^>\s*hoạt động\s*:/i.test(ln)) { cur.method = clip(ln.replace(/^>\s*hoạt động\s*:\s*/i, ""), 220); }
     else if (cur && /^>/.test(ln)) { const c = clip(ln.replace(/^>\s*(?:luận điểm\s*:\s*)?/i, ""), 220); if (sub) sub.claim = c; else cur.claim = c; }
     else if (cur && ln[0] === "|") { if (/^\|[\s|:-]+\|?$/.test(ln)) return; (rows = rows || []).push(ln.replace(/^\||\|$/g, "").split("|").map((x) => x.trim())); }
@@ -290,7 +306,7 @@ module.exports = async function (context, req) {
       };
       try {
         for (let i = 0; i < parts.length; i += 4) await Promise.all(parts.slice(i, i + 4).map(doPart)); // 4 đoạn song song để không quá thời gian chạy của máy chủ
-      } catch (e) { const c = (e && e.status) || 0; return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : msgOf(c) }); }
+      } catch (e) { const c = (e && e.status) || 0; return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : msgOf(c) + (e && e.trail ? " [nguồn AI: " + e.trail + "]" : "") }); }
       deck.slides.forEach((s, k) => { s.nar = out[k] || s.nar || ""; });
       await store.put(key(id), { deck, by: String(u.email).toLowerCase(), updatedAt: Date.now() });
       return reply(context, 200, { ok: true, nars: out });
@@ -305,8 +321,8 @@ module.exports = async function (context, req) {
       if (g && g.trim()) ctx += "\nTÀI LIỆU NỘI BỘ CỦA CÔNG TY (nguồn DUY NHẤT được trích số liệu, chính sách, thông số sản phẩm, hãy bám sát và ưu tiên dùng làm dẫn chứng):\n" + g.slice(0, 7000) + "\nHẾT TÀI LIỆU NỘI BỘ.\n";
     } catch (e) { /* không có kho tài liệu thì bỏ qua */ }
     if (!ctx.trim()) return reply(context, 400, { ok: false, error: "Hãy cho biết chủ đề hoặc chọn khoá học." });
-    const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: max, temperature: 0.5, timeoutMs: 80000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; throw err; } };
-    const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : msgOf(c) }); };
+    const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: max, temperature: 0.5, timeoutMs: 80000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; err.provider = e && e.provider; err.trail = e && e.trail; throw err; } };
+    const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message, e && e.trail); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : msgOf(c) + (e && e.trail ? " [nguồn AI: " + e.trail + "]" : "") }); };
 
     // Thiết kế theo từng bước như chuyên gia: client gọi lần lượt step 1..6, mỗi bước dùng dữ liệu thật (khoá học, đăng ký, bài kiểm tra, tài liệu nội bộ) và trả kết quả của bước đó
     if (b.op === "design") {
@@ -378,6 +394,7 @@ module.exports = async function (context, req) {
           }
           const finalSecs = secs.map((x) => ({ title: x.title, minutes: x.minutes, claim: x.claim, method: x.method, subs: x.subs.map(cleanSub).filter((u) => u.title), points: [], tables: [] }));
           const objectives = arr(S.goals && S.goals.objectives, 5).map((o) => clip(o.t, 200)).filter(Boolean);
+          await fillSlides(run, finalSecs, objectives, minutes, "");
           const title = (prog && prog.title) || topic || "Bài giảng";
           return reply(context, 200, { ok: true, step, title, text: outlineToText({ objectives, sections: finalSecs }), summary: gaps.length ? "Soát lại: bổ sung " + fixed + " luận cứ còn thiếu vế" : "Soát lại: mọi vế của luận điểm đều có luận cứ" });
         }
@@ -395,6 +412,7 @@ module.exports = async function (context, req) {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.\nNHIỆM VỤ ĐỒNG BỘ (không soạn lại từ đầu): người dùng vừa thay đổi MỤC TIÊU của bài. Danh sách MỤC TIÊU HIỆN TẠI (chốt, không được đổi chữ): " + objs.map((o, i) => (i + 1) + ". " + o).join(" | ") + (gone ? ".\nMỤC TIÊU VỪA BỊ XOÁ: " + gone : "") + ".\nHãy rà từng phần, tiểu mục, luận cứ của OUTLINE HIỆN TẠI bên dưới: (1) phần, tiểu mục hoặc luận cứ CHỈ phục vụ mục tiêu đã xoá thì bỏ hoặc gộp vào chỗ còn phục vụ mục tiêu khác; (2) mục tiêu còn lại mà chưa có nội dung phục vụ thì bổ sung tiểu mục hoặc luận cứ và dẫn chứng tương ứng; (3) phần đã phục vụ tốt mục tiêu còn lại thì GIỮ NGUYÊN chữ, không viết lại; (4) viết lại luận điểm của phần nếu thông điệp đã đổi; (5) chỉnh số phút để tổng bằng khoảng " + total + " phút; (6) vẫn giữ khuôn, phần cuối là Thực hành và cam kết hành động bám đúng các mục tiêu còn lại; (7) hoạt động của mỗi phần phải luyện đúng mục tiêu còn lại. Trả về JSON đúng dạng yêu cầu của outline (objectives để đúng danh sách mục tiêu hiện tại).\nOUTLINE HIỆN TẠI:\n" + cur, 6000); } catch (e) { return fail(e); }
       const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chỉnh được nội dung, anh thử lại hoặc bấm Tạo lại outline." });
+      await fillSlides(run, secs, objs, minutes, "");
       return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs }), title: clip(b.title, 150) || (prog && prog.title) || topic });
     }
 
@@ -405,6 +423,8 @@ module.exports = async function (context, req) {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.\nNHIỆM VỤ ĐẶC BIỆT: người soạn đã tự viết sẵn PROMPT/BRIEF bên dưới. KHÔNG tự nghĩ lại nội dung. Hãy xếp đúng nội dung của prompt vào khuôn outline: giữ nguyên tên các phần và thứ tự, giữ NGUYÊN VĂN số liệu, tên sản phẩm, lời thoại, tình huống, bài tập, tiêu chí người soạn đã viết; mục tiêu lấy từ prompt (viết lại thành hành vi quan sát được nếu cần); chỗ prompt chưa đủ thì bổ sung ngắn gọn bằng cách nói, KHÔNG thêm con số hay tên công nghệ ngoài prompt. Bỏ qua các dòng chỉ dẫn về màu sắc, phông chữ, kích thước, bố cục hình ảnh (đó là phần trình bày, hệ thống tự lo). Phần cuối vẫn là Thực hành và cam kết hành động.\nPROMPT CỦA NGƯỜI SOẠN:\n" + brief, 6000); } catch (e) { return fail(e); }
       const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chuyển được prompt thành outline, anh thử lại." });
+      const pObjs = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
+      await fillSlides(run, secs, pObjs, minutes, brief);
       const m = /(\d{1,2})\s*slide/i.exec(brief);
       return reply(context, 200, { ok: true, id: prog ? prog.id : "", title: clip(j.title, 150) || (prog && prog.title) || topic, text: outlineToText({ objectives: (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5), sections: secs }), count: m ? Math.min(80, Math.max(8, +m[1])) : 0 });
     }
@@ -417,6 +437,7 @@ module.exports = async function (context, req) {
       if (!secs.length) return reply(context, 200, { ok: false, error: "AI chưa soạn được outline, bạn thử diễn đạt lại chủ đề." });
       const title = clip(j.title, 150) || (prog && prog.title) || topic;
       const objectives = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
+      await fillSlides(run, secs, objectives, minutes, "");
       return reply(context, 200, { ok: true, id: prog ? prog.id : "", name: prog ? prog.title : "", title, text: outlineToText({ objectives, sections: secs }), message: clip(j.message, 300) });
     }
     // Ghép khuôn cố định, bổ sung phần còn thiếu, QR + cảm ơn, kiểm tra tiêu chuẩn: dùng chung cho cả hai cách tạo slide
@@ -487,7 +508,7 @@ module.exports = async function (context, req) {
       try {
         if (step === 1) {
           const want = Math.round(Number(b.count)) || 0, budget = want ? Math.max(secs.length * 2 + 1, Math.min(80, want - secs.length - 3)) : Math.max(secs.length * 3 + 4, Math.min(48, Math.round(minutes / 2.5)));
-          const r = await J("BƯỚC 1: DỰNG KỊCH BẢN SLIDE (storyboard). Với mỗi phần của outline, quyết định chuỗi slide dạy học, mỗi slide có một vai trò: hook (mở bằng poll hoặc quote tình huống tại quầy để người học tự thấy vấn đề), proof (slide bằng chứng của MỘT tiểu mục: layout arg), demo (làm mẫu: steps hoặc quote lời thoại khách-nhân viên), compare (nên / không nên), practice (hoạt động thực hành: content hoặc steps, ghi rõ cách chơi và thời gian theo hoạt động trong outline), recap. Dạng JSON: {\"flow\":[{\"sec\":0,\"slides\":[{\"sub\":0,\"role\":\"hook|proof|demo|compare|practice|recap\",\"layout\":\"poll|quote|arg|steps|compare|grid|table|content|stat\",\"headline\":\"thông điệp hành động của slide, tối đa 12 từ, không phải tên mục\",\"takeaway\":\"điều người học phải nhớ\",\"visual\":\"gợi ý hình ảnh / bố cục\"}]}]}. QUY TẮC: mỗi tiểu mục có ĐÚNG MỘT slide role=proof layout=arg (sub là số thứ tự tiểu mục tính từ 0); phần nào cũng có ít nhất một slide hook ở đầu và một slide practice ở cuối; xen kẽ bố cục, không để 3 slide cùng bố cục liền nhau; tổng số slide nội dung khoảng " + budget + " (không kể slide mở đầu, tiêu đề phần, tổng kết); bảng trong outline phải có slide table. Phần cuối là thực hành và cam kết: slide cuối phải là cam kết hành động trong tuần.", ctx + "THỜI LƯỢNG: " + minutes + " phút.\nOUTLINE:\n" + outTxt(secs) + (BRIEF ? "\nPROMPT GỐC CỦA NGƯỜI SOẠN (ưu tiên cao nhất): người soạn đã liệt kê sẵn từng slide. Mỗi slide trong prompt là MỘT slide trong kịch bản, bám đúng thứ tự, tiêu đề, nội dung, lời thoại và số liệu của từng slide; slide trang bìa, chuyển phần, tổng kết cũng theo prompt. Bỏ qua dòng về màu sắc, phông chữ, kích thước, vị trí hình.\n" + BRIEF : ""), 6000);
+          const r = await J("BƯỚC 1: DỰNG KỊCH BẢN SLIDE (storyboard). Với mỗi phần của outline, quyết định chuỗi slide dạy học, mỗi slide có một vai trò: hook (mở bằng poll hoặc quote tình huống tại quầy để người học tự thấy vấn đề), proof (slide bằng chứng của MỘT tiểu mục: layout arg), demo (làm mẫu: steps hoặc quote lời thoại khách-nhân viên), compare (nên / không nên), practice (hoạt động thực hành: content hoặc steps, ghi rõ cách chơi và thời gian theo hoạt động trong outline), recap. Dạng JSON: {\"flow\":[{\"sec\":0,\"slides\":[{\"sub\":0,\"role\":\"hook|proof|demo|compare|practice|recap\",\"layout\":\"poll|quote|arg|steps|compare|grid|table|content|stat\",\"headline\":\"thông điệp hành động của slide, tối đa 12 từ, không phải tên mục\",\"takeaway\":\"điều người học phải nhớ\",\"visual\":\"gợi ý hình ảnh / bố cục\"}]}]}. QUY TẮC: mỗi tiểu mục có ĐÚNG MỘT slide role=proof layout=arg (sub là số thứ tự tiểu mục tính từ 0); phần nào cũng có ít nhất một slide hook ở đầu và một slide practice ở cuối; xen kẽ bố cục, không để 3 slide cùng bố cục liền nhau; tổng số slide nội dung khoảng " + budget + " (không kể slide mở đầu, tiêu đề phần, tổng kết); bảng trong outline phải có slide table. Phần cuối là thực hành và cam kết: slide cuối phải là cam kết hành động trong tuần.", ctx + "THỜI LƯỢNG: " + minutes + " phút.\nOUTLINE:\n" + outTxt(secs) + (secs.some((x) => (x.slides || []).length) ? "\nCác dòng \"@ Slide n:\" trong outline là KỊCH BẢN SLIDE do người soạn đã duyệt: mỗi dòng là một slide, bám đúng thứ tự và nội dung, chỉ bổ sung slide bằng chứng cho luận cứ chưa có." : "") + (BRIEF ? "\nPROMPT GỐC CỦA NGƯỜI SOẠN (ưu tiên cao nhất): người soạn đã liệt kê sẵn từng slide. Mỗi slide trong prompt là MỘT slide trong kịch bản, bám đúng thứ tự, tiêu đề, nội dung, lời thoại và số liệu của từng slide; slide trang bìa, chuyển phần, tổng kết cũng theo prompt. Bỏ qua dòng về màu sắc, phông chữ, kích thước, vị trí hình.\n" + BRIEF : ""), 6000);
           const flow = arr(r && r.flow, secs.length).map((f, i) => ({ sec: i, slides: arr(f && f.slides, 10).map((x) => ({ sub: Math.max(0, Math.round(Number(x && x.sub)) || 0), role: clip(x && x.role, 12), layout: clip(x && x.layout, 10), headline: clip(x && x.headline, 100), takeaway: clip(x && x.takeaway, 160), visual: clip(x && x.visual, 120) })).filter((x) => x.headline) }));
           secs.forEach((sc, i) => { const f = flow[i] || (flow[i] = { sec: i, slides: [] }); sc.subs.forEach((u, k) => { if (!f.slides.some((x) => x.layout === "arg" && x.sub === k)) f.slides.push({ sub: k, role: "proof", layout: "arg", headline: u.claim || u.title, takeaway: u.claim || "", visual: "" }); }); });
           if (flow.some((f) => !f.slides.length)) return reply(context, 200, { ok: false, error: "AI chưa dựng được kịch bản slide." });
