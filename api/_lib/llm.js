@@ -54,12 +54,7 @@ function providers(opt) {
       tokenMul: g25 ? 2 : 1, extra: opt.json ? { response_format: { type: "json_object" } } : {} };
     if (/^(1|true)$/i.test(process.env.GEMINI_FIRST || "")) list.unshift(gp); else list.push(gp);
   }
-  const gk = process.env.GROQ_API_KEY;
-  if (gk) {
-    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b", reasoning = /gpt-oss|qwen|deepseek|r1/i.test(model);
-    list.push({ name: "groq", url: "https://api.groq.com/openai/v1/chat/completions", headers: { Authorization: "Bearer " + gk }, base: Object.assign({ model }, reasoning ? { reasoning_effort: "low" } : {}),
-      extra: Object.assign(opt.json ? { response_format: { type: "json_object" } } : {}, reasoning ? { include_reasoning: false } : {}) });
-  }
+  // Groq đã được gỡ khỏi danh sách nguồn AI (giới hạn yêu cầu quá nhỏ, hay báo lỗi 413 khi nội dung dài).
   return list;
 }
 function mkBody(P, messages, temperature, max_tokens, withExtra) {
