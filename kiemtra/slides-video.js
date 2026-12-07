@@ -15,6 +15,11 @@
     else if (s.type === 'section') o = ['Chúng ta sang phần mới. ' + clean(s.title), clean(s.sub)];
     else if (s.type === 'arg') { o = [clean(s.title), clean(s.sub)]; (s.args || []).forEach(function(a, q){ o.push((q ? 'Tiếp theo, ' : 'Trước hết, ') + clean(a.t)); if (a.e) o.push('Ví dụ: ' + clean(a.e).replace(/^Ví dụ[^:]*:\s*/i, '')); }); }
     else if (s.type === 'steps') { o = [clean(s.title) + '. Có ' + b.length + ' bước.']; b.forEach(function(t, q){ o.push('Bước ' + (q + 1) + ': ' + t); }); }
+    else if (s.type === 'cycle' || s.type === 'timeline' || s.type === 'funnel') { o = [clean(s.title) + (s.type === 'funnel' ? '. Từ trên xuống dưới có ' : s.type === 'timeline' ? '. Có ' + b.length + ' mốc.' : '. Quy trình lặp lại gồm ' + b.length + ' bước.')]; b.forEach(function(t, q){ o.push((s.type === 'timeline' ? 'Mốc ' : s.type === 'funnel' ? 'Tầng ' : 'Bước ') + (q + 1) + ': ' + clean(t)); }); if (s.type === 'funnel') o[0] = clean(s.title) + '. Phễu có ' + b.length + ' tầng.'; }
+    else if (s.type === 'highlight' || s.type === 'faq' || s.type === 'spectrum' || s.type === 'iconrow') { o = [clean(s.title)]; b.forEach(function(t, q){ o.push(s.type === 'spectrum' ? 'Mức ' + (q + 1) + ': ' + t : s.type === 'iconrow' ? 'Điều ' + (q + 1) + ': ' + t : t); }); }
+    else if (s.type === 'beforeafter') { o = [clean(s.title)]; (s.cols || []).forEach(function(c, q){ o.push((q ? 'Cách làm đúng: ' : 'Cách làm cũ: ') + clean(c.h) + '. ' + (c.items || []).map(clean).join(', ')); }); }
+    else if (s.type === 'pyramid' || s.type === 'ladder' || s.type === 'chevron' || s.type === 'checklist' || s.type === 'dialog') { o = [clean(s.title)]; b.forEach(function(t, q){ o.push(s.type === 'checklist' ? 'Việc ' + (q + 1) + ': ' + t : s.type === 'dialog' ? t : (s.type === 'pyramid' ? 'Tầng ' : s.type === 'ladder' ? 'Cấp ' : 'Giai đoạn ') + (q + 1) + ': ' + t); }); }
+    else if (s.type === 'cards' || s.type === 'columns' || s.type === 'branch' || s.type === 'matrix') { o = [clean(s.title)]; if (s.type === 'branch' && s.sub) o.push('Trọng tâm: ' + clean(s.sub)); (s.cols || []).forEach(function(c){ if (c.h || (c.items || []).length) o.push(clean(c.h) + (c.items && c.items.length ? ': ' + c.items.map(clean).join(', ') : '')); }); }
     else if (s.type === 'compare') { o = [clean(s.title)]; (s.cols || []).forEach(function(c){ o.push(clean(c.h) + ': ' + c.items.map(clean).join(', ')); }); }
     else if (s.type === 'poll') { o = ['Câu hỏi tình huống. ' + clean(s.title)]; b.forEach(function(t, q){ o.push('Lựa chọn ' + (ONE[q] || q + 1) + ': ' + t); }); o.push('Anh chị hãy suy nghĩ một chút trước khi chọn.'); }
     else if (s.type === 'goal') o = ['Sau bài học này, anh chị sẽ đạt được những mục tiêu sau.'].concat(b);
@@ -28,7 +33,7 @@
   function holdMs(s, text){ return s.type === 'poll' ? 5000 : (text ? 700 : Math.max(3000, 700)); }
 
   // ----- hiện nội dung theo lời đọc: mỗi ý của slide chỉ hiện khi câu thuyết minh tương ứng bắt đầu
-  var BODY = { section: '.claim', arg: '.claim, .ar', steps: '.s', compare: '.c li', poll: '.pb, .phint', goal: '.gl', agenda: '.ag', grid: '.g', content: '.tx li', end: 'ul li', stat: '.cap, ul li', table: 'tbody tr', quote: '.sub', title: '.sub', thanks: '.sub', qr: '.qs > div' };
+  var BODY = { section: '.claim', arg: '.claim, .ar', steps: '.s', compare: '.c li', cards: '.kd', columns: '.kc', branch: '.br', matrix: '.mq', cycle: '.cy', pyramid: '.py', highlight: '.hlk, .hls span', beforeafter: '.bp', faq: '.fq', spectrum: '.sp', iconrow: '.ir', ladder: '.ld', chevron: '.cv', checklist: '.ck', dialog: '.dg', timeline: '.tm', funnel: '.fn', poll: '.pb, .phint', goal: '.gl', agenda: '.ag', grid: '.g', content: '.tx li', end: 'ul li', stat: '.cap, ul li', table: 'tbody tr', quote: '.sub', title: '.sub', thanks: '.sub', qr: '.qs > div' };
   function curEl(){ return C.stageEl().querySelector('.sl.on'); }
   function bodyEls(s){ var el = curEl(); return el && BODY[s.type] ? [].slice.call(el.querySelectorAll(BODY[s.type])) : []; }
   function prep(s){ var els = bodyEls(s); els.forEach(function(e){ e.classList.add('rvt', 'rvh'); }); return els; }
