@@ -9,6 +9,8 @@ const llm = require("../_lib/llm");
 
 const flat = (v) => (v && typeof v === "object" ? (Array.isArray(v) ? v : Object.keys(v).map((k) => v[k])).map(flat).filter(Boolean).join(". ") : String(v == null ? "" : v));
 const clip = (v, n) => flat(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
+// Báo đúng nguyên nhân (kèm mã) để dễ xử lý: quá tải, quá lâu, nội dung quá dài, hết hạn mức hay khoá sai
+const msgOf = (c) => (c === 429 ? "AI đang quá tải hoặc hết hạn mức, thử lại sau ít phút (mã 429)." : c === 504 ? "AI trả lời quá lâu nên bị ngắt, anh thử lại hoặc rút ngắn nội dung (mã 504)." : c === 400 || c === 413 ? "Nội dung gửi cho AI quá dài hoặc không hợp lệ, anh rút ngắn prompt rồi thử lại (mã " + c + ")." : c === 401 || c === 403 ? "Khoá AI không hợp lệ hoặc hết quyền, cần kiểm tra cấu hình (mã " + c + ")." : c === 502 ? "AI trả về nội dung rỗng, anh thử lại (mã 502)." : "AI đang bận, thử lại sau ít phút" + (c ? " (mã " + c + ")" : "") + ".");
 const key = (id) => "kt/deck/" + id + ".json";
 const okId = (id) => /^[A-Za-z0-9_-]{3,40}$/.test(String(id || ""));
 const json = (text) => { try { const m = /\{[\s\S]*\}/.exec(text); return m && JSON.parse(m[0]); } catch (e) { return null; } };
@@ -277,7 +279,7 @@ module.exports = async function (context, req) {
       };
       try {
         for (let i = 0; i < parts.length; i += 4) await Promise.all(parts.slice(i, i + 4).map(doPart)); // 4 đoạn song song để không quá thời gian chạy của máy chủ
-      } catch (e) { const c = (e && e.status) || 0; return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : "AI đang bận, thử lại sau ít phút." }); }
+      } catch (e) { const c = (e && e.status) || 0; return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : msgOf(c) }); }
       deck.slides.forEach((s, k) => { s.nar = out[k] || s.nar || ""; });
       await store.put(key(id), { deck, by: String(u.email).toLowerCase(), updatedAt: Date.now() });
       return reply(context, 200, { ok: true, nars: out });
@@ -293,7 +295,7 @@ module.exports = async function (context, req) {
     } catch (e) { /* không có kho tài liệu thì bỏ qua */ }
     if (!ctx.trim()) return reply(context, 400, { ok: false, error: "Hãy cho biết chủ đề hoặc chọn khoá học." });
     const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: max, temperature: 0.5, timeoutMs: 80000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; throw err; } };
-    const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : "AI đang bận, thử lại sau ít phút." }); };
+    const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : msgOf(c) }); };
 
     // Thiết kế theo từng bước như chuyên gia: client gọi lần lượt step 1..6, mỗi bước dùng dữ liệu thật (khoá học, đăng ký, bài kiểm tra, tài liệu nội bộ) và trả kết quả của bước đó
     if (b.op === "design") {
