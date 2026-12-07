@@ -151,7 +151,7 @@
     host.addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return; var d = b.dataset.d, a = b.dataset.a, p;
       if (d) { var k = d[0], r = d.slice(1).split('_').map(Number);
-        if (k === 'o') M.obj.splice(r[0], 1); else if (k === 's') M.secs.splice(r[0], 1); else if (k === 'u') M.secs[r[0]].subs.splice(r[1], 1); else if (k === 'a') M.secs[r[0]].subs[r[1]].args.splice(r[2], 1); else if (k === 't') M.secs[r[0]].tbl = ''; }
+        if (k === 'o') { var prevTxt = ta.value, gone = M.obj[r[0]]; M.obj.splice(r[0], 1); setTimeout(function(){ host.dispatchEvent(new CustomEvent('objchange', { detail: { removed: gone, prev: prevTxt } })); }, 0); } else if (k === 's') M.secs.splice(r[0], 1); else if (k === 'u') M.secs[r[0]].subs.splice(r[1], 1); else if (k === 'a') M.secs[r[0]].subs[r[1]].args.splice(r[2], 1); else if (k === 't') M.secs[r[0]].tbl = ''; }
       else if (a === 'obj') M.obj.push('');
       else if (a === 'sec') M.secs.push({ title: 'Phần mới', min: '', claim: '', method: '', subs: [], tbl: '', pts: [] });
       else if (a[0] === 'u') M.secs[+a.slice(1)].subs.push({ title: 'Tiểu mục mới', claim: '', args: [{ t: '', e: '' }] });

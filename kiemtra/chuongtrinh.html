@@ -745,8 +745,11 @@ function mountTaken(p, taken){
   }); };
 }
 function mountDeck(p){
-  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
   var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
+  var noteKey = 'khDeckNote:' + p.id;
+  function noteVal(){ var e = $('dkNote'); return e ? e.value.trim().slice(0, 3000) : ''; }
+  (function(){ var e = $('dkNote'); try { e.value = localStorage.getItem(noteKey) || ''; } catch (x) {} e.oninput = function(){ try { localStorage.setItem(noteKey, e.value); } catch (x) {} }; })();
   function st(t, err){ $('dkSt').style.color = err ? '#B3261E' : 'var(--muted)'; $('dkSt').textContent = t || ''; }
   function prog(stages, est, host){
     var t0 = Date.now(), ov = document.createElement('div'), box = document.createElement('div');
@@ -769,6 +772,22 @@ function mountDeck(p){
     title = ttl || title || p.title; deckObj = null; slideBox().innerHTML = '';
     $('dkOl').innerHTML = '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Outline theo khuôn: Mục tiêu, Phần I, II (luận điểm, hoạt động), tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá, bấm + để thêm.</div><div class="otw"></div><textarea hidden></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="dkSave">Lưu outline</button><button type="button" class="btn pri" id="dkSlides">Tạo slide từ outline</button></div>';
     var ta = $('dkOl').querySelector('textarea'); ta.value = text; window.KHDeck.outlineTable($('dkOl').querySelector('.otw'), ta);
+    var otw = $('dkOl').querySelector('.otw');
+    async function align(removed, prevTxt){
+      var keep = prevTxt || ta.value, old = ta.value;
+      if (!/#\s*MỤC TIÊU[\s\S]*?-\s*\S/.test(old)) return st('Cần còn ít nhất một mục tiêu để chỉnh nội dung theo.', true);
+      st('AI đang chỉnh các phần phía sau cho khớp mục tiêu…');
+      var stop = prog([[0, 'Đối chiếu mục tiêu còn lại'], [10, 'Bỏ hoặc gộp nội dung không còn phục vụ'], [25, 'Bổ sung nội dung cho mục tiêu còn thiếu'], [45, 'Chỉnh thời lượng và phần thực hành']], 60);
+      var r; try { r = await api('POST', '/api/ai-deck', { op:'outlineAlign', note:noteVal(), id:p.id, title:title, minutes:mins, text:old, removed:removed || '' }); } finally { stop(); }
+      if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chỉnh được nội dung.', true);
+      showOutline(r.j.text, r.j.title);
+      st('Đã chỉnh nội dung theo mục tiêu còn lại. ');
+      var u = document.createElement('button'); u.type = 'button'; u.className = 'btn sm'; u.textContent = 'Hoàn tác'; u.style.marginLeft = '8px';
+      u.onclick = function(){ showOutline(keep, title); st('Đã hoàn tác.'); }; $('dkSt').appendChild(u);
+    }
+    otw.addEventListener('objchange', function(e){ align(e.detail.removed, e.detail.prev); });
+    var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'btn sm'; ab.textContent = 'Cập nhật nội dung theo mục tiêu'; ab.style.marginLeft = '8px'; ab.title = 'Dùng sau khi sửa hoặc thêm mục tiêu: AI chỉnh các phần phía sau cho khớp';
+    ab.onclick = function(){ align('', ''); }; $('dkOl').firstChild.appendChild(ab);
     $('dkSave').onclick = async function(){ var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value }); st(r.j && r.j.ok ? 'Đã lưu outline.' : ((r.j && r.j.error) || 'Không lưu được.'), !(r.j && r.j.ok)); };
     $('dkSlides').onclick = async function(){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
@@ -812,7 +831,7 @@ function mountDeck(p){
         var j = {}, tries = 0, base = det[cur] || '';
         while (tries < 3) {
           if (U.cancelled) return { ok:false, error:'Đã hủy.', cancelled:true };
-          var r = await Promise.race([api('POST', '/api/ai-deck', Object.assign({ op:op, id:p.id, minutes:mins }, body)), U.cancelP]); j = (r && r.j) || {};
+          var r = await Promise.race([api('POST', '/api/ai-deck', Object.assign({ op:op, id:p.id, minutes:mins, note:noteVal() }, body)), U.cancelP]); j = (r && r.j) || {};
           if (U.cancelled) return { ok:false, error:'Đã hủy.', cancelled:true };
           if (j.ok || !j.code || j.code === 503 || tries === 2) return j;
           tries++; det[cur] = (base ? base + ' | ' : '') + 'AI chưa trả lời được (mã ' + j.code + '), đang thử lại lần ' + tries + '…'; draw();
