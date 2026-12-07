@@ -33,7 +33,7 @@ function providers(opt) {
   if (ep && key && dep) {
     // gpt-5*, o1/o3/o4*: mô hình suy luận -> không nhận max_tokens (phải là max_completion_tokens), không đổi temperature,
     // và token "suy nghĩ" tính vào giới hạn đầu ra nên cần chừa chỗ + hạ mức suy luận để trả lời nhanh, ít tốn hạn mức.
-    const reasoning = /^(gpt-5|o[134])/i.test(dep);
+    const reasoning = /^(gpt-?[5-9]|o[134])/i.test(dep) || /^(1|true)$/i.test(process.env.AZURE_REASONING || "");   // tên deployment bắt đầu gpt-5..gpt-9, o1/o3/o4 là mô hình suy luận; đặt AZURE_REASONING=1 nếu tên deployment không theo mẫu đó
     const azCap = Math.max(1000, Math.min(128000, Number(process.env.AZURE_MAX_OUTPUT) || 16000));   // gpt-4o: tối đa 16384; gpt-4.1: 32768; gpt-5: 128000 (đặt AZURE_MAX_OUTPUT nếu mô hình cho phép hơn)
     list.push({ name: "azure", url: ep + "/chat/completions", headers: { "api-key": key, Authorization: "Bearer " + key },
       base: Object.assign({ model: dep }, reasoning ? { reasoning_effort: process.env.AZURE_REASONING_EFFORT || "low" } : {}),
