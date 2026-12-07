@@ -804,9 +804,9 @@ function mountDeck(p){
     $('dkSlides').onclick = async function(){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
-      var def = promptCount || Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
+      var def = promptCount || Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = (promptAuto && promptCount) ? promptCount : await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
       if (!cnt) { b.disabled = false; b.textContent = 'Tạo slide từ outline'; st('Đã hủy, chưa tạo slide.'); return; }
-      var j = await slideRun(ta.value, cnt);
+      var j = await slideRun(ta.value, cnt, promptBrief); promptAuto = false; promptBrief = '';
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
       if (j.cancelled) { st('Đã hủy, bộ slide giữ nguyên như cũ.'); return; }
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
@@ -857,9 +857,9 @@ function mountDeck(p){
     return U;
   }
   // Slide: thiết kế riêng (kịch bản -> từng phần -> kết bài -> ghép khuôn chuẩn), không phải chép lại outline
-  async function slideRun(text, count){
+  async function slideRun(text, count, brief){
     var STEPS = ['Dựng kịch bản slide (mở bài, bằng chứng, làm mẫu, thực hành)', 'Thiết kế slide từng phần', 'Viết slide tổng kết và cam kết', 'Ghép khuôn chuẩn và kiểm tra'];
-    var U = stepsUI('AI thiết kế slide theo từng bước', STEPS, 'sdesign'), base = { title:title, text:text, count:count || 0 }, st_ = {}, j;
+    var U = stepsUI('AI thiết kế slide theo từng bước', STEPS, 'sdesign'), base = { title:title, text:text, count:count || 0, brief:brief || '' }, st_ = {}, j;
     try {
       U.begin(0); j = await U.call(Object.assign({ step:1 }, base)); if (!j.ok) throw new Error(j.error);
       st_.plan = j.result; U.done(0, j.summary);
@@ -907,22 +907,25 @@ function mountDeck(p){
       U.end(); return { ok:true, text:j.text, title:j.title };
     } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
   }
-  var promptCount = 0;
+  var promptCount = 0, promptBrief = '', promptAuto = false;
   $('dkPr').onclick = function(){
     var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="ov-box" style="max-width:720px"><h3>Tạo bài giảng từ prompt của anh</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Dán prompt hoặc brief đã viết sẵn (tiêu đề, đối tượng, từng phần, lời thoại, số liệu, bài tập…). AI giữ đúng nội dung của anh, chỉ xếp vào khuôn outline để anh xem và sửa, sau đó bấm Tạo slide từ outline. Dòng về màu sắc, phông chữ, bố cục sẽ được bỏ qua vì hệ thống tự lo phần trình bày.</div><textarea data-t rows="14" maxlength="24000" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px"></textarea><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn pri" type="button" data-y>Chuyển thành outline</button></div></div>';
+    ov.innerHTML = '<div class="ov-box" style="max-width:720px"><h3>Tạo bài giảng từ prompt của anh</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Dán prompt hoặc brief đã viết sẵn (tiêu đề, đối tượng, từng phần, lời thoại, số liệu, bài tập…). Chọn Tạo slide luôn để AI làm thẳng bộ slide theo đúng từng slide trong prompt (không dừng ở outline), hoặc chuyển thành outline để xem và sửa trước. Dòng về màu sắc, phông chữ, bố cục sẽ được bỏ qua vì hệ thống tự lo phần trình bày.</div><textarea data-t rows="14" maxlength="24000" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px"></textarea><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn" type="button" data-y>Chuyển thành outline để xem trước</button><button class="btn pri" type="button" data-s>Tạo slide luôn</button></div></div>';
     document.body.appendChild(ov); var t = ov.querySelector('[data-t]'); t.focus();
     ov.querySelector('[data-n]').onclick = function(){ ov.remove(); };
-    ov.querySelector('[data-y]').onclick = async function(){
+    ov.querySelector('[data-s]').onclick = function(){ run_(true); };
+    ov.querySelector('[data-y]').onclick = function(){ run_(false); };
+    async function run_(auto){
       var v = t.value.trim(); if (v.length < 40) { t.style.borderColor = '#B3261E'; return; }
       ov.remove(); var b = $('dkPr'); b.disabled = true; $('dkMk').disabled = true; st('AI đang chuyển prompt thành outline…');
       var stop = prog([[0, 'Đọc prompt'], [8, 'Xếp nội dung vào khuôn Mục tiêu, Phần I, II'], [25, 'Giữ nguyên số liệu và lời thoại của anh'], [45, 'Soát lại outline']], 60), r;
       try { r = await api('POST', '/api/ai-deck', { op:'promptOutline', id:p.id, minutes:mins, prompt:v, note:noteVal() }); } finally { stop(); }
       b.disabled = false; $('dkMk').disabled = false;
       if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chuyển được prompt.', true);
-      promptCount = r.j.count || 0; showOutline(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
+      promptCount = r.j.count || 0; promptBrief = auto ? v : ''; showOutline(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
+      if (auto) { promptAuto = true; st('Đã đọc prompt, đang tạo slide…'); return $('dkSlides').onclick(); }
       st('Đã chuyển prompt thành outline. Anh xem, sửa rồi bấm Tạo slide từ outline.');
-    };
+    }
   };
   $('dkMk').onclick = async function(){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang thiết kế…'; st('');
