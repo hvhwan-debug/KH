@@ -34,15 +34,16 @@ function providers(opt) {
     // gpt-5*, o1/o3/o4*: mô hình suy luận -> không nhận max_tokens (phải là max_completion_tokens), không đổi temperature,
     // và token "suy nghĩ" tính vào giới hạn đầu ra nên cần chừa chỗ + hạ mức suy luận để trả lời nhanh, ít tốn hạn mức.
     const reasoning = /^(gpt-5|o[134])/i.test(dep);
+    const azCap = Math.max(1000, Math.min(128000, Number(process.env.AZURE_MAX_OUTPUT) || 16000));   // gpt-4o: tối đa 16384; gpt-4.1: 32768; gpt-5: 128000 (đặt AZURE_MAX_OUTPUT nếu mô hình cho phép hơn)
     list.push({ name: "azure", url: ep + "/chat/completions", headers: { "api-key": key, Authorization: "Bearer " + key },
       base: Object.assign({ model: dep }, reasoning ? { reasoning_effort: process.env.AZURE_REASONING_EFFORT || "low" } : {}),
-      tokenParam: reasoning ? "max_completion_tokens" : "max_tokens", tokenMul: reasoning ? 2.5 : 1, noTemp: reasoning,
+      cap: azCap, tokenParam: reasoning ? "max_completion_tokens" : "max_tokens", tokenMul: reasoning ? 2.5 : 1, noTemp: reasoning,
       extra: opt.json ? { response_format: { type: "json_object" } } : {} });
   }
   const ok = process.env.OPENAI_API_KEY;
   if (ok) {
     const oModel = process.env.OPENAI_MODEL || "gpt-4o-mini";
-    list.push({ name: "openai", url: "https://api.openai.com/v1/chat/completions", headers: { Authorization: "Bearer " + ok }, base: { model: oModel }, extra: opt.json ? { response_format: { type: "json_object" } } : {} });
+    list.push({ name: "openai", url: "https://api.openai.com/v1/chat/completions", headers: { Authorization: "Bearer " + ok }, base: { model: oModel }, cap: 16000, extra: opt.json ? { response_format: { type: "json_object" } } : {} });
   }
   // Gemini (Google AI Studio, giao diện tương thích OpenAI): thêm GEMINI_API_KEY; tuỳ chọn GEMINI_MODEL (mặc định gemini-2.5-flash).
   // Đặt GEMINI_FIRST=1 để Gemini được gọi trước mọi nguồn khác; mặc định đứng sau Azure/OpenAI và trước Groq.
@@ -51,7 +52,8 @@ function providers(opt) {
     const gm = process.env.GEMINI_MODEL || "gemini-2.5-flash", g25 = /gemini-2\.5|gemini-3/i.test(gm);
     const gp = { name: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", headers: { Authorization: "Bearer " + gmk },
       base: Object.assign({ model: gm }, g25 ? { reasoning_effort: process.env.GEMINI_REASONING_EFFORT || "low" } : {}),
-      tokenMul: g25 ? 2 : 1, extra: opt.json ? { response_format: { type: "json_object" } } : {} };
+      alt: process.env.GEMINI_MODEL ? [] : ["gemini-2.0-flash", "gemini-flash-latest", "gemini-1.5-flash"],   // 404 (mô hình không có với khoá này): thử lần lượt các tên khác
+      cap: 16000, tokenMul: g25 ? 2 : 1, extra: opt.json ? { response_format: { type: "json_object" } } : {} };
     if (/^(1|true)$/i.test(process.env.GEMINI_FIRST || "")) list.unshift(gp); else list.push(gp);
   }
   // Groq đã được gỡ khỏi danh sách nguồn AI (giới hạn yêu cầu quá nhỏ, hay báo lỗi 413 khi nội dung dài).
@@ -60,13 +62,13 @@ function providers(opt) {
 function mkBody(P, messages, temperature, max_tokens, withExtra) {
   const b = { messages };
   if (!P.noTemp) b.temperature = temperature;
-  b[P.tokenParam || "max_tokens"] = Math.min(4000, Math.round(max_tokens * (P.tokenMul || 1)));
+  b[P.tokenParam || "max_tokens"] = Math.min(P.cap || 4000, Math.round(max_tokens * (P.tokenMul || 1)));
   return Object.assign(b, P.base, withExtra ? P.extra : {});
 }
 async function chat(messages, opt) {
   opt = opt || {};
   if (process.env.AI_MODE === "mock") return mock(opt);   // chỉ dùng khi chạy thử trên máy
-  const temperature = typeof opt.temperature === "number" ? opt.temperature : 0.35, max_tokens = Math.min(opt.max_tokens || 900, 4000);
+  const temperature = typeof opt.temperature === "number" ? opt.temperature : 0.35, max_tokens = Math.min(opt.max_tokens || 900, 32000);
   const list = providers(opt);
   if (!list.length) { const e = new Error("not configured"); e.status = 503; throw e; }
   const deadline = Date.now() + Math.max(1500, opt.timeoutMs || 25000);
@@ -87,6 +89,15 @@ async function chat(messages, opt) {
         if (e.status === 400 && Object.keys(P.extra).length) { // tuỳ chọn không được hỗ trợ: gửi lại ngay, bỏ tuỳ chọn
           P.extra = {};
           try { return await post(P.url, P.headers, mkBody(P, messages, temperature, max_tokens, false), Math.max(600, deadline - Date.now() - (isLast ? 0 : 1500))); } catch (e2) { lastErr = e2; e2.provider = P.name; console.warn("[llm] " + P.name + " lỗi (gửi lại không kèm tuỳ chọn) " + (e2.status || e2.message)); }
+        }
+        if (e.status === 404 && P.alt && P.alt.length) {
+          let okT = null;
+          for (const am of P.alt) {
+            if (deadline - Date.now() < 3000) break;
+            const P2 = Object.assign({}, P, { base: Object.assign({}, P.base, { model: am }) }); delete P2.alt;
+            try { okT = await post(P2.url, P2.headers, mkBody(P2, messages, temperature, max_tokens, true), Math.max(800, deadline - Date.now() - (isLast ? 0 : 1500))); P.base = P2.base; P.alt = []; break; } catch (e3) { if (e3.status !== 404) { e3.provider = P.name; lastErr = e3; break; } }
+          }
+          if (okT) return okT;
         }
         const retryable = !e.status || e.status === 429 || e.status >= 500;
         if (!(isLast && retryable && attempt < 2)) break;
