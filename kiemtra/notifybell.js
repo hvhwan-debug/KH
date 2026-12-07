@@ -79,9 +79,9 @@
       var k = KIND[it.kind] || KIND.confirm, un = unread(it, s);
       var acts = it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
         : it.kind === 'request' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem yêu cầu</button>'
-        : (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'job') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">' + (it.kind === 'job' ? 'Mở chương trình' : 'Xem chương trình') + '</button>'
+        : (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'job') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">' + (it.kind === 'job' ? jobLabel(it) : 'Xem chương trình') + '</button>'
         : '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem</button>';
-      return '<div class="ntf-it' + (un ? ' un' : '') + '"><span class="ntf-dot" style="background:' + k[0] + '"></span><div class="ntf-b"><div class="ntf-t">' + esc(it.title) + '</div>' +
+      return '<div class="ntf-it' + (un ? ' un' : '') + '"' + (it.kind === 'job' ? ' data-view="' + attr(it.id) + '" style="cursor:pointer"' : '') + '><span class="ntf-dot" style="background:' + k[0] + '"></span><div class="ntf-b"><div class="ntf-t">' + esc(it.title) + '</div>' +
         (it.detail ? '<div class="ntf-d">' + esc(it.detail) + '</div>' : '') +
         '<div class="ntf-s"><span class="ntf-tag" style="background:' + k[1] + ';color:' + k[0] + '">' + k[2] + '</span>' + (it.sub ? esc(it.sub) + ' · ' : '') + esc(when(it.at)) + '</div>' +
         '<div class="ntf-a">' + acts + '</div></div></div>';
@@ -106,16 +106,21 @@
     if (!prev) return;
     N.items.forEach(function (it) { if (!prev[it.id] && it.at > N.seenAtLoad) nativeShow(it); });
   }
+  function jobLabel(it) { return it.jobStatus === 'done' ? (it.jobKind === 'slides' ? 'Mở slide' : 'Mở outline') : (it.jobStatus === 'failed' ? 'Xem lỗi' : 'Xem tiến trình'); }
   function itemOf(id) { return N.items.filter(function (i) { return i.id === id; })[0]; }
   async function onPanelClick(e) {
-    var b = e.target.closest('button[data-ntf]'); if (!b) return;
+    var b = e.target.closest('button[data-ntf]'), vi = !b && e.target.closest('[data-view]');
+    if (vi) b = { getAttribute: function (k) { return k === 'data-ntf' ? 'view' : vi.getAttribute('data-view'); } };
+    if (!b) return;
     var act = b.getAttribute('data-ntf'), it = itemOf(b.getAttribute('data-id'));
     if (act === 'perm') { try { Promise.resolve(Notification.requestPermission()).then(function () { render(); if (Notification.permission === 'granted') nativeShow({ id: 'test' + Date.now(), title: 'Đã bật thông báo trình duyệt', detail: 'Bạn sẽ nhận thông báo ngay khi có yêu cầu mới.', kind: 'confirm' }); }); } catch (e) { /* trình duyệt cũ */ } return; }
     if (act === 'seen') { markSeen(); render(); return; }
     if (!it) return;
     if (act === 'view') {
       close();
-      if (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'job') { window.open('/kiemtra/chuongtrinh.html#p/' + encodeURIComponent(it.programId), '_blank'); return; }
+      if (it.kind === 'job' && it.jobStatus === 'done' && it.jobKind === 'slides') { window.open('/kiemtra/slides.html?id=' + encodeURIComponent(it.programId), '_blank'); return; }
+      if (it.kind === 'job') { window.open('/kiemtra/chuongtrinh.html?open=' + (it.jobStatus === 'done' ? 'outline' : 'jobs') + '#p/' + encodeURIComponent(it.programId), '_blank'); return; }
+      if (it.kind === 'pgReg' || it.kind === 'pgCancel') { window.open('/kiemtra/chuongtrinh.html#p/' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'request') { switchTab('candidates'); setTimeout(function () { var c = document.getElementById('candReqCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
       else { switchTab('notify'); setTimeout(function () { if (window.scOpenStatus) window.scOpenStatus(it.batchId, it.kind === 'dispute' ? 'disputed' : 'all'); }, 250); }
       return;

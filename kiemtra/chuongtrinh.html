@@ -782,7 +782,7 @@ function mountDeck(p){
   function slideBox(){ return $('dkSl'); }
   function showOutline(text, ttl){
     title = ttl || title || p.title; deckObj = null; slideBox().innerHTML = '';
-    $('dkOl').innerHTML = '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Outline theo khuôn: Mục tiêu, Phần I, II (luận điểm, hoạt động), tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá, bấm + để thêm.</div><div class="otw"></div><textarea hidden></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="dkSave">Lưu outline</button><button type="button" class="btn pri" id="dkSlides">Tạo slide từ outline</button></div>';
+    $('dkOl').innerHTML = '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Outline theo khuôn: Mục tiêu đào tạo, Phần I, II (luận điểm, hoạt động), tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá, bấm + để thêm.</div><div class="otw"></div><textarea hidden></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="dkSave">Lưu outline</button><button type="button" class="btn pri" id="dkSlides">Tạo slide từ outline</button></div>';
     var ta = $('dkOl').querySelector('textarea'); ta.value = text; window.KHDeck.outlineTable($('dkOl').querySelector('.otw'), ta);
     var otw = $('dkOl').querySelector('.otw');
     async function align(removed, prevTxt){
@@ -926,7 +926,9 @@ function mountDeck(p){
   }
   // Các thao tác AI ngắn hơn (chuyển prompt, chỉnh theo mục tiêu, lập kịch bản slide) cũng chạy ngầm để không bị cắt giữa chừng
   // Lịch sử việc chạy ngầm: luôn hiện trên trang, không biến mất sau khi đã nhận kết quả (giữ 3 ngày)
-  var jobTimer = 0, JOBS = [];
+  var jobTimer = 0, JOBS = [], OPENQ = (/[?&]open=(\w+)/.exec(location.search) || [])[1] || '';
+  // Mở từ chuông thông báo: cuộn thẳng tới outline hoặc lịch sử chạy ngầm (một lần)
+  function focusOpen(w){ if (OPENQ !== w) return; OPENQ = ''; setTimeout(function(){ var e = w === 'outline' ? ($('dkOl') || $('dkCard')) : $('dkJobs'); if (e && e.scrollIntoView) e.scrollIntoView({ behavior:'smooth', block:'start' }); }, 250); }
   var JST = { queued:['Đang chờ', '#a35a00'], running:['Đang chạy', '#a35a00'], done:['Đã xong', '#128a4a'], failed:['Thất bại', '#B3261E'], cancelled:['Đã hủy', '#6b7a96'] };
   function jobWhen(t){ try { return new Date(t).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }); } catch (e) { return ''; } }
   function renderJobs(){
@@ -943,7 +945,7 @@ function mountDeck(p){
   async function refreshJobs(){
     clearTimeout(jobTimer);
     try {
-      var r = await api('POST', '/api/ai-deck', { op:'jobList', id:p.id }); if (r.j && r.j.ok) { JOBS = r.j.jobs || []; renderJobs(); }
+      var r = await api('POST', '/api/ai-deck', { op:'jobList', id:p.id }); if (r.j && r.j.ok) { JOBS = r.j.jobs || []; renderJobs(); focusOpen('jobs'); }
     } catch (e) {}
     if (JOBS.some(function(j){ return j.status === 'queued' || j.status === 'running'; })) jobTimer = setTimeout(refreshJobs, 12000);
   }
@@ -1078,7 +1080,7 @@ function mountDeck(p){
   async function saveVer(text, ttl){ try { var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:ttl || title, text:text }); if (r.j && r.j.version) st('Đã tự lưu phiên bản lên Drive.'); } catch (e) {} }
   api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }).then(function(r){
     var j = r.j || {}; if (!j.ok) return;
-    if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; }
+    if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; focusOpen('outline'); }
     if (j.deck) st('Đã có bộ slide (' + j.slides + ' slide).'), $('dkSt').innerHTML = 'Đã có bộ slide (' + j.slides + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>', addQz();
   });
   // Mở lại trang khi việc AI đang chạy ngầm hoặc vừa xong: gắn lại để xem tiến trình / nhận kết quả
@@ -1557,7 +1559,7 @@ $('sideScrim').addEventListener('click', function(){ menu(false); });
 boot();
 })();
 </script>
-<script src="/kiemtra/notifybell.js?v=4"></script>
+<script src="/kiemtra/notifybell.js?v=5"></script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/ai-analyst.js?v=4" defer></script>

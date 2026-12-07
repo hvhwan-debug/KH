@@ -181,7 +181,7 @@ async function notifications() {
     const vn = (x.kind === "op" && OPS[x.opName]) || KIND_VN[x.kind] || "Việc AI", name = x.progTitle || "chương trình";
     const t = x.status === "done" ? vn + " xong: " + name : x.status === "failed" ? vn + " thất bại: " + name : x.status === "cancelled" ? vn + " đã hủy: " + name : vn + " đang chạy ngầm: " + name;
     const d = x.status === "done" ? (x.kind === "design" || x.kind === "op" ? "Outline đã lưu, mở chương trình để xem và sửa." : "Bộ slide đã lưu, mở chương trình để xem và mở slide.") : x.status === "failed" ? (x.error || "AI chưa trả lời được, mở chương trình để thử lại.") : x.status === "cancelled" ? "" : "Anh có thể rời trang, hệ thống sẽ báo khi xong.";
-    return { kind: "job", act: false, id: "job:" + x.id + ":" + x.status, at: x.at || 0, title: t, detail: d, programId: x.progId, jobStatus: x.status };
+    return { jobKind: x.kind, kind: "job", act: false, id: "job:" + x.id + ":" + x.status, at: x.at || 0, title: t, detail: d, programId: x.progId, jobStatus: x.status };
   });
 }
 // Lịch sử việc chạy ngầm của một chương trình (hiện trên trang, không biến mất sau khi đã nhận kết quả)

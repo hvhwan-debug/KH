@@ -93,7 +93,7 @@
         if (qr) sl.addImage({ data: qr, x: 8.7, y: 1.8, w: 3.5, h: 3.5 });
         sl.addText(examUrl || '', { x: 8.5, y: 5.45, w: 3.9, h: 0.7, align: 'center', valign: 'top', fontFace: FONT, fontSize: 10, color: MUTE, margin: 0 });
       } else if (s.type === 'goal' || s.type === 'agenda') {
-        bar(sl); title(sl, s.title || (s.type === 'goal' ? 'Mục tiêu bài học' : 'Nội dung chính'));
+        bar(sl); title(sl, s.title || (s.type === 'goal' ? 'Mục tiêu đào tạo' : 'Nội dung chính'));
         var ph = s.type === 'goal' ? phGoal : phAgenda, rw = ph ? W - 1.6 - 4.0 : W - 1.6;
         if (ph) sl.addImage({ data: ph.data, x: W - 0.8 - 3.6, y: 1.85, w: 3.6, h: 4.7, sizing: { type: 'cover', w: 3.6, h: 4.7 } });
         var m = Math.min(b.length, 6), gap = Math.min(0.95, 4.9 / Math.max(m, 1));

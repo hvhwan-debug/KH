@@ -124,8 +124,8 @@
     function tabs(){ return '<div class="otabs" style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="btn sm' + (view === 'o' ? ' pri' : '') + '" data-v="o">Outline</button><button type="button" class="btn sm' + (view === 's' ? ' pri' : '') + '" data-v="s">Bản trình bày (từng slide)</button></div>'; }
     function render(){
       H = [];
-      M.obj.forEach(function(p, i){ row('obj', i ? '•' : 'MỤC TIÊU', cell(p), '', '', '<button type="button" class="del" data-d="o' + i + '">×</button>'); });
-      H.push('<tr><td></td><td colspan="4"><button type="button" class="add" data-a="obj">+ Thêm mục tiêu</button></td></tr>');
+      M.obj.forEach(function(p, i){ row('obj', i ? '•' : 'MỤC TIÊU ĐÀO TẠO', cell(p), '', '', '<button type="button" class="del" data-d="o' + i + '">×</button>'); });
+      H.push('<tr><td></td><td colspan="4"><button type="button" class="add" data-a="obj">+ Thêm mục tiêu đào tạo</button></td></tr>');
       M.secs.forEach(function(s, i){
         row('sec', ROM[i], cell(s.title), '', '<input value="' + esc(s.min) + '" data-m="' + i + '" style="width:40px;border:1px solid #cfe0f7;border-radius:6px;padding:3px">', '<button type="button" class="del" data-d="s' + i + '">×</button>');
         row('clm', 'Luận điểm', cell(s.claim), '', '', '');
@@ -185,7 +185,7 @@
     var o = await API('/api/ai-deck', { op:'outline', id: j.id, topic: j.topic, minutes: j.minutes, audience: j.audience }); w.remove();
     if (!o || !o.ok) { add('a e', (o && o.error) || 'Không soạn được outline, thử lại.'); return; }
     var c = document.createElement('div'); c.className = 'aia-pc aia-dk';
-    c.innerHTML = '<h5>Outline: ' + esc(o.title) + (o.name && o.name !== o.title ? ' (' + esc(o.name) + ')' : '') + '</h5><div class="hint">Outline theo khuôn: Mục tiêu, các Phần I, II, mỗi phần có tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá dòng, bấm + để thêm, rồi bấm tạo slide.</div><textarea spellcheck="false"></textarea><div class="go"><button type="button" class="ok">Tạo slide từ outline</button><button type="button" class="no">Bỏ qua</button></div>';
+    c.innerHTML = '<h5>Outline: ' + esc(o.title) + (o.name && o.name !== o.title ? ' (' + esc(o.name) + ')' : '') + '</h5><div class="hint">Outline theo khuôn: Mục tiêu đào tạo, các Phần I, II, mỗi phần có tiểu mục 1, 2 và luận cứ a, b kèm dẫn chứng. Bấm vào ô để sửa, bấm × để xoá dòng, bấm + để thêm, rồi bấm tạo slide.</div><textarea spellcheck="false"></textarea><div class="go"><button type="button" class="ok">Tạo slide từ outline</button><button type="button" class="no">Bỏ qua</button></div>';
     c.querySelector('textarea').value = o.text; c.querySelector('textarea').insertAdjacentHTML('beforebegin', '<div class="otw"></div>'); outlineTable(c.querySelector('.otw'), c.querySelector('textarea')); d.appendChild(c); log.scrollTop = log.scrollHeight;
     var ok = c.querySelector('.ok'), no = c.querySelector('.no'), go = c.querySelector('.go');
     no.onclick = function(){ go.innerHTML = '<span style="color:#8a98ad">Đã bỏ qua.</span>'; };
