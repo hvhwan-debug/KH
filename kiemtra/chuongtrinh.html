@@ -757,7 +757,7 @@ function mountTaken(p, taken){
   }); };
 }
 function mountDeck(p){
-  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><button type="button" class="btn" id="dkPr">Tạo từ prompt</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><button type="button" class="btn" id="dkPr">Tạo từ prompt</button><button type="button" class="btn" id="dkVer">Phiên bản trên Drive</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
   var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
   var noteKey = 'khDeckNote:' + p.id;
   function noteVal(){ var e = $('dkNote'); return e ? e.value.trim().slice(0, 3000) : ''; }
@@ -908,6 +908,35 @@ function mountDeck(p){
     } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
   }
   var promptCount = 0, promptBrief = '', promptAuto = false;
+  $('dkVer').onclick = async function(){
+    var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="ov-box" style="max-width:640px"><h3>Phiên bản đã lưu trên Drive</h3><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Mỗi lần lưu outline, lưu slide hoặc AI soạn xong, hệ thống tự lưu một phiên bản vào thư mục Phiên bản tài liệu trong Drive. Máy chủ chỉ giữ bản đang làm việc.</div><div data-b style="font-size:13px">Đang tải…</div><div class="ov-f"><button class="btn" type="button" data-n>Đóng</button></div></div>';
+    document.body.appendChild(ov); ov.querySelector('[data-n]').onclick = function(){ ov.remove(); }; ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
+    var box = ov.querySelector('[data-b]');
+    var a = await api('POST', '/api/ai-deck', { op:'versionList', kind:'outline', id:p.id }), d = await api('POST', '/api/ai-deck', { op:'versionList', kind:'deck', id:p.id });
+    if (!a.j || !a.j.ok) { box.textContent = (a.j && a.j.error) || 'Không đọc được danh sách.'; return; }
+    function sec(h, list, kind){
+      var x = '<div style="font-weight:700;margin:10px 0 4px">' + h + '</div>';
+      if (!list.length) return x + '<div style="color:var(--muted)">Chưa có phiên bản.</div>';
+      return x + list.map(function(v){ return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#eee)"><span style="flex:1">' + esc(v.name) + '</span><button class="btn sm" type="button" data-k="' + kind + '" data-f="' + esc(v.fileId) + '">Khôi phục</button></div>'; }).join('');
+    }
+    box.innerHTML = sec('Outline', a.j.versions || [], 'outline') + sec('Bộ slide', (d.j && d.j.versions) || [], 'deck');
+    box.onclick = async function(e){
+      var t = e.target.closest('[data-f]'); if (!t) return;
+      if (!(await askC('Khôi phục phiên bản này? Bản đang làm việc sẽ được lưu thành một phiên bản trước khi thay.'))) return;
+      t.disabled = true; t.textContent = 'Đang khôi phục…';
+      var r = await api('POST', '/api/ai-deck', { op:'versionGet', kind:t.getAttribute('data-k'), id:p.id, fileId:t.getAttribute('data-f') });
+      if (!r.j || !r.j.ok) { t.disabled = false; t.textContent = 'Khôi phục'; toast((r.j && r.j.error) || 'Không khôi phục được.'); return; }
+      if (t.getAttribute('data-k') === 'outline') {
+        var cur = document.querySelector('#dkOl textarea'); if (cur && cur.value) await saveVer(cur.value, title);
+        showOutline(r.j.data.text, r.j.data.title); await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:r.j.data.title || title, text:r.j.data.text }); $('dkMk').textContent = 'Tạo lại outline';
+        ov.remove(); st('Đã khôi phục outline.');
+      } else {
+        var k = await api('POST', '/api/ai-deck', { op:'save', id:p.id, deck:r.j.data.deck });
+        ov.remove(); st(k.j && k.j.ok ? 'Đã khôi phục bộ slide (' + k.j.slides + ' slide). Mở trang slide để xem.' : ((k.j && k.j.error) || 'Không khôi phục được slide.'), !(k.j && k.j.ok));
+      }
+    };
+  };
   $('dkPr').onclick = function(){
     var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="ov-box" style="max-width:720px"><h3>Tạo bài giảng từ prompt của anh</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Dán prompt hoặc brief đã viết sẵn (tiêu đề, đối tượng, từng phần, lời thoại, số liệu, bài tập…). Chọn Tạo slide luôn để AI làm thẳng bộ slide theo đúng từng slide trong prompt (không dừng ở outline), hoặc chuyển thành outline để xem và sửa trước. Dòng về màu sắc, phông chữ, bố cục sẽ được bỏ qua vì hệ thống tự lo phần trình bày.</div><textarea data-t rows="14" maxlength="24000" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px"></textarea><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn" type="button" data-y>Chuyển thành outline để xem trước</button><button class="btn pri" type="button" data-s>Tạo slide luôn</button></div></div>';
@@ -922,7 +951,7 @@ function mountDeck(p){
       try { r = await api('POST', '/api/ai-deck', { op:'promptOutline', id:p.id, minutes:mins, prompt:v, note:noteVal() }); } finally { stop(); }
       b.disabled = false; $('dkMk').disabled = false;
       if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chuyển được prompt.', true);
-      promptCount = r.j.count || 0; promptBrief = auto ? v : ''; showOutline(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
+      promptCount = r.j.count || 0; promptBrief = auto ? v : ''; showOutline(r.j.text, r.j.title); saveVer(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
       if (auto) { promptAuto = true; st('Đã đọc prompt, đang tạo slide…'); return $('dkSlides').onclick(); }
       st('Đã chuyển prompt thành outline. Anh xem, sửa rồi bấm Tạo slide từ outline.');
     }
@@ -933,8 +962,10 @@ function mountDeck(p){
     b.disabled = false; b.textContent = $('dkOl').innerHTML ? 'Tạo lại outline' : 'Tạo outline';
     if (j.cancelled) { st('Đã hủy, outline giữ nguyên như cũ.'); return; }
     if (!j.ok) { st(j.error || 'Không soạn được outline, thử lại.', true); return; }
-    showOutline(j.text, j.title); b.textContent = 'Tạo lại outline';
+    showOutline(j.text, j.title); b.textContent = 'Tạo lại outline'; saveVer(j.text, j.title);
   };
+  // Tự lưu phiên bản lên Drive ngay khi AI soạn xong (máy chủ tự bỏ qua nếu nội dung y hệt hoặc vừa lưu)
+  async function saveVer(text, ttl){ try { var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:ttl || title, text:text }); if (r.j && r.j.version) st('Đã tự lưu phiên bản lên Drive.'); } catch (e) {} }
   api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }).then(function(r){
     var j = r.j || {}; if (!j.ok) return;
     if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; }

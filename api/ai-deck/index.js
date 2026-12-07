@@ -1,6 +1,7 @@
 // AI soạn outline và slide bài giảng cho quản trị viên. Ba bước, bước nào cũng để admin xem/sửa trước khi lưu:
 //   op=outline  -> AI đề xuất outline (chưa lưu)    op=slides -> AI viết slide từ outline đã chỉnh (chưa lưu)    op=save -> lưu bộ slide
 // GET ?id=...  -> người dùng đã đăng nhập xem slide (trang /kiemtra/slides.html). Lưu tại kt/deck/<id>.json.
+const docver = require("../_lib/docversions");
 const { reply, guardConfigured, requireAjax, requireUserActive } = require("../_lib/http");
 const { isAdmin } = require("../_lib/config");
 const programs = require("../_lib/programs");
@@ -231,13 +232,23 @@ module.exports = async function (context, req) {
       if (id && !okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
       if (!id) id = "d" + Date.now().toString(36) + require("crypto").randomBytes(2).toString("hex");
       await store.put(key(id), { deck, by: String(u.email).toLowerCase(), updatedAt: Date.now() });
-      return reply(context, 200, { ok: true, id, slides: deck.slides.length });
+      const vr = await Promise.race([docver.save({ kind: "deck", id, title: clip(b.title, 150) || (deck.title || "Bộ slide"), data: { deck }, by: u.email }), new Promise((r) => setTimeout(() => r({ saved: false }), 9000))]);
+      return reply(context, 200, { ok: true, id, slides: deck.slides.length, version: !!vr.saved });
     }
 
     if (b.op === "outlineGet" || b.op === "outlineSave") {
       const id = String(b.id || ""); if (!okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
       const ok = "kt/outline/" + id + ".json";
-      if (b.op === "outlineSave") { const text = String(b.text || "").slice(0, 30000); await store.put(ok, { text, title: clip(b.title, 150), by: String(u.email).toLowerCase(), updatedAt: Date.now() }); return reply(context, 200, { ok: true }); }
+      if (b.op === "outlineSave") { const text = String(b.text || "").slice(0, 30000); await store.put(ok, { text, title: clip(b.title, 150), by: String(u.email).toLowerCase(), updatedAt: Date.now() }); const vr = await Promise.race([docver.save({ kind: "outline", id, title: clip(b.title, 150) || "Outline", data: { text, title: clip(b.title, 150) }, by: u.email }), new Promise((r) => setTimeout(() => r({ saved: false }), 9000))]); return reply(context, 200, { ok: true, version: !!vr.saved }); }
+    if (b.op === "versionList" || b.op === "versionGet") {
+      const kind = b.kind === "deck" ? "deck" : "outline", id = String(b.id || ""); if (!okId(id)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
+      if (!(await require("../_lib/gdrive").ready())) return reply(context, 200, { ok: false, error: "Chưa kết nối Google Drive nên chưa có lịch sử phiên bản." });
+      try {
+        if (b.op === "versionList") return reply(context, 200, { ok: true, versions: await docver.list(kind, id) });
+        const v = await docver.get(b.fileId); if (!v || !v.data) return reply(context, 200, { ok: false, error: "Không đọc được phiên bản này." });
+        return reply(context, 200, { ok: true, kind: v.kind, title: v.title, data: v.data });
+      } catch (e) { return reply(context, 200, { ok: false, error: "Không đọc được Drive lúc này, thử lại sau." }); }
+    }
       const o = await store.get(ok), d = await store.get(key(id));
       return reply(context, 200, { ok: true, text: o ? o.text : "", title: o ? o.title : "", deck: !!d, slides: d && d.deck ? d.deck.slides.length : 0 });
     }

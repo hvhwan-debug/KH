@@ -163,11 +163,11 @@ async function status() {
 }
 
 // Tải một file lên thư mục đích. convert=true: file Excel được đổi thành Google Sheets.
-async function upload({ name, buffer, mime, convert, convertTo }) {
+async function upload({ name, buffer, mime, convert, convertTo, parentId }) {
   const m = await mode();
   if (!m) throw new Error(missingText());
   const t = await getToken(m);
-  const parent = await targetFolder(m, t);
+  const parent = parentId || await targetFolder(m, t);
   const meta = { name: String(name || "file").slice(0, 150), parents: [parent] };
   if (convertTo) meta.mimeType = convertTo; else if (convert) meta.mimeType = SHEET_MIME;
   const bd = "kt" + crypto.randomBytes(8).toString("hex");
@@ -255,5 +255,17 @@ async function readText(f) {
   }
   return null; // định dạng chưa đọc được
 }
+// Tìm hoặc tạo thư mục con (theo tên) ngay trong thư mục lưu của hệ thống; trả mã thư mục.
+async function ensureSub(name) {
+  const m = await mode(); if (!m) throw new Error(missingText());
+  const t = await getToken(m), parent = await targetFolder(m, t), nm = String(name).replace(/['\\]/g, "");
+  const q = "name='" + nm + "' and '" + parent + "' in parents and mimeType='" + FOLDER_MIME + "' and trashed=false";
+  const r = await fetch("https://www.googleapis.com/drive/v3/files?pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id)&q=" + encodeURIComponent(q), { headers: AUTH(t) });
+  if (!r.ok) throw new Error(await apiErr(r));
+  const j = await r.json(); if (j.files && j.files[0]) return j.files[0].id;
+  const c = await fetch("https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, AUTH(t)), body: JSON.stringify({ name: nm, mimeType: FOLDER_MIME, parents: [parent] }) });
+  if (!c.ok) throw new Error(await apiErr(c));
+  return (await c.json()).id;
+}
 
-module.exports = { listFolder, readText, ready, mode, status, upload, putSheet, putXlsx, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };
+module.exports = { ensureSub, listFolder, readText, ready, mode, status, upload, putSheet, putXlsx, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };
