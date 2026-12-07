@@ -789,25 +789,31 @@ function mountDeck(p){
       var keep = prevTxt || ta.value, old = ta.value;
       if (!/#\s*MỤC TIÊU[\s\S]*?-\s*\S/.test(old)) return st('Cần còn ít nhất một mục tiêu để chỉnh nội dung theo.', true);
       st('AI đang chỉnh các phần phía sau cho khớp mục tiêu…');
-      var stop = prog([[0, 'Đối chiếu mục tiêu còn lại'], [10, 'Bỏ hoặc gộp nội dung không còn phục vụ'], [25, 'Bổ sung nội dung cho mục tiêu còn thiếu'], [45, 'Chỉnh thời lượng và phần thực hành']], 60);
-      var r; try { r = await api('POST', '/api/ai-deck', { op:'outlineAlign', note:noteVal(), id:p.id, title:title, minutes:mins, text:old, removed:removed || '' }); } finally { stop(); }
-      if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chỉnh được nội dung.', true);
-      showOutline(r.j.text, r.j.title);
-      st('Đã chỉnh nội dung theo mục tiêu còn lại. ');
+      var r = await bgOp('outlineAlign', { text:old, removed:removed || '', title:title }, true, 'AI chỉnh outline theo mục tiêu (chạy ngầm)');
+      if (r.hidden) return st(HIDDEN_MSG);
+      if (!r.ok) return st(r.error || 'Không chỉnh được nội dung.', true);
+      showOutline(r.text, r.title || title); saveVer(r.text, r.title || title);
+      st('Đã chỉnh nội dung và kịch bản slide theo mục tiêu còn lại. ');
       var u = document.createElement('button'); u.type = 'button'; u.className = 'btn sm'; u.textContent = 'Hoàn tác'; u.style.marginLeft = '8px';
       u.onclick = function(){ showOutline(keep, title); st('Đã hoàn tác.'); }; $('dkSt').appendChild(u);
     }
     otw.addEventListener('objchange', function(e){ align(e.detail.removed, e.detail.prev); });
     var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'btn sm'; ab.textContent = 'Cập nhật nội dung theo mục tiêu'; ab.style.marginLeft = '8px'; ab.title = 'Dùng sau khi sửa hoặc thêm mục tiêu: AI chỉnh các phần phía sau cho khớp';
     ab.onclick = function(){ align('', ''); }; $('dkOl').firstChild.appendChild(ab);
+    var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'btn sm'; sb.textContent = 'Lập kịch bản slide'; sb.style.marginLeft = '8px'; sb.title = 'AI viết lại tab Bản trình bày: nội dung hiển thị trên từng slide'; sb.onclick = function(){ planSlides(ta.value, title, ''); }; $('dkOl').firstChild.appendChild(sb);
     $('dkSave').onclick = async function(){ var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value }); st(r.j && r.j.ok ? 'Đã lưu outline.' : ((r.j && r.j.error) || 'Không lưu được.'), !(r.j && r.j.ok)); };
-    $('dkSlides').onclick = async function(){
+    $('dkSlides').onclick = async function(ev, resume){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
-      await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
-      var def = promptCount || Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = (promptAuto && promptCount) ? promptCount : await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
-      if (!cnt) { b.disabled = false; b.textContent = 'Tạo slide từ outline'; st('Đã hủy, chưa tạo slide.'); return; }
-      var j = await slideRun(ta.value, cnt, promptBrief); promptAuto = false; promptBrief = '';
+      var j;
+      if (resume) j = await slidesBg('', 0, '', resume);
+      else {
+        await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
+        var def = promptCount || Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = (promptAuto && promptCount) ? promptCount : await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
+        if (!cnt) { b.disabled = false; b.textContent = 'Tạo slide từ outline'; st('Đã hủy, chưa tạo slide.'); return; }
+        j = await slidesBg(ta.value, cnt, promptBrief); promptAuto = false; promptBrief = '';
+      }
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
+      if (j.hidden) { st('Đang chạy ngầm trên máy chủ, xong sẽ báo ở chuông thông báo. Mở lại trang này bất cứ lúc nào để xem.'); return; }
       if (j.cancelled) { st('Đã hủy, bộ slide giữ nguyên như cũ.'); return; }
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
       deckObj = j.deck; var c = j.check || { items: [], passed: 0, total: 0 };
@@ -840,7 +846,7 @@ function mountDeck(p){
       }).join('');
     }
     draw(); var iv = setInterval(draw, 500);
-    var cancelFn, U = { cancelled:false, cancelP:new Promise(function(res){ cancelFn = res; }), stat:stat, det:det, draw:draw, begin:function(i){ cur = i; stat[i] = 1; draw(); }, done:function(i, t){ if (t != null) det[i] = t; stat[i] = 2; draw(); }, end:function(){ clearInterval(iv); ov.remove(); },
+    var cancelFn, U = { ov:ov, cancelled:false, cancelP:new Promise(function(res){ cancelFn = res; }), stat:stat, det:det, draw:draw, begin:function(i){ cur = i; stat[i] = 1; draw(); }, done:function(i, t){ if (t != null) det[i] = t; stat[i] = 2; draw(); }, end:function(){ clearInterval(iv); ov.remove(); },
       call: async function(body){
         var j = {}, tries = 0, base = det[cur] || '';
         while (tries < 3) {
@@ -878,6 +884,66 @@ function mountDeck(p){
       if (U.cancelled) return { ok:false, cancelled:true, error:'Đã hủy.' };
       U.end(); return j;
     } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được slide, thử lại.' }; }
+  }
+  // ----- Việc AI chạy NGẦM trên máy chủ: đóng trang vẫn chạy tiếp, xong hay lỗi đều báo ở chuông -----
+  async function bgAttach(job, heading){
+    var U = stepsUI(heading, job.steps, 'bg'), jobId = job.id, inflight = false, over = false, hidden = false, lastPoke = 0;
+    var ov = U.ov;
+    var note = null; [].forEach.call(ov.querySelectorAll('span'), function(sp){ if (/Vui lòng giữ trang/.test(sp.textContent)) note = sp; });
+    if (note) note.textContent = 'Việc đang chạy trên máy chủ: anh có thể đóng cửa sổ này hoặc rời trang, xong hay lỗi hệ thống sẽ báo ở chuông thông báo.';
+    var hideBtn = ov.querySelector('.dgX'); hideBtn.textContent = 'Ẩn, chạy ngầm'; hideBtn.style.cssText = 'flex:none;font-weight:700';
+    var cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'btn sm'; cancelBtn.textContent = 'Hủy việc'; cancelBtn.style.cssText = 'flex:none;color:#b3261e;border-color:#f0c9c6;background:#fff6f5;font-weight:700;margin-left:6px';
+    hideBtn.parentNode.appendChild(cancelBtn);
+    return new Promise(function(resolve){
+      function finish(v){ if (over) return; over = true; clearInterval(iv); try { U.end(); } catch (e) {} resolve(v); }
+      hideBtn.onclick = function(){ hidden = true; finish({ hidden:true }); };
+      cancelBtn.onclick = async function(){ cancelBtn.disabled = true; await api('POST', '/api/ai-deck', { op:'jobCancel', id:p.id, jobId:jobId }); finish({ ok:false, cancelled:true, error:'Đã hủy.' }); };
+      function show(j){
+        for (var i = 0; i < j.steps.length; i++){ U.stat[i] = j.status === 'done' || i < j.cur ? 2 : (i === j.cur ? 1 : 0); if (j.det[i]) U.det[i] = j.det[i]; }
+        U.draw();
+      }
+      async function tick(){
+        if (inflight || over) return; inflight = true;
+        try {
+          var r = await api('POST', '/api/ai-deck', { op:'jobGet', id:p.id, jobId:jobId }), j = r.j && r.j.job;
+          if (!j) return;
+          show(j);
+          if (j.status === 'done' || j.status === 'failed' || j.status === 'cancelled') api('POST', '/api/ai-deck', { op:'jobAck', id:p.id, jobId:jobId }).catch(function(){});   // đã nhận kết quả tại trang này: lần mở sau không áp lại
+          if (j.status === 'done') { await new Promise(function(q){ setTimeout(q, 700); }); return finish({ ok:true, job:j }); }
+          if (j.status === 'failed') return finish({ ok:false, error:j.error || 'AI chưa làm xong, thử lại.' });
+          if (j.status === 'cancelled') return finish({ ok:false, cancelled:true, error:'Đã hủy.' });
+          // Chuỗi chạy ngầm chưa tiến triển (máy chủ không tự gọi lại được): trang này đẩy bước tiếp theo
+          if (Date.now() - (j.updatedAt || 0) > 9000 && Date.now() - lastPoke > 9000) { lastPoke = Date.now(); api('POST', '/api/ai-deck', { op:'jobRun', id:jobId, by:'' }).catch(function(){}); }
+        } catch (e) { /* mất mạng: thử lại ở lần sau */ } finally { inflight = false; }
+      }
+      var iv = setInterval(tick, 2500); tick();
+    });
+  }
+  async function bgStart(kind, heading, body){
+    var r = await api('POST', '/api/ai-deck', Object.assign({ op:'jobStart', kind:kind, id:p.id, minutes:mins, note:noteVal(), title:title }, body || {}));
+    if (!r.j || !r.j.ok) return { ok:false, error:(r.j && r.j.error) || 'Không khởi động được việc chạy ngầm.' };
+    return bgAttach(r.j.job, heading);
+  }
+  // Các thao tác AI ngắn hơn (chuyển prompt, chỉnh theo mục tiêu, lập kịch bản slide) cũng chạy ngầm để không bị cắt giữa chừng
+  var HIDDEN_MSG = 'Đang chạy ngầm trên máy chủ, xong sẽ báo ở chuông thông báo. Mở lại trang này bất cứ lúc nào để nhận kết quả.';
+  async function bgOp(opName, opBody, plan, heading, job){
+    var r = job ? await bgAttach(job, heading) : await bgStart('op', heading, { opName:opName, opBody:opBody, plan:!!plan });
+    if (!r.ok) return r;
+    var R = (r.job && r.job.result) || {}; if (!R.text) return { ok:false, error:'AI chưa trả về nội dung, thử lại.' };
+    return { ok:true, text:R.text, title:R.title || '', count:R.count || 0 };
+  }
+  async function designBg(job){
+    var r = job ? await bgAttach(job, 'AI thiết kế bài giảng (chạy ngầm)') : await bgStart('design', 'AI thiết kế bài giảng (chạy ngầm)');
+    if (!r.ok) return r;
+    var g = await api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }); if (!g.j || !g.j.ok || !g.j.text) return { ok:false, error:'Đã xong nhưng chưa đọc được outline, tải lại trang.' };
+    return { ok:true, text:g.j.text, title:g.j.title };
+  }
+  async function slidesBg(text, count, brief, job){
+    var r = job ? await bgAttach(job, 'AI thiết kế slide (chạy ngầm)') : await bgStart('slides', 'AI thiết kế slide (chạy ngầm)', { text:text, count:count || 0, brief:brief || '' });
+    if (!r.ok) return r;
+    var g = await fetch('/api/ai-deck?id=' + encodeURIComponent(p.id), { credentials:'same-origin' }).then(function(x){ return x.json(); }).catch(function(){ return {}; });
+    if (!g.ok || !g.deck) return { ok:false, error:'Đã xong nhưng chưa đọc được bộ slide, tải lại trang.' };
+    return { ok:true, deck:g.deck, check:(r.job && r.job.result && r.job.result.check) || { items:[], passed:(r.job && r.job.result && r.job.result.passed) || 0, total:(r.job && r.job.result && r.job.result.total) || 0 }, saved:true };
   }
   async function designRun(){
     var STEPS = ['Phân tích nhu cầu và người học', 'Đặt mục tiêu và cách kiểm tra', 'Dựng cấu trúc và mạch học', 'Viết luận cứ và dẫn chứng', 'Thiết kế hoạt động và chuyển hoá', 'Soát lại và ghép outline'];
@@ -947,30 +1013,60 @@ function mountDeck(p){
     async function run_(auto){
       var v = t.value.trim(); if (v.length < 40) { t.style.borderColor = '#B3261E'; return; }
       ov.remove(); var b = $('dkPr'); b.disabled = true; $('dkMk').disabled = true; st('AI đang chuyển prompt thành outline…');
-      var stop = prog([[0, 'Đọc prompt'], [8, 'Xếp nội dung vào khuôn Mục tiêu, Phần I, II'], [25, 'Giữ nguyên số liệu và lời thoại của anh'], [45, 'Soát lại outline']], 60), r;
-      try { r = await api('POST', '/api/ai-deck', { op:'promptOutline', id:p.id, minutes:mins, prompt:v, note:noteVal() }); } finally { stop(); }
+      var r = await bgOp('promptOutline', { prompt:v }, !auto, 'AI chuyển prompt thành outline (chạy ngầm)');
       b.disabled = false; $('dkMk').disabled = false;
-      if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chuyển được prompt.', true);
-      promptCount = r.j.count || 0; promptBrief = auto ? v : ''; showOutline(r.j.text, r.j.title); saveVer(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
+      if (r.hidden) return st(HIDDEN_MSG);
+      if (!r.ok) return st(r.error || 'Không chuyển được prompt.', true);
+      promptCount = r.count || 0; promptBrief = auto ? v : ''; showOutline(r.text, r.title); saveVer(r.text, r.title); $('dkMk').textContent = 'Tạo lại outline';
       if (auto) { promptAuto = true; st('Đã đọc prompt, đang tạo slide…'); return $('dkSlides').onclick(); }
       st('Đã chuyển prompt thành outline. Anh xem, sửa rồi bấm Tạo slide từ outline.');
     }
   };
-  $('dkMk').onclick = async function(){
+  $('dkMk').onclick = async function(ev, resume){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang thiết kế…'; st('');
-    var j = await designRun();
+    var j = await designBg(resume);
     b.disabled = false; b.textContent = $('dkOl').innerHTML ? 'Tạo lại outline' : 'Tạo outline';
+    if (j.hidden) { st('Đang chạy ngầm trên máy chủ, xong sẽ báo ở chuông thông báo. Mở lại trang này bất cứ lúc nào để xem.'); return; }
     if (j.cancelled) { st('Đã hủy, outline giữ nguyên như cũ.'); return; }
     if (!j.ok) { st(j.error || 'Không soạn được outline, thử lại.', true); return; }
-    showOutline(j.text, j.title); b.textContent = 'Tạo lại outline'; saveVer(j.text, j.title);
+    showOutline(j.text, j.title); b.textContent = 'Tạo lại outline'; st('Đã soạn xong outline và kịch bản slide, đã tự lưu phiên bản lên Drive.');
   };
   // Tự lưu phiên bản lên Drive ngay khi AI soạn xong (máy chủ tự bỏ qua nếu nội dung y hệt hoặc vừa lưu)
+  async function planSlides(text, ttl, brief){
+    st('AI đang lập kịch bản từng slide (tab Bản trình bày)…');
+    var r = await bgOp('slidesPlan', { text:text, brief:brief || '' }, false, 'AI lập kịch bản slide (chạy ngầm)');
+    if (r.hidden) { st(HIDDEN_MSG); return false; }
+    if (!r.ok) { st((r.error || 'Chưa lập được kịch bản slide') + ' Outline vẫn dùng được; bấm Lập kịch bản slide để thử lại.', true); return false; }
+    showOutline(r.text, ttl || title); saveVer(r.text, ttl || title); st('Đã lập kịch bản slide, xem ở tab Bản trình bày.'); return true;
+  }
   async function saveVer(text, ttl){ try { var r = await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:ttl || title, text:text }); if (r.j && r.j.version) st('Đã tự lưu phiên bản lên Drive.'); } catch (e) {} }
   api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }).then(function(r){
     var j = r.j || {}; if (!j.ok) return;
     if (j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; }
     if (j.deck) st('Đã có bộ slide (' + j.slides + ' slide).'), $('dkSt').innerHTML = 'Đã có bộ slide (' + j.slides + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>', addQz();
   });
+  // Mở lại trang khi việc AI đang chạy ngầm hoặc vừa xong: gắn lại để xem tiến trình / nhận kết quả
+  setTimeout(async function(){
+    try {
+      var r = await api('POST', '/api/ai-deck', { op:'jobGet', id:p.id, kind:'' }), j = r.j && r.j.job; if (!j) return;
+      var active = j.status === 'queued' || j.status === 'running';
+      if (j.kind === 'op') {
+        var done = function(R){ if (R && R.text) { showOutline(R.text, R.title || title); saveVer(R.text, R.title || title); $('dkMk').textContent = 'Tạo lại outline'; st('Đã nhận kết quả xử lý ngầm: outline bên dưới là bản mới nhất.'); } };
+        if (active) { var rr = await bgOp('', {}, false, 'AI đang xử lý outline (chạy ngầm)', j); if (rr.ok) done(rr); else if (rr.hidden) st(HIDDEN_MSG); else if (!rr.cancelled) st(rr.error || 'Việc chạy ngầm thất bại.', true); }
+        else if (j.status === 'done' && !j.ack && Date.now() - (j.updatedAt || 0) < 24 * 3600e3) { api('POST', '/api/ai-deck', { op:'jobAck', id:p.id, jobId:j.id }); done(j.result); }
+        else if (j.status === 'failed' && !j.ack && Date.now() - (j.updatedAt || 0) < 24 * 3600e3) { api('POST', '/api/ai-deck', { op:'jobAck', id:p.id, jobId:j.id }); st('Lần xử lý ngầm trước thất bại: ' + (j.error || 'AI chưa trả lời được') + ' Anh thử lại.', true); }
+        return;
+      }
+      if (active) { if (j.kind === 'design') $('dkMk').onclick(null, j); else if ($('dkSlides')) $('dkSlides').onclick(null, j); else $('dkSt').textContent = 'Đang thiết kế slide chạy ngầm, xong sẽ báo ở chuông thông báo.'; return; }
+      if (j.status === 'done' && !j.ack && Date.now() - (j.updatedAt || 0) < 3 * 24 * 3600e3) {
+        api('POST', '/api/ai-deck', { op:'jobAck', id:p.id, jobId:j.id });
+        if (j.kind === 'design') st('Việc soạn outline chạy ngầm đã xong, outline bên dưới là bản mới nhất.');
+        else $('dkSt').innerHTML = 'Việc thiết kế slide chạy ngầm đã xong (' + (j.result && j.result.slides || '') + ' slide) · <a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">Mở trình chiếu</a>';
+      } else if (j.status === 'failed' && !j.ack && Date.now() - (j.updatedAt || 0) < 24 * 3600e3) {
+        api('POST', '/api/ai-deck', { op:'jobAck', id:p.id, jobId:j.id }); st('Lần chạy ngầm trước thất bại: ' + (j.error || 'AI chưa trả lời được') + ' Anh bấm tạo lại.', true);
+      }
+    } catch (e) { /* bỏ qua */ }
+  }, 1200);
   function addQz(){
     if (!p.examId || $('dkQz')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'dkQz'; b.textContent = 'Soạn câu hỏi nháp từ slide';
@@ -1425,7 +1521,7 @@ $('sideScrim').addEventListener('click', function(){ menu(false); });
 boot();
 })();
 </script>
-<script src="/kiemtra/notifybell.js?v=3"></script>
+<script src="/kiemtra/notifybell.js?v=4"></script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/ai-analyst.js?v=4" defer></script>

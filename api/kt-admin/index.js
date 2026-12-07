@@ -349,6 +349,8 @@ const handler = async function (context, req) {
           detail: [r.title, r.phone, r.email, "chương trình: " + r.programTitle].filter(Boolean).join(" · ") }));
         // Đăng ký / huỷ đăng ký chương trình (nhân viên tự làm bên ngoài, không cần duyệt nhưng vẫn nên hiện để quản trị viên biết)
         try { items = items.concat(await require("../_lib/programs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
+        // Việc AI chạy ngầm (soạn outline, thiết kế slide): đang chạy, xong, thất bại
+        try { items = items.concat(await require("../_lib/aijobs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
         items.sort((a, b) => (b.act - a.act) || (b.at - a.at));
         return reply(context, 200, { ok: true, items: items.slice(0, 60), actionable: items.filter((i) => i.act).length });
       }

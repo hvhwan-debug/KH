@@ -16,6 +16,8 @@ module.exports = async function (context, req) {
     // Chỉ khi chạy thử (mail ở chế độ memory) mới cho phép giả lập thời gian
     const now = (c.mailMode === "memory" && req.headers["x-test-now"]) ? new Date(req.headers["x-test-now"]) : new Date();
 
+    // Việc AI chạy ngầm bị đứt giữa chừng thì đẩy tiếp
+    try { await require("../_lib/aijobs").resumeStalled(); } catch (e) { context.log.error("cron aijobs", e && e.message); }
     let swept = 0;
     try { swept = await require("../_lib/finalize").sweepOverdue(context, { max: 50 }); } catch (e) { context.log.error("cron sweep", e && e.message); }
     // Đối chiếu khuôn mặt các bài chưa đối chiếu (bài cũ, hoặc bài mà lúc nộp chưa kịp đối chiếu xong)

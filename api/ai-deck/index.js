@@ -15,7 +15,7 @@ const msgOf = (c) => (c === 429 ? "AI đang quá tải hoặc hết hạn mức,
 
 // Lập kịch bản HIỂN THỊ từng slide cho mỗi phần của outline (cột "Slide hiển thị"): dòng "Slide n: nội dung trên slide đó", đánh số liền mạch toàn bài.
 // Chỉ điền khi phần chưa có; lỗi AI thì bỏ qua (outline vẫn dùng được, bước tạo slide tự dựng kịch bản).
-async function fillSlides(run, secs, objectives, minutes, brief) {
+async function fillSlides(run, secs, objectives, minutes, brief, strict) {
   try {
     if (!secs.length || secs.every((x) => (x.slides || []).length)) return;
     const want = Math.max(secs.length * 2 + 2, Math.min(60, Math.round(minutes / 2)));
@@ -24,7 +24,7 @@ async function fillSlides(run, secs, objectives, minutes, brief) {
     const r = json(await run(sys, "OUTLINE:\n" + txt + (brief ? "\nPROMPT GỐC CỦA NGƯỜI SOẠN (bám đúng từng slide người soạn đã liệt kê, giữ nguyên văn lời thoại và số liệu):\n" + String(brief).slice(0, 14000) : ""), 4000));
     const list = r && Array.isArray(r.sections) ? r.sections : []; let n = 0;
     secs.forEach((x, i) => { x.slides = (Array.isArray(list[i] && list[i].slides) ? list[i].slides : []).slice(0, 12).map((v) => clip(v, 300).replace(/^\s*slide\s*\d+\s*[:.\-]\s*/i, "")).filter(Boolean).map((v) => "Slide " + (++n) + ": " + v); });
-  } catch (e) { /* bỏ qua */ }
+  } catch (e) { if (strict) throw e; }
 }
 const key = (id) => "kt/deck/" + id + ".json";
 const okId = (id) => /^[A-Za-z0-9_-]{3,40}$/.test(String(id || ""));
@@ -218,7 +218,11 @@ const S_SLIDE = PERSONA + "Bạn là chuyên gia thiết kế bài giảng, vi�
 module.exports = async function (context, req) {
   try {
     if (guardConfigured(context)) return;
-    const u = await requireUserActive(context, req);
+    // Việc AI chạy ngầm: máy chủ tự gọi lại chính nó bằng mã bí mật của cron, với danh nghĩa quản trị viên đã giao việc
+    const jobSecret = req.headers && req.headers["x-job-secret"], cs = require("../_lib/config").cfg().cronSecret;
+    let u, internalCall = false;
+    if (jobSecret && cs && cs.length >= 16 && require("../_lib/session").safeEq(String(jobSecret), cs) && req.body && /^[^\s@]+@[^\s@]+$/.test(String(req.body.by || ""))) { u = { email: String(req.body.by).toLowerCase() }; internalCall = true; }
+    else u = await requireUserActive(context, req);
     if (!u) return;
     if (req.method === "GET") {
       const id = String((req.query && req.query.id) || "");
@@ -271,6 +275,28 @@ module.exports = async function (context, req) {
     const topic = clip(b.topic, 300), audience = clip(b.audience, 200), minutes = Math.max(10, Math.min(480, Math.round(Number(b.minutes)) || 60));
     let prog = null;
     if (b.id && okId(b.id)) prog = (await programs.list()).find((p) => p.id === String(b.id)) || null;
+    // ----- Việc AI chạy ngầm -----
+    if (b.op === "jobStart" || b.op === "jobGet" || b.op === "jobCancel" || b.op === "jobAck" || b.op === "jobRun") {
+      const jobs = require("../_lib/aijobs");
+      try {
+        if (b.op === "jobStart") {
+          if (!prog) return reply(context, 400, { ok: false, error: "Chưa chọn chương trình." });
+          const kind = b.kind === "slides" ? "slides" : b.kind === "op" ? "op" : "design";
+          const ob = kind === "op" && b.opBody && typeof b.opBody === "object" ? b.opBody : {}, opBody = { prompt: String(ob.prompt || "").slice(0, 24000), text: String(ob.text || "").slice(0, 30000), removed: clip(ob.removed, 300), title: clip(ob.title, 150), brief: String(ob.brief || "").slice(0, 14000) };
+          if (kind === "slides" && !textToSections(b.text).length) return reply(context, 400, { ok: false, error: "Outline đang trống." });
+          const r = await jobs.create({ kind, progId: prog.id, progTitle: prog.title, by: u.email, params: { opName: kind === "op" ? String(b.opName || "") : "", opBody, plan: !!b.plan, minutes, note: clip(b.note, 3000), title: clip(b.title, 150), text: kind === "slides" ? String(b.text || "").slice(0, 30000) : "", count: Math.round(Number(b.count)) || 0, brief: String(b.brief || "").slice(0, 20000) } });
+          if (!r.existing) await jobs.trigger(r.job);
+          return reply(context, 200, { ok: true, existing: r.existing, job: jobs.view(r.job) });
+        }
+        if (b.op === "jobRun") { const v = await jobs.step(String(b.id || "")); return reply(context, 200, { ok: true, job: v }); }
+        let j = b.jobId ? await jobs.get(String(b.jobId)) : (prog ? await jobs.latest(prog.id, b.kind === "slides" ? "slides" : (b.kind === "design" ? "design" : "")) : null);
+        if (!j) return reply(context, 200, { ok: true, job: null });
+        if (b.op === "jobCancel") return reply(context, 200, { ok: true, job: await jobs.cancel(j.id) });
+        if (b.op === "jobAck") return reply(context, 200, { ok: true, job: await jobs.ack(j.id) });
+        await jobs.poke(j);   // chuỗi bị đứt thì đẩy tiếp
+        return reply(context, 200, { ok: true, job: jobs.view(j) });
+      } catch (e) { return reply(context, 200, { ok: false, error: "Chưa xử lý được việc chạy ngầm, thử lại." }); }
+    }
     let ctx = (prog ? "Khoá học: " + prog.title + (prog.desc ? ". Mô tả: " + prog.desc : "") + (prog.audience ? ". Đối tượng: " + prog.audience : "") + (prog.speaker ? ". Người giảng: " + prog.speaker : "") + ". " : "") + (topic ? "Chủ đề/yêu cầu: " + topic + ". " : "") + (audience ? "Đối tượng: " + audience + ". " : "");
     // Bối cảnh doanh nghiệp + đối tượng + tài liệu nội bộ thật (kho tri thức KAI) để bài giảng sát thực tế Karofi / Livotec, không bịa
     const ng = prog ? nganhOf(prog.target) : 0, ngTxt = /ngành ?1|sr ?1/i.test(topic + " " + audience) ? 1 : /ngành ?2|sr ?2/i.test(topic + " " + audience) ? 2 : ng;
@@ -321,7 +347,7 @@ module.exports = async function (context, req) {
       if (g && g.trim()) ctx += "\nTÀI LIỆU NỘI BỘ CỦA CÔNG TY (nguồn DUY NHẤT được trích số liệu, chính sách, thông số sản phẩm, hãy bám sát và ưu tiên dùng làm dẫn chứng):\n" + g.slice(0, 7000) + "\nHẾT TÀI LIỆU NỘI BỘ.\n";
     } catch (e) { /* không có kho tài liệu thì bỏ qua */ }
     if (!ctx.trim()) return reply(context, 400, { ok: false, error: "Hãy cho biết chủ đề hoặc chọn khoá học." });
-    const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: Math.min(16000, Math.round(max * 2.5)), temperature: 0.5, timeoutMs: 200000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; err.provider = e && e.provider; err.trail = e && e.trail; throw err; } };
+    const run = async (sys, user, max) => { try { return await llm.chat([{ role: "system", content: sys }, { role: "user", content: user }], { max_tokens: Math.min(16000, Math.round(max * 2.5)), temperature: 0.5, timeoutMs: internalCall ? 240000 : 40000, json: true }); } catch (e) { const err = new Error("llm"); err.status = e && e.status; err.provider = e && e.provider; err.trail = e && e.trail; throw err; } };
     const fail = (e) => { const c = (e && e.status) || 0; try { context.log("ai-deck llm lỗi", c, e && e.provider, e && e.message, e && e.trail); } catch (x) { /* bỏ qua */ } return reply(context, c === 503 ? 503 : 200, { ok: false, code: c, error: c === 503 ? "Chưa cấu hình AI cho hệ thống." : c === 429 ? "AI đang bị giới hạn tốc độ, đợi vài giây rồi thử lại." : c === 504 ? "AI trả lời quá chậm (quá thời gian chờ), thử lại." : msgOf(c) + (e && e.trail ? " [nguồn AI: " + e.trail + "]" : "") }); };
 
     // Thiết kế theo từng bước như chuyên gia: client gọi lần lượt step 1..6, mỗi bước dùng dữ liệu thật (khoá học, đăng ký, bài kiểm tra, tài liệu nội bộ) và trả kết quả của bước đó
@@ -394,7 +420,6 @@ module.exports = async function (context, req) {
           }
           const finalSecs = secs.map((x) => ({ title: x.title, minutes: x.minutes, claim: x.claim, method: x.method, subs: x.subs.map(cleanSub).filter((u) => u.title), points: [], tables: [] }));
           const objectives = arr(S.goals && S.goals.objectives, 5).map((o) => clip(o.t, 200)).filter(Boolean);
-          await fillSlides(run, finalSecs, objectives, minutes, "");
           const title = (prog && prog.title) || topic || "Bài giảng";
           return reply(context, 200, { ok: true, step, title, text: outlineToText({ objectives, sections: finalSecs }), summary: gaps.length ? "Soát lại: bổ sung " + fixed + " luận cứ còn thiếu vế" : "Soát lại: mọi vế của luận điểm đều có luận cứ" });
         }
@@ -412,8 +437,17 @@ module.exports = async function (context, req) {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.\nNHIỆM VỤ ĐỒNG BỘ (không soạn lại từ đầu): người dùng vừa thay đổi MỤC TIÊU của bài. Danh sách MỤC TIÊU HIỆN TẠI (chốt, không được đổi chữ): " + objs.map((o, i) => (i + 1) + ". " + o).join(" | ") + (gone ? ".\nMỤC TIÊU VỪA BỊ XOÁ: " + gone : "") + ".\nHãy rà từng phần, tiểu mục, luận cứ của OUTLINE HIỆN TẠI bên dưới: (1) phần, tiểu mục hoặc luận cứ CHỈ phục vụ mục tiêu đã xoá thì bỏ hoặc gộp vào chỗ còn phục vụ mục tiêu khác; (2) mục tiêu còn lại mà chưa có nội dung phục vụ thì bổ sung tiểu mục hoặc luận cứ và dẫn chứng tương ứng; (3) phần đã phục vụ tốt mục tiêu còn lại thì GIỮ NGUYÊN chữ, không viết lại; (4) viết lại luận điểm của phần nếu thông điệp đã đổi; (5) chỉnh số phút để tổng bằng khoảng " + total + " phút; (6) vẫn giữ khuôn, phần cuối là Thực hành và cam kết hành động bám đúng các mục tiêu còn lại; (7) hoạt động của mỗi phần phải luyện đúng mục tiêu còn lại. Trả về JSON đúng dạng yêu cầu của outline (objectives để đúng danh sách mục tiêu hiện tại).\nOUTLINE HIỆN TẠI:\n" + cur, 6000); } catch (e) { return fail(e); }
       const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chỉnh được nội dung, anh thử lại hoặc bấm Tạo lại outline." });
-      await fillSlides(run, secs, objs, minutes, "");
       return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs }), title: clip(b.title, 150) || (prog && prog.title) || topic });
+    }
+
+    // Lập kịch bản từng slide (cột "Bản trình bày") cho outline đã có. Tách thành lượt gọi riêng để mỗi yêu cầu không quá lâu.
+    if (b.op === "slidesPlan") {
+      const parsed = textToSections(String(b.text || "").slice(0, 30000)), objs = parsed.objectives || [];
+      if (!parsed.length) return reply(context, 400, { ok: false, error: "Chưa có outline để lập kịch bản slide." });
+      const secs2 = parsed.map((x) => Object.assign({}, x, { slides: [] }));
+      try { await fillSlides(run, secs2, objs, minutes, String(b.brief || "").slice(0, 14000), true); } catch (e) { return fail(e); }
+      if (!secs2.some((x) => (x.slides || []).length)) return reply(context, 200, { ok: false, error: "AI chưa lập được kịch bản slide, anh thử lại." });
+      return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs2 }) });
     }
 
     // Tạo outline từ prompt/brief người soạn tự viết (có thể đã liệt kê sẵn từng phần, slide, lời thoại, số liệu): giữ đúng nội dung, chỉ xếp vào khuôn
@@ -424,7 +458,6 @@ module.exports = async function (context, req) {
       const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chuyển được prompt thành outline, anh thử lại." });
       const pObjs = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
-      await fillSlides(run, secs, pObjs, minutes, brief);
       const m = /(\d{1,2})\s*slide/i.exec(brief);
       return reply(context, 200, { ok: true, id: prog ? prog.id : "", title: clip(j.title, 150) || (prog && prog.title) || topic, text: outlineToText({ objectives: (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5), sections: secs }), count: m ? Math.min(80, Math.max(8, +m[1])) : 0 });
     }
@@ -437,7 +470,6 @@ module.exports = async function (context, req) {
       if (!secs.length) return reply(context, 200, { ok: false, error: "AI chưa soạn được outline, bạn thử diễn đạt lại chủ đề." });
       const title = clip(j.title, 150) || (prog && prog.title) || topic;
       const objectives = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
-      await fillSlides(run, secs, objectives, minutes, "");
       return reply(context, 200, { ok: true, id: prog ? prog.id : "", name: prog ? prog.title : "", title, text: outlineToText({ objectives, sections: secs }), message: clip(j.message, 300) });
     }
     // Ghép khuôn cố định, bổ sung phần còn thiếu, QR + cảm ơn, kiểm tra tiêu chuẩn: dùng chung cho cả hai cách tạo slide
