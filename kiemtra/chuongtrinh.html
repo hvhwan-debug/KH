@@ -757,7 +757,7 @@ function mountTaken(p, taken){
   }); };
 }
 function mountDeck(p){
-  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><button type="button" class="btn" id="dkPr">Tạo từ prompt</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
   var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
   var noteKey = 'khDeckNote:' + p.id;
   function noteVal(){ var e = $('dkNote'); return e ? e.value.trim().slice(0, 3000) : ''; }
@@ -804,7 +804,7 @@ function mountDeck(p){
     $('dkSlides').onclick = async function(){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
-      var def = Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
+      var def = promptCount || Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
       if (!cnt) { b.disabled = false; b.textContent = 'Tạo slide từ outline'; st('Đã hủy, chưa tạo slide.'); return; }
       var j = await slideRun(ta.value, cnt);
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
@@ -907,6 +907,23 @@ function mountDeck(p){
       U.end(); return { ok:true, text:j.text, title:j.title };
     } catch (e) { U.end(); return U.cancelled ? { ok:false, cancelled:true, error:'Đã hủy.' } : { ok:false, error:(e && e.message) || 'AI chưa thiết kế được, thử lại.' }; }
   }
+  var promptCount = 0;
+  $('dkPr').onclick = function(){
+    var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="ov-box" style="max-width:720px"><h3>Tạo bài giảng từ prompt của anh</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Dán prompt hoặc brief đã viết sẵn (tiêu đề, đối tượng, từng phần, lời thoại, số liệu, bài tập…). AI giữ đúng nội dung của anh, chỉ xếp vào khuôn outline để anh xem và sửa, sau đó bấm Tạo slide từ outline. Dòng về màu sắc, phông chữ, bố cục sẽ được bỏ qua vì hệ thống tự lo phần trình bày.</div><textarea data-t rows="14" maxlength="24000" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px"></textarea><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn pri" type="button" data-y>Chuyển thành outline</button></div></div>';
+    document.body.appendChild(ov); var t = ov.querySelector('[data-t]'); t.focus();
+    ov.querySelector('[data-n]').onclick = function(){ ov.remove(); };
+    ov.querySelector('[data-y]').onclick = async function(){
+      var v = t.value.trim(); if (v.length < 40) { t.style.borderColor = '#B3261E'; return; }
+      ov.remove(); var b = $('dkPr'); b.disabled = true; $('dkMk').disabled = true; st('AI đang chuyển prompt thành outline…');
+      var stop = prog([[0, 'Đọc prompt'], [8, 'Xếp nội dung vào khuôn Mục tiêu, Phần I, II'], [25, 'Giữ nguyên số liệu và lời thoại của anh'], [45, 'Soát lại outline']], 60), r;
+      try { r = await api('POST', '/api/ai-deck', { op:'promptOutline', id:p.id, minutes:mins, prompt:v, note:noteVal() }); } finally { stop(); }
+      b.disabled = false; $('dkMk').disabled = false;
+      if (!r.j || !r.j.ok) return st((r.j && r.j.error) || 'Không chuyển được prompt.', true);
+      promptCount = r.j.count || 0; showOutline(r.j.text, r.j.title); $('dkMk').textContent = 'Tạo lại outline';
+      st('Đã chuyển prompt thành outline. Anh xem, sửa rồi bấm Tạo slide từ outline.');
+    };
+  };
   $('dkMk').onclick = async function(){
     var b = $('dkMk'); b.disabled = true; b.textContent = 'Đang thiết kế…'; st('');
     var j = await designRun();

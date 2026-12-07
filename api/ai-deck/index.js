@@ -385,6 +385,17 @@ module.exports = async function (context, req) {
       return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs }), title: clip(b.title, 150) || (prog && prog.title) || topic });
     }
 
+    // Tạo outline từ prompt/brief người soạn tự viết (có thể đã liệt kê sẵn từng phần, slide, lời thoại, số liệu): giữ đúng nội dung, chỉ xếp vào khuôn
+    if (b.op === "promptOutline") {
+      const brief = String(b.prompt || "").trim().slice(0, 24000);
+      if (brief.length < 40) return reply(context, 400, { ok: false, error: "Prompt còn quá ngắn, anh mô tả thêm nội dung bài." });
+      let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.\nNHIỆM VỤ ĐẶC BIỆT: người soạn đã tự viết sẵn PROMPT/BRIEF bên dưới. KHÔNG tự nghĩ lại nội dung. Hãy xếp đúng nội dung của prompt vào khuôn outline: giữ nguyên tên các phần và thứ tự, giữ NGUYÊN VĂN số liệu, tên sản phẩm, lời thoại, tình huống, bài tập, tiêu chí người soạn đã viết; mục tiêu lấy từ prompt (viết lại thành hành vi quan sát được nếu cần); chỗ prompt chưa đủ thì bổ sung ngắn gọn bằng cách nói, KHÔNG thêm con số hay tên công nghệ ngoài prompt. Bỏ qua các dòng chỉ dẫn về màu sắc, phông chữ, kích thước, bố cục hình ảnh (đó là phần trình bày, hệ thống tự lo). Phần cuối vẫn là Thực hành và cam kết hành động.\nPROMPT CỦA NGƯỜI SOẠN:\n" + brief, 6000); } catch (e) { return fail(e); }
+      const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
+      if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chuyển được prompt thành outline, anh thử lại." });
+      const m = /(\d{1,2})\s*slide/i.exec(brief);
+      return reply(context, 200, { ok: true, id: prog ? prog.id : "", title: clip(j.title, 150) || (prog && prog.title) || topic, text: outlineToText({ objectives: (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5), sections: secs }), count: m ? Math.min(80, Math.max(8, +m[1])) : 0 });
+    }
+
     if (b.op === "outline") {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.", 6000); } catch (e) { return fail(e); }
       const depth = (jj) => { const ss = jj && Array.isArray(jj.sections) ? jj.sections : []; let subs = 0, args = 0, thin = 0; ss.forEach((x) => (Array.isArray(x && x.subs) ? x.subs : []).forEach((u) => { subs++; const cu = cleanSub(u); args += cu.args.length; if (cu.args.length < 2 && /(\bvà\b|không chỉ|vừa|đồng thời|,)/i.test(cu.claim)) thin++; })); return { subs, args, thin, ok: subs >= 4 && args >= subs && thin === 0 }; };
