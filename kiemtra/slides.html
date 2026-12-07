@@ -235,7 +235,7 @@ mark:after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.04em;heig
 </style>
 </head>
 <body>
-<div class="bar"><img src="/kiemtra/logo-kh.png?v=5" alt="Knowledge Hub"><span class="t" id="ttl">Đang tải slide…</span><button id="ed" type="button" style="display:none">Sửa slide</button><button id="bn" type="button" style="display:none">Ghi chú</button><span class="dl"><button id="dl" type="button">Tải về</button><div class="dlm" id="dlm"><button type="button" id="dlPdf"><span>Tệp PDF<small>Mở hộp thoại in, chọn "Lưu dưới dạng PDF"</small></span></button><button type="button" id="dlPpt"><span>PowerPoint (.pptx)<small>Chỉnh sửa tiếp được trong PowerPoint</small></span></button></div></span><button id="fs" type="button">Toàn màn hình</button></div>
+<div class="bar"><img src="/kiemtra/logo-kh.png?v=5" alt="Knowledge Hub"><span class="t" id="ttl">Đang tải slide…</span><button id="ed" type="button" style="display:none">Sửa slide</button><button id="bn" type="button" style="display:none">Ghi chú</button><span class="dl"><button id="dl" type="button">Tải về</button><div class="dlm" id="dlm"><button type="button" id="dlPdf"><span>Tệp PDF<small>Mở hộp thoại in, chọn "Lưu dưới dạng PDF"</small></span></button><button type="button" id="dlPpt"><span>PowerPoint (.pptx)<small>Chỉnh sửa tiếp được trong PowerPoint</small></span></button><button type="button" id="dlGd" style="display:none"><span>Lưu vào Google Drive<small>Tạo file Google Slides trong Drive của hệ thống</small></span></button></div></span><button id="fs" type="button">Toàn màn hình</button></div>
 <div class="prog"><i id="pg"></i></div>
 <div class="wrap"><div class="stage" id="stage"><div class="msg" id="msg">Đang tải…</div></div></div>
 <div class="notes" id="notes"></div>
@@ -329,6 +329,7 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
   document.addEventListener('click', function(){ $('dlm').classList.remove('on'); });
   $('dlPdf').onclick = function(){ $('dlm').classList.remove('on'); setTimeout(function(){ window.print(); }, 150); };
   $('dlPpt').onclick = function(){ $('dlm').classList.remove('on'); window.KHPptx && window.KHPptx(deck, examUrl()); };
+  $('dlGd').onclick = function(){ $('dlm').classList.remove('on'); window.KHPptx && window.KHPptx(deck, examUrl(), true); };
   $('fs').onclick = function(){ var s = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen().catch(function(){}); };
   document.addEventListener('keydown', function(e){
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
@@ -346,7 +347,7 @@ var POLLBG = '<svg class="pbg" viewBox="0 0 1000 560" preserveAspectRatio="none"
     deck = o.j.deck;
     var spl = []; deck.slides.forEach(function(x){ if (x.type === 'arg' && x.args && x.args.length > 3 && !x.off) { var h = Math.ceil(x.args.length / 2); spl.push(Object.assign({}, x, { args: x.args.slice(0, h) }), Object.assign({}, x, { args: x.args.slice(h), off: h })); } else spl.push(x); }); deck.slides = spl; // slide quá nhiều luận cứ tách đôi (cả bài đã lưu trước đây)
     canEdit = !!o.j.canEdit; if (canEdit) {
-      $('bn').style.display = ''; $('ed').style.display = '';
+      $('bn').style.display = ''; $('ed').style.display = ''; $('dlGd').style.display = '';
       window.KHSlideEd && window.KHSlideEd.init({ id: id, deck: function(){ return deck; }, cur: function(){ return i; }, fit: function(){ fit(); var a = $('stage').querySelector('.sl.on'); if (a) fitSlide(a); }, rebuild: function(k){ try { history.replaceState(null, '', '#' + (k + 1)); } catch (e) {} build(); fillQr(); } });
       $('ed').onclick = function(){ window.KHSlideEd && window.KHSlideEd.open(); };
     }

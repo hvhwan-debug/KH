@@ -17,7 +17,7 @@ module.exports = async function (context, req) {
     if (q.error) return go("cancel");
     const st = verify(String(q.state || ""));
     if (!st || st.k !== "gdrive" || String(st.email || "").toLowerCase() !== String(u.email).toLowerCase()) return go("state");
-    await gd.completeOAuth(String(q.code || ""), u.email);
+    await gd.completeOAuth(String(q.code || ""), u.email, st.read ? { read: true } : undefined);
     const chk = await gd.status();
     if (!chk || !chk.configured || chk.ok === false) return page("Đã cấp quyền nhưng chưa dùng được Drive", (chk && chk.error) || "Hệ thống không đọc lại được quyền vừa lưu (kiểm tra kho lưu trữ).");
     return go("ok");

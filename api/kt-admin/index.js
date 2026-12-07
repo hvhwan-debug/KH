@@ -1269,8 +1269,8 @@ const handler = async function (context, req) {
     if (op === "driveConnectUrl") {
       const gd = require("../_lib/gdrive");
       if (!gd.oauthClient()) return reply(context, 503, { ok: false, error: (await gd.status()).error });
-      const state = require("../_lib/session").sign({ k: "gdrive", email: String(u.email).toLowerCase(), n: require("crypto").randomBytes(8).toString("hex"), exp: Date.now() + 10 * 60 * 1000 });
-      return reply(context, 200, { ok: true, url: gd.authUrl(state) });
+      const state = require("../_lib/session").sign({ k: "gdrive", email: String(u.email).toLowerCase(), n: require("crypto").randomBytes(8).toString("hex"), read: b.read === true, exp: Date.now() + 10 * 60 * 1000 });
+      return reply(context, 200, { ok: true, url: gd.authUrl(state, { read: b.read === true }) });
     }
     // Đồng bộ TOÀN BỘ dữ liệu vào thư mục "Lưu KH" trên Google Drive (Google Sheets) ngay lập tức, để Gemini đọc.
     if (op === "gexportPlan" || op === "gexportOne" || op === "gexportDone") {
@@ -1298,7 +1298,8 @@ const handler = async function (context, req) {
       if (buf.length > 20 * 1024 * 1024) return reply(context, 413, { ok: false, error: "File quá lớn (tối đa 20 MB)." });
       const name = String(b.name || "ket-qua-kiem-tra").replace(/[\\/:*?"<>|\r\n]+/g, " ").trim().slice(0, 120) || "ket-qua-kiem-tra";
       try {
-        const f = await gd.upload({ name, buffer: buf, mime: gd.XLSX_MIME, convert: b.convert !== false });
+        const KIND = { pptx: { mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation", to: "application/vnd.google-apps.presentation" }, html: { mime: "text/html", to: "application/vnd.google-apps.document" } }[String(b.kind || "")];
+        const f = KIND ? await gd.upload({ name, buffer: buf, mime: KIND.mime, convertTo: KIND.to }) : await gd.upload({ name, buffer: buf, mime: gd.XLSX_MIME, convert: b.convert !== false });
         return reply(context, 200, { ok: true, id: f.id, name: f.name, link: f.link });
       } catch (e) { return reply(context, 502, { ok: false, error: String(e && e.message || e).slice(0, 300) }); }
     }

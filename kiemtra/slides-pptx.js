@@ -149,15 +149,29 @@
     });
   }
 
-  window.KHPptx = function(deck, examUrl){
+  function driveNote(j){ // thông báo kết quả lưu Drive (dạng hộp nhỏ giữa màn hình, có link mở file)
+    var o = document.createElement('div'); o.setAttribute('role', 'dialog'); o.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(10,37,82,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    var b = document.createElement('div'); b.style.cssText = 'background:#fff;color:#17325E;border-radius:18px;padding:22px;max-width:440px;width:100%;font:15px/1.6 system-ui,sans-serif;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)';
+    var t = document.createElement('div');
+    if (j && j.ok) { t.innerHTML = '<b>Đã lưu vào Google Drive</b> dưới dạng Google Slides (chỉnh sửa tiếp được).<br>'; var a = document.createElement('a'); a.href = j.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Mở file "' + j.name + '"'; a.style.cssText = 'color:#0056C3;font-weight:700'; t.appendChild(a); }
+    else { t.textContent = (j && j.error) || 'Không lưu được vào Drive.'; if (j && j.needConnect) t.textContent += ' Vào trang quản trị, bấm "Kết nối Google Drive" một lần rồi thử lại.'; }
+    var c = document.createElement('button'); c.type = 'button'; c.textContent = 'Đóng'; c.style.cssText = 'margin-top:14px;float:right;padding:8px 18px;border-radius:10px;border:1px solid #BFE0FB;background:#fff;font-weight:700;cursor:pointer';
+    c.onclick = function(){ o.remove(); }; o.onclick = function(e){ if (e.target === o) o.remove(); };
+    b.appendChild(t); b.appendChild(c); o.appendChild(b); document.body.appendChild(o);
+  }
+  window.KHPptx = function(deck, examUrl, toDrive){
     var btn = document.getElementById('dl'), old = btn ? btn.textContent : '';
-    if (btn) btn.textContent = 'Đang tạo PPT…';
+    if (btn) btn.textContent = toDrive ? 'Đang lưu vào Drive…' : 'Đang tạo PPT…';
     var ic = {}; deck.slides.forEach(function(x){ if (x.type === 'section' && x.icon) ic[x.icon] = 1; }); var icn = Object.keys(ic);
     Promise.all(icn.map(function(k){ return toData('/kiemtra/slide-art-' + k + '.webp'); })).then(function(ar){ var arts = {}; icn.forEach(function(k, i){ if (ar[i]) arts[k] = ar[i]; }); return Promise.all([loadLib(), toData('/kiemtra/logo-kh.png?v=5'), examUrl ? qrData(examUrl) : Promise.resolve(''), toData('/kiemtra/slide-duo.webp'), toData('/kiemtra/reg-visual.webp'), toData('/kiemtra/slide-art-team.webp')]).then(function(r){ r.push(arts); return r; }); }).then(function(r){
       var pptx = new r[0](); pptx.layout = 'LAYOUT_WIDE'; pptx.title = deck.title || 'Bài giảng'; pptx.author = 'Knowledge Hub';
       build(pptx, deck, r[1], r[2], examUrl, r[3], r[4], r[5], r[6]);
       var nm = String(deck.title || 'Bai giang').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 80) || 'Bai giang';
-      return pptx.writeFile({ fileName: nm + '.pptx' });
-    }).catch(function(e){ alert((e && e.message) || 'Không tạo được file PowerPoint.'); }).then(function(){ if (btn) btn.textContent = old; });
+      if (!toDrive) return pptx.writeFile({ fileName: nm + '.pptx' });
+      return pptx.write({ outputType: 'base64' }).then(function(b64){
+        return fetch('/api/kt-admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'livotec' }, body: JSON.stringify({ op: 'driveUpload', kind: 'pptx', name: nm, dataBase64: b64 }) })
+          .then(function(r){ return r.json().catch(function(){ return null; }); }).then(function(j){ driveNote(j); });
+      });
+    }).catch(function(e){ if (toDrive) driveNote({ ok: false, error: (e && e.message) || 'Không lưu được vào Drive.' }); else alert((e && e.message) || 'Không tạo được file PowerPoint.'); }).then(function(){ if (btn) btn.textContent = old; });
   };
 })();

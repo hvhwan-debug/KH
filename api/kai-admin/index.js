@@ -78,6 +78,30 @@ module.exports = async function (context, req) {
       if (!text) return reply(context, 502, { ok: false, error: "Không đọc được nội dung chữ từ trang này." });
       return reply(context, 200, { ok: true, title, text, url });
     }
+    if (op === "driveKnowGet") {
+      const dk = require("../_lib/driveknow"), st = await dk.getSettings(), gs = await require("../_lib/gdrive").status();
+      return reply(context, 200, { ok: true, folders: st.folders, lastScan: st.lastScan, last: st.last, drive: { configured: !!gs.configured, ok: gs.ok !== false, mode: gs.mode || "", canReadAll: !!gs.canReadAll, account: gs.account || "", serviceAccount: gs.serviceAccount || "", error: gs.error || "" } });
+    }
+    if (op === "driveKnowSave") { const f = await require("../_lib/driveknow").saveFolders(b.folders); return reply(context, 200, { ok: true, folders: f }); }
+    if (op === "driveKnowScan") { const r = await require("../_lib/driveknow").scan({ budgetMs: 100000 }); return reply(context, r.ok ? 200 : 400, r); }
+    if (op === "siteCrawl") { // quét cả website chính thức (cùng tên miền) và lưu mỗi trang thành một tài liệu "[Web] ..."
+      const url = String(b.url || "").trim();
+      if (!/^https?:\/\//i.test(url)) return reply(context, 400, { ok: false, error: "Nhập đúng địa chỉ trang chủ (bắt đầu bằng https://)." });
+      let res;
+      try { res = await require("../_lib/webcrawl").crawl(url, { max: Math.max(1, Math.min(30, Number(b.max) || 15)) }); }
+      catch (e) { return reply(context, 502, { ok: false, error: "Không quét được website: " + String((e && e.message) || e).slice(0, 120) }); }
+      if (!res.pages.length) return reply(context, 502, { ok: false, error: "Không đọc được trang nào có nội dung chữ." + (res.errors.length ? " Lỗi đầu tiên: " + res.errors[0] : "") });
+      const docs = await kb.getDocs(), now = Date.now(); let added = 0, updated = 0, skipped = 0;
+      res.pages.forEach((pg) => {
+        const title = ("[Web] " + pg.title).slice(0, MAX_TITLE), text = (pg.text + "\nNguồn: " + pg.url).slice(0, MAX_TEXT);
+        const old = docs.find((x) => x.source === pg.url);
+        if (old) { Object.assign(old, { title, text, updatedAt: now, updatedBy: u.email }); updated++; return; }
+        if (docs.length >= MAX_DOCS) { skipped++; return; }
+        docs.unshift({ id: "doc" + now.toString(36) + crypto.randomBytes(3).toString("hex"), createdAt: now, title, text, enabled: true, source: pg.url, web: true, updatedAt: now, updatedBy: u.email }); added++;
+      });
+      await kb.saveDocs(docs);
+      return reply(context, 200, { ok: true, added, updated, skipped, pages: res.pages.map((x) => ({ url: x.url, title: x.title, chars: x.text.length })), errors: res.errors });
+    }
     if (op === "docToggle" || op === "docDelete") {
       const docs = await kb.getDocs();
       const i = docs.findIndex((x) => x.id === String(b.id || ""));

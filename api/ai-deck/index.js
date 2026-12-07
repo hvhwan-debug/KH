@@ -274,6 +274,7 @@ module.exports = async function (context, req) {
       return reply(context, 200, { ok: true, nars: out });
     }
 
+    try { await require("../_lib/driveknow").syncIfStale(); } catch (e) { /* chưa cấu hình Drive */ }
     let AB = { text: "", facts: [] };
     try { AB = await require("../_lib/audiencebrief").build(prog); if (AB.text) ctx += AB.text; } catch (e) { /* chưa có dữ liệu đăng ký */ }
     try {

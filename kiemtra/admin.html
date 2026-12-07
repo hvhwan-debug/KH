@@ -3020,6 +3020,21 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
               <input type="url" id="kdUrl" placeholder="https://livotec.com/... (dán link rồi bấm Lấy nội dung)" style="flex:1;min-width:220px">
               <button class="btn ghost sm" type="button" id="kdUrlBtn">Lấy nội dung từ URL</button>
             </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input type="url" id="kdSite" placeholder="Trang chủ website chính thức, ví dụ https://… (quét tối đa 15 trang cùng tên miền)" style="flex:1;min-width:220px">
+              <button class="btn ghost sm" type="button" id="kdSiteBtn">Quét cả website</button>
+            </div>
+            <div id="kdDrive" style="border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+              <b>AI tự quét tài liệu sản phẩm trong Google Drive</b>
+              <span class="small">Dán link hoặc mã các thư mục tài liệu sản phẩm (mỗi dòng một thư mục). Không dán thư mục "Lưu KH" vì trong đó có kết quả và danh sách nhân sự. AI tự quét lại khi soạn bài giảng (nếu đã quá 6 giờ) và mỗi ngày một lần.</span>
+              <textarea id="kdDvFolders" rows="2" placeholder="https://drive.google.com/drive/folders/…" style="width:100%"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button class="btn ghost sm" type="button" id="kdDvSave">Lưu thư mục</button>
+                <button class="btn ghost sm" type="button" id="kdDvScan">Quét ngay</button>
+                <button class="btn ghost sm hide" type="button" id="kdDvGrant">Cấp quyền đọc Drive</button>
+              </div>
+              <div class="small" id="kdDvInfo"></div>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn" type="button" id="kdSave">Lưu tài liệu</button>
               <button class="btn ghost" type="button" id="kdClear">Soạn mới</button>
@@ -4805,7 +4820,7 @@ function kaixOpen(){
     $('kdSave').onclick = kaixSaveDoc; $('kdClear').onclick = kaixClearDoc;
     $('kdText').addEventListener('input', kaixCount);
     $('kdFile').addEventListener('change', kaixReadFile);
-    $('kdUrlBtn').onclick = kaixImportUrlClick;
+    $('kdUrlBtn').onclick = kaixImportUrlClick; $('kdSiteBtn').onclick = kaixCrawlClick; $('kdDvSave').onclick = kaixDvSave; $('kdDvScan').onclick = kaixDvScan; $('kdDvGrant').onclick = kaixDvGrant; kaixDvLoad();
     kaixDropInit();
     $('kdStop').onclick = function(){ if (KX.stop) KX.stop(); };
     $('kuSetLimit').onclick = function(){ kaixUserSet({ limit: $('kuLimit').value.trim() === '' ? null : Number($('kuLimit').value) }, 'Đã lưu hạn mức.'); };
@@ -4897,6 +4912,36 @@ async function kaixEditDoc(id){
 }
 async function kaixToggleDoc(id, on){ var j = await kaixApi({ op:'docToggle', id:id, enabled:on }); if (!j.ok) alert(j.error); kaixLoadDocs(); }
 async function kaixDelDoc(id){ if (!confirm('Xoá tài liệu này? KAI sẽ không còn dùng nó nữa.')) return; var j = await kaixApi({ op:'docDelete', id:id }); if (!j.ok) alert(j.error); if (KX.docEdit === id) kaixClearDoc(); kaixLoadDocs(); }
+async function kaixDvLoad(){
+  var j = await kaixApi({ op:'driveKnowGet' }); if (!j.ok) return;
+  $('kdDvFolders').value = (j.folders || []).join('\n');
+  var d = j.drive || {}, t = [];
+  if (!d.configured) t.push('Google Drive chưa được kết nối (vào mục Kết quả, bấm "Kết nối Google Drive").');
+  else if (d.mode === 'service') t.push('Đang dùng tài khoản dịch vụ ' + esc(d.serviceAccount) + ': hãy chia sẻ thư mục tài liệu cho địa chỉ này (quyền Người xem).');
+  else if (!d.canReadAll) t.push('Kết nối hiện tại chỉ thấy file do hệ thống tạo. Để đọc tài liệu sản phẩm của anh, bấm "Cấp quyền đọc Drive" (quyền chỉ đọc, đăng nhập Google một lần).');
+  else t.push('Đã có quyền đọc Drive' + (d.account ? ' (' + esc(d.account) + ')' : '') + '.');
+  if (j.lastScan){ var l = j.last || {}; t.push('Quét lần cuối ' + fmtVn(j.lastScan) + ': ' + (l.files || 0) + ' file, thêm ' + (l.added || 0) + ', cập nhật ' + (l.updated || 0) + (l.removed ? ', gỡ ' + l.removed : '') + '.' + ((l.skipped || []).length ? ' Bỏ qua: ' + esc((l.skipped || []).join('; ')) : '') + ((l.errors || []).length ? ' Lỗi: ' + esc((l.errors || []).join('; ')) : '')); }
+  $('kdDvInfo').innerHTML = t.join('<br>'); $('kdDvGrant').classList.toggle('hide', !(d.configured && d.mode === 'oauth' && !d.canReadAll));
+}
+async function kaixDvSave(){ var j = await kaixApi({ op:'driveKnowSave', folders:$('kdDvFolders').value }); if (!j.ok){ msg('kdMsg', j.error); return; } msg('kdMsg', 'Đã lưu ' + j.folders.length + ' thư mục.', 'ok'); kaixDvLoad(); }
+async function kaixDvScan(){
+  var btn = $('kdDvScan'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Đang quét…';
+  await kaixApi({ op:'driveKnowSave', folders:$('kdDvFolders').value });
+  var j = await kaixApi({ op:'driveKnowScan' }); btn.disabled = false; btn.textContent = label;
+  if (!j.ok){ msg('kdMsg', j.error || 'Không quét được.'); kaixDvLoad(); return; }
+  msg('kdMsg', 'Đã quét ' + j.files + ' file: thêm ' + j.added + ', cập nhật ' + j.updated + ', không đổi ' + j.unchanged + (j.removed ? ', gỡ ' + j.removed : '') + '. Tài liệu có tiêu đề bắt đầu bằng [Drive] trong danh sách bên dưới.', 'ok'); kaixLoadDocs(); kaixDvLoad();
+}
+async function kaixDvGrant(){ var r = await api('POST', '/api/kt-admin', { op:'driveConnectUrl', read:true }); if (r.j && r.j.ok && r.j.url) location.href = r.j.url; else msg('kdMsg', (r.j && r.j.error) || 'Không mở được trang cấp quyền.'); }
+async function kaixCrawlClick(){
+  var url = $('kdSite').value.trim();
+  if (!url){ msg('kdMsg', 'Dán địa chỉ trang chủ website chính thức vào ô quét website trước.'); return; }
+  var btn = $('kdSiteBtn'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Đang quét… (có thể mất 1 đến 2 phút)';
+  var j = await kaixApi({ op:'siteCrawl', url:url, max:15 });
+  btn.disabled = false; btn.textContent = label;
+  if (!j.ok){ msg('kdMsg', j.error); return; }
+  msg('kdMsg', 'Đã quét ' + j.pages.length + ' trang: thêm ' + j.added + ', cập nhật ' + j.updated + (j.skipped ? ', bỏ qua ' + j.skipped + ' (đủ số tài liệu tối đa)' : '') + '. Các trang nằm trong danh sách tài liệu với tiêu đề bắt đầu bằng [Web]; hãy xem lại và tắt trang nào không cần.', 'ok');
+  kaixLoadDocs();
+}
 async function kaixImportUrlClick(){
   var url = $('kdUrl').value.trim();
   if (!url){ msg('kdMsg', 'Dán địa chỉ URL vào ô bên trên trước.'); return; }

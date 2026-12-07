@@ -12,6 +12,7 @@ const SCOPE_OA = "https://www.googleapis.com/auth/drive.file https://www.googlea
 const SHEET_MIME = "application/vnd.google-apps.spreadsheet";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const SCOPE_READ = "https://www.googleapis.com/auth/drive.readonly";
 const OA_KEY = "kt/gdrive-oauth.json";
 const FOLDER_NAME = "Lưu KH";
 let cached = { key: "", token: "", exp: 0 };
@@ -94,16 +95,16 @@ async function apiErr(r) {
 }
 
 // ---------- đăng nhập Google (OAuth) ----------
-function authUrl(state) {
+function authUrl(state, opt) {
   const c = oauthClient();
   if (!c) throw new Error(missingText());
   return "https://accounts.google.com/o/oauth2/v2/auth?" + [
     "client_id=" + encodeURIComponent(c.id), "redirect_uri=" + encodeURIComponent(redirectUri()), "response_type=code",
-    "scope=" + encodeURIComponent(SCOPE_OA), "access_type=offline", "prompt=consent", "include_granted_scopes=true", "state=" + encodeURIComponent(state)
+    "scope=" + encodeURIComponent(SCOPE_OA + (opt && opt.read ? " " + SCOPE_READ : (opt && opt.keepRead ? " " + SCOPE_READ : ""))), "access_type=offline", "prompt=consent", "include_granted_scopes=true", "state=" + encodeURIComponent(state)
   ].join("&");
 }
 // Đổi mã Google trả về lấy quyền truy cập dài hạn và lưu lại
-async function completeOAuth(code, byEmail) {
+async function completeOAuth(code, byEmail, opt) {
   const c = oauthClient();
   if (!c) throw new Error(missingText());
   if (!code) throw new Error("Thiếu mã xác nhận từ Google.");
@@ -116,7 +117,7 @@ async function completeOAuth(code, byEmail) {
   if (!refresh) throw new Error("Google không trả về quyền dài hạn. Hãy thử kết nối lại.");
   let account = "";
   try { const u = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + j.access_token } }); const uj = await u.json(); account = String(uj.email || ""); } catch (e) {}
-  await store.put(OA_KEY, { refresh_token: refresh, account, folderId: "", connectedAt: Date.now(), by: String(byEmail || "") });
+  await store.put(OA_KEY, { refresh_token: refresh, account, folderId: (prev && prev.folderId) || "", connectedAt: Date.now(), by: String(byEmail || ""), read: !!((opt && opt.read) || (prev && prev.read && !opt)) });
   cached = { key: "oa", token: j.access_token, exp: Math.floor(Date.now() / 1000) + (j.expires_in || 3600) };
   return { account };
 }
@@ -152,23 +153,23 @@ async function status() {
       const o = await getOauth();
       let folder = null;
       if (o && o.folderId) { const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(o.folderId) + "?fields=id,name,webViewLink,trashed", { headers: { Authorization: "Bearer " + t } }); if (r.ok) { const f = await r.json(); if (!f.trashed) folder = { name: f.name, link: f.webViewLink || "" }; } }
-      return { configured: true, ok: true, mode: "oauth", oauthAvailable: oa, account: o && o.account || "", folder: folder || { name: FOLDER_NAME + " (sẽ tạo khi lưu lần đầu)", link: "" } };
+      return { configured: true, ok: true, mode: "oauth", oauthAvailable: oa, canReadAll: !!(o && o.read), account: o && o.account || "", folder: folder || { name: FOLDER_NAME + " (sẽ tạo khi lưu lần đầu)", link: "" } };
     }
     const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(folderId()) + "?fields=id,name,webViewLink,mimeType&supportsAllDrives=true", { headers: { Authorization: "Bearer " + t } });
     if (!r.ok) return { configured: true, ok: false, mode: "service", oauthAvailable: oa, error: await apiErr(r), serviceAccount: loadKey().email };
     const f = await r.json();
-    return { configured: true, ok: true, mode: "service", oauthAvailable: oa, folder: { name: f.name, link: f.webViewLink || "" }, serviceAccount: loadKey().email };
+    return { configured: true, ok: true, mode: "service", oauthAvailable: oa, canReadAll: true, folder: { name: f.name, link: f.webViewLink || "" }, serviceAccount: loadKey().email };
   } catch (e) { return { configured: !!(await mode()), ok: false, oauthAvailable: oa, error: String(e && e.message || e), needConnect: oa && !(await mode()) }; }
 }
 
 // Tải một file lên thư mục đích. convert=true: file Excel được đổi thành Google Sheets.
-async function upload({ name, buffer, mime, convert }) {
+async function upload({ name, buffer, mime, convert, convertTo }) {
   const m = await mode();
   if (!m) throw new Error(missingText());
   const t = await getToken(m);
   const parent = await targetFolder(m, t);
   const meta = { name: String(name || "file").slice(0, 150), parents: [parent] };
-  if (convert) meta.mimeType = SHEET_MIME;
+  if (convertTo) meta.mimeType = convertTo; else if (convert) meta.mimeType = SHEET_MIME;
   const bd = "kt" + crypto.randomBytes(8).toString("hex");
   const body = Buffer.concat([
     Buffer.from("--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) + "\r\n--" + bd + "\r\nContent-Type: " + (mime || XLSX_MIME) + "\r\n\r\n"),
@@ -212,4 +213,47 @@ async function putXlsx({ name, buffer, fileId }) {
   return { id: f.id, link: f.link, created: true };
 }
 
-module.exports = { ready, mode, status, upload, putSheet, putXlsx, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };
+
+// ---------- ĐỌC tài liệu trong Drive (cho kho kiến thức của AI) ----------
+const GDOC = "application/vnd.google-apps.document", GSLIDE = "application/vnd.google-apps.presentation", GSHEET = SHEET_MIME;
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const AUTH = (t) => ({ Authorization: "Bearer " + t });
+// Liệt kê file trong một thư mục (kèm thư mục con, tối đa depth cấp). Trả { files:[{id,name,mimeType,modifiedTime,link}], error }
+async function listFolder(folder, depth, max) {
+  const m = await mode(); if (!m) throw new Error(missingText());
+  const t = await getToken(m), out = []; let level = [String(folder)], d = 0;
+  while (level.length && d <= (depth == null ? 2 : depth) && out.length < (max || 60)) {
+    const next = [];
+    for (const fid of level) {
+      let pageToken = "";
+      do {
+        const q = "'" + fid.replace(/[^A-Za-z0-9_-]/g, "") + "' in parents and trashed=false";
+        const r = await fetch("https://www.googleapis.com/drive/v3/files?pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&fields=nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink,size)&q=" + encodeURIComponent(q) + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : ""), { headers: AUTH(t) });
+        if (!r.ok) throw new Error(await apiErr(r));
+        const j = await r.json(); pageToken = j.nextPageToken || "";
+        (j.files || []).forEach((f) => { if (f.mimeType === FOLDER_MIME) next.push(f.id); else if (out.length < (max || 60)) out.push({ id: f.id, name: f.name, mimeType: f.mimeType, modifiedTime: f.modifiedTime || "", link: f.webViewLink || "", size: Number(f.size) || 0 }); });
+      } while (pageToken && out.length < (max || 60));
+    }
+    level = next; d++;
+  }
+  return out;
+}
+// Lấy chữ của một file. Google Docs/Slides/Sheets và file chữ đọc trực tiếp; Word/PDF đổi tạm sang Google Docs (chỉ khi dùng tài khoản dịch vụ), đọc xong xoá bản tạm.
+async function readText(f) {
+  const m = await mode(); if (!m) throw new Error(missingText());
+  const t = await getToken(m), cap = (x) => String(x || "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 60000);
+  const exp = async (id, mt) => { const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "/export?mimeType=" + encodeURIComponent(mt), { headers: AUTH(t) }); if (!r.ok) throw new Error(await apiErr(r)); return await r.text(); };
+  if (f.mimeType === GDOC || f.mimeType === GSLIDE) return cap(await exp(f.id, "text/plain"));
+  if (f.mimeType === GSHEET) return cap(await exp(f.id, "text/csv"));
+  if (/^text\//.test(f.mimeType) || f.mimeType === "application/json") { const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media&supportsAllDrives=true", { headers: AUTH(t) }); if (!r.ok) throw new Error(await apiErr(r)); return cap(await r.text()); }
+  if ((f.mimeType === "application/pdf" || f.mimeType === DOCX_MIME) && m === "service" && (f.size || 0) < 15 * 1024 * 1024) {
+    const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(f.id) + "/copy?supportsAllDrives=true&fields=id", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, AUTH(t)), body: JSON.stringify({ name: "tam-" + f.id, mimeType: GDOC }) });
+    if (!r.ok) throw new Error(await apiErr(r));
+    const c = await r.json();
+    try { return cap(await exp(c.id, "text/plain")); }
+    finally { try { await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(c.id) + "?supportsAllDrives=true", { method: "DELETE", headers: AUTH(t) }); } catch (e) { /* bản tạm sẽ được dọn sau */ } }
+  }
+  return null; // định dạng chưa đọc được
+}
+
+module.exports = { listFolder, readText, ready, mode, status, upload, putSheet, putXlsx, authUrl, completeOAuth, disconnect, oauthClient, redirectUri, XLSX_MIME, _reset: () => { cached = { key: "", token: "", exp: 0 }; } };

@@ -32,6 +32,7 @@ module.exports = async function (context, req) {
     // Chúc mừng sinh nhật tự động cho nhân viên có ngày sinh trùng hôm nay (đã khai ngày/tháng sinh)
     // Xuất dữ liệu đào tạo sang Google Sheets để Gemini đọc trực tiếp (tự giới hạn ~20 giờ/lần; bỏ qua nếu Drive chưa kết nối)
     let gexport = null, gmonthly = null;
+    let driveknow = null; try { driveknow = await require("../_lib/driveknow").syncIfStale(20 * 3600e3, 60000); } catch (e) { context.log.error("cron driveknow", e && e.message); }
     try { gexport = await require("../_lib/gexport").run(); } catch (e) { context.log.error("cron gexport", e && e.message); }
     // Ngày cuối mỗi tháng: tự lập file "ĐÀO TẠO tháng MM.YYYY" (mỗi buổi 1 sheet) trong thư mục Lưu KH
     try { gmonthly = await require("../_lib/gexport").runMonthly(); } catch (e) { context.log.error("cron gmonthly", e && e.message); }
@@ -68,7 +69,7 @@ module.exports = async function (context, req) {
         context.log.error("cron user", name, e && e.message);
       }
     }
-    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, gexport, gmonthly });
+    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, gexport, gmonthly, driveknow: driveknow ? { added: driveknow.added, updated: driveknow.updated, removed: driveknow.removed } : null });
   } catch (e) {
     context.log.error("cron", e && e.message);
     return reply(context, 500, { ok: false });
