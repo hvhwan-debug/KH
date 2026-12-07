@@ -606,6 +606,18 @@ function askC(msg){ return new Promise(function(res){
   o.onclick = function(e){ if (e.target === o) done(false); };
   o.querySelector('[data-n]').onclick = function(){ done(false); }; o.querySelector('[data-y]').onclick = function(){ done(true); }; o.querySelector('[data-y]').focus();
 }); }
+function askN(msg, def, min, max){ return new Promise(function(res){
+  var o = document.createElement('div'); o.className = 'ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+  o.innerHTML = '<div class="ov-box" style="max-width:440px"><div style="font-size:15px;line-height:1.6;color:var(--ink);font-weight:600"></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px" data-h></div><input type="number" data-i style="margin-top:12px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:16px"><div class="ov-f"><button class="btn" type="button" data-n>Huỷ</button><button class="btn pri" type="button" data-y>Tạo slide</button></div></div>';
+  o.querySelector('.ov-box > div').textContent = msg; o.querySelector('[data-h]').textContent = 'Từ ' + min + ' đến ' + max + ' slide (tính cả bìa, mục tiêu, tiêu đề phần và tổng kết).';
+  var inp = o.querySelector('[data-i]'); inp.value = def; inp.min = min; inp.max = max; document.body.appendChild(o);
+  function done(v){ document.removeEventListener('keydown', key); o.remove(); res(v); }
+  function ok(){ var n = Math.round(Number(inp.value)); if (!(n >= min && n <= max)) { inp.style.borderColor = '#B3261E'; inp.focus(); return; } done(n); }
+  function key(e){ if (e.key === 'Escape') done(0); if (e.key === 'Enter') ok(); }
+  document.addEventListener('keydown', key);
+  o.onclick = function(e){ if (e.target === o) done(0); };
+  o.querySelector('[data-n]').onclick = function(){ done(0); }; o.querySelector('[data-y]').onclick = ok; inp.focus(); inp.select();
+}); }
 function toast(t){ var e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(toast._t); toast._t = setTimeout(function(){ e.classList.add('hide'); }, 3000); }
 async function api(method, path, body){
   var r = await fetch(path, { method:method, headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: body ? JSON.stringify(body) : undefined });
@@ -792,7 +804,9 @@ function mountDeck(p){
     $('dkSlides').onclick = async function(){
       var b = $('dkSlides'); b.disabled = true; b.textContent = 'Đang thiết kế slide…'; st('');
       await api('POST', '/api/ai-deck', { op:'outlineSave', id:p.id, title:title, text:ta.value });
-      var j = await slideRun(ta.value);
+      var def = Math.max(10, Math.min(60, Math.round(mins / 2))), cnt = await askN('Anh muốn bài giảng này có bao nhiêu slide?', def, 8, 80);
+      if (!cnt) { b.disabled = false; b.textContent = 'Tạo slide từ outline'; st('Đã hủy, chưa tạo slide.'); return; }
+      var j = await slideRun(ta.value, cnt);
       b.disabled = false; b.textContent = 'Tạo slide từ outline';
       if (j.cancelled) { st('Đã hủy, bộ slide giữ nguyên như cũ.'); return; }
       if (!j.ok) { st(j.error || 'Không tạo được slide, thử lại.', true); return; }
@@ -843,9 +857,9 @@ function mountDeck(p){
     return U;
   }
   // Slide: thiết kế riêng (kịch bản -> từng phần -> kết bài -> ghép khuôn chuẩn), không phải chép lại outline
-  async function slideRun(text){
+  async function slideRun(text, count){
     var STEPS = ['Dựng kịch bản slide (mở bài, bằng chứng, làm mẫu, thực hành)', 'Thiết kế slide từng phần', 'Viết slide tổng kết và cam kết', 'Ghép khuôn chuẩn và kiểm tra'];
-    var U = stepsUI('AI thiết kế slide theo từng bước', STEPS, 'sdesign'), base = { title:title, text:text }, st_ = {}, j;
+    var U = stepsUI('AI thiết kế slide theo từng bước', STEPS, 'sdesign'), base = { title:title, text:text, count:count || 0 }, st_ = {}, j;
     try {
       U.begin(0); j = await U.call(Object.assign({ step:1 }, base)); if (!j.ok) throw new Error(j.error);
       st_.plan = j.result; U.done(0, j.summary);
