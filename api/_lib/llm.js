@@ -44,6 +44,16 @@ function providers(opt) {
     const oModel = process.env.OPENAI_MODEL || "gpt-4o-mini";
     list.push({ name: "openai", url: "https://api.openai.com/v1/chat/completions", headers: { Authorization: "Bearer " + ok }, base: { model: oModel }, extra: opt.json ? { response_format: { type: "json_object" } } : {} });
   }
+  // Gemini (Google AI Studio, giao diện tương thích OpenAI): thêm GEMINI_API_KEY; tuỳ chọn GEMINI_MODEL (mặc định gemini-2.5-flash).
+  // Đặt GEMINI_FIRST=1 để Gemini được gọi trước mọi nguồn khác; mặc định đứng sau Azure/OpenAI và trước Groq.
+  const gmk = process.env.GEMINI_LLM_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (gmk) {
+    const gm = process.env.GEMINI_MODEL || "gemini-2.5-flash", g25 = /gemini-2\.5|gemini-3/i.test(gm);
+    const gp = { name: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", headers: { Authorization: "Bearer " + gmk },
+      base: Object.assign({ model: gm }, g25 ? { reasoning_effort: process.env.GEMINI_REASONING_EFFORT || "low" } : {}),
+      tokenMul: g25 ? 2 : 1, extra: opt.json ? { response_format: { type: "json_object" } } : {} };
+    if (/^(1|true)$/i.test(process.env.GEMINI_FIRST || "")) list.unshift(gp); else list.push(gp);
+  }
   const gk = process.env.GROQ_API_KEY;
   if (gk) {
     const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b", reasoning = /gpt-oss|qwen|deepseek|r1/i.test(model);
