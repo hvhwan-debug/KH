@@ -296,7 +296,7 @@ module.exports = async function (context, req) {
     let prog = null;
     if (b.id && okId(b.id)) prog = (await programs.list()).find((p) => p.id === String(b.id)) || null;
     // ----- Việc AI chạy ngầm -----
-    if (b.op === "jobStart" || b.op === "jobGet" || b.op === "jobCancel" || b.op === "jobAck" || b.op === "jobRun") {
+    if (b.op === "jobStart" || b.op === "jobGet" || b.op === "jobCancel" || b.op === "jobAck" || b.op === "jobRun" || b.op === "jobList") {
       const jobs = require("../_lib/aijobs");
       try {
         if (b.op === "jobStart") {
@@ -308,6 +308,7 @@ module.exports = async function (context, req) {
           if (!r.existing) await jobs.trigger(r.job);
           return reply(context, 200, { ok: true, existing: r.existing, job: jobs.view(r.job) });
         }
+        if (b.op === "jobList") return reply(context, 200, { ok: true, jobs: prog ? await jobs.list(prog.id) : [] });
         if (b.op === "jobRun") { const v = await jobs.step(String(b.id || "")); return reply(context, 200, { ok: true, job: v }); }
         let j = b.jobId ? await jobs.get(String(b.jobId)) : (prog ? await jobs.latest(prog.id, b.kind === "slides" ? "slides" : (b.kind === "design" ? "design" : "")) : null);
         if (!j) return reply(context, 200, { ok: true, job: null });

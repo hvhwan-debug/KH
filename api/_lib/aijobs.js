@@ -21,7 +21,7 @@ async function get(id) { return okId(id) ? store.get(KEY(id)).catch(() => null) 
 async function readIdx() { try { const x = await store.get(IDX); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
 async function writeIdx(job) {
   const now = Date.now(); let list = (await readIdx()).filter((x) => x.id !== job.id && now - (x.at || 0) < MAX_AGE);
-  list.unshift({ id: job.id, kind: job.kind, progId: job.progId, progTitle: job.progTitle || "", status: job.status, at: job.updatedAt || now, error: job.status === "failed" ? clip(job.error, 200) : "", by: job.by });
+  list.unshift({ id: job.id, kind: job.kind, opName: (job.params && job.params.opName) || "", progId: job.progId, progTitle: job.progTitle || "", status: job.status, at: job.updatedAt || now, error: job.status === "failed" ? clip(job.error, 200) : "", by: job.by });
   await store.put(IDX, list.slice(0, 40));
 }
 async function put(job, idx) { job.updatedAt = Date.now(); await store.put(KEY(job.id), job); if (idx) await writeIdx(job); }
@@ -151,6 +151,8 @@ async function step(id) {
   try {
     if (j.kind === "op") {
       const R = j.state.res || {}; j.result = { text: R.text || "", title: R.title || "", count: R.count || 0 };
+      // Lưu luôn kết quả lên máy chủ: đóng trang hay không ai bấm nhận thì outline mới vẫn còn khi mở lại chương trình
+      if (R.text) { try { const sv = await callAi(j, "outlineSave", { title: R.title || j.progTitle || "", text: R.text }); j.result.saved = !!(sv && sv.ok); } catch (e) { j.result.saved = false; } }
     } else if (j.kind === "design") {
       const s = await callAi(j, "outlineSave", { title: j.state.title || "", text: j.state.text });
       if (!s.ok) throw new Error(s.error || "lưu outline");
@@ -175,11 +177,17 @@ async function resumeStalled() {
 }
 // Mục cho chuông thông báo (trang quản trị)
 async function notifications() {
-  const now = Date.now(); return (await readIdx()).filter((x) => x.kind !== "op" && now - (x.at || 0) < MAX_AGE).map((x) => {
-    const vn = KIND_VN[x.kind] || "Việc AI", name = x.progTitle || "chương trình";
+  const now = Date.now(); return (await readIdx()).filter((x) => now - (x.at || 0) < MAX_AGE).map((x) => {
+    const vn = (x.kind === "op" && OPS[x.opName]) || KIND_VN[x.kind] || "Việc AI", name = x.progTitle || "chương trình";
     const t = x.status === "done" ? vn + " xong: " + name : x.status === "failed" ? vn + " thất bại: " + name : x.status === "cancelled" ? vn + " đã hủy: " + name : vn + " đang chạy ngầm: " + name;
-    const d = x.status === "done" ? (x.kind === "design" ? "Outline đã lưu, mở chương trình để xem và sửa." : "Bộ slide đã lưu, mở chương trình để xem và mở slide.") : x.status === "failed" ? (x.error || "AI chưa trả lời được, mở chương trình để thử lại.") : x.status === "cancelled" ? "" : "Anh có thể rời trang, hệ thống sẽ báo khi xong.";
+    const d = x.status === "done" ? (x.kind === "design" || x.kind === "op" ? "Outline đã lưu, mở chương trình để xem và sửa." : "Bộ slide đã lưu, mở chương trình để xem và mở slide.") : x.status === "failed" ? (x.error || "AI chưa trả lời được, mở chương trình để thử lại.") : x.status === "cancelled" ? "" : "Anh có thể rời trang, hệ thống sẽ báo khi xong.";
     return { kind: "job", act: false, id: "job:" + x.id + ":" + x.status, at: x.at || 0, title: t, detail: d, programId: x.progId, jobStatus: x.status };
   });
 }
-module.exports = { create, get, latest, view, step, cancel, ack, poke, trigger, resumeStalled, notifications, STEPS, isActive };
+// Lịch sử việc chạy ngầm của một chương trình (hiện trên trang, không biến mất sau khi đã nhận kết quả)
+async function list(progId) {
+  const ids = (await readIdx()).filter((x) => x.progId === String(progId)).slice(0, 8), out = [];
+  for (const x of ids) { const j = await get(x.id); if (j) out.push({ id: j.id, kind: j.kind, opName: (j.params && j.params.opName) || "", label: (j.kind === "op" && OPS[j.params && j.params.opName]) || KIND_VN[j.kind] || "Việc AI", status: j.status, createdAt: j.createdAt, updatedAt: j.updatedAt, error: j.status === "failed" ? clip(j.error, 300) : "", slides: j.result && j.result.slides || 0, saved: !!(j.result && j.result.saved) }); }
+  return out;
+}
+module.exports = { list, create, get, latest, view, step, cancel, ack, poke, trigger, resumeStalled, notifications, STEPS, isActive };

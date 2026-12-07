@@ -757,7 +757,7 @@ function mountTaken(p, taken){
   }); };
 }
 function mountDeck(p){
-  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><button type="button" class="btn" id="dkPr">Tạo từ prompt</button><button type="button" class="btn" id="dkVer">Phiên bản trên Drive</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
+  $('dCards').insertAdjacentHTML('beforeend', '<div class="card aia-dk" id="dkCard" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('info', 16) + '</i><b>Bài giảng: outline và slide</b></div><div class="dcard-b"><div id="dkTop" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="dkMk">Tạo outline</button><button type="button" class="btn" id="dkPr">Tạo từ prompt</button><button type="button" class="btn" id="dkVer">Phiên bản trên Drive</button><span id="dkSt" style="font-size:13px;color:var(--muted)"></span></div><div id="dkJobs" style="margin-top:10px"></div><div style="margin-top:10px"><label for="dkNote" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Yêu cầu và dữ liệu của anh (không bắt buộc)</label><textarea id="dkNote" rows="3" maxlength="3000" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;font-size:13px" placeholder="Nhập số liệu, tình huống thật, sản phẩm cần nhấn mạnh, điểm yếu của đội, yêu cầu riêng… AI sẽ dùng đúng dữ liệu này khi tạo outline, slide và khi chỉnh theo mục tiêu."></textarea><div style="font-size:12px;color:var(--muted);margin-top:3px">Tự lưu trên máy này. Bấm Tạo lại outline hoặc Cập nhật nội dung theo mục tiêu để AI áp dụng.</div></div><div id="dkOl" style="margin-top:12px"></div><div id="dkSl" style="margin-top:12px"></div></div></div>');
   var mins = (p.startAt && p.endAt && p.endAt > p.startAt) ? Math.round((p.endAt - p.startAt) / 60000) : 60, title = '', deckObj = null;
   var noteKey = 'khDeckNote:' + p.id;
   function noteVal(){ var e = $('dkNote'); return e ? e.value.trim().slice(0, 3000) : ''; }
@@ -895,7 +895,7 @@ function mountDeck(p){
     var cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'btn sm'; cancelBtn.textContent = 'Hủy việc'; cancelBtn.style.cssText = 'flex:none;color:#b3261e;border-color:#f0c9c6;background:#fff6f5;font-weight:700;margin-left:6px';
     hideBtn.parentNode.appendChild(cancelBtn);
     return new Promise(function(resolve){
-      function finish(v){ if (over) return; over = true; clearInterval(iv); try { U.end(); } catch (e) {} resolve(v); }
+      function finish(v){ if (over) return; over = true; clearInterval(iv); try { U.end(); } catch (e) {} resolve(v); try { refreshJobs(); } catch (e) {} }
       hideBtn.onclick = function(){ hidden = true; finish({ hidden:true }); };
       cancelBtn.onclick = async function(){ cancelBtn.disabled = true; await api('POST', '/api/ai-deck', { op:'jobCancel', id:p.id, jobId:jobId }); finish({ ok:false, cancelled:true, error:'Đã hủy.' }); };
       function show(j){
@@ -925,6 +925,42 @@ function mountDeck(p){
     return bgAttach(r.j.job, heading);
   }
   // Các thao tác AI ngắn hơn (chuyển prompt, chỉnh theo mục tiêu, lập kịch bản slide) cũng chạy ngầm để không bị cắt giữa chừng
+  // Lịch sử việc chạy ngầm: luôn hiện trên trang, không biến mất sau khi đã nhận kết quả (giữ 3 ngày)
+  var jobTimer = 0, JOBS = [];
+  var JST = { queued:['Đang chờ', '#a35a00'], running:['Đang chạy', '#a35a00'], done:['Đã xong', '#128a4a'], failed:['Thất bại', '#B3261E'], cancelled:['Đã hủy', '#6b7a96'] };
+  function jobWhen(t){ try { return new Date(t).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }); } catch (e) { return ''; } }
+  function renderJobs(){
+    var b = $('dkJobs'); if (!b) return;
+    if (!JOBS.length) { b.innerHTML = ''; return; }
+    b.innerHTML = '<div style="font-size:12.5px;font-weight:700;margin-bottom:4px">Lịch sử chạy ngầm</div>' + JOBS.map(function(j, i){
+      var s = JST[j.status] || ['', '#6b7a96'], act = '';
+      if (j.status === 'queued' || j.status === 'running') act = '<button type="button" class="btn sm" data-jv="' + i + '">Xem tiến trình</button>';
+      else if (j.status === 'done' && j.kind === 'slides') act = '<a href="/kiemtra/slides.html?id=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener" style="font-weight:700">Mở trình chiếu</a>';
+      else if (j.status === 'done') act = '<button type="button" class="btn sm" data-jo="' + i + '">Xem outline đã lưu</button>';
+      return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line,#e3ecf8);font-size:13px"><span style="color:var(--muted);min-width:78px">' + jobWhen(j.updatedAt || j.createdAt) + '</span><b>' + esc(j.label) + '</b><span style="color:' + s[1] + ';font-weight:700">' + s[0] + (j.status === 'done' && j.kind === 'slides' && j.slides ? ' (' + j.slides + ' slide)' : '') + '</span>' + (j.error ? '<span style="color:#B3261E;flex-basis:100%">' + esc(j.error) + '</span>' : '') + (act ? '<span style="margin-left:auto">' + act + '</span>' : '') + '</div>';
+    }).join('');
+  }
+  async function refreshJobs(){
+    clearTimeout(jobTimer);
+    try {
+      var r = await api('POST', '/api/ai-deck', { op:'jobList', id:p.id }); if (r.j && r.j.ok) { JOBS = r.j.jobs || []; renderJobs(); }
+    } catch (e) {}
+    if (JOBS.some(function(j){ return j.status === 'queued' || j.status === 'running'; })) jobTimer = setTimeout(refreshJobs, 12000);
+  }
+  async function attachJob(jb){
+    var r = await api('POST', '/api/ai-deck', { op:'jobGet', id:p.id, jobId:jb.id }), j = r.j && r.j.job; if (!j) return;
+    if (j.kind === 'op') { var rr = await bgOp('', {}, false, 'AI đang xử lý outline (chạy ngầm)', j); if (rr.ok) { showOutline(rr.text, rr.title || title); $('dkMk').textContent = 'Tạo lại outline'; st('Đã nhận kết quả xử lý ngầm.'); } else if (rr.hidden) st(HIDDEN_MSG); else if (!rr.cancelled) st(rr.error || 'Việc chạy ngầm thất bại.', true); }
+    else if (j.kind === 'design') $('dkMk').onclick(null, j);
+    else if ($('dkSlides')) $('dkSlides').onclick(null, j);
+    refreshJobs();
+  }
+  async function openSavedOutline(){ var g = await api('POST', '/api/ai-deck', { op:'outlineGet', id:p.id }), j = g.j || {}; if (j.ok && j.text) { showOutline(j.text, j.title); $('dkMk').textContent = 'Tạo lại outline'; st('Đã mở outline đã lưu trên máy chủ.'); } else st('Chưa đọc được outline đã lưu.', true); }
+  document.addEventListener('click', function(e){
+    var v = e.target.closest && e.target.closest('[data-jv]'), o = e.target.closest && e.target.closest('[data-jo]');
+    if (v && $('dkJobs') && $('dkJobs').contains(v)) attachJob(JOBS[+v.getAttribute('data-jv')]);
+    else if (o && $('dkJobs') && $('dkJobs').contains(o)) openSavedOutline();
+  });
+  setTimeout(refreshJobs, 1500);
   var HIDDEN_MSG = 'Đang chạy ngầm trên máy chủ, xong sẽ báo ở chuông thông báo. Mở lại trang này bất cứ lúc nào để nhận kết quả.';
   async function bgOp(opName, opBody, plan, heading, job){
     var r = job ? await bgAttach(job, heading) : await bgStart('op', heading, { opName:opName, opBody:opBody, plan:!!plan });
