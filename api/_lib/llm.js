@@ -86,8 +86,8 @@ async function chat(messages, opt) {
       } catch (e) {
         lastErr = e; e.provider = P.name; if (!firstErr) firstErr = e; if (!trail.length || trail[trail.length - 1].split(':')[0] !== P.name) trail.push(P.name + ':' + (e.status || e.message)); else trail[trail.length - 1] = P.name + ':' + (e.status || e.message);
         console.warn("[llm] " + P.name + " lỗi " + (e.status || e.message));   // ghi rõ nhà cung cấp nào lỗi, mã gì (xem trong Log của Azure)
-        if (e.status === 400 && Object.keys(P.extra).length) { // tuỳ chọn không được hỗ trợ: gửi lại ngay, bỏ tuỳ chọn
-          P.extra = {};
+        if (e.status === 400 && (Object.keys(P.extra).length || (P.base && P.base.reasoning_effort))) { // tuỳ chọn không được hỗ trợ (response_format, reasoning_effort...): gửi lại ngay, bỏ tuỳ chọn
+          P.extra = {}; if (P.base && P.base.reasoning_effort) { P.base = Object.assign({}, P.base); delete P.base.reasoning_effort; }
           try { return await post(P.url, P.headers, mkBody(P, messages, temperature, max_tokens, false), Math.max(600, deadline - Date.now() - (isLast ? 0 : 1500))); } catch (e2) { lastErr = e2; e2.provider = P.name; console.warn("[llm] " + P.name + " lỗi (gửi lại không kèm tuỳ chọn) " + (e2.status || e2.message)); }
         }
         if (e.status === 404 && P.alt && P.alt.length) {
