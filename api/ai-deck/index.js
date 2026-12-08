@@ -48,6 +48,37 @@ const cleanSub = (u) => ({ title: clip(u && u.title, 120), claim: clip(u && u.cl
 // Outline <-> văn bản để admin sửa. Khuôn bắt buộc của bài giảng:
 //   # MỤC TIÊU  (các gạch đầu dòng)   |   # I. Tên phần (N phút)  > Luận điểm: ...   |   ## 1. Tiểu mục  > Luận điểm: ...
 //   - a. Luận cứ || Dẫn chứng: ...   |   dòng "| a | b |" là một hàng của bảng (hàng đầu là tiêu đề cột)
+// Lịch tổ chức: các dòng thời gian ngoài nội dung (mở đầu, giải lao, kiểm tra nhanh, hỏi đáp) để cộng đủ thời lượng dự kiến.
+function fitTime(secs, minutes) {
+  const n = secs.length, M = Math.round(Number(minutes)) || 0; if (!n || M < 15) return [];
+  const ex = [], add = (label, min, pos, k) => ex.push({ label, min, pos, k });
+  const mid = (f) => Math.min(n - 1, Math.max(1, Math.round(n * f)));
+  if (M >= 20) add("Đón người tham gia, nêu mục tiêu và cách làm việc trong buổi", M >= 90 ? 8 : M >= 45 ? 5 : 3, 0, "o");
+  if (n >= 2 && M >= 120) add("Giải lao", 10, mid(M >= 240 ? 1 / 3 : 1 / 2), "b");
+  if (n >= 3 && M >= 240) add("Giải lao", 10, mid(2 / 3), "b");
+  if (M >= 60) add("Kiểm tra nhanh cuối buổi (3-5 câu hỏi tình huống)", 5, n, "q");
+  add("Hỏi đáp, chốt cam kết hành động", M >= 90 ? 8 : M >= 45 ? 5 : 3, n, "c");
+  const sum = () => ex.reduce((a, e) => a + e.min, 0);
+  for (const k of ["q", "b"]) { while (M - sum() < n * 5) { const i = ex.map((e) => e.k).lastIndexOf(k); if (i < 0) break; ex.splice(i, 1); } }
+  const avail = Math.max(n, M - sum());
+  const w = secs.map((x) => (x.minutes > 0 ? x.minutes : 0)), pos = w.filter(Boolean), avg = pos.length ? pos.reduce((a, b) => a + b, 0) / pos.length : 1;
+  const ww = w.map((x) => x || avg), tot = ww.reduce((a, b) => a + b, 0);
+  const raw = ww.map((x) => (x / tot) * avail), base = raw.map((x) => Math.max(1, Math.floor(x)));
+  let left = avail - base.reduce((a, b) => a + b, 0);
+  const order = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+  for (let g = 0; left !== 0 && g < 500; g++) { const i = order[g % n][1]; if (left > 0) { base[i]++; left--; } else if (base[i] > 1) { base[i]--; left++; } }
+  secs.forEach((x, i) => { x.minutes = base[i]; });
+  return ex.map(({ label, min, pos }) => ({ label, min, pos }));
+}
+function textToExtras(t) {
+  const ex = []; let on = false, total = 0, m;
+  String(t || "").split(/\r?\n/).forEach((ln) => {
+    ln = ln.trim();
+    if (/^#/.test(ln)) { on = /^#\s*lịch tổ chức/i.test(ln); if (on && (m = /\((\d{1,3})\s*phút\)/i.exec(ln))) total = +m[1]; return; }
+    if (on && (m = /^[-*•]\s*(.*?)\s*\|\s*(\d{1,3})\s*phút\s*\|\s*sau phần\s*(\d{1,2})/i.exec(ln)) && ex.length < 12) ex.push({ label: clip(m[1], 120), min: +m[2], pos: +m[3] });
+  });
+  return { extras: ex, total };
+}
 function outlineToText(o) {
   const out = [];
   if ((o.objectives || []).length) out.push("# MỤC TIÊU\n" + o.objectives.map((p) => "- " + p).join("\n"));
@@ -64,20 +95,23 @@ function outlineToText(o) {
     t += (s.points || []).map((p) => "\n- " + p).join("") + (s.tables || []).map((tb) => "\n" + tableToText(tb)).join("");
     out.push(t);
   });
+  if ((o.extras || []).length) out.push("# LỊCH TỔ CHỨC (" + (o.total || (o.sections || []).reduce((a, x) => a + (x.minutes || 0), 0) + o.extras.reduce((a, e) => a + e.min, 0)) + " phút)\n" + o.extras.map((e) => "- " + e.label + " | " + e.min + " phút | sau phần " + e.pos).join("\n"));
   return out.join("\n\n");
 }
 function textToSections(t) {
-  const out = []; let cur = null, sub = null, rows = null, objectives = [], inObj = false;
+  const out = []; let cur = null, sub = null, rows = null, objectives = [], inObj = false, inSch = false;
   const flush = () => { if (cur && rows) { const tb = cleanTable({ head: rows[0], rows: rows.slice(1) }); if (tb && cur.tables.length < 2) cur.tables.push(tb); } rows = null; };
   String(t || "").split(/\r?\n/).forEach((ln) => {
     ln = ln.trim(); if (!ln) { flush(); return; }
     let m;
     if ((m = /^##\s+(.*)$/.exec(ln))) { flush(); inObj = false; if (cur) { sub = { title: clip(m[1].replace(/^\d+[.)]\s*/, ""), 120), claim: "", args: [] }; if (sub.title && cur.subs.length < 6) cur.subs.push(sub); else sub = null; } }
     else if ((m = /^#\s*(.*?)(?:\s*\((\d{1,3})\s*phút\))?$/i.exec(ln)) && /^#/.test(ln)) {
-      flush(); sub = null; const title = clip(m[1].replace(/^(?:phần\s+)?[IVXLC]+[.):\-]\s+/i, ""), 120);
-      if (/^mục tiêu\b/i.test(title)) { inObj = true; cur = null; }
+      flush(); sub = null; inSch = /^lịch tổ chức/i.test(m[1]); const title = clip(m[1].replace(/^(?:phần\s+)?[IVXLC]+[.):\-]\s+/i, ""), 120);
+      if (inSch) { inObj = false; cur = null; }
+      else if (/^mục tiêu\b/i.test(title)) { inObj = true; cur = null; }
       else { inObj = false; cur = { title, minutes: m[2] ? +m[2] : 0, claim: "", method: "", slides: [], subs: [], points: [], tables: [] }; if (cur.title) out.push(cur); else cur = null; }
     }
+    else if (inSch) { /* lịch tổ chức tự dựng lại, bỏ qua */ }
     else if (inObj) { const p = clip(ln.replace(/^[-*•]\s*/, ""), 200); if (p && objectives.length < 6) objectives.push(p); }
     else if (cur && /^@\s*/.test(ln)) { const sl = clip(ln.replace(/^@\s*/, ""), 300); if (sl && cur.slides.length < 14) cur.slides.push(sl); }
     else if (cur && /^>\s*hoạt động\s*:/i.test(ln)) { cur.method = clip(ln.replace(/^>\s*hoạt động\s*:\s*/i, ""), 220); }
@@ -443,7 +477,7 @@ module.exports = async function (context, req) {
           const finalSecs = secs.map((x) => ({ title: x.title, minutes: x.minutes, claim: x.claim, method: x.method, subs: x.subs.map(cleanSub).filter((u) => u.title), points: [], tables: [] }));
           const objectives = arr(S.goals && S.goals.objectives, 5).map((o) => clip(o.t, 200)).filter(Boolean);
           const title = (prog && prog.title) || topic || "Bài giảng";
-          return reply(context, 200, { ok: true, step, title, text: outlineToText({ objectives, sections: finalSecs }), summary: gaps.length ? "Soát lại: bổ sung " + fixed + " luận cứ còn thiếu vế" : "Soát lại: mọi vế của luận điểm đều có luận cứ" });
+          return reply(context, 200, { ok: true, step, title, text: outlineToText({ objectives, sections: finalSecs, extras: fitTime(finalSecs, minutes), total: minutes }), summary: gaps.length ? "Soát lại: bổ sung " + fixed + " luận cứ còn thiếu vế" : "Soát lại: mọi vế của luận điểm đều có luận cứ" });
         }
         return reply(context, 400, { ok: false, error: "Bước không hợp lệ." });
       } catch (e) { return fail(e); }
@@ -459,7 +493,7 @@ module.exports = async function (context, req) {
       let t; try { t = await run(S_OUT, ctx + "Thời lượng: " + minutes + " phút.\nNHIỆM VỤ ĐỒNG BỘ (không soạn lại từ đầu): người dùng vừa thay đổi MỤC TIÊU của bài. Danh sách MỤC TIÊU HIỆN TẠI (chốt, không được đổi chữ): " + objs.map((o, i) => (i + 1) + ". " + o).join(" | ") + (gone ? ".\nMỤC TIÊU VỪA BỊ XOÁ: " + gone : "") + ".\nHãy rà từng phần, tiểu mục, luận cứ của OUTLINE HIỆN TẠI bên dưới: (1) phần, tiểu mục hoặc luận cứ CHỈ phục vụ mục tiêu đã xoá thì bỏ hoặc gộp vào chỗ còn phục vụ mục tiêu khác; (2) mục tiêu còn lại mà chưa có nội dung phục vụ thì bổ sung tiểu mục hoặc luận cứ và dẫn chứng tương ứng; (3) phần đã phục vụ tốt mục tiêu còn lại thì GIỮ NGUYÊN chữ, không viết lại; (4) viết lại luận điểm của phần nếu thông điệp đã đổi; (5) chỉnh số phút để tổng bằng khoảng " + total + " phút; (6) vẫn giữ khuôn, phần cuối là Thực hành và cam kết hành động bám đúng các mục tiêu còn lại; (7) hoạt động của mỗi phần phải luyện đúng mục tiêu còn lại. Trả về JSON đúng dạng yêu cầu của outline (objectives để đúng danh sách mục tiêu hiện tại).\nOUTLINE HIỆN TẠI:\n" + cur, 6000); } catch (e) { return fail(e); }
       const j = json(t), secs = j && Array.isArray(j.sections) ? j.sections.map((x) => ({ title: clip(x && x.title, 120), minutes: Math.round(Number(x && x.minutes)) || 0, claim: clip(x && x.claim, 220), method: clip(x && x.method, 220), subs: (Array.isArray(x && x.subs) ? x.subs : []).slice(0, 5).map(cleanSub).filter((u) => u.title), points: [], tables: [cleanTable(x && x.table)].filter(Boolean) })).filter((x) => x.title && x.subs.length) : [];
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chỉnh được nội dung, anh thử lại hoặc bấm Tạo lại outline." });
-      return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs }), title: clip(b.title, 150) || (prog && prog.title) || topic });
+      return reply(context, 200, { ok: true, text: outlineToText(Object.assign({ objectives: objs, sections: secs }, textToExtras(b.text))), title: clip(b.title, 150) || (prog && prog.title) || topic });
     }
 
     // Lập kịch bản từng slide (cột "Bản trình bày") cho outline đã có. Tách thành lượt gọi riêng để mỗi yêu cầu không quá lâu.
@@ -469,7 +503,7 @@ module.exports = async function (context, req) {
       const secs2 = parsed.map((x) => Object.assign({}, x, { slides: [] }));
       try { await fillSlides(run, secs2, objs, minutes, String(b.brief || "").slice(0, 14000), true); } catch (e) { return fail(e); }
       if (!secs2.some((x) => (x.slides || []).length)) return reply(context, 200, { ok: false, error: "AI chưa lập được kịch bản slide, anh thử lại." });
-      return reply(context, 200, { ok: true, text: outlineToText({ objectives: objs, sections: secs2 }) });
+      return reply(context, 200, { ok: true, text: outlineToText(Object.assign({ objectives: objs, sections: secs2 }, textToExtras(b.text))) });
     }
 
     // Tạo outline từ prompt/brief người soạn tự viết (có thể đã liệt kê sẵn từng phần, slide, lời thoại, số liệu): giữ đúng nội dung, chỉ xếp vào khuôn
@@ -481,7 +515,7 @@ module.exports = async function (context, req) {
       if (secs.length < 2) return reply(context, 200, { ok: false, error: "AI chưa chuyển được prompt thành outline, anh thử lại." });
       const pObjs = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
       const m = /(\d{1,2})\s*slide/i.exec(brief);
-      return reply(context, 200, { ok: true, id: prog ? prog.id : "", title: clip(j.title, 150) || (prog && prog.title) || topic, text: outlineToText({ objectives: (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5), sections: secs }), count: m ? Math.min(80, Math.max(8, +m[1])) : 0 });
+      return reply(context, 200, { ok: true, id: prog ? prog.id : "", title: clip(j.title, 150) || (prog && prog.title) || topic, text: (() => { const ex = fitTime(secs, minutes); return outlineToText({ objectives: (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5), sections: secs, extras: ex, total: minutes }); })(), count: m ? Math.min(80, Math.max(8, +m[1])) : 0 });
     }
 
     if (b.op === "outline") {
@@ -492,7 +526,7 @@ module.exports = async function (context, req) {
       if (!secs.length) return reply(context, 200, { ok: false, error: "AI chưa soạn được outline, bạn thử diễn đạt lại chủ đề." });
       const title = clip(j.title, 150) || (prog && prog.title) || topic;
       const objectives = (Array.isArray(j.objectives) ? j.objectives : []).map((x) => clip(x, 200)).filter(Boolean).slice(0, 5);
-      return reply(context, 200, { ok: true, id: prog ? prog.id : "", name: prog ? prog.title : "", title, text: outlineToText({ objectives, sections: secs }), message: clip(j.message, 300) });
+      return reply(context, 200, { ok: true, id: prog ? prog.id : "", name: prog ? prog.title : "", title, text: outlineToText({ objectives, sections: secs, extras: fitTime(secs, minutes), total: minutes }), message: clip(j.message, 300) });
     }
     // Ghép khuôn cố định, bổ sung phần còn thiếu, QR + cảm ơn, kiểm tra tiêu chuẩn: dùng chung cho cả hai cách tạo slide
     const finishDeck = async (deck, secs, title, trusted) => {

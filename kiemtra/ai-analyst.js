@@ -79,12 +79,14 @@
   function outlineTable(host, ta){
     var ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'], M = parseOL(ta.value);
     function parseOL(t){
-      var m = { obj: [], secs: [] }, sec = null, sub = null, inObj = false, tbl = null;
+      var m = { obj: [], secs: [], ex: [], total: 0 }, sec = null, sub = null, inObj = false, inSch = false, tbl = null;
       String(t || '').split(/\r?\n/).forEach(function(ln){
         ln = ln.trim(); if (!ln) { tbl = null; return; } var x;
-        if ((x = /^##\s+(.*)$/.exec(ln))) { tbl = null; inObj = false; if (sec) { sub = { title: x[1].replace(/^\d+[.)]\s*/, ''), claim: '', args: [] }; sec.subs.push(sub); } }
+        if (inSch && ln[0] !== '#') { x = /^[-*•]\s*(.*?)\s*\|\s*(\d{1,3})\s*phút\s*\|\s*sau phần\s*(\d{1,2})/i.exec(ln); if (x) m.ex.push({ label: x[1], min: x[2], pos: +x[3] }); }
+        else if ((x = /^##\s+(.*)$/.exec(ln))) { tbl = null; inObj = false; inSch = false; if (sec) { sub = { title: x[1].replace(/^\d+[.)]\s*/, ''), claim: '', args: [] }; sec.subs.push(sub); } }
         else if (/^#/.test(ln)) { tbl = null; sub = null; var h = /^#\s*(.*?)(?:\s*\((\d{1,3})\s*phút\))?$/i.exec(ln), tt = h[1].replace(/^(?:phần\s+)?[IVXLC]+[.):\-]\s+/i, '');
-          if (/^mục tiêu\b/i.test(tt)) { inObj = true; sec = null; } else { inObj = false; sec = { title: tt, min: h[2] || '', claim: '', method: '', sl: [], subs: [], tbl: '', pts: [] }; m.secs.push(sec); } }
+          if (/^lịch tổ chức/i.test(tt)) { inSch = true; inObj = false; sec = null; m.total = +(h[2] || 0); }
+          else if (inSch = false, /^mục tiêu\b/i.test(tt)) { inObj = true; sec = null; } else { inObj = false; sec = { title: tt, min: h[2] || '', claim: '', method: '', sl: [], subs: [], tbl: '', pts: [] }; m.secs.push(sec); } }
         else if (inObj) m.obj.push(ln.replace(/^[-*•]\s*/, ''));
         else if (sec && /^@\s*/.test(ln)) { sec.sl.push(ln.replace(/^@\s*/, '').replace(/^slide\s*\d+\s*[:.\-]\s*/i, '')); }
         else if (sec && /^>\s*hoạt động\s*:/i.test(ln)) { sec.method = ln.replace(/^>\s*hoạt động\s*:\s*/i, ''); }
@@ -106,7 +108,45 @@
         s.subs.forEach(function(u, k){ t += '\n## ' + (k + 1) + '. ' + u.title; if (u.claim) t += '\n> Luận điểm: ' + u.claim; u.args.forEach(function(a, q){ t += '\n- ' + 'abcdefgh'.charAt(q) + '. ' + a.t + (a.e ? ' || Dẫn chứng: ' + a.e : ''); }); });
         s.pts.forEach(function(p){ t += '\n- ' + p; }); if (s.tbl) t += '\n' + s.tbl; o.push(t);
       });
+      if (M.ex.length) o.push('# LỊCH TỔ CHỨC (' + (M.total || 0) + ' phút)\n' + M.ex.map(function(e){ return '- ' + e.label + ' | ' + (e.min || 0) + ' phút | sau phần ' + e.pos; }).join('\n'));
       ta.value = o.join('\n\n');
+    }
+
+    // Lịch tổ chức: dòng thời gian theo giờ, gồm các phần nội dung và các dòng mở đầu, giải lao, kiểm tra, hỏi đáp; tổng phải bằng thời lượng dự kiến
+    function hm(t){ return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2); }
+    function timeline(){
+      var items = [], c = 0;
+      function exAt(pos){ M.ex.forEach(function(e, i){ if (+e.pos === pos) items.push({ ex: i, label: e.label, min: +e.min || 0 }); }); }
+      exAt(0);
+      M.secs.forEach(function(s, i){ items.push({ sec: i, label: ROM[i] + '. ' + s.title, min: +s.min || 0 }); exAt(i + 1); });
+      M.ex.forEach(function(e, i){ if (+e.pos > M.secs.length || +e.pos < 0) items.push({ ex: i, label: e.label, min: +e.min || 0 }); });
+      items.forEach(function(it){ it.at = c; c += it.min; });
+      return { items: items, sum: c };
+    }
+    function schHtml(){
+      var T = timeline(), want = M.total || 0, diff = want ? want - T.sum : 0;
+      var h = '<table class="ot" style="margin-top:10px"><thead><tr><th class="k">Giờ</th><th>Lịch tổ chức (dòng thời gian)</th><th></th><th class="m">Phút</th><th class="x"></th></tr></thead><tbody>';
+      T.items.forEach(function(it){
+        var isEx = it.ex != null;
+        h += '<tr class="' + (isEx ? 'clm' : 'sub') + '"><td class="k" data-at="1">' + hm(it.at) + '</td><td>' + (isEx ? '<input data-xl="' + it.ex + '" value="' + esc(it.label) + '" style="width:100%;box-sizing:border-box;border:1px solid #cfe0f7;border-radius:6px;padding:4px 6px;font:inherit">' : esc(it.label)) + '</td><td></td><td class="m">' + (isEx ? '<input data-xm="' + it.ex + '" value="' + esc(String(it.min)) + '" style="width:40px;border:1px solid #cfe0f7;border-radius:6px;padding:3px">' : it.min) + '</td><td class="x">' + (isEx ? '<button type="button" class="del" data-d="x' + it.ex + '">×</button>' : '') + '</td></tr>';
+      });
+      h += '<tr><td></td><td colspan="4"><button type="button" class="add" data-a="ex">+ Thêm dòng thời gian</button></td></tr>';
+      h += '<tr class="sec"><td class="k">Tổng</td><td colspan="2" data-tot="1">' + totMsg(T.sum, want) + '</td><td class="m"><b>' + T.sum + '</b></td><td class="x"></td></tr>';
+      if (want) h += '<tr data-balr="1"' + (diff ? '' : ' style="display:none"') + '><td></td><td colspan="4"><button type="button" class="add" data-a="bal">Cân lại phút các phần cho đủ ' + want + ' phút</button></td></tr>';
+      return h + '</tbody></table>';
+    }
+    function totMsg(sum, want){ return want ? (sum === want ? '<span style="color:#0a7a3d">Khớp thời lượng dự kiến ' + want + ' phút</span>' : '<span style="color:#c0392b">' + (sum < want ? 'Thiếu ' + (want - sum) : 'Thừa ' + (sum - want)) + ' phút so với dự kiến ' + want + ' phút</span>') : 'Tổng thời gian'; }
+    function renderSch(){ var d = host.querySelector('.sch'); if (d) d.innerHTML = (M.ex.length || M.total) ? schHtml() : ''; }
+    function updSch(){
+      var T = timeline(), d = host.querySelector('.sch'); if (!d) return;
+      var ats = d.querySelectorAll('[data-at]'); T.items.forEach(function(it, i){ if (ats[i]) ats[i].textContent = hm(it.at); });
+      var tot = d.querySelector('[data-tot]'); if (tot) { tot.innerHTML = totMsg(T.sum, M.total || 0); tot.parentNode.querySelector('.m b').textContent = T.sum; }
+      var br = d.querySelector('[data-balr]'); if (br) br.style.display = (M.total && T.sum !== M.total) ? '' : 'none';
+    }
+    function balance(){
+      var T = timeline(), want = M.total, exSum = M.ex.reduce(function(a, e){ return a + (+e.min || 0); }, 0), avail = Math.max(M.secs.length, want - exSum), cur = M.secs.reduce(function(a, s){ return a + (+s.min || 0); }, 0) || M.secs.length, left = avail, mins = M.secs.map(function(s, i){ var v = Math.max(1, Math.floor(((+s.min || cur / M.secs.length) / cur) * avail)); left -= v; return v; });
+      for (var g = 0; left !== 0 && g < 500 && mins.length; g++) { var i = g % mins.length; if (left > 0) { mins[i]++; left--; } else if (mins[i] > 1) { mins[i]--; left++; } }
+      M.secs.forEach(function(s, i){ s.min = String(mins[i]); });
     }
     function cell(v, set, cls){ return '<textarea rows="1" spellcheck="false" data-s="' + set + '">' + esc(v) + '</textarea>'; }
     var H = [];
@@ -141,7 +181,7 @@
       });
       H.push('<tr><td></td><td colspan="4"><button type="button" class="add" data-a="sec">+ Thêm phần</button></td></tr>');
       if (view === 's') { host.innerHTML = tabs() + renderSlides(); [].forEach.call(host.querySelectorAll('textarea'), fit); ser(); return; }
-      host.innerHTML = tabs() + '<table class="ot"><thead><tr><th class="k">Mục</th><th>Nội dung (luận điểm / luận cứ)</th><th>Dẫn chứng</th><th class="m">Phút</th><th class="x"></th></tr></thead><tbody>' + H.join('') + '</tbody></table>';
+      host.innerHTML = tabs() + '<table class="ot"><thead><tr><th class="k">Mục</th><th>Nội dung (luận điểm / luận cứ)</th><th>Dẫn chứng</th><th class="m">Phút</th><th class="x"></th></tr></thead><tbody>' + H.join('') + '</tbody></table><div class="sch"></div>'; renderSch();
       [].forEach.call(host.querySelectorAll('textarea'), fit);
       ser();
     }
@@ -161,13 +201,18 @@
     host.addEventListener('input', function(e){
       var t = e.target; if (t.dataset && t.dataset.sl) { var q = t.dataset.sl.split('_').map(Number); M.secs[q[0]].sl[q[1]] = t.value.replace(/\n/g, ' '); fit(t); ser(); return; }
       if (t.tagName === 'TEXTAREA') { var set = target(t); if (set) set(t.value.replace(/\n(?!\|)/g, t.dataset.s && (t.dataset.s[0] === 't' || t.dataset.s[0] === 'l') ? '\n' : ' ')); fit(t); ser(); }
-      else if (t.dataset && t.dataset.m != null) { M.secs[+t.dataset.m].min = t.value.replace(/\D/g, '').slice(0, 3); ser(); }
+      else if (t.dataset && t.dataset.m != null) { M.secs[+t.dataset.m].min = t.value.replace(/\D/g, '').slice(0, 3); ser(); updSch(); }
+      else if (t.dataset && t.dataset.xm != null) { M.ex[+t.dataset.xm].min = t.value.replace(/\D/g, '').slice(0, 3); ser(); updSch(); }
+      else if (t.dataset && t.dataset.xl != null) { M.ex[+t.dataset.xl].label = t.value.replace(/\|/g, '/'); ser(); }
     });
     host.addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return; var d = b.dataset.d, a = b.dataset.a, p;
       if (b.dataset.v) { view = b.dataset.v; render(); return; }
       if (d && d[0] === 'l') { var lq = d.slice(1).split('_').map(Number); M.secs[lq[0]].sl.splice(lq[1], 1); render(); return; }
       if (a && a[0] === 'l') { M.secs[+a.slice(1)].sl.push(''); render(); return; }
+      if (d && d[0] === 'x') { M.ex.splice(+d.slice(1), 1); render(); return; }
+      if (a === 'ex') { M.ex.push({ label: 'Nội dung bổ sung', min: '5', pos: M.secs.length }); render(); return; }
+      if (a === 'bal') { balance(); render(); return; }
       if (d) { var k = d[0], r = d.slice(1).split('_').map(Number);
         if (k === 'o') { var prevTxt = ta.value, gone = M.obj[r[0]]; M.obj.splice(r[0], 1); setTimeout(function(){ host.dispatchEvent(new CustomEvent('objchange', { detail: { removed: gone, prev: prevTxt } })); }, 0); } else if (k === 's') M.secs.splice(r[0], 1); else if (k === 'u') M.secs[r[0]].subs.splice(r[1], 1); else if (k === 'a') M.secs[r[0]].subs[r[1]].args.splice(r[2], 1); else if (k === 't') M.secs[r[0]].tbl = ''; }
       else if (a === 'obj') M.obj.push('');
