@@ -59,7 +59,7 @@ function cardHtml(){
   return '<div class="card" id="sesCard" data-sec="ses" style="grid-column:1/-1"><div class="dcard-h"><i style="background:var(--soft);color:var(--brand)">' + dico('calendar', 16) + '</i><b>Danh sách mời theo buổi</b>' +
     '<span style="margin-left:auto;font-size:13px;color:var(--muted)">' + (L.length ? L.length + ' buổi · ' + Object.keys(tot).length + ' người' : '') + '</span>' +
     '<button type="button" class="btn sm pri" id="sesImp" style="margin-left:10px"' + (SES.busy ? ' disabled' : '') + '>' + (SES.busy ? 'Đang phân tích…' : 'Nhập danh sách từ file') + '</button>' +
-    '<input type="file" id="sesFile" accept=".xlsx,.csv" style="display:none"></div><div class="dcard-b">' +
+    '<input type="file" id="sesFile" accept=".xlsx,.csv,.pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg,.webp" style="display:none"></div><div class="dcard-b">' +
     (SES.prev ? prevHtml() : (L.length ? '' : '<div class="ses-empty">Tải lên file Excel, mỗi sheet là danh sách một tuần. Hệ thống tự nhận biết tuần của từng sheet, tính ngày thứ Tư của tuần 2 hoặc tuần 4 trong tháng, rồi gán từng nhân viên vào đúng buổi. Bạn xem lại kết quả trước khi lưu.</div>')) +
     savedHtml() + '</div></div>';
 }
@@ -106,9 +106,11 @@ function bind(){
     var f = this.files && this.files[0]; this.value = ''; if (!f) return;
     SES.busy = true; SES.refresh();
     try {
-      var sheets = await DocRead.sheets(f);
-      if (!sheets.length) throw new Error('File không có dữ liệu.');
-      var j = await callOp('sessAnalyze', { sheets: sheets });
+      var isTab = /\.(xlsx|csv)$/i.test(f.name), sheets = null, rd = null;
+      if (isTab) { sheets = await DocRead.sheets(f); if (!sheets.length) throw new Error('File không có dữ liệu.'); }
+      else { toast('Đang đọc nội dung file…'); rd = await DocRead.read(f, { ocr: true }); }
+      var j = await callOp('sessAnalyze', isTab ? { sheets: sheets } : { text: rd.text, fileName: rd.title });
+      if (j && rd && rd.warn) (j.warnings = j.warnings || []).unshift(rd.warn);
       if (j) { j.sessions.forEach(function(s){ s.on = true; }); SES.prev = { file: f.name, sessions: j.sessions, warnings: j.warnings || [] }; if (!j.sessions.length) toast('Không nhận ra danh sách nào trong file.'); }
     } catch (e) { toast((e && e.message) || 'Không đọc được file.'); }
     SES.busy = false; SES.refresh();

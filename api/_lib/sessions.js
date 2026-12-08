@@ -81,6 +81,39 @@ function upcoming(w, now) {
   return 0;
 }
 
+// Văn bản (Word, PDF, ảnh chụp đã nhận dạng chữ, PowerPoint...) -> các "sheet" gồm dòng [mã, họ tên, email].
+// AI trích danh sách theo từng đoạn; nếu AI không dùng được thì tách dòng theo dấu | , tab hoặc 2 dấu cách trở lên.
+function textRows(txt) {
+  const sheets = []; let cur = null;
+  String(txt || "").split(/\r?\n/).forEach((ln) => {
+    const m = /^#\s+(.+)$/.exec(ln.trim());
+    if (m) { cur = { name: m[1].slice(0, 80), rows: [] }; sheets.push(cur); return; }
+    if (!ln.trim()) return;
+    if (!cur) { cur = { name: "", rows: [] }; sheets.push(cur); }
+    cur.rows.push(ln.split(/\s*\|\s*|\t+|\s{2,}/).map((c) => c.trim()));
+  });
+  return sheets.filter((x) => x.rows.length);
+}
+async function extractText(text, fileName) {
+  const t = String(text || "").slice(0, 120000), chunks = [];
+  for (let i = 0; i < t.length && chunks.length < 12; ) { let j = Math.min(t.length, i + 7000); if (j < t.length) { const k = t.lastIndexOf("\n", j); if (k > i + 2000) j = k; } chunks.push(t.slice(i, j)); i = j; }
+  const sys = "Bạn trích DANH SÁCH NHÂN VIÊN từ văn bản (có thể là chữ nhận dạng từ ảnh nên có lỗi nhỏ). Văn bản có thể chia nhiều danh sách theo tuần/ngày/tháng (tiêu đề dòng '# ...', hoặc dòng như 'Tuần 2 tháng 12'). CHỈ trả JSON: {\"sheets\":[{\"name\":\"tên danh sách, ghi rõ tuần/tháng/ngày nếu có\",\"rows\":[[\"mã NV hoặc rỗng\",\"họ và tên\",\"email hoặc rỗng\"]]}]}. Mỗi người một dòng, giữ nguyên chữ trong văn bản, không bịa thêm người, bỏ qua dòng tiêu đề đơn vị và cột không phải mã/tên/email.";
+  const out = {}; let ai = true;
+  for (const ch of chunks) {
+    let got = null;
+    if (ai) {
+      try {
+        const r = await llm.chat([{ role: "system", content: sys }, { role: "user", content: ch }], { temperature: 0, max_tokens: 6000, timeoutMs: 40000 });
+        const j = JSON.parse(String(r).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
+        got = (j.sheets || []).map((x) => ({ name: String(x.name || "").slice(0, 80), rows: (x.rows || []).map((r) => [String(r[0] || ""), String(r[1] || ""), String(r[2] || "")]) }));
+      } catch (e) { ai = false; }
+    }
+    if (!got) got = textRows(ch).map((x) => ({ name: x.name, rows: x.rows.map((r) => { let c = "", n = "", e = ""; r.forEach((v) => { if (!v) return; if (EMAIL_RE.test(v)) e = e || v; else if (/^[A-Za-z]{1,3}\d{5,}$/.test(v)) c = c || v; else if (/[^\W\d_]{2,}/u.test(v) && !/^\d+$/.test(v) && v.length > n.length) n = v; }); return [c, n, e]; }) }));
+    got.forEach((x) => { const k = x.name || fileName || "Danh sách"; if (!out[k]) out[k] = { name: k, rows: [["Mã NV", "Họ và tên", "Email"]] }; x.rows.forEach((r) => { if (r.some(Boolean) && !(r[0] === "Mã NV")) out[k].rows.push(r); }); });
+  }
+  return { sheets: Object.keys(out).map((k) => out[k]), ai };
+}
+
 // Phân tích file: mỗi sheet -> một buổi; ghép người với danh sách nhân viên của hệ thống (mã -> email -> họ tên duy nhất)
 async function analyze(sheets, cands, now, isSR) {
   isSR = typeof isSR === "function" ? isSR : () => true;
@@ -163,4 +196,4 @@ async function autoMark(id, subs) {
 }
 async function removeSession(id, sid) { const all = await load(id); if (!all[sid]) return null; delete all[sid]; await saveAll(id, all); return all; }
 
-module.exports = { autoMark, load, analyze, saveSessions, setAtt, removeSession, nthWed, sidOf };
+module.exports = { extractText, autoMark, load, analyze, saveSessions, setAtt, removeSession, nthWed, sidOf };
