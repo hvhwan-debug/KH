@@ -14,7 +14,16 @@ function fromOf(from, name) {
   return address ? { name: String(name).replace(/["<>\r\n]/g, " ").trim(), address } : from;
 }
 
-async function send({ to, subject, html, text, headers, fromName, attachments }) {
+async function send(o) {
+  const ml = require("./maillog"), c0 = cfg(), at = Date.now(), id = ml.newId(at);
+  const p = Object.assign({}, o);
+  if (p.html) p.html = ml.withPixel(p.html, id, c0.appUrl);
+  let ok = false, err = "";
+  try { ok = await rawSend(p); } catch (e) { err = String(e && e.message || e); throw e; }
+  finally { if (c0.mailMode !== "memory") await ml.record({ id, at, to: o.to, subject: o.subject, html: p.html, text: o.text, attachments: o.attachments, from: fromOf(c0.smtp.from, o.fromName) && (fromOf(c0.smtp.from, o.fromName).address || c0.smtp.from), ok, err: err || (ok ? "" : "Chưa cấu hình SMTP, thư không được gửi"), kind: o.kind }); }
+  return ok;
+}
+async function rawSend({ to, subject, html, text, headers, fromName, attachments }) {
   const c = cfg();
   if (c.mailMode === "memory") {
     (global.__mailbox = global.__mailbox || []).push({ to, subject, html, text, headers, attachments, from: fromOf(c.smtp.from, fromName), at: Date.now() });

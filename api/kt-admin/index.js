@@ -336,6 +336,8 @@ const handler = async function (context, req) {
         const r = await require("../_lib/pcincome").build(String(rq.code || "").slice(0, 40), { month: String(rq.month || "").slice(0, 7) });
         return reply(context, r.ok ? 200 : 404, r);
       }
+      if (op === "maillog") return reply(context, 200, Object.assign({ ok: true }, await require("../_lib/maillog").list(String(req.query.month || "").slice(0, 6), String(req.query.q || "").slice(0, 80))));
+      if (op === "mailbody") { const mb = await require("../_lib/maillog").body(String(req.query.id || "").slice(0, 40)); return reply(context, mb ? 200 : 404, mb ? Object.assign({ ok: true }, mb) : { ok: false, error: "Không tìm thấy nội dung thư (thư gửi trước khi có sổ ghi, hoặc chưa lưu được)." }); }
       if (op === "notifications") { // chuông thông báo: việc nhân viên gửi lên (thắc mắc điểm, yêu cầu điều chỉnh thông tin, xác nhận điểm mới)
         const FL = { name: "họ tên", email: "email", manager: "quản lí", title: "chức danh", segment: "nhóm ngành", phone: "số điện thoại", province: "tỉnh/thành", region: "miền" };
         let items = []; try { items = await require("../_lib/scoreconfirm").notifications(); } catch (e) { items = []; }

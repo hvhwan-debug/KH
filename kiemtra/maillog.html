@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B2A5B">
+<link rel="icon" href="/kiemtra/favicon.ico?v=4" sizes="any">
+<title>Thư đã gửi · Quản trị</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0A63C4;--navy:#0B2A5B;--ink:#0F2549;--muted:#5B6B86;--line:#E1E8F2;--bg:#F4F7FB;--ok:#16794A;--ok-bg:#E3F5EA;--bad:#C0332B;--bad-bg:#FDE8E7;--warn:#8A5A00;--warn-bg:#FFF1D6;--soft:#EAF2FD}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Be Vietnam Pro',system-ui,'Segoe UI',Arial,sans-serif}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.top b{font-size:16px;color:var(--navy);font-weight:800}.top small{display:block;color:var(--muted);font-size:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar input,.bar select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;min-width:0}
+.bar input[type=search]{flex:1;min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}.chip b{color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,37,73,.05)}
+table{width:100%;border-collapse:collapse}th{background:#F1F6FD;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:10px 14px;font-weight:700}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}tr.r{cursor:pointer}tr.r:hover td{background:#F8FBFF}
+.sub{color:var(--muted);font-size:12.5px}.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-no{background:#EEF2F8;color:var(--muted)}.t-bad{background:var(--bad-bg);color:var(--bad)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.note{margin-top:14px;padding:10px 14px;border-left:3px solid #f5a623;background:#fff8e8;border-radius:8px;font-size:12.5px;color:#6b4a0a;line-height:1.55}
+.dr{position:fixed;inset:0;background:rgba(11,42,91,.45);z-index:50;display:none;align-items:stretch;justify-content:flex-end}.dr.on{display:flex}
+.dr-in{width:min(760px,100%);background:#fff;display:flex;flex-direction:column}.dr-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}.dr-h div{flex:1;min-width:0}
+.dr-h button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}
+.dr iframe{flex:1;border:0;width:100%;background:#EEF3FA}.dr pre{flex:1;margin:0;padding:16px;overflow:auto;white-space:pre-wrap;font:13px/1.55 inherit}
+@media(max-width:760px){.hm{display:none}}
+</style>
+<script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
+<style id="sideCss">
+:root{--side-w:272px;--rail-w:78px}
+.side{--muted:#445A7F;--ink:#0A2552;--brand-deep:#0B3F94;--line:#D8E2F0;--ok:#1E7F4F;--bad:#B3261E}
+/* ---- kiểu thanh bên: lấy nguyên từ trang quản trị ---- */
+.ic { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentcolor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.side { position: fixed; inset: 0px auto 0px 0px; width: var(--side-w); z-index: 40; display: flex; flex-direction: column; padding: 20px 14px 14px; color: rgb(255, 255, 255); background: radial-gradient(120% 55% at 0% 0%, rgba(42, 181, 215, 0.24), transparent 62%), radial-gradient(90% 40% at 100% 100%, rgba(52, 139, 252, 0.14), transparent 60%), linear-gradient(rgb(12, 51, 144) 0%, rgb(7, 31, 78) 100%); box-shadow: rgba(3, 21, 45, 0.7) 10px 0px 34px -20px; }
+.side-brand { display: flex; align-items: center; gap: 12px; padding: 2px 8px 12px; }
+.side-brand .dot { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: rgb(4, 28, 59); flex: 0 0 auto; background: linear-gradient(135deg, rgb(92, 214, 232), rgb(34, 167, 224)); box-shadow: rgba(42, 181, 215, 0.75) 0px 10px 24px -8px, rgba(255, 255, 255, 0.5) 0px 1px 0px inset; }
+.side-brand b { display: block; font-size: 16px; letter-spacing: 0.01em; line-height: 1.2; }
+.side-brand small { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.58); margin-top: 2px; }
+.side-nav { flex: 1 1 0%; min-height: 0px; overflow-y: auto; margin: 0px -14px; padding: 0px 14px 8px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.nv-grp { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); margin: 18px 12px 8px; }
+.nv { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0px 12px; border: 0px; border-radius: 12px; background: transparent; color: rgba(255, 255, 255, 0.78); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none; transition: background 0.15s, color 0.15s, transform 0.1s; }
+.nv + .nv { margin-top: 3px; }
+.nv .nv-l { flex: 1 1 0%; min-width: 0px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv .nv-cnt { font-size: 11.5px; font-weight: 700; min-width: 24px; padding: 2px 8px; text-align: center; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: rgb(255, 255, 255); }
+.nv:hover { background: rgba(255, 255, 255, 0.09); color: rgb(255, 255, 255); }
+.nv:active { transform: scale(0.99); }
+.nv.on { color: rgb(255, 255, 255); background: linear-gradient(90deg, rgba(42, 181, 215, 0.28), rgba(255, 255, 255, 0.07)); }
+.nv.on .ic { color: rgb(92, 214, 232); }
+.nv.on::before { content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 5px; border-radius: 0px 5px 5px 0px; background: rgb(92, 214, 232); box-shadow: rgba(92, 214, 232, 0.9) 0px 0px 14px; }
+.nv:focus-visible, .side button:focus-visible, .bb:focus-visible, .ibtn:focus-visible { outline: rgb(92, 214, 232) solid 2px; outline-offset: 2px; }
+.sysnav-side { display: flex; flex-direction: column; gap: 2px; margin: 4px 0px 4px 17px; padding: 2px 0px 2px 10px; border-width: 0px 0px 0px 1.5px; border-style: none none none solid; border-color: currentcolor currentcolor currentcolor rgba(255, 255, 255, 0.14); background: none; box-shadow: none; }
+.sysnav-side.hide { display: none; }
+.sysnav-side button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 6px 8px; border: 0px; border-radius: 10px; background: transparent; color: rgba(255, 255, 255, 0.68); font-style: inherit; font-variant: inherit; font-stretch: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 13px; line-height: 1.25; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.sysnav-side button .ic { width: 17px; height: 17px; }
+.sysnav-side button:hover { background: rgba(255, 255, 255, 0.08); color: rgb(255, 255, 255); }
+.sysnav-side button.on { background: rgba(255, 255, 255, 0.14); color: rgb(255, 255, 255); }
+.sysnav-side button.on .ic { color: rgb(92, 214, 232); }
+.side-user { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 8px 2px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.side-user .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; font-weight: 800; font-size: 15px; color: rgb(5, 28, 59); background: linear-gradient(135deg, rgb(151, 229, 248), rgb(122, 180, 255)); }
+.side-user .who { flex: 1 1 0%; min-width: 0px; }
+.side-user .who b { display: block; font-size: 13px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-user .who span { display: block; font-size: 11.5px; color: rgba(255, 255, 255, 0.55); margin-top: 1px; }
+.side-user .out { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: rgb(255, 255, 255); cursor: pointer; transition: background 0.15s; }
+.side-user .out:hover { background: rgba(255, 255, 255, 0.16); }
+.exhead .back .ic { width: 18px; height: 18px; stroke-width: 2.2; }
+#exNav button .ic { width: 18px; height: 18px; }
+@media (max-width: 1099px){
+#sysNav button .ic { width: 17px; height: 17px; }
+.sysnav-side { display: none !important; }
+}
+@media (min-width: 761px) and (max-width: 1099px){
+.side { width: var(--rail-w); padding: 16px 10px 12px; }
+.side-brand { justify-content: center; padding: 2px 0px 8px; }
+.side-brand > div:last-child { display: none; }
+.nv-grp { font-size: 0px; height: 1px; margin: 14px 10px; background: rgba(255, 255, 255, 0.14); }
+.nv { justify-content: center; padding: 0px; }
+.nv .nv-l, .nv .nv-cnt { display: none; }
+.side-nav { margin: 0px -10px; padding: 0px 10px 8px; }
+.nv.on::before { left: -10px; }
+.side-user { flex-direction: column; padding: 12px 0px 0px; }
+.side-user .who { display: none; }
+}
+@media (max-width: 760px){
+.side { display: none; }
+.bb .ic { width: 22px; height: 22px; }
+}
+.ch .ic { width: 13px; height: 13px; stroke-width: 2.2; }
+.rd-opt .ic { flex: 0 0 18px; text-align: center; font-weight: 800; color: rgb(154, 162, 173); }
+.rd-opt.good .ic, .rd-opt.good .tg { color: var(--ok); }
+.rd-opt.key .ic, .rd-opt.key .tg { color: var(--ok); }
+.rd-opt.wrong .ic, .rd-opt.wrong .tg { color: var(--bad); }
+.logo, .side-brand .dot, .topbar .dot { padding: 3px; overflow: hidden; box-shadow: rgba(5, 25, 70, 0.55) 0px 6px 16px -8px; background: rgb(255, 255, 255) !important; }
+.logo img, .side-brand .dot img, .topbar .dot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rd-st .ic { grid-row: 1 / 3; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: rgb(255, 255, 255); }
+.rd-st .ic svg { width: 22px; height: 22px; }
+.rd-st.ok .ic { background: rgb(46, 139, 87); }
+.rd-st.bad .ic { background: rgb(192, 57, 43); }
+.rd-st.blank .ic { background: rgb(135, 148, 163); }
+@media (max-width: 640px){
+.rd-st .ic { grid-row: auto; width: 30px; height: 30px; border-radius: 9px; }
+.rd-st .ic svg { width: 16px; height: 16px; }
+}
+@media (min-width: 1100px){
+.side { padding: 22px 16px 16px; }
+.side-brand { gap: 14px; padding: 4px 8px 14px; }
+.side-brand .dot { width: 56px; height: 56px; border-radius: 16px; }
+.side-brand b { font-size: 20px; }
+.side-brand small { font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+.side-nav { margin: 0px -16px; padding: 0px 16px 8px; }
+.nv { height: 50px; gap: 14px; padding: 0px 14px; font-size: 16px; border-radius: 14px; }
+.nv + .nv { margin-top: 4px; }
+.nv .ic { width: 22px; height: 22px; }
+.nv .nv-cnt { font-size: 13px; padding: 3px 10px; }
+.nv-grp { font-size: 12px; letter-spacing: 0.06em; margin: 22px 12px 10px; }
+.side-user .who b { font-size: 14px; }
+.side-user .av { width: 42px; height: 42px; }
+}
+.side { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C60 40 130 95 260 40V120H0z' fill='%23fff' fill-opacity='.05'/%3E%3Cpath d='M0 95c80-30 150 20 260-25' fill='none' stroke='%2378B8FF' stroke-opacity='.45' stroke-width='1.5'/%3E%3C/svg%3E") left bottom / 100% 120px no-repeat, linear-gradient(rgb(21, 86, 214) 0%, rgb(14, 67, 184) 55%, rgb(10, 52, 150) 100%); --nv-cut: #0E43B8; }
+.nv { color: rgba(255, 255, 255, 0.9); }
+.nv .cut { stroke: var(--nv-cut); }
+.nv .cutf { fill: var(--nv-cut); }
+.nv.on { background: linear-gradient(90deg, rgb(59, 139, 255), rgb(42, 114, 240)); box-shadow: rgba(0, 20, 80, 0.6) 0px 8px 20px -8px, rgba(255, 255, 255, 0.25) 0px 1px 0px inset; --nv-cut: #2F7CF6; }
+.nv.on .ic { color: rgb(255, 255, 255); }
+.nv.on::before { display: none; }
+.nv .nv-cnt { background: rgba(255, 255, 255, 0.2); }
+.nv.on .nv-cnt { background: rgba(255, 255, 255, 0.28); }
+.nv-grp { color: rgba(255, 255, 255, 0.62); }
+#exNav button .ic { width: 22px; height: 22px; }
+.side { background: linear-gradient(165deg, rgb(21, 89, 196) 0%, rgb(11, 63, 148) 55%, rgb(7, 31, 77) 100%); border-right: 0px; box-shadow: rgba(10, 30, 70, 0.55) 6px 0px 28px -16px; }
+.side-brand b { color: rgb(255, 255, 255); }
+.side-brand small { color: rgba(255, 255, 255, 0.62); }
+.side-brand .dot { box-shadow: rgba(0, 0, 0, 0.4) 0px 10px 20px -8px; }
+.nv { color: rgba(255, 255, 255, 0.82); }
+.nv .cut { stroke: rgba(255, 255, 255, 0.4); }
+.nv .cutf { fill: rgba(255, 255, 255, 0.4); }
+.nv:hover { background: rgba(255, 255, 255, 0.1); color: rgb(255, 255, 255); }
+.nv.on { background: rgb(255, 255, 255); color: rgb(11, 63, 148); box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 22px -10px; }
+.nv.on .ic { color: rgb(21, 89, 196); }
+.nv.on .cut { stroke: rgb(21, 89, 196); }
+.nv.on .cutf { fill: rgb(21, 89, 196); }
+.nv.on::before { display: none; }
+.nv .nv-cnt { background: rgb(234, 241, 253); color: rgb(21, 89, 196); }
+.nv.on .nv-cnt { background: rgba(255, 255, 255, 0.25); color: rgb(255, 255, 255); }
+.nv-grp { color: rgb(154, 170, 196); }
+.sysnav-side { border-left-color: rgb(231, 236, 243); }
+.sysnav-side button { color: rgb(86, 104, 138); }
+.sysnav-side button:hover { background: rgb(242, 246, 252); color: rgb(10, 37, 82); }
+.sysnav-side button.on { background: rgb(234, 241, 253); color: rgb(21, 89, 196); }
+.sysnav-side button.on .ic { color: rgb(21, 89, 196); }
+.side-user { border-top-color: rgb(231, 236, 243); }
+.side-user .who b { color: rgb(10, 37, 82); }
+.side-user .who span { color: rgb(135, 147, 172); }
+.side-user .out { border-color: rgb(231, 236, 243); background: rgb(246, 249, 253); color: rgb(86, 104, 138); }
+.side-user .out:hover { background: rgb(234, 241, 253); color: rgb(21, 89, 196); }
+.side { --nv-cut: #1349C2; color: rgb(255, 255, 255); border-right: 0px; background: radial-gradient(120% 45% at 0% 0%, rgba(92, 214, 232, 0.34), transparent 62%), radial-gradient(90% 40% at 100% 100%, rgba(122, 180, 255, 0.26), transparent 60%), linear-gradient(rgb(36, 120, 255) 0%, rgb(22, 81, 204) 48%, rgb(11, 47, 138) 100%); box-shadow: rgba(3, 21, 60, 0.65) 10px 0px 34px -20px; }
+.side-brand b { color: rgb(255, 255, 255); }
+.side-brand small { color: rgba(255, 255, 255, 0.72); }
+.side-brand .dot { box-shadow: rgba(0, 20, 80, 0.65) 0px 10px 22px -8px; }
+.nv { color: rgba(255, 255, 255, 0.88); }
+.nv .cut { stroke: var(--nv-cut); }
+.nv .cutf { fill: var(--nv-cut); }
+.nv:hover { background: rgba(255, 255, 255, 0.14); color: rgb(255, 255, 255); }
+.nv.on { background: rgb(255, 255, 255); color: rgb(15, 70, 184); --nv-cut: #fff; box-shadow: rgba(0, 16, 70, 0.55) 0px 10px 22px -10px; }
+.nv.on .ic { color: rgb(31, 107, 220); }
+.nv.on::before { display: none; }
+.nv .nv-cnt { background: rgba(255, 255, 255, 0.22); color: rgb(255, 255, 255); }
+.nv.on .nv-cnt { background: rgb(230, 239, 255); color: rgb(21, 89, 196); }
+.nv-grp { color: rgba(255, 255, 255, 0.62); }
+.sysnav-side { border-left-color: rgba(255, 255, 255, 0.22); }
+.sysnav-side button { color: rgba(255, 255, 255, 0.8); }
+.sysnav-side button:hover { background: rgba(255, 255, 255, 0.14); color: rgb(255, 255, 255); }
+.sysnav-side button.on { background: rgba(255, 255, 255, 0.22); color: rgb(255, 255, 255); }
+.sysnav-side button.on .ic { color: rgb(255, 255, 255); }
+.side-user { border-top-color: rgba(255, 255, 255, 0.2); }
+.side-user .who b { color: rgb(255, 255, 255); }
+.side-user .who span { color: rgba(255, 255, 255, 0.7); }
+.side-user .out { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); color: rgb(255, 255, 255); }
+.side-user .out:hover { background: rgba(255, 255, 255, 0.24); color: rgb(255, 255, 255); }
+a.nv{text-decoration:none}
+/* ---- bố cục trang có thanh bên ---- */
+.page{margin-left:var(--side-w);min-width:0}
+.burger{display:none;width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;align-items:center;justify-content:center;cursor:pointer;color:var(--navy);flex:none}
+.burger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#sideScrim{display:none}
+@media(min-width:761px) and (max-width:1099px){.page{margin-left:var(--rail-w)}}
+@media(max-width:760px){
+  .page{margin-left:0}.burger{display:inline-flex}
+  body.menu-open .side{display:flex!important;width:min(300px,86vw);z-index:60;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  body.menu-open #sideScrim{display:block;position:fixed;inset:0;background:rgba(8,28,70,.5);z-index:55}
+  body.menu-open{overflow:hidden}
+}
+</style>
+<link rel="stylesheet" href="/kiemtra/sidebar.css?v=2">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3 2.7-4.8 5.5-4.8s5 1.8 5.5 4.8"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.4c2.3.1 3.8 1.5 4.2 3.6"/></symbol>
+    <symbol id="i-mgr" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.3"/><path d="M3.5 19.5c.5-3.3 2.8-5 6-5s5.5 1.7 6 5"/><path d="m16 11 2 2 4-4"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-9"/><path d="M3 20h18"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m16 8 4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8.3 7 9.8 4-1.5 7-5.2 7-9.8V6z"/><path d="m9 12 2.2 2.2L15 10"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.4 5.8"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  </defs></svg>
+<aside class="side" id="side" aria-label="Menu quản trị">
+<div class="side-brand"><div class="dot"><img src="/kiemtra/logo-mark.png?v=3" alt="" width="40" height="40"></div><div><b>Quản trị</b><small>Bài kiểm tra</small></div></div>
+<nav class="side-nav" aria-label="Mục chính"></nav>
+<div class="side-user"><div class="av" id="meAv" aria-hidden="true">?</div><div class="who"><b id="meEmail"></b><span>Quản trị viên</span></div><button type="button" class="out" id="meOut" title="Đăng xuất" aria-label="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></button></div>
+</aside>
+<script src="/kiemtra/adminnav.js?v=1"></script>
+<button type="button" class="side-toggle" id="sideToggle" aria-label="Thu gọn menu" aria-pressed="false" title="Thu gọn menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+<div id="sideScrim"></div>
+<div class="page">
+<header class="top"><div class="top-in"><button type="button" class="burger" id="burger" aria-label="Mở menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div><b>Thư đã gửi</b><small>Tra cứu email hệ thống đã gửi đi và theo dõi người nhận đã mở chưa</small></div></div></header>
+<div class="wrap">
+  <div class="bar">
+    <input type="search" id="q" placeholder="Tìm theo email người nhận hoặc tiêu đề" aria-label="Tìm thư">
+    <select id="m" aria-label="Tháng"></select>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="card"><table><thead><tr><th>Giờ gửi</th><th>Người nhận</th><th class="hm">Tiêu đề</th><th>Kết quả</th><th>Đã mở</th></tr></thead><tbody id="tb"><tr><td colspan="5" class="empty">Đang tải…</td></tr></tbody></table></div>
+  <div class="note"><b>Về cột "Đã mở":</b> chỉ mang tính tham khảo. Hệ thống ghi nhận khi người nhận tải ảnh nhỏ ẩn trong thư. Nếu phần mềm đọc thư chặn ảnh thì thư vẫn đọc nhưng báo "chưa ghi nhận". Ngược lại, một số ứng dụng (như Apple Mail) tự tải ảnh ngay khi thư về, có thể báo "đã mở" dù người nhận chưa đọc. Chỉ thư gửi từ khi có tính năng này mới có số liệu. Dấu hiệu chắc chắn nhất là người nhận bấm nút đăng ký trong thư.</div>
+</div>
+</div>
+<div class="dr" id="dr"><div class="dr-in"><div class="dr-h"><div><b id="dt"></b><div class="sub" id="ds"></div></div><button type="button" id="dx">Đóng</button></div><div id="db" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},tb=$('tb'),rows=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(path){return fetch(path,{headers:{'X-Requested-With':'livotec'},credentials:'same-origin'}).then(function(r){return r.json().catch(function(){return{ok:false,error:'Lỗi máy chủ'}}).then(function(j){if(r.status===401||r.status===403)j.error=j.error||'Cần đăng nhập quản trị.';return j})})}
+function fmt(ms){if(!ms)return'';var d=new Date(ms+7*3600000),p=function(n){return('0'+n).slice(-2)};return p(d.getUTCDate())+'/'+p(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())}
+(function(){var s=$('m'),d=new Date(Date.now()+7*3600000);for(var i=0;i<12;i++){var y=d.getUTCFullYear(),mo=('0'+(d.getUTCMonth()+1)).slice(-2),o=document.createElement('option');o.value=y+mo;o.textContent='Tháng '+mo+'/'+y;s.appendChild(o);d.setUTCMonth(d.getUTCMonth()-1)}})();
+var tm;function load(){tb.innerHTML='<tr><td colspan="5" class="empty">Đang tải…</td></tr>';api('/api/kt-admin?op=maillog&month='+$('m').value+'&q='+encodeURIComponent($('q').value.trim())).then(function(j){
+ if(!j.ok){tb.innerHTML='<tr><td colspan="5" class="empty">'+esc(j.error||'Không tải được')+'</td></tr>';return}
+ rows=j.items||[];$('chips').innerHTML='<span class="chip">Đã gửi <b>'+j.sent+'</b></span><span class="chip">Ghi nhận đã mở <b>'+j.opened+'</b></span>'+(j.total-j.sent?'<span class="chip">Lỗi <b>'+(j.total-j.sent)+'</b></span>':'');
+ if(!rows.length){tb.innerHTML='<tr><td colspan="5" class="empty">Chưa có thư nào trong tháng này'+($('q').value?' khớp với từ khoá':'')+'.</td></tr>';return}
+ tb.innerHTML=rows.map(function(x,i){return'<tr class="r" data-i="'+i+'"><td>'+fmt(x.at)+'</td><td>'+esc(x.to)+'</td><td class="hm">'+esc(x.subject)+'</td><td>'+(x.ok?'<span class="tag t-ok">Đã gửi</span>':'<span class="tag t-bad" title="'+esc(x.err)+'">Không gửi được</span>')+'</td><td>'+(!x.ok?'':x.n?'<span class="tag t-ok">Đã mở</span><div class="sub">Lần đầu '+fmt(x.fo)+(x.n>1?' · '+x.n+' lượt':'')+'</div>':'<span class="tag t-no">Chưa ghi nhận</span>')+'</td></tr>'}).join('')})}
+$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(load,350)});$('m').addEventListener('change',load);
+tb.addEventListener('click',function(e){var tr=e.target.closest('tr.r');if(!tr)return;var x=rows[+tr.dataset.i];$('dt').textContent=x.subject||'(không có tiêu đề)';$('ds').textContent='Gửi tới '+x.to+' lúc '+fmt(x.at);$('dr').classList.add('on');$('db').innerHTML='<div class="empty">Đang tải nội dung…</div>';
+ api('/api/kt-admin?op=mailbody&id='+encodeURIComponent(x.id)).then(function(j){if(!j.ok){$('db').innerHTML='<div class="empty">'+esc(j.error||'Không tải được')+'</div>';return}
+  if(j.html){$('db').innerHTML='<iframe sandbox="" title="Nội dung thư"></iframe>';$('db').firstChild.srcdoc=j.html}else{$('db').innerHTML='<pre>'+esc(j.text||'(Thư quá lớn nên không lưu bản xem lại)')+'</pre>'}})});
+$('dx').addEventListener('click',function(){$('dr').classList.remove('on');$('db').innerHTML=''});
+$('dr').addEventListener('click',function(e){if(e.target===$('dr')){$('dr').classList.remove('on');$('db').innerHTML=''}});
+load();
+})();
+
+/* menu bên trái */
+(function(){
+var g=function(i){return document.getElementById(i)};
+fetch('/api/auth/me',{headers:{'X-Requested-With':'livotec'},credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){var e=(j&&(j.email||(j.user&&j.user.email)))||'';g('meEmail').textContent=e;g('meAv').textContent=String(e||'?').charAt(0).toUpperCase()}).catch(function(){});
+g('meOut').addEventListener('click',function(){fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},credentials:'same-origin',body:'{}'}).catch(function(){}).then(function(){location.href='/kiemtra/admin'})});
+function menu(o){document.body.classList.toggle('menu-open',o);g('burger').setAttribute('aria-expanded',String(o))}
+g('burger').addEventListener('click',function(){menu(!document.body.classList.contains('menu-open'))});
+g('sideScrim').addEventListener('click',function(){menu(false)});
+var b=g('sideToggle');function sync(){var c=document.documentElement.classList.contains('sidec');b.setAttribute('aria-pressed',String(c));b.title=c?'Mở rộng menu':'Thu gọn menu'}
+b.addEventListener('click',function(){var c=document.documentElement.classList.toggle('sidec');try{localStorage.setItem('kt_side_collapsed',c?'1':'0')}catch(e){}sync()});sync();
+})();
+</script>
+</body>
+</html>
