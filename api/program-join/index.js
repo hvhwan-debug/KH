@@ -7,7 +7,7 @@ const P = require("../_lib/programs");
 function view(p, R, t, extra) {
   const left = p.capacity ? Math.max(0, p.capacity - Object.keys(R.regs).length) : null;
   return Object.assign({
-    ok: true,
+    ok: true, pid: p.id,
     program: { title: p.title, desc: p.desc, when: p.when, where: p.where, contact: p.contact, deadline: p.deadline || 0, capacity: p.capacity || 0, left,
       audience: p.audience || "", speaker: p.speaker || "", phone: p.phone || "", email: p.email || "", org: p.org || "" },
     name: (R.invited[t.code] || R.regs[t.code] || {}).name || "", code: t.code,
@@ -33,6 +33,9 @@ module.exports = async function (context, req) {
       return reply(context, 200, view(await P.get(p.id), await P.regs(p.id), t, { saved: true }));
     }
     if (b.op !== "join" && b.op !== "cancel") return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });
+    // Đăng ký BẮT BUỘC quét khuôn mặt và trả lời câu hỏi kỳ vọng/tình huống (trang dangky-daotao.html, op faceJoin/confirmJoin):
+    // link trong thư chỉ dẫn người nhận sang trang đó, không còn đăng ký bằng một nút bấm.
+    if (b.op === "join") return reply(context, 409, { ok: false, needScan: true, pid: p.id, error: "Đăng ký chương trình cần quét khuôn mặt và chia sẻ kỳ vọng, tình huống. Vui lòng đăng ký ở trang quét khuôn mặt." });
     const ua = (req.headers && req.headers["user-agent"]) || "";
     const r = await P.act(p.id, t.code, b.op, { ua });
     if (r.error) return reply(context, r.status || 400, { ok: false, error: r.error });

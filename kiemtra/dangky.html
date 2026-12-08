@@ -195,7 +195,7 @@ function openAskModal(j){
 }
 function render(j, fresh){
   if (!j.ok){ show('bad', 'Chưa đăng ký được', esc(j.error || 'Đã có lỗi xảy ra.')); return; }
-  D = j; var p = j.program;
+  D = j; PIDV = j.pid || PIDV; var p = j.program;
   if (j.state === 'registered'){
     if (fresh && !j.already) toast('✓ Đăng ký thành công! Cảm ơn' + who() + '.');
     show('ok', 'Bạn đã đăng ký rồi',
@@ -208,18 +208,21 @@ function render(j, fresh){
     var c = document.getElementById('bCancel'); if (c) c.onclick = function(){ if (confirm('Huỷ đăng ký chương trình "' + p.title + '"?')){ c.disabled = true; api('POST', { op:'cancel' }).then(function(r){ if (r.ok) toast('Đã huỷ đăng ký.'); render(r); }); } };
     return;
   }
-  var again = '<button type="button" class="btn" id="bJoin"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 6 9 17l-5-5"/></svg> Đăng ký tham gia</button>';
-  if (j.state === 'open') show(j.cancelled ? 'info' : 'info', j.cancelled ? 'Đã huỷ đăng ký' : 'Xác nhận tham gia', j.cancelled ? 'Bạn đã huỷ đăng ký. Đổi ý thì bấm nút bên dưới để đăng ký lại.' : 'Bấm nút bên dưới để đăng ký.', progBox(p) + again);
+  var again = '<button type="button" class="btn" id="bJoin"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 6 9 17l-5-5"/></svg> Quét khuôn mặt để đăng ký</button>';
+  if (j.state === 'open') show(j.cancelled ? 'info' : 'info', j.cancelled ? 'Đã huỷ đăng ký' : 'Xác nhận tham gia', j.cancelled ? 'Bạn đã huỷ đăng ký. Đổi ý thì bấm nút bên dưới để đăng ký lại.' : 'Bấm nút bên dưới, quét khuôn mặt và chia sẻ kỳ vọng, tình huống để hoàn tất đăng ký.', progBox(p) + again);
   else if (j.state === 'full') show('warn', 'Chương trình đã đủ chỗ', 'Rất tiếc, số chỗ đã được đăng ký hết. Vui lòng liên hệ người gửi thư mời nếu bạn vẫn muốn tham gia.', progBox(p));
   else if (j.state === 'expired') show('warn', 'Đã hết hạn đăng ký', 'Hạn đăng ký đã qua' + (p.deadline ? ' (' + vn(p.deadline) + ')' : '') + '. Vui lòng liên hệ người gửi thư mời.', progBox(p));
   else show('warn', 'Chương trình đã đóng đăng ký', 'Vui lòng liên hệ người gửi thư mời nếu bạn muốn tham gia.', progBox(p));
-  var b = document.getElementById('bJoin'); if (b) b.onclick = function(){ b.disabled = true; api('POST', { op:'join' }).then(function(r){ render(r, true); }); };
+  var b = document.getElementById('bJoin'); if (b) b.onclick = function(){ goScan(); };
 }
 if (!T){ show('bad', 'Liên kết chưa đầy đủ', 'Hãy mở lại liên kết từ email mời, hoặc sao chép đầy đủ đường dẫn vào trình duyệt.'); return; }
 // Một thao tác: người nhận bấm nút trong email là trang tự đăng ký luôn.
 // Trình duyệt tự động (bộ quét link của hộp thư) thường báo navigator.webdriver: khi đó chỉ hiện thông tin + nút, không tự đăng ký.
 var bot = !!navigator.webdriver;
-function go(){ api('POST', { op:'join' }).then(function(r){ render(r, true); }); }
+function go(){ goScan(); }
+// Đăng ký phải quét khuôn mặt và trả lời kỳ vọng/tình huống: chuyển sang trang quét khuôn mặt của đúng chương trình.
+function goScan(){ location.href = '/kiemtra/dangky-daotao.html' + (PIDV ? '?p=' + encodeURIComponent(PIDV) : ''); }
+var PIDV = '';
 if (bot) api('GET').then(function(r){ render(r); });
 else if (document.visibilityState === 'hidden') document.addEventListener('visibilitychange', function f(){ if (document.visibilityState === 'visible'){ document.removeEventListener('visibilitychange', f); go(); } });
 else go();

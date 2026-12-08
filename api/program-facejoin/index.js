@@ -208,6 +208,16 @@ module.exports = async function (context, req) {
       if (st !== "open" && st !== "registered") return reply(context, 400, { ok: false, error: STATE_TXT[st] || "Chương trình hiện không nhận đăng ký." });
       // Lưu kỳ vọng/tình huống SAU khi registerResult() đã chốt đăng ký (xem bên trong registerResult), không lưu trước ở đây
       // vì lúc này người này có thể CHƯA có trong c.regs — answer() sẽ yêu cầu "đăng ký trước khi chia sẻ" và lưu thất bại.
+      // Bắt buộc ở máy chủ (không chỉ ở trình duyệt): có ảnh quét khuôn mặt vừa lưu, và đủ kỳ vọng + tình huống.
+      if (st !== "registered") {
+        const ph = await P.getPhoto(p.id, t.c);
+        if (!ph || !ph.photo) return reply(context, 400, { ok: false, error: "Chưa lưu được ảnh quét khuôn mặt của bạn. Hãy quét lại khuôn mặt." });
+        if (p.ask !== false) {
+          const hasExp = (Array.isArray(b.opts) && b.opts.length) || (typeof b.expect === "string" && b.expect.trim());
+          if (!hasExp) return reply(context, 400, { ok: false, error: "Vui lòng chọn hoặc viết kỳ vọng của bạn trước khi xác nhận." });
+          if (!(typeof b.story === "string" && b.story.trim())) return reply(context, 400, { ok: false, error: "Vui lòng chia sẻ tình huống thực tế trước khi xác nhận." });
+        }
+      }
       const answerBody = p.ask !== false ? { opts: Array.isArray(b.opts) ? b.opts : [], expect: typeof b.expect === "string" ? b.expect : "", story: typeof b.story === "string" ? b.story : "" } : null;
       return registerResult(req, context, p, c, "face", null, answerBody);
     }
