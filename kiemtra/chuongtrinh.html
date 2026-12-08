@@ -1303,7 +1303,7 @@ function updSel(){
 }
 function renderReg(){
   var q = fold($('rq').value), byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
-  var l = Object.keys(S.regs).map(function(k){ var r = S.regs[k], c = byC[k] || {}; return { code:k, name: r.name || c.name || '', email: r.email || c.email || '', title: c.title || '', manager: c.manager || '', at: r.at }; })
+  var l = Object.keys(S.regs).map(function(k){ var r = S.regs[k], c = byC[k] || {}; return { code:k, name: r.name || c.name || '', email: r.email || c.email || '', title: c.title || '', manager: c.manager || '', at: r.at, via: r.via || '' }; })
     .filter(function(x){ return !q || fold(x.code + ' ' + x.name + ' ' + x.email + ' ' + x.manager).indexOf(q) >= 0; }).sort(function(a, b){ return a.at - b.at; });
   var cs = Object.keys(S.cancels).map(function(k){ var r = S.cancels[k]; return { code:k, name:r.name || (byC[k] || {}).name || '', at:r.at, admin:r.byAdmin }; }).sort(function(a, b){ return b.at - a.at; });
   var attBadge = function(code){
@@ -1311,8 +1311,8 @@ function renderReg(){
     return a.ok ? '<span class="chip g" title="Đã gửi lúc ' + esc(vn(a.at)) + (a.n > 1 ? ', ' + a.n + ' lần' : '') + '">Đã mời' + (a.n > 1 ? ' ×' + a.n : '') + '</span>'
       : '<span class="chip r" title="' + esc(a.error || '') + '">Lỗi gửi</span>';
   };
-  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
-    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' +
+  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Đăng ký qua</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' + '<td class="nw" style="font-size:12.5px">' + esc(viaTxt(x.via)) + '</td>' +
       '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
       '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button> <button class="btn sm" type="button" data-ex="' + esc(x.code) + '" title="Loại khỏi chương trình (nhập lý do, gửi thư thông báo)">Loại</button></td></tr>'; }).join('')
       : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
@@ -1553,6 +1553,8 @@ $('bCsv').addEventListener('click', function(){
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('dlg').classList.add('hide'); $('pv').classList.add('hide'); } });
 /* menu bên trái */
 $('meOut').addEventListener('click', async function(){ try { await api('POST', '/api/auth/logout', {}); } catch (e) {} location.href = '/kiemtra/admin'; });
+var VIA = { 'face':'Quét khuôn mặt', 'face-enrol':'Quét mặt lần đầu', 'face-apply-approved':'Quản trị viên duyệt hồ sơ' };
+function viaTxt(v){ return v ? (VIA[v] || v) : 'Không rõ (đăng ký cũ)'; }
 function menu(open){ document.body.classList.toggle('menu-open', open); $('burger').setAttribute('aria-expanded', String(open)); }
 $('burger').addEventListener('click', function(){ menu(!document.body.classList.contains('menu-open')); });
 $('sideScrim').addEventListener('click', function(){ menu(false); });

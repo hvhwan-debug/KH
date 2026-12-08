@@ -57,6 +57,16 @@ function providers(opt) {
     if (/^(1|true)$/i.test(process.env.GEMINI_FIRST || "")) list.unshift(gp); else list.push(gp);
   }
   // Groq đã được gỡ khỏi danh sách nguồn AI (giới hạn yêu cầu quá nhỏ, hay báo lỗi 413 khi nội dung dài).
+  // Z.ai (Zhipu GLM, giao diện tương thích OpenAI): thêm ZAI_API_KEY; tuỳ chọn ZAI_MODEL (mặc định glm-4.6), ZAI_BASE (mặc định https://api.z.ai/api/paas/v4).
+  // Đứng sau Gemini (dự phòng); đặt ZAI_FIRST=1 để gọi trước mọi nguồn. Tắt chế độ "suy nghĩ" của GLM (ZAI_THINKING=1 để bật) cho nhanh và đỡ tốn chữ.
+  const zk = process.env.ZAI_API_KEY || process.env.ZHIPU_API_KEY;
+  if (zk) {
+    const zb = String(process.env.ZAI_BASE || "https://api.z.ai/api/paas/v4").replace(/\/+$/, "");
+    const zp = { name: "zai", url: zb + "/chat/completions", headers: { Authorization: "Bearer " + zk }, base: { model: process.env.ZAI_MODEL || "glm-4.6" },
+      alt: process.env.ZAI_MODEL ? [] : ["glm-4.5", "glm-4.5-air", "glm-4.5-flash"], cap: 16000,
+      extra: Object.assign(opt.json ? { response_format: { type: "json_object" } } : {}, /^(1|true)$/i.test(process.env.ZAI_THINKING || "") ? {} : { thinking: { type: "disabled" } }) };
+    if (/^(1|true)$/i.test(process.env.ZAI_FIRST || "")) list.unshift(zp); else list.push(zp);
+  }
   return list;
 }
 function mkBody(P, messages, temperature, max_tokens, withExtra) {

@@ -172,7 +172,7 @@ module.exports = async function (context, req) {
         if (!ok) return reply(context, 503, { ok: false, error: "Chưa lưu được dữ liệu khuôn mặt, vui lòng quét lại." });
         await log(req, c, true, "enrol:saved", p.title);
       }
-      await P.savePhoto(p.id, code, b.photo, "enrol");
+      if (!(await P.savePhoto(p.id, code, b.photo, "enrol"))) await log(req, c, false, "photo:save-failed", p.title);
       if (st === "registered") return registerResult(req, context, p, c, "face-enrol", { enrolled: !id.ok });
       return reply(context, 200, await confirmPayload(p, c, { enrolled: !id.ok }));
     }
@@ -192,7 +192,7 @@ module.exports = async function (context, req) {
       if (!P.eligible(p, c)) { await log(req, c, false, "not-eligible", p.title); return reply(context, 403, { ok: false, notEligible: true, name: c.name || "", error: notEligibleMsg(p) }); }
       const st = P.stateOf(p, await P.regs(p.id), quiz.normCode(c.code));
       if (st !== "open") return registerResult(req, context, p, c, "face"); // đã đăng ký rồi (idempotent), hoặc hết chỗ/hết hạn/đã đóng -> registerResult tự trả đúng trạng thái
-      await P.savePhoto(p.id, quiz.normCode(c.code), b.photo, "scan");
+      if (!(await P.savePhoto(p.id, quiz.normCode(c.code), b.photo, "scan"))) await log(req, c, false, "photo:save-failed", p.title);
       await log(req, c, true, "scan:recognized", p.title);
       return reply(context, 200, await confirmPayload(p, c));
     }
