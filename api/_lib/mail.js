@@ -17,7 +17,7 @@ function fromOf(from, name) {
 async function send(o) {
   const ml = require("./maillog"), c0 = cfg(), at = Date.now(), id = ml.newId(at);
   const p = Object.assign({}, o);
-  if (p.html) p.html = ml.withPixel(p.html, id, c0.appUrl);
+  if (p.html) p.html = ml.withPixel(ml.withLinks(p.html, id, c0.appUrl), id, c0.appUrl);
   let ok = false, err = "";
   try { ok = await rawSend(p); } catch (e) { err = String(e && e.message || e); throw e; }
   finally { if (c0.mailMode !== "memory") await ml.record({ id, at, to: o.to, subject: o.subject, html: p.html, text: o.text, attachments: o.attachments, from: fromOf(c0.smtp.from, o.fromName) && (fromOf(c0.smtp.from, o.fromName).address || c0.smtp.from), ok, err: err || (ok ? "" : "Chưa cấu hình SMTP, thư không được gửi"), kind: o.kind }); }
