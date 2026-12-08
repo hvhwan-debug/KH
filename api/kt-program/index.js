@@ -6,6 +6,7 @@ const quiz = require("../_lib/quiz");
 const P = require("../_lib/programs");
 const mail = require("../_lib/mail");
 const hisAppr = require("../_lib/hisapproval");
+const SS = require("../_lib/sessions");
 
 const BATCH = 25; // số email mỗi lần gọi (trang quản trị tự chia đợt) để không quá thời gian chạy của máy chủ
 
@@ -49,14 +50,15 @@ const handler = async function (context, req) {
         const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
         const photos = await P.photoCodes(p.id);
         // Điểm danh theo bài kiểm tra: những người đã NỘP bài của đề gắn với chương trình (mỗi người một dòng, lấy lần điểm cao nhất)
-        let taken = [];
+        let taken = []; const subs = {};
         if (p.examId) {
           const st = await quiz.getSettings(), by = {};
-          (await quiz.getIndex()).filter((r) => r.status === "submitted" && String(r.period || "") === String(p.examId)).forEach((r) => { const k = quiz.normCode(r.code); const o = by[k]; if (!o) by[k] = { r, n: 1 }; else { o.n++; if (quiz.betterResult(r, o.r)) o.r = r; } });
+          (await quiz.getIndex()).filter((r) => r.status === "submitted" && String(r.period || "") === String(p.examId)).forEach((r) => { const k = quiz.normCode(r.code); (subs[P.up(r.code)] = subs[P.up(r.code)] || []).push(r.submittedAt || 0); const o = by[k]; if (!o) by[k] = { r, n: 1 }; else { o.n++; if (quiz.betterResult(r, o.r)) o.r = r; } });
           taken = Object.keys(by).map((k) => { const r = by[k].r; return { code: P.up(r.code), name: r.name || "", pct: r.pct, score: r.score, total: r.total, passed: quiz.passState(r.pct, st), at: r.submittedAt || 0, times: by[k].n }; }).sort((a, b) => a.at - b.at);
         }
         if (taken.length) { try { await Promise.race([require("../_lib/gexport").syncProgram(p.id), new Promise((r) => setTimeout(r, 6000))]); } catch (e) { context.log.error("sync att", e && e.message); } } // tự đồng bộ danh sách tham gia vào Drive
-        return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+        if (p.examId && Object.keys(subs).length) { try { await SS.autoMark(p.id, subs); } catch (e) { context.log.error("autoMark", e && e.message); } } // người trong danh sách mời đã nộp bài trong ngày của buổi -> tự điểm danh có mặt
+        return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, sessions: await SS.load(p.id), candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi
       // thật cho một người/một đợt cụ thể (xem trang quản trị — mọi nút gửi email đều mở xem trước trước khi gửi), hệ
@@ -351,6 +353,18 @@ const handler = async function (context, req) {
       });
       if (added) await quiz.saveQuestions(list);
       return reply(context, 200, { ok: true, added, dup, bad, examId: per });
+    }
+    if (b.op === "sessAnalyze" || b.op === "sessSave" || b.op === "sessAtt" || b.op === "sessDel") { // chương trình mời theo danh sách, nhiều buổi (mỗi sheet = một buổi)
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      const by = String(u.email).toLowerCase();
+      const cands = () => quiz.getCandidates().then((a) => a.filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c) })));
+      // Chỉ nhận nhân viên đại diện bán hàng (SR) GT: theo đối tượng của chương trình; chưa chọn đối tượng thì lấy chức danh bắt đầu bằng SR
+      const isSR = (c) => ((p.target || []).length ? P.eligible(p, c) : /^SR/i.test(String(c.title || "").replace(/\s+/g, "")));
+      if (b.op === "sessAnalyze") { const r = await SS.analyze(b.sheets, await cands(), Date.now(), isSR); return reply(context, 200, Object.assign({ ok: true }, r)); }
+      if (b.op === "sessSave") { const r = await SS.saveSessions(p.id, b.sessions, await cands(), by, isSR); return reply(context, 200, { ok: true, saved: r.saved.length, sessions: r.sessions }); }
+      if (b.op === "sessAtt") { const r = await SS.setAtt(p.id, String(b.sid || ""), Array.isArray(b.codes) ? b.codes.slice(0, 2000) : [], String(b.st || ""), by); if (!r) return reply(context, 404, { ok: false, error: "Không tìm thấy buổi." }); return reply(context, 200, { ok: true, sessions: r }); }
+      const r = await SS.removeSession(p.id, String(b.sid || "")); if (!r) return reply(context, 404, { ok: false, error: "Không tìm thấy buổi." }); return reply(context, 200, { ok: true, sessions: r });
     }
     if (b.op === "attend") { // Thư MỜI THAM GIA ĐÀO TẠO (khác hẳn email xác nhận đăng ký) — chỉ quản trị viên chủ động gửi,
       // dành cho người ĐÃ đăng ký, nhắc lịch học + link Meet mới nhất lấy từ chính thông tin chương trình.

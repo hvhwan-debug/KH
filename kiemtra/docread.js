@@ -106,18 +106,18 @@ async function readDocx(z){
 /* ---------- Excel (.xlsx) ---------- */
 function colIndex(ref){var m=/^([A-Z]+)/i.exec(ref||'');if(!m)return -1;var s=m[1].toUpperCase(),n=0;for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n-1}
 function siText(si){var s='';(function w(n){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType!==1)continue;if(c.localName==='t')s+=c.textContent;else if(c.localName!=='rPh'&&c.localName!=='phoneticPr')w(c)}})(si);return s}
-async function readXlsx(z){
+async function readXlsx(z,struct){
   var wbx=await z.text('xl/workbook.xml');
   if(!wbx)throw fail('Đây không phải file Excel (.xlsx) hợp lệ.','xlsx');
   var shared=[],ss=await z.text('xl/sharedStrings.xml');
   if(ss)kids(parseXml(ss).documentElement,'si').forEach(function(si){shared.push(siText(si))});
   var rels={},rx=await z.text('xl/_rels/workbook.xml.rels');
   if(rx)kids(parseXml(rx).documentElement,'Relationship').forEach(function(r){var t=attr(r,'Target');rels[attr(r,'Id')]=t.charAt(0)==='/'?t.slice(1):'xl/'+t});
-  var sheets=kids(kid(parseXml(wbx).documentElement,'sheets')||parseXml(wbx).documentElement,'sheet'),out=[];
+  var sheets=kids(kid(parseXml(wbx).documentElement,'sheets')||parseXml(wbx).documentElement,'sheet'),out=[],grid=[];
   for(var i=0;i<sheets.length;i++){
     var sh=sheets[i];if(/hidden/i.test(attr(sh,'state')))continue;
     var path=rels[attr(sh,'id')]||('xl/worksheets/sheet'+(i+1)+'.xml'),x=await z.text(path);if(!x)continue;
-    var data=kid(parseXml(x).documentElement,'sheetData'),rows=[];
+    var data=kid(parseXml(x).documentElement,'sheetData'),rows=[],g=[];
     if(data)kids(data,'row').slice(0,5000).forEach(function(r){
       var cells=[];
       kids(r,'c').forEach(function(c){
@@ -130,11 +130,11 @@ async function readXlsx(z){
         if(idx<0)idx=cells.length;while(cells.length<idx)cells.push('');cells[idx]=val;
       });
       while(cells.length&&!cells[cells.length-1])cells.pop();
-      if(cells.some(Boolean))rows.push(cells.join(' | '));
+      if(cells.some(Boolean)){rows.push(cells.join(' | '));g.push(cells.slice())}
     });
-    if(rows.length)out.push('# '+attr(sh,'name')+'\n'+rows.join('\n'));
+    if(rows.length){out.push('# '+attr(sh,'name')+'\n'+rows.join('\n'));grid.push({name:attr(sh,'name'),rows:g})}
   }
-  return out.join('\n\n');
+  return struct?grid:out.join('\n\n');
 }
 
 /* ---------- PowerPoint (.pptx) ---------- */
@@ -297,6 +297,15 @@ function htmlToText(h){
   return new DOMParser().parseFromString('<body>'+s+'</body>','text/html').body.textContent;
 }
 var LEGACY={doc:'Word cũ (.doc)',xls:'Excel cũ (.xls)',ppt:'PowerPoint cũ (.ppt)',rtf:'.rtf',odt:'.odt'};
+/* Đọc file Excel/CSV thành các sheet có cấu trúc: [{name, rows:[[ô,...],...]}] (dùng cho nhập danh sách theo tuần) */
+DocRead.sheets=async function(file){
+  if(!file)throw fail('Chưa chọn file.');
+  var e=ext(file.name);
+  if(e==='csv'||e==='txt'){var t=await file.text(),rows=t.split(/\r?\n/).filter(function(l){return l.trim()}).map(function(l){var d=l.indexOf('\t')>=0?'\t':(l.split(';').length>l.split(',').length?';':',');return l.split(d).map(function(c){return c.replace(/^"|"$/g,'').trim()})});return [{name:baseName(file.name),rows:rows}]}
+  if(e!=='xlsx')throw fail('Chỉ đọc được file Excel (.xlsx) hoặc .csv. File .xls cũ hãy mở bằng Excel rồi Lưu thành .xlsx.','type');
+  if(file.size>MAX_FILE)throw fail('File quá lớn (tối đa '+Math.round(MAX_FILE/1048576)+' MB).','size');
+  var z=await unzip(await file.arrayBuffer());return readXlsx(z,true);
+};
 DocRead.read=async function(file,opt){
   opt=opt||{};
   if(!file)throw fail('Chưa chọn file.');
