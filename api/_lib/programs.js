@@ -517,11 +517,12 @@ async function remindMail(p, cand, stats) {
   const used = {};
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where), D = splitDesc(p.desc);
-  const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
-    '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
-    '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
-    '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
-    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
+  const tile = (ic, label, v) => '<tr><td style="padding:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tlr"><tr>' +
+    '<td width="56" valign="middle" style="padding:15px 0 15px 20px">' + img(ic, 36) + '</td><td valign="middle" style="padding:15px 20px 15px 14px">' +
+    '<div style="font-size:12px;letter-spacing:.07em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
+    '<div style="margin-top:3px;font-size:16.5px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
+    (v.sub ? '<div style="margin-top:2px;font-size:13.5px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
+  const tileBox = (arr) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;background:' + C.tile + ';border:1px solid ' + C.line + ';border-radius:16px;border-collapse:separate">' + arr.map((t, i) => i ? t.replace('<tr><td style="padding:0">', '<tr><td style="padding:0;border-top:1px solid ' + C.line + '">') : t).join('') + '</table>';
   // "Thông tin chương trình" gồm ĐỦ 5 dòng theo đúng mẫu quản trị viên yêu cầu: Tên chương trình, Thời gian, Hình thức,
   // Đối tượng, Hạn đăng ký — khác bản trước (chỉ có 3 dòng, thiếu tên chương trình + hạn đăng ký).
   const tiles = [
@@ -529,7 +530,6 @@ async function remindMail(p, cand, stats) {
     when.main ? tile("calendar", "Thời gian dự kiến", when) : "",
     where.main ? tile("pin", "Hình thức / địa điểm", where) : "",
     p.audience ? tile("people", "Đối tượng tham gia", { main: p.audience }) : "",
-    p.deadline ? tile("clock", "Hạn đăng ký", { main: "Trước " + vnTime(p.deadline), sub: leftText(p.deadline) || "" }) : ""
   ].filter(Boolean);
   const sectionLabel = (t) => '<div style="margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">' + esc(t) + '</div>';
   // Chỉ gọi ĐẦY ĐỦ "Anh/Chị <Họ tên>" (np.call) ĐÚNG MỘT LẦN — ở lời chào đầu thư — còn lại trong toàn bộ thân thư chỉ
@@ -554,9 +554,9 @@ async function remindMail(p, cand, stats) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FF + ';color:' + C.body + '">' +
     '<tr><td style="padding:0;background:#EAF2FD"><img src="' + esc(heroSrc) + '" width="640" alt="Nhắc đăng ký: ' + esc(p.title) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>' +
     '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><br>' + intro + '</td></tr>' +
-    (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
+    (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + tileBox(tiles) + '</td></tr>' : '') +
     '<tr><td class="pad" style="padding:20px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.warnBg + ';border:1px solid ' + C.warnLine + ';border-radius:14px"><tr><td style="padding:16px 18px">' +
-      '<div style="font-size:14.5px;font-weight:800;color:' + C.warnInk + '">Đừng bỏ lỡ cơ hội tham gia!</div>' +
+      '<div style="font-size:14.5px;font-weight:800;color:' + C.warnInk + '">' + (p.deadline ? 'Hạn đăng ký: trước ' + esc(vnTime(p.deadline)) + (leftText(p.deadline) ? ' <span style="color:#C2410C">(' + esc(leftText(p.deadline)) + ')</span>' : '') : 'Đừng bỏ lỡ cơ hội tham gia!') + '</div>' +
       '<div style="margin-top:4px;font-size:14px;line-height:1.65;color:' + C.warnInk + '">' + warnText + '</div></td></tr></table></td></tr>' +
     '<tr><td align="center" style="padding:24px 20px 6px"><table role="presentation" cellpadding="0" cellspacing="0" class="cta"><tr><td align="center" bgcolor="' + C.brand + '" style="border-radius:40px;background:' + C.brand + ';background:linear-gradient(180deg,#1E6AD8,#1152B8)">' +
       '<a href="' + esc(url) + '" target="_blank" style="display:inline-block;padding:20px 54px;font-family:' + FF + ';font-size:18px;font-weight:800;letter-spacing:.02em;color:#ffffff;text-decoration:none;border-radius:40px">ĐĂNG KÝ THAM GIA NGAY &nbsp;&rarr;</a></td></tr></table>' +
