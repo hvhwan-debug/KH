@@ -543,6 +543,7 @@ html,body{max-width:100%;overflow-x:clip}
 'use strict';
 var box = document.getElementById('box'), FROMLIST = false, PID = '', PROG = null, LAST = null;
 try { PID = (new URLSearchParams(location.search).get('p') || '').slice(0, 60); } catch (e) {}
+function plain(s){ return String(s == null ? '' : s).replace(/\*\*|__/g, '').replace(/(^|[\s(])[_*]([^_*\n]+)[_*](?=[\s).,!?:;]|$)/g, '$1$2').trim(); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function vn(ms){ if (!ms) return ''; var d = new Date(ms + 7 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' ngày ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
@@ -604,7 +605,7 @@ function seatsHtml(left, capacity){
 }
 // Icon nhỏ cho từng dòng thông tin (chỉ trang trí, không ảnh hưởng dữ liệu) — đồng bộ với kiemtra/dangky.html
 var ROWICON = {
-  'Thời gian': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  'Thời gian dự kiến': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   'Địa điểm': '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
   'Giảng viên': '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
   'Đối tượng': '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2c2.4.4 4.5 2.4 4.5 5.8"/></svg>',
@@ -658,25 +659,25 @@ var RG_I = {
 };
 function regBodyHtml(p){
   var rows = [];
-  if (p.when) rows.push(['cal', 'Thời gian', p.when]); if (p.where) rows.push(['pc', 'Địa điểm', p.where]); if (p.speaker) rows.push(['one', 'Giảng viên', p.speaker]); if (p.target) rows.push(['grp', 'Đối tượng', p.target]);
+  if (p.when) rows.push(['cal', 'Thời gian dự kiến', p.when]); if (p.where) rows.push(['pc', 'Địa điểm', p.where]); if (p.speaker) rows.push(['one', 'Giảng viên', p.speaker]); if (p.target) rows.push(['grp', 'Đối tượng', p.target]);
   if (p.deadline) rows.push(['clock', 'Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['phone', 'Liên hệ', p.contact]);
   var pct = (p.left != null && p.capacity) ? Math.max(4, Math.min(100, Math.round(((p.capacity - p.left) / p.capacity) * 100))) : 0;
   var seats = (p.state && STATE_TXT[p.state]) ? '<div class="rg-cap rg-closed"><div class="rg-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.500" width="14" height="10" rx="2.500" fill="currentColor" fill-opacity=".15"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.500"/></svg></div><div class="rg-out">Hết suất</div><div class="rg-out-s">' + (p.state === 'full' ? 'Đã đủ số lượng đăng ký' : p.state === 'expired' ? 'Đã quá hạn đăng ký' : 'Đã ngừng nhận đăng ký') + '</div></div>' : p.left != null ? '<div class="rg-cap"><div class="rg-cap-l">' + RG_I.grp + '<span>Số chỗ còn lại</span></div>' +
     '<div class="rg-cap-n">' + p.left + (p.capacity ? ' <small>/ ' + p.capacity + '</small>' : '') + '</div>' +
     (p.capacity ? '<div class="rg-prog"><span style="width:' + pct + '%"></span></div>' : '') + '</div>' : '';
   return '<div class="rg-course"><div class="rg-main"><div class="rg-ctitle">' + RG_I.book + '<span>' + esc(p.title) + '</span></div>' +
-    (p.desc ? '<p class="rg-desc">' + esc(p.desc) + '</p>' : '') +
+    (p.desc ? '<p class="rg-desc">' + esc(plain(p.desc)) + '</p>' : '') +
     '<div class="rg-details">' + rows.map(function(r){ return '<div class="rg-detail">' + RG_I[r[0]] + '<span>' + r[1] + ': <strong>' + esc(r[2]) + '</strong></span></div>'; }).join('') + '</div></div>' +
     '<aside class="rg-aside">' + seats + '</aside></div>';
 }
 function progCard(p){
   var cm = catMeta(p.title);
   var rows = [];
-  if (p.when) rows.push(['Thời gian', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]); if (p.target) rows.push(['Đối tượng', p.target]);
+  if (p.when) rows.push(['Thời gian dự kiến', p.when]); if (p.where) rows.push(['Địa điểm', p.where]); if (p.speaker) rows.push(['Giảng viên', p.speaker]); if (p.target) rows.push(['Đối tượng', p.target]);
   if (p.deadline) rows.push(['Hạn đăng ký', vn(p.deadline)]); if (p.contact) rows.push(['Liên hệ', p.contact]);
   var seats = p.left != null ? '<div class="prog-seats">' + seatsHtml(p.left, p.capacity) + '</div>' : '';
   return '<div class="prog"><div class="prog-top" style="background:' + cm.grad + '">' + CATICON[cm.k] + '</div>' +
-    '<div class="prog-body"><div class="t">' + esc(p.title) + '</div>' + (p.desc ? '<p class="d">' + esc(p.desc) + '</p>' : '') + rowsHtml(rows) + seats + '</div></div>';
+    '<div class="prog-body"><div class="t">' + esc(p.title) + '</div>' + (p.desc ? '<p class="d">' + esc(plain(p.desc)) + '</p>' : '') + rowsHtml(rows) + seats + '</div></div>';
 }
 async function api(method, body, q){
   var r, j = null;

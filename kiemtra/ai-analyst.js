@@ -125,7 +125,7 @@
     }
     function schHtml(){
       var T = timeline(), want = M.total || 0, diff = want ? want - T.sum : 0;
-      var h = '<table class="ot" style="margin-top:10px"><thead><tr><th class="k">Giờ</th><th>Lịch tổ chức (dòng thời gian)</th><th></th><th class="m">Phút</th><th class="x"></th></tr></thead><tbody>';
+      var h = '<table class="ot" style="margin-top:10px"><thead><tr><th class="k">Giờ</th><th>Lịch tổ chức theo thời gian dự kiến</th><th></th><th class="m">Phút</th><th class="x"></th></tr></thead><tbody>';
       T.items.forEach(function(it){
         var isEx = it.ex != null;
         h += '<tr class="' + (isEx ? 'clm' : 'sub') + '"><td class="k" data-at="1">' + hm(it.at) + '</td><td>' + (isEx ? '<input data-xl="' + it.ex + '" value="' + esc(it.label) + '" style="width:100%;box-sizing:border-box;border:1px solid #cfe0f7;border-radius:6px;padding:4px 6px;font:inherit">' : esc(it.label)) + '</td><td></td><td class="m">' + (isEx ? '<input data-xm="' + it.ex + '" value="' + esc(String(it.min)) + '" style="width:40px;border:1px solid #cfe0f7;border-radius:6px;padding:3px">' : it.min) + '</td><td class="x">' + (isEx ? '<button type="button" class="del" data-d="x' + it.ex + '">×</button>' : '') + '</td></tr>';
@@ -135,7 +135,7 @@
       if (want) h += '<tr data-balr="1"' + (diff ? '' : ' style="display:none"') + '><td></td><td colspan="4"><button type="button" class="add" data-a="bal">Cân lại phút các phần cho đủ ' + want + ' phút</button></td></tr>';
       return h + '</tbody></table>';
     }
-    function totMsg(sum, want){ return want ? (sum === want ? '<span style="color:#0a7a3d">Khớp thời lượng dự kiến ' + want + ' phút</span>' : '<span style="color:#c0392b">' + (sum < want ? 'Thiếu ' + (want - sum) : 'Thừa ' + (sum - want)) + ' phút so với dự kiến ' + want + ' phút</span>') : 'Tổng thời gian'; }
+    function totMsg(sum, want){ return want ? (sum === want ? '<span style="color:#0a7a3d">Khớp thời lượng dự kiến ' + want + ' phút</span>' : '<span style="color:#c0392b">' + (sum < want ? 'Thiếu ' + (want - sum) : 'Thừa ' + (sum - want)) + ' phút so với dự kiến ' + want + ' phút</span>') : 'Tổng thời gian dự kiến'; }
     function renderSch(){ var d = host.querySelector('.sch'); if (d) d.innerHTML = (M.ex.length || M.total) ? schHtml() : ''; }
     function updSch(){
       var T = timeline(), d = host.querySelector('.sch'); if (!d) return;
