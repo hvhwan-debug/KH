@@ -140,7 +140,7 @@ async function infoCard(p, st) {
   else if (st.state === "full") rows.push({ banner: ["ĐÃ ĐỦ CHỖ", "#B45309", "#FFF4DE"] });
   if (st.state !== "gone") {
     const w = SP(p.when), wh = SP(p.where);
-    if (w.main) rows.push({ ic: "calendar", label: "THỜI GIAN", main: w.main, sub: w.sub });
+    if (w.main) rows.push({ ic: "calendar", label: "THỜI GIAN DỰ KIẾN", main: w.main, sub: w.sub });
     if (wh.main) rows.push({ ic: "pin", label: "HÌNH THỨC / ĐỊA ĐIỂM", main: wh.main, sub: wh.sub });
     if (p.audience) rows.push({ ic: "people", label: "ĐỐI TƯỢNG THAM GIA", main: p.audience });
     if (p.speaker) rows.push({ ic: "group", label: "NGƯỜI CHIA SẺ", main: p.speaker });
