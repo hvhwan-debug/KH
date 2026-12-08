@@ -103,6 +103,7 @@ h1{margin:0 0 10px;font-size:clamp(20px,5vw,25px);font-weight:900;color:var(--in
 .rg-main{min-width:0}
 .rg-ctitle{display:flex;align-items:center;gap:13px;color:#075bc5;font-size:22px;font-weight:800;margin-bottom:14px}
 .rg-ctitle svg{width:34px;height:34px;flex:none}
+.rg-note{grid-column:1/-1;margin:0;padding:6px 12px;border-left:3px solid #f5a623;background:#fff8e8;border-radius:8px;font-size:12px;line-height:1.5;color:#6b4a0a;font-style:italic}
 .rg-desc{font-size:15px;line-height:1.6;color:#415574;margin:0 0 20px;white-space:pre-line}
 .rg-details{display:grid;gap:12px}
 .rg-detail{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35;color:#102b5b}
@@ -543,6 +544,7 @@ html,body{max-width:100%;overflow-x:clip}
 'use strict';
 var box = document.getElementById('box'), FROMLIST = false, PID = '', PROG = null, LAST = null;
 try { PID = (new URLSearchParams(location.search).get('p') || '').slice(0, 60); } catch (e) {}
+var WHEN_NOTE = 'Thời gian tổ chức trong kế hoạch là thời gian dự kiến. Thời gian chính thức sẽ được thông báo tới Anh/Chị qua thư mời trước ít nhất 03 ngày so với ngày diễn ra chương trình đào tạo.';
 function plain(s){ return String(s == null ? '' : s).replace(/\*\*|__/g, '').replace(/(^|[\s(])[_*]([^_*\n]+)[_*](?=[\s).,!?:;]|$)/g, '$1$2').trim(); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
@@ -668,7 +670,7 @@ function regBodyHtml(p){
   return '<div class="rg-course"><div class="rg-main"><div class="rg-ctitle">' + RG_I.book + '<span>' + esc(p.title) + '</span></div>' +
     (p.desc ? '<p class="rg-desc">' + esc(plain(p.desc)) + '</p>' : '') +
     '<div class="rg-details">' + rows.map(function(r){ return '<div class="rg-detail">' + RG_I[r[0]] + '<span>' + r[1] + ': <strong>' + esc(r[2]) + '</strong></span></div>'; }).join('') + '</div></div>' +
-    '<aside class="rg-aside">' + seats + '</aside></div>';
+    '<aside class="rg-aside">' + seats + '</aside>' + (p.when ? '<p class="rg-note"><b>Lưu ý:</b> ' + WHEN_NOTE + '</p>' : '') + '</div>';
 }
 function progCard(p){
   var cm = catMeta(p.title);
