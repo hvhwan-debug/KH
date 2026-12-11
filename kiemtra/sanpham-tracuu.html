@@ -407,6 +407,22 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-fg .o button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .pt-fg .o .pt-tg{padding:2px 0}
 .pt-fdone{position:sticky;bottom:-8px;background:linear-gradient(#fff0,#fff 30%);padding:10px 0 2px}.pt-fdone button{width:100%;height:42px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+
+/* chi tiết sản phẩm: dễ nhìn hơn */
+.pt-dp dl{border:1px solid #DCE7F6;border-radius:14px;overflow:hidden;background:#fff}
+.pt-dp dt,.pt-dp dd{border-top:0;padding-left:12px;padding-right:12px}
+.pt-dp dt:nth-of-type(odd),.pt-dp dt:nth-of-type(odd)+dd{background:#F5F9FF}
+.pt-dp dd{font-weight:600}
+@media(max-width:640px){
+  .pt-dp{padding:10px 12px 30px}
+  .pt-dp h2{font-size:21px;line-height:1.2}
+  .pt-dp .bigp{margin:8px 0;padding:9px 12px;border-radius:12px}.pt-dp .bigp div{font-size:19px}.pt-dp .bigp small{font-size:11.5px}
+  .pt-cert{margin:10px 0;padding:10px 12px;border-radius:14px}.pt-cert h4{font-size:14px}.pt-cert p{display:none}
+  .pt-cb1{margin-top:6px;padding:8px 10px;font-size:13px;gap:8px}.pt-cb1 small{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .pt-dp dl{grid-template-columns:minmax(88px,34%) 1fr;border-radius:12px}
+  .pt-dp dt,.pt-dp dd{padding:7px 10px}
+  .pt-dp dt{font-size:12px;font-weight:700;color:#5B7194}.pt-dp dd{font-size:13.5px;color:#0B2A66}
+}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
