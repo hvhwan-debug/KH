@@ -120,8 +120,8 @@ const handler = async function (context, req) {
         await hl.stage(name, 0, f.buf);
         const size = await hl.commit(name, 1, "application/pdf");
         made.push({
-          id: "hq" + c.id, title: hl.clip("Phiếu thử nghiệm QCVN 6-1 - " + c.label, 150),
-          desc: "Kết quả thử nghiệm chất lượng nước theo QCVN 6-1:2010/BYT của " + c.brand + " " + c.label + ".",
+          id: "hq" + c.id, title: hl.clip(c.kind === "gcn" ? c.title + " (" + c.label.replace(/^QCVN [\d:]+\/BKHCN \(|\)$/g, "") + ")" : "Phiếu thử nghiệm QCVN 6-1 - " + c.label, 150),
+          desc: c.kind === "gcn" ? c.note + " Phụ lục liệt kê các model Karofi, Livotec được chứng nhận." : "Kết quả thử nghiệm chất lượng nước theo QCVN 6-1:2010/BYT của " + c.brand + " " + c.label + ".",
           cat: CAT, type: "pdf", dur: 0, pages: c.pages, featured: false, status: "published", views: 0, exams: [],
           source: { kind: "upload", blob: name, mime: "application/pdf", size: Number(size) || f.buf.length, name: c.label + ".pdf" },
           createdAt: Date.now(), updatedAt: Date.now()

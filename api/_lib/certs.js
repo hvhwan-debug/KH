@@ -12,9 +12,11 @@ function all() {
   let man = []; try { man = JSON.parse(fs.readFileSync(path.join(DIR, "manifest.json"), "utf8")); } catch (e) { man = []; }
   cache = man.map((m) => {
     const multi = MULTI.find((x) => x[0].test(m.label));
-    const keys = multi ? multi[1] : [key(m.label)];
+    const keys = Array.isArray(m.models) ? m.models.map(key) : multi ? multi[1] : [key(m.label)];
+    // "T69", "638"... trong giấy chứng nhận là mã Livotec: thêm dạng đầy đủ để khớp "Livotec T69"
+    if (Array.isArray(m.models)) m.models.forEach((x) => { if (/^livotec/i.test(x)) { const k = key(x); keys.push(k.replace(/^LIVOTEC/, "")); } });
     const ks = keys.slice(); keys.forEach((k) => { if (/^CAFE/.test(k)) ks.push("KAFE" + k.slice(4)); });   // "CAFÉ" / "KAFÉ" là một
-    return { id: m.id, brand: m.brand, label: m.label, pages: m.pages, keys: ks };
+    return { id: m.id, brand: m.brand, label: m.label, pages: m.pages, keys: ks, title: m.title || ("Phiếu thử nghiệm " + m.label), note: m.note || "Kết quả thử nghiệm chất lượng nước theo QCVN 6-1:2010/BYT.", kind: m.kind || "ptn" };
   });
   return cache;
 }
@@ -24,7 +26,7 @@ function match(item) {
   if (!k) return [];
   return all().filter((c) => c.keys.some((t) => k === t || k2 === t || (t.length >= 3 && /[A-Z]/.test(t) && /\d/.test(t) && (k.endsWith(t) || k2.endsWith(t)) && !/^\d+$/.test(t))));
 }
-const pub = (c) => ({ id: c.id, label: c.label, pages: c.pages });
+const pub = (c) => ({ id: c.id, label: c.label, pages: c.pages, title: c.title, note: c.note, kind: c.kind });
 function forItem(item) { return match(item).map(pub); }
 function file(id) { const c = all().find((x) => x.id === id); if (!c) return null; try { return { c, buf: fs.readFileSync(path.join(DIR, c.id + ".pdf")) }; } catch (e) { return null; } }
 module.exports = { all, forItem, file, key };
