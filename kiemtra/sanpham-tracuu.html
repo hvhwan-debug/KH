@@ -742,13 +742,19 @@ $('ptCmp').addEventListener('click', function(e){ if (e.target === $('ptCmp')) $
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('ptDr').classList.remove('on'); $('ptCmp').classList.remove('on'); closeCert(); } });
 
 /* ---- tải dữ liệu ---- */
+/* Một sheet Excel có thể chứa cả Karofi lẫn Livotec: tách theo thương hiệu của từng model để tên ngành hàng không bị nhầm */
+function brandCat(name, model){
+  var m = String(model || ''), isL = /^livotec\b/i.test(m);
+  if (/livotec|karofi/i.test(name)) return name.replace(/livotec|karofi/ig, isL ? 'Livotec' : 'Karofi');
+  return name;
+}
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
 function load(){
   req('/api/sanpham').then(function(j){
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
     GL.set(j.glossary || []);
-    PT.cats = j.categories.map(function(c){ return { id:c.id, name:c.name }; }); PT.items = [];
-    j.categories.forEach(function(c){ c.items.forEach(function(x){ x.cat = c.id; x.catName = c.name; x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, c.name, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
+    PT.cats = []; PT.items = [];
+    j.categories.forEach(function(c){ c.items.forEach(function(x){ var cn = brandCat(c.name, x.model), ci = cn === c.name ? c.id : c.id + '~' + cn; if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
     $('ptDate').textContent = (j.updatedAt ? 'Đã cập nhật ' + fmtD(j.updatedAt) + '. ' : '') + 'Giá hiển thị là giá niêm yết.';
     render();
