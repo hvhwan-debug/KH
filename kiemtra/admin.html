@@ -5974,7 +5974,7 @@ async function faceAppDo(id, ok){
     body.link = true; ({ j } = await api('POST','/api/kt-admin', body));
   }
   if (!j.ok){ m.textContent = j.error || 'Có lỗi xảy ra.'; m.classList.remove('hide'); return; }
-  renderFaceApps(j.applications || []); if (ok) loadCandidates();
+  renderFaceApps(j.applications || []); if (ok){ loadCandidates(); alert((j.linked ? 'Đã gắn khuôn mặt vào hồ sơ. ' : 'Đã tạo hồ sơ. ') + (j.mailed ? 'Đã gửi email báo cho ' + j.mailTo + '.' : 'Chưa gửi được email báo (kiểm tra cấu hình email hoặc địa chỉ ' + (j.mailTo || 'trống') + ').')); }
 }
 async function loadChangeRequests(){
   const { j } = await api('GET','/api/kt-admin?op=changeRequests');

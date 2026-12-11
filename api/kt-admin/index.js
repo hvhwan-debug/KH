@@ -1501,7 +1501,8 @@ const handler = async function (context, req) {
         if (app.desc) { try { await require("../_lib/facegallery").enrol(code, app.desc, "face-apply"); } catch (e) { return reply(context, 500, { ok: false, error: "Chưa lưu được khuôn mặt, vui lòng thử lại." }); } }
         app.status = "approved"; app.doneAt = Date.now(); app.by = u.email; app.linked = code;
         await FA.saveAll(all);
-        return reply(context, 200, { ok: true, linked: true, candidate: exist, applications: all.filter((r) => r.status === "pending") });
+        const mailed1 = await require("../_lib/facewelcome").notify({ name: exist.name || app.name, email: exist.email || app.email, code: exist.code, title: exist.title });
+        return reply(context, 200, { ok: true, linked: true, mailed: mailed1, mailTo: exist.email || app.email || "", candidate: exist, applications: all.filter((r) => r.status === "pending") });
       }
       // Khuôn mặt đã dùng cho mã khác trong lúc chờ duyệt (hiếm, nhưng kiểm tra lại cho chắc trước khi tạo hồ sơ)
       const recheck = app.desc ? await require("../_lib/facegallery").identify(app.desc) : { ok: false };
@@ -1517,7 +1518,8 @@ const handler = async function (context, req) {
       if (prog) { try { await Prog.act(prog.id, code, "join", { ua: "", via: "face-apply-approved", name, email }); } catch (e) { /* không chặn việc duyệt hồ sơ */ } }
       app.status = "approved"; app.doneAt = Date.now(); app.by = u.email;
       await FA.saveAll(all);
-      return reply(context, 200, { ok: true, candidate: entry, applications: all.filter((r) => r.status === "pending") });
+      const mailed2 = await require("../_lib/facewelcome").notify({ name: entry.name, email: entry.email, code: entry.code, title: entry.title });
+      return reply(context, 200, { ok: true, mailed: mailed2, mailTo: entry.email, candidate: entry, applications: all.filter((r) => r.status === "pending") });
     }
 
     { // Gửi thông báo: gửi email, lịch sử nhắc, báo cáo đợt, gửi thử, mẫu dùng chung (xem _lib/notifyops.js)
