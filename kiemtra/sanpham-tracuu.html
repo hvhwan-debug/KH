@@ -501,6 +501,7 @@ html,body{max-width:100%;overflow-x:hidden}
 
 <script src="/kiemtra/voice.js?v=3"></script>
 <script src="/kiemtra/facehud.js?v=14"></script>
+<script src="/kiemtra/faceapply.js?v=1" defer></script>
 <script>
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
@@ -786,7 +787,7 @@ function openFace(){
     done: function(j){ enter(j); },
     fail: function(j){
       if (j && j.off){ closeFace(); $('gMsg').innerHTML = '<div class="pmsg">' + esc(j.error) + '</div>'; return false; }
-      if (j && j.notFound) return { note:'Nếu đây là lần đầu hoặc hệ thống chưa nhận diện được, vui lòng liên hệ quản trị viên để được hỗ trợ.' };
+      if (j && j.notFound) return { note:'Nếu đây là lần đầu hoặc hệ thống chưa nhận diện được, hãy bấm "Đăng ký" bên dưới nút quét để gửi khuôn mặt cho quản trị viên duyệt.' };
     }
   });
 }
