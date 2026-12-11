@@ -271,6 +271,7 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .pt-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 22px -16px rgba(10,60,160,.45);cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left}
 .pt-card:hover{border-color:#8FB8F0;transform:translateY(-1px)}
+.pt-bl{height:1.5em;width:auto;vertical-align:middle;margin-left:2px;display:inline-block}
 .pt-card .cat{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--brand);text-transform:uppercase}
 .pt-card h3{margin:0;font-size:18px;font-weight:900;color:var(--ink);line-height:1.25}
 .pt-card .nm{font-size:13px;color:var(--muted);line-height:1.4}
@@ -608,7 +609,7 @@ function render(){
   $('ptMeta').textContent = l.length + ' sản phẩm' + (PT.q ? ' khớp "' + PT.q + '"' : '');
   $('ptGrid').innerHTML = l.length ? l.slice(0, n).map(function(x){
     var on = PT.sel.indexOf(x.id) >= 0;
-    return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + esc(x.catName) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
+    return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + catHtml(x.catName) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
       (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
       '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
@@ -662,7 +663,7 @@ function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
-  $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + esc(x.catName) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
+  $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x.catName) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
     '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>'; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
     ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
@@ -743,6 +744,12 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('pt
 
 /* ---- tải dữ liệu ---- */
 /* Một sheet Excel có thể chứa cả Karofi lẫn Livotec: tách theo thương hiệu của từng model để tên ngành hàng không bị nhầm */
+/* Tên thương hiệu trong nhãn ngành hàng hiện bằng logo (tệp /kiemtra/brand-karofi.png, brand-livotec.png); chưa có tệp thì tự về chữ */
+function catHtml(name){
+  var m = /(karofi|livotec)/i.exec(String(name || '')); if (!m) return esc(name);
+  var b = m[1].toLowerCase(), t = esc(m[1]);
+  return esc(String(name).replace(m[0], '').replace(/\s+/g, ' ').trim()) + ' <img class="pt-bl" src="/kiemtra/brand-' + b + '.png" alt="' + t + '" onerror="this.outerHTML=\'' + t + '\'">';
+}
 function brandCat(name, model){
   var m = String(model || ''), isL = /^livotec\b/i.test(m);
   if (/livotec|karofi/i.test(name)) return name.replace(/livotec|karofi/ig, isL ? 'Livotec' : 'Karofi');
