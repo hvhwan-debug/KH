@@ -52,8 +52,8 @@ function pickCompetitors(hits, q) {
   const qn = PR.noTone(q).toLowerCase();
   const brands = compBrands(qn);
   if (!COMP_Q.test(qn)) return { list: [], head: "" };
-  const kar = hits.filter((h) => /karofi/i.test(h.c.name) && /nuoc/.test(PR.noTone(h.c.name).toLowerCase())).slice(0, 2);
-  let pool = COMP.items.filter((c) => !brands.length || brands.includes(PR.noTone(c.brand).toLowerCase()));
+  const kar = hits.slice(0, 3).filter((h) => /karofi/i.test(h.c.name) && /nuoc/.test(PR.noTone(h.c.name).toLowerCase())).slice(0, 2);
+  let pool = COMP.items.filter((c) => c.cat === "may-loc-nuoc" && (!brands.length || brands.includes(PR.noTone(c.brand).toLowerCase())));
   let list = [], head = "";
   if (kar.length) {
     const seen = new Set();
@@ -73,16 +73,47 @@ function pickCompetitors(hits, q) {
       c1.forEach((c) => { if (n >= 6 || seen.has(c.model)) return; per[c.brand] = (per[c.brand] || 0) + 1; if (per[c.brand] > 2) return; seen.add(c.model); list.push(c); n++; });
       head += "- " + h.x.model + ": phân khúc Karofi \"" + (fieldOf(h.x, "phan khuc") || "chưa có dữ liệu") + "\"" + (band ? ", đối thủ được chọn có giá niêm yết ĐMX từ " + vnd(band[0]) + " đến " + (band[1] > 5e8 ? "trở lên" : vnd(band[1])) : "") + (hot ? ", ưu tiên máy nóng nguội lạnh" : ", ưu tiên máy không nóng lạnh") + "\n";
     });
-  } else if (brands.length) {
+  } else if (brands.length && !hits.slice(0, 3).some((h) => OTHER_CAT[h.c.id])) {
     list = pool.slice().sort((a, b) => (a.listPrice || a.price) - (b.listPrice || b.price)).slice(0, 10);
     head = "- Khách/nhân viên hỏi riêng hãng " + brands.join(", ") + "\n";
   }
   return { list: list.slice(0, 8), head };
 }
 
+
+// Bếp từ, nồi cơm, bình nước nóng của Livotec: chọn đối thủ cùng loại (và cùng dung tích) có giá gần nhất.
+const OTHER_CAT = { "bep-tu-don": "bep-tu", "bep-tu-doi": "bep-tu", "noi-com-dien": "noi-com-dien", "binh-nuoc-nong": "binh-nuoc-nong" };
+function pickOther(hits, q) {
+  if (!COMP || !Array.isArray(COMP.items)) return { list: [], head: "" };
+  const qn = PR.noTone(q).toLowerCase();
+  if (!COMP_Q.test(qn)) return { list: [], head: "" };
+  const brands = compBrands(qn);
+  const own = hits.slice(0, 3).filter((h) => OTHER_CAT[h.c.id]).slice(0, 2);
+  const list = [], seen = new Set(); let head = "";
+  own.forEach((h) => {
+    const cc = OTHER_CAT[h.c.id];
+    const pv = (h.x.price && h.x.price[0] && String(h.x.price[0].value).replace(/\D/g, "")) || "";
+    const lp = pv ? Number(pv) : 0;
+    const capN = (String(fieldOf(h.x, "dung tich")).match(/(\d+(?:[.,]\d+)?)\s*l/i) || [])[1];
+    const cap = capN ? capN.replace(",", ".") : "";
+    let pool = COMP.items.filter((c) => c.cat === cc && (!brands.length || brands.includes(PR.noTone(c.brand).toLowerCase())));
+    if (cc === "bep-tu") { const dbl = h.c.id === "bep-tu-doi"; pool = pool.filter((c) => /doi/.test(PR.noTone(c.type).toLowerCase()) === dbl); }
+    if ((cc === "binh-nuoc-nong" || cc === "noi-com-dien") && cap) { const same = pool.filter((c) => parseFloat(c.capacity) === parseFloat(cap)); if (same.length) pool = same; }
+    pool.sort((a, b) => Math.abs((a.listPrice || a.price) - lp) - Math.abs((b.listPrice || b.price) - lp));
+    const per = {}; let n = 0;
+    pool.forEach((c) => { if (n >= 5 || seen.has(c.url)) return; per[c.brand] = (per[c.brand] || 0) + 1; if (per[c.brand] > 3) return; seen.add(c.url); list.push(c); n++; });
+    head += "- " + h.x.model + (lp ? ": giá niêm yết trong dữ liệu " + vnd(lp) : "") + (cap ? ", dung tích " + cap + " lít" : "") + ", đối thủ chọn cùng loại và gần giá nhất\n";
+  });
+  return { list, head };
+}
+
 function compCard(c) {
+  if (c.cat !== "may-loc-nuoc") return "[" + c.brand + "] " + c.model + " (" + c.type + (c.capacity ? ", " + c.capacity : "") + ")\n  Giá bán lẻ ĐMX: " + vnd(c.price) + (c.listPrice ? "; giá niêm yết/gạch trên ĐMX: " + vnd(c.listPrice) : "") + "\n  Thông số: " + c.specs + "\n  Bảo hành: " + c.warranty + "\n  Nguồn: " + c.url;
+  return compCard0(c);
+}
+function compCard0(c) {
   return "[" + c.brand + "] " + c.model + " (" + c.type + ", " + c.install + (c.cores ? ", " + c.cores + " lõi" : "") + ")\n  Giá bán lẻ ĐMX: " + vnd(c.price) + (c.listPrice ? "; giá niêm yết/gạch trên ĐMX: " + vnd(c.listPrice) : "") +
-    (c.tank ? "\n  Bình chứa: " + c.tank : "") + (c.flow ? "\n  Công suất lọc: " + c.flow : "") + (c.ro ? "\n  Màng RO: " + c.ro : "") + (c.warranty ? "\n  Bảo hành: " + c.warranty : "") + "\n  Nguồn: " + c.url;
+    (c.tank ? "\n  Bình chứa: " + c.tank : "") + (c.flow ? "\n  Công suất lọc: " + c.flow : "") + (c.ro ? "\n  Màng RO: " + c.ro : "") + (c.coreList ? "\n  Các lõi lọc: " + c.coreList.join("; ") : "") + (c.warranty ? "\n  Bảo hành: " + c.warranty : "") + "\n  Nguồn: " + c.url;
 }
 
 function card(c, x) {
@@ -118,9 +149,10 @@ module.exports = async function (context, req) {
     const ctx = hits.length ? hits.map((h) => card(h.c, h.x)).join("\n\n") : "(Không tìm thấy sản phẩm khớp với câu hỏi.)";
     const noteCats = Array.from(new Set(hits.map((h) => h.c.id))).map((id) => cats.find((c) => c.id === id)).filter((c) => c && (c.notes || []).length);
     const notes = noteCats.length ? "\n\nGHI CHÚ GIẢI THÍCH CÔNG NGHỆ:\n" + noteCats.map((c) => "[" + c.name + "]\n" + c.notes.join("\n")).join("\n") : "";
-    const comp = pickCompetitors(hits, q);
+    const c1 = pickCompetitors(hits, q), c2 = pickOther(hits, q);
+    const comp = { list: c1.list.concat(c2.list), head: c1.head + c2.head };
     const compCtx = comp.list.length ? "\n\nDỮ LIỆU ĐỐI THỦ CÙNG PHÂN KHÚC GIÁ (lấy từ Điện Máy XANH ngày " + COMP.date + "; giá là giá bán lẻ có khuyến mãi tại khu vực TP.HCM, thay đổi theo thời điểm; \"giá niêm yết/gạch\" là giá gạch ngang hiển thị trên trang bán hàng, không phải bảng giá chính thức của hãng):\n" + comp.head + "\n" + comp.list.map(compCard).join("\n\n") : "";
-    const compRule = comp.list.length ? " PHẦN ĐỐI THỦ: ưu tiên phân tích các đối thủ cùng phân khúc giá trong DỮ LIỆU ĐỐI THỦ. Chỉ dùng số liệu có trong phần đó, không thêm thông số, giá hay đánh giá chất lượng từ trí nhớ; thiếu thì ghi \"chưa có dữ liệu\". Khi nêu giá đối thủ phải ghi rõ là giá bán lẻ trên Điện Máy XANH (ngày " + COMP.date + ") hoặc giá gạch ngang trên ĐMX, không gọi là giá niêm yết của hãng. Dữ liệu Karofi/Livotec không có giá thì không so sánh giá, chỉ nói khoảng giá đối thủ được chọn theo phân khúc. So sánh công bằng: nêu điểm Karofi hơn, điểm đối thủ hơn, rồi gợi ý một câu để nhân viên tư vấn khách. Không bình luận xấu về đối thủ." : "";
+    const compRule = comp.list.length ? " PHẦN ĐỐI THỦ: ưu tiên phân tích các đối thủ cùng phân khúc giá trong DỮ LIỆU ĐỐI THỦ. Khi nói về số lõi của đối thủ, hãy liệt kê đúng các lõi trong mục Các lõi lọc của dữ liệu (không tự bịa lõi), và chỉ nói rõ lõi nào là lõi thô, màng RO hay lõi chức năng. Giá Livotec trong dữ liệu là giá niêm yết còn giá đối thủ là giá bán lẻ đã khuyến mãi nên thường thấp hơn: không kết luận sản phẩm nào đắt hay rẻ hơn chỉ từ hai loại giá này, hãy nói rõ lưu ý đó. Chỉ dùng số liệu có trong phần đó, không thêm thông số, giá hay đánh giá chất lượng từ trí nhớ; thiếu thì ghi \"chưa có dữ liệu\". Khi nêu giá đối thủ phải ghi rõ là giá bán lẻ trên Điện Máy XANH (ngày " + COMP.date + ") hoặc giá gạch ngang trên ĐMX, không gọi là giá niêm yết của hãng. Dữ liệu Karofi/Livotec không có giá thì không so sánh giá, chỉ nói khoảng giá đối thủ được chọn theo phân khúc. So sánh công bằng: nêu điểm Karofi hơn, điểm đối thủ hơn, rồi gợi ý một câu để nhân viên tư vấn khách. Không bình luận xấu về đối thủ." : "";
     const sys = "Bạn là trợ lí tra cứu sản phẩm Karofi và Livotec cho nhân viên bán hàng kênh GT. Trả lời bằng tiếng Việt, ngắn gọn, dễ đọc, xưng \"mình\".\n" +
       "QUY TẮC: chỉ dùng số liệu, thông số, giá trong phần DỮ LIỆU bên dưới; tuyệt đối không bịa. Thiếu thông tin thì nói rõ là dữ liệu chưa có. Giá trong dữ liệu là giá niêm yết, nói rõ như vậy khi nhắc giá. " +
       "Nêu tên model chính xác. Sản phẩm ngừng kinh doanh phải ghi chú. Khi so sánh hoặc gợi ý, nêu lí do dựa trên thông số, có thể thêm một câu gợi ý cách tư vấn cho khách. Không dùng biểu tượng cảm xúc. Khi so sánh từ 2 model trở lên, trình bày bằng MỘT bảng markdown: dòng đầu là tên các model (cột đầu để trống hoặc ghi \"Tiêu chí\"), mỗi dòng sau là một tiêu chí (giá niêm yết, số lõi lọc, hệ lõi chức năng, lõi bổ sung, kênh bán, tính năng khác nếu có), chỉ lấy các tiêu chí có trong dữ liệu và khác nhau hoặc quan trọng, ô thiếu dữ liệu ghi \"chưa có\"; sau bảng viết 1-2 câu gợi ý tư vấn. Câu hỏi khác thì dùng câu ngắn và gạch đầu dòng. Dùng **đậm** cho tên model, không dùng tiêu đề #.\n\n" +
