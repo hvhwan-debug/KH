@@ -5939,11 +5939,19 @@ function renderFaceApps(list){
     '<div><label>Mã nhân viên</label><input type="text" data-f="code" ' + ia + ' value="' + esc(r.code || '') + '" placeholder="Bắt buộc"></div>' +
     '<div><label>Họ và tên</label><input type="text" data-f="name" ' + ia + ' value="' + esc(r.name || '') + '"></div>' +
     '<div><label>Email</label><input type="text" data-f="email" ' + ia + ' value="' + esc(r.email || '') + '"></div>' +
-    '<div><label>Chức danh</label><input type="text" data-f="title" ' + ia + ' value="' + esc(r.title || '') + '"></div>' +
+    '<div><label>Chức danh</label><select data-f="title" ' + ia + '>' + faTitleOpts(r.title) + '</select></div>' +
     '<div><label>Số điện thoại</label><input type="text" data-f="phone" ' + ia + ' value="' + esc(r.phone || '') + '"></div>' +
-    '<div><label>Quản lí (không bắt buộc)</label><input type="text" data-f="manager" ' + ia + '></div></div>' +
+    '<div><label>Quản lí (không bắt buộc)</label><select id="faMs' + esc(r.id) + '" onchange="mgrPick(\'faMs' + esc(r.id) + '\',\'faMi' + esc(r.id) + '\')" ' + ia + '></select><input type="text" data-f="manager" id="faMi' + esc(r.id) + '" class="hide" maxlength="100" placeholder="Gõ tên quản lí" ' + ia + '></div></div>' +
     '<div class="msg err hide" data-m style="margin-top:8px"></div>' +
     '<div class="ac" style="margin-top:10px"><button class="btn sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',true)">Duyệt, tạo hồ sơ</button><button class="btn ghost sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',false)">Từ chối</button></div></div></div>').join('');
+  list.forEach(r => { try { mgrFill('faMs' + r.id, 'faMi' + r.id, ''); } catch (e) { /* chưa có danh sách quản lí */ } });
+}
+function faTitleOpts(cur){
+  const seen = {}, out = [];
+  const add = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const k = t.toLowerCase(); if (t && !seen[k]){ seen[k] = t; out.push(t); } };
+  add('PC'); (typeof CANDIDATES !== 'undefined' ? CANDIDATES : []).forEach(c => add(c.title));
+  out.sort((a, b) => a.localeCompare(b, 'vi')); const c = String(cur || '').trim().toLowerCase();
+  return out.map(t => '<option' + (t.toLowerCase() === c ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + (c && !seen[c] ? '<option selected>' + esc(cur) + '</option>' : '');
 }
 async function loadFaceApps(){
   const { j } = await api('GET','/api/kt-admin?op=faceApplications');
