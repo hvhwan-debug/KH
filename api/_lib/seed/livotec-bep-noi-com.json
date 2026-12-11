@@ -1192,6 +1192,634 @@
     "manual": true,
     "addedBy": "seed"
    }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-v15t26",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-V15T26",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-V15T26",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "2.990.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "T26"
+     },
+     {
+      "k": "Dung tích",
+      "v": "15L"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "SUS316L"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "AZ63B, chống ăn mòn, làm mềm nước cứng"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy, van an toàn, lớp cách nhiệt IPX1, bộ ổn định nhiệt TBST"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay điều chỉnh nhiệt độ"
+     },
+     {
+      "k": "Kiểu dáng",
+      "v": "Vuông, nhỏ gọn"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-lvt-lwh-v15t26.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-v20t26",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-V20T26",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-V20T26",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "3.200.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "T26"
+     },
+     {
+      "k": "Dung tích",
+      "v": "20L"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "SUS316L"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "AZ63B, chống ăn mòn, làm mềm nước cứng"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium (100% men Ferro nhập khẩu từ Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU)"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Thời gian đun nóng",
+      "v": "15-30 phút"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy, van an toàn, lớp cách nhiệt IPX1, bộ ổn định nhiệt TBST"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay điều chỉnh nhiệt độ"
+     },
+     {
+      "k": "Kiểu dáng",
+      "v": "Vuông"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm; 1 đổi 1 trong 15 ngày"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-lvt-lwh-v20t26.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-i20t26",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-I20T26",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-I20T26",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "3.490.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "T26"
+     },
+     {
+      "k": "Dung tích",
+      "v": "20L"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "SUS316L"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "AZ63B, chống ăn mòn, làm mềm nước cứng"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium (100% men Ferro nhập khẩu từ Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU)"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Thời gian đun nóng",
+      "v": "15-30 phút"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy, van an toàn, lớp cách nhiệt IPX1, bộ ổn định nhiệt TBST"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay điều chỉnh nhiệt độ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm; 1 đổi 1 trong 15 ngày"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-lvt-lwh-i20t26.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-i30t26",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-I30T26",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-I30T26",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "3.990.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "T26"
+     },
+     {
+      "k": "Dung tích",
+      "v": "30L"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "SUS316L"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "AZ63B, chống ăn mòn, làm mềm nước cứng"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium (100% men Ferro nhập khẩu từ Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU)"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Thời gian đun nóng",
+      "v": "15-30 phút"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy, van an toàn, lớp cách nhiệt IPX1, bộ ổn định nhiệt TBST"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay điều chỉnh nhiệt độ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm; 1 đổi 1 trong 15 ngày"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-lvt-lwh-i30t26.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-doi",
+   "item": {
+    "id": "bep-tu-doi-lio-666v",
+    "cat": "bep-tu-doi",
+    "brand": "Livotec",
+    "model": "LIO-666V",
+    "name": "Bếp từ đôi Livotec E-Smart LIO-666V",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "10.690.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Công suất",
+      "v": "4800W (2400W/2400W), 9 mức từ 400W đến 2400W, Booster"
+     },
+     {
+      "k": "Mâm từ",
+      "v": "Đồng"
+     },
+     {
+      "k": "Hệ điều hành",
+      "v": "IGBT Infineon (Đức)"
+     },
+     {
+      "k": "Số vùng nấu",
+      "v": "2 vùng từ"
+     },
+     {
+      "k": "Kích thước vùng nấu",
+      "v": "222 mm"
+     },
+     {
+      "k": "Quạt tản nhiệt",
+      "v": "2 quạt đồng trục"
+     },
+     {
+      "k": "Công nghệ Inverter",
+      "v": "Có"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng trượt 2 vùng độc lập"
+     },
+     {
+      "k": "Mặt kính",
+      "v": "Eduraz, chịu nhiệt đến 800°C"
+     },
+     {
+      "k": "Tiện ích",
+      "v": "Booster, hẹn giờ độc lập đến 99 phút, khóa trẻ em"
+     },
+     {
+      "k": "An toàn",
+      "v": "10 tính năng an toàn"
+     },
+     {
+      "k": "Kích thước sản phẩm",
+      "v": "730 × 430 × 60 mm"
+     },
+     {
+      "k": "Kích thước khoét đá",
+      "v": "690 × 400 mm"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "36 tháng"
+     },
+     {
+      "k": "Ghi chú",
+      "v": "Bảng thông số trên web ghi tên 'LIO-666VT', tiêu đề trang ghi LIO-666V"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-doi-livotec-e-smart-lio-666v.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-doi",
+   "item": {
+    "id": "bep-tu-doi-lio-555v",
+    "cat": "bep-tu-doi",
+    "brand": "Livotec",
+    "model": "LIO-555V",
+    "name": "Bếp từ đôi Livotec E-Smart LIO-555V",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "9.090.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Công suất",
+      "v": "4800W (2400W/2400W), 9 mức từ 400W đến 2400W, Booster"
+     },
+     {
+      "k": "Mâm từ",
+      "v": "Đồng"
+     },
+     {
+      "k": "Hệ điều hành",
+      "v": "IGBT Infineon (Đức)"
+     },
+     {
+      "k": "Số vùng nấu",
+      "v": "2 vùng từ"
+     },
+     {
+      "k": "Kích thước vùng nấu",
+      "v": "226 mm"
+     },
+     {
+      "k": "Quạt tản nhiệt",
+      "v": "2 quạt đồng trục"
+     },
+     {
+      "k": "Công nghệ Inverter",
+      "v": "Có"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng trượt 2 vùng độc lập"
+     },
+     {
+      "k": "Mặt kính",
+      "v": "Eduraz, chịu nhiệt đến 800°C"
+     },
+     {
+      "k": "Tiện ích",
+      "v": "Booster, hẹn giờ độc lập đến 99 phút, khóa trẻ em"
+     },
+     {
+      "k": "An toàn",
+      "v": "10 chức năng an toàn"
+     },
+     {
+      "k": "Kích thước sản phẩm",
+      "v": "730 × 430 × 60 mm"
+     },
+     {
+      "k": "Kích thước khoét đá",
+      "v": "690 × 400 mm"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "36 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-doi-livotec-e-smart-lio-555v.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-doi",
+   "item": {
+    "id": "bep-tu-doi-lio-888vt",
+    "cat": "bep-tu-doi",
+    "brand": "Livotec",
+    "model": "LIO-888VT",
+    "name": "Bếp từ đôi Livotec Smart WiFi LIO-888VT",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "14.850.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Công suất",
+      "v": "4800W (2400W/2400W) khi bật Booster 2 bếp; 9 mức từ 400W đến 2400W"
+     },
+     {
+      "k": "Mâm từ",
+      "v": "Đồng"
+     },
+     {
+      "k": "Hệ điều hành",
+      "v": "IGBT Infineon x2 (Đức)"
+     },
+     {
+      "k": "Kích thước vùng nấu",
+      "v": "250 mm"
+     },
+     {
+      "k": "Quạt tản nhiệt",
+      "v": "2 quạt đồng trục"
+     },
+     {
+      "k": "Công nghệ Inverter",
+      "v": "Có"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng trượt 2 vùng độc lập (9 mức công suất)"
+     },
+     {
+      "k": "Mặt kính",
+      "v": "Eduraz, chịu nhiệt 800°C"
+     },
+     {
+      "k": "Kết nối",
+      "v": "Điều khiển từ xa qua App Livotec (công nghệ Aiotec Smart)"
+     },
+     {
+      "k": "Tiện ích",
+      "v": "Nấu liu riu, Booster, giữ ấm/giã đông, tạm dừng, hẹn giờ đến 99 phút, hiển thị mức công suất và nhiệt độ"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi không có nồi, quá nhiệt, chống tràn; nhận diện đáy nồi; cảnh báo nồi không phù hợp; khóa trẻ em; cảnh báo mặt bếp nóng; bật chậm; tự tắt khi không sử dụng"
+     },
+     {
+      "k": "Kích thước sản phẩm",
+      "v": "730 × 430 × 60 mm"
+     },
+     {
+      "k": "Kích thước khoét đá",
+      "v": "690 × 400 mm"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "36 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-doi-livotec-smart-wifi-lio-888vt.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-don",
+   "item": {
+    "id": "bep-tu-don-lis-636",
+    "cat": "bep-tu-don",
+    "brand": "Livotec",
+    "model": "LIS-636",
+    "name": "Bếp từ đơn Livotec E-Smart LIS-636",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "2.490.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V~240VAC, 50/60Hz"
+     },
+     {
+      "k": "Công suất vùng nấu",
+      "v": "2.100 W"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "6 chế độ cài sẵn (9 mức nhiệt)"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Eduraz"
+     },
+     {
+      "k": "Mâm từ",
+      "v": "100% đồng"
+     },
+     {
+      "k": "Quạt tản nhiệt",
+      "v": "2 quạt"
+     },
+     {
+      "k": "Loại nồi",
+      "v": "Chỉ dùng nồi có đế nhiễm từ"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi không có nồi, quá nhiệt, quá tải; khóa trẻ em; hẹn giờ"
+     },
+     {
+      "k": "Tiêu chuẩn",
+      "v": "QCVN 9:2012/BKHCN và sửa đổi 1:2018"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Năm ra mắt",
+      "v": "2025"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-don-livotec-lis-636.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
   }
  ]
 }
