@@ -141,7 +141,32 @@ async function syncKai(cats, dateTxt, by) {
   return fresh.length;
 }
 
-// Một sheet có thể chứa cả Karofi lẫn Livotec: tên ngành hàng theo thương hiệu của từng model (model bắt đầu bằng "Livotec" là Livotec)
-function catLabel(name, model) { const m = String(model || ""), b = /^livotec\b/i.test(m) ? "Livotec" : /^(kori ?home\b|wpk\b)/i.test(m) ? "Korihome" : ""; return b && /livotec|karofi|kori ?home/i.test(name) ? String(name).replace(/livotec|karofi|kori ?home/ig, b) : name; }
+// Nhãn ngành hàng theo TỪNG sản phẩm (một sheet có thể chứa nhiều thương hiệu và nhiều loại): thương hiệu lấy từ cột "Thương hiệu"
+// (không có thì theo tiền tố model), loại lấy từ cột "Dòng sản phẩm": cây nóng lạnh (hút bình, úp bình, lọc RO) ghi "Cây nóng lạnh", còn lại giữ tên ngành hàng.
+const BRANDS = ["Karofi", "Livotec", "Korihome", "Purastar"];
+function fieldOf(x, key) { const f = (x.fields || []).find((y) => noTone(y.k).toLowerCase() === key); return f ? String(f.v || "").trim() : ""; }
+function brandOf(x, sheetBrand) {
+  const m = String(x.model || ""), fb = fieldOf(x, "thuong hieu"), hit = BRANDS.find((b) => b.toLowerCase() === noTone(fb).toLowerCase());
+  if (hit) return hit;
+  if (/^livotec\b/i.test(m)) return "Livotec";
+  if (/^(kori ?home|wpk)\b/i.test(m)) return "Korihome";
+  if (/^(lwh|lid|lis)\b/i.test(m)) return "Livotec"; // bình nước nóng, bếp từ đôi / đơn: dòng Livotec
+  return x.brand || sheetBrand || "";
+}
+function catLabel(name, x) {
+  const it = x && typeof x === "object" ? x : { model: x, fields: [] };
+  const b = brandOf(it, ""), line = noTone(fieldOf(it, "dong san pham")).toLowerCase();
+  const base = String(name).replace(/livotec|karofi|kori ?home|purastar/ig, "").replace(/\s+/g, " ").trim();
+  const type = /^cay nong lanh/.test(line) ? "Cây nóng lạnh" : base;
+  return { type, brand: b, label: (type + " " + b).trim() };
+}
 
-module.exports = { catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };
+// Tên hiển thị: bỏ tên thương hiệu SAI lẫn trong tên (vd. "Máy lọc nước Karofi Livotec 612" -> "Máy lọc nước Livotec 612") và gọi đúng loại cho cây nóng lạnh
+function cleanName(name, x, sheetName) {
+  const L = catLabel(sheetName || "", x); let n = String(name || "");
+  if (L.brand && n.toLowerCase().indexOf(L.brand.toLowerCase()) >= 0) BRANDS.filter((b) => b !== L.brand).forEach((b) => { n = n.replace(new RegExp("\\b" + b + "\\s*", "ig"), ""); });
+  if (L.type === "Cây nóng lạnh") n = n.replace(/^máy lọc nước( nóng lạnh)?/i, "Cây nóng lạnh");
+  return n.replace(/\s+/g, " ").trim();
+}
+
+module.exports = { cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };

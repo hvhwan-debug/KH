@@ -609,7 +609,7 @@ function render(){
   $('ptMeta').textContent = l.length + ' sản phẩm' + (PT.q ? ' khớp "' + PT.q + '"' : '');
   $('ptGrid').innerHTML = l.length ? l.slice(0, n).map(function(x){
     var on = PT.sel.indexOf(x.id) >= 0;
-    return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + catHtml(x.catName) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
+    return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + catHtml(x) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
       (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
       '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
@@ -663,7 +663,7 @@ function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
-  $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x.catName) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
+  $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
     '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>'; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
     ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
@@ -744,16 +744,31 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('pt
 
 /* ---- tải dữ liệu ---- */
 /* Một sheet Excel có thể chứa cả Karofi lẫn Livotec: tách theo thương hiệu của từng model để tên ngành hàng không bị nhầm */
-/* Tên thương hiệu trong nhãn ngành hàng hiện bằng logo (tệp /kiemtra/brand-karofi.png, brand-livotec.png); chưa có tệp thì tự về chữ */
-function catHtml(name){
-  var m = /(karofi|livotec|kori ?home)/i.exec(String(name || '')); if (!m) return esc(name);
-  var b = m[1].toLowerCase().replace(' ', ''), t = esc(m[1]);
-  return esc(String(name).replace(m[0], '').replace(/\s+/g, ' ').trim()) + ' <img class="pt-bl" src="/kiemtra/brand-' + b + '.png" alt="' + t + '" onerror="this.outerHTML=\'' + t + '\'">';
+/* Nhãn ngành hàng theo từng sản phẩm: loại (Cây nóng lạnh / Máy lọc nước...) + logo thương hiệu. Thương hiệu lấy từ cột "Thương hiệu" trong dữ liệu,
+   không có thì theo tiền tố model. Logo là tệp /kiemtra/brand-<tên>.png; chưa có tệp thì tự về chữ. */
+var BRANDS = ['Karofi', 'Livotec', 'Korihome', 'Purastar'], BLOGO = { karofi:1, livotec:1, korihome:1 };
+function fld(x, key){ var f = (x.fields || []).filter(function(y){ return norm(y.k) === key; })[0]; return f ? String(f.v || '').trim() : ''; }
+function brandOf(x){
+  var fb = norm(fld(x, 'thuong hieu')), hit = BRANDS.filter(function(b){ return b.toLowerCase() === fb; })[0];
+  if (hit) return hit; var m = String(x.model || '');
+  if (/^livotec\b/i.test(m)) return 'Livotec'; if (/^(kori ?home|wpk)\b/i.test(m)) return 'Korihome'; if (/^(lwh|lid|lis)\b/i.test(m)) return 'Livotec';
+  return x.brand || '';
 }
-function brandCat(name, model){
-  var m = String(model || ''), b = /^livotec\b/i.test(m) ? 'Livotec' : /^(kori ?home\b|wpk\b)/i.test(m) ? 'Korihome' : '';
-  if (b && /livotec|karofi|kori ?home/i.test(name)) return name.replace(/livotec|karofi|kori ?home/ig, b);
-  return name;
+function catOf(cname, x){
+  var b = brandOf(x), base = String(cname).replace(/livotec|karofi|kori ?home|purastar/ig, '').replace(/\s+/g, ' ').trim();
+  var type = /^cay nong lanh/.test(norm(fld(x, 'dong san pham'))) ? 'Cây nóng lạnh' : base;
+  return { type:type, brand:b, name:(type + ' ' + b).trim() };
+}
+function cleanName(x, ci){
+  var n = String(x.name || ''), b = ci.brand;
+  if (b && n.toLowerCase().indexOf(b.toLowerCase()) >= 0) BRANDS.filter(function(o){ return o !== b; }).forEach(function(o){ n = n.replace(new RegExp('\\b' + o + '\\s*', 'ig'), ''); });
+  if (ci.type === 'Cây nóng lạnh') n = n.replace(/^máy lọc nước( nóng lạnh)?/i, 'Cây nóng lạnh');
+  return n.replace(/\s+/g, ' ').trim();
+}
+function catHtml(x){
+  var c = x.catInfo; if (!c) return esc(x.catName);
+  var k = c.brand.toLowerCase();
+  return esc(c.type) + (c.brand ? (BLOGO[k] ? ' <img class="pt-bl" src="/kiemtra/brand-' + k + '.png" alt="' + esc(c.brand) + '" onerror="this.outerHTML=\'' + esc(c.brand) + '\'">' : ' ' + esc(c.brand)) : '');
 }
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
 function load(){
@@ -761,7 +776,7 @@ function load(){
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
     GL.set(j.glossary || []);
     PT.cats = []; PT.items = [];
-    j.categories.forEach(function(c){ c.items.forEach(function(x){ var cn = brandCat(c.name, x.model), ci = cn === c.name ? c.id : c.id + '~' + cn; if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
+    j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
     $('ptDate').textContent = (j.updatedAt ? 'Đã cập nhật ' + fmtD(j.updatedAt) + '. ' : '') + 'Giá hiển thị là giá niêm yết.';
     render();

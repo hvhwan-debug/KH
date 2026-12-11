@@ -38,7 +38,7 @@ function search(cats, q, hist) {
 }
 
 function card(c, x) {
-  const lines = ["[" + PR.catLabel(c.name, x.model) + "] " + x.model + (x.active ? "" : " (ngừng kinh doanh)") + " — " + x.name];
+  const lines = ["[" + PR.catLabel(c.name, x).label + "] " + x.model + (x.active ? "" : " (ngừng kinh doanh)") + " — " + x.name];
   (x.price || []).forEach((p) => lines.push("  " + p.label + ": " + p.value));
   const cr = CE.forItem(x); if (cr.length) lines.push("  Chứng nhận: " + cr.map((c) => c.title + (c.kind === "ptn" ? "" : "")).join("; ") + " (nhân viên xem file trong chi tiết sản phẩm)");
   x.fields.forEach((f) => lines.push("  " + f.k + ": " + String(f.v).slice(0, 220)));
