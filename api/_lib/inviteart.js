@@ -44,9 +44,9 @@ async function drawHero(p) {
   const W = 1200, H = 440, cv = createCanvas(W, H), c = cv.getContext("2d");
   // ảnh nền: phủ kín, lệch về phía laptop (phải, dưới)
   // ảnh nền rộng bằng khung, đẩy sang phải và giữ phần bàn (dưới): bên trái là tường sáng để đặt chữ, giống mẫu
-  const s = W / BG.width * 1.02, bw = BG.width * s, bh = BG.height * s;
+  const s = Math.max(W / BG.width, H / BG.height), bw = BG.width * s, bh = BG.height * s;
   c.fillStyle = "#EEF4FC"; c.fillRect(0, 0, W, H);
-  c.drawImage(BG, 170, H - bh + 70, bw, bh);
+  c.drawImage(BG, W - bw, H - bh, bw, bh);
   // lớp sáng bên trái cho chữ dễ đọc
   const g = c.createLinearGradient(0, 0, W * 0.72, 0);
   g.addColorStop(0, "rgba(236,244,255,0.97)"); g.addColorStop(0.55, "rgba(236,244,255,0.88)"); g.addColorStop(1, "rgba(236,244,255,0)");
