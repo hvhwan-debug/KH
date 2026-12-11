@@ -112,7 +112,9 @@ function diff(oldCat, newCats) {
   return out;
 }
 
-async function load() { return (await store.get(KEY)) || { categories: [], updatedAt: 0 }; }
+async function loadBase() { return (await store.get(KEY)) || { categories: [], updatedAt: 0 }; }
+// Dữ liệu đang dùng = dữ liệu nhập từ Excel + lớp chỉnh sửa qua link (xem _lib/prodedits.js)
+async function load() { const d = await loadBase(); try { const PE = require("./prodedits"); return PE.apply(d, await PE.edits()); } catch (e) { return d; } }
 async function save(cats, meta) {
   const d = { categories: cats, updatedAt: Date.now(), file: meta.file || "", sheetDate: meta.sheetDate || "", by: meta.by || "" };
   await store.put(KEY, d); return d;
@@ -146,6 +148,7 @@ async function syncKai(cats, dateTxt, by) {
 const BRANDS = ["Karofi", "Livotec", "Korihome", "Purastar"];
 function fieldOf(x, key) { const f = (x.fields || []).find((y) => noTone(y.k).toLowerCase() === key); return f ? String(f.v || "").trim() : ""; }
 function brandOf(x, sheetBrand) {
+  if (x.lbBrand) return x.lbBrand;
   const m = String(x.model || ""), fb = fieldOf(x, "thuong hieu"), hit = BRANDS.find((b) => b.toLowerCase() === noTone(fb).toLowerCase());
   if (hit) return hit;
   if (/^livotec\b/i.test(m)) return "Livotec";
@@ -157,7 +160,7 @@ function catLabel(name, x) {
   const it = x && typeof x === "object" ? x : { model: x, fields: [] };
   const b = brandOf(it, ""), line = noTone(fieldOf(it, "dong san pham")).toLowerCase();
   const base = String(name).replace(/livotec|karofi|kori ?home|purastar/ig, "").replace(/\s+/g, " ").trim();
-  const type = /^cay nong lanh/.test(line) ? "Cây nóng lạnh" : base;
+  const type = it.lbType || (/^cay nong lanh/.test(line) ? "Cây nóng lạnh" : base);
   return { type, brand: b, label: (type + " " + b).trim() };
 }
 
@@ -169,4 +172,4 @@ function cleanName(name, x, sheetName) {
   return n.replace(/\s+/g, " ").trim();
 }
 
-module.exports = { cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };
+module.exports = { loadBase, cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };

@@ -17,6 +17,7 @@ module.exports = async function (context, req) {
     if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });
     const by = String(u.email).toLowerCase();
     if (req.method === "GET") {
+      if (req.query && req.query.editlog) return reply(context, 200, { ok: true, items: await require("../_lib/prodedits").log(300) });
       if (req.query && req.query.links) return reply(context, 200, { ok: true, items: await require("../_lib/sharelink").list() });
       const cur = await PR.load();
       if (req.query && req.query.glossary) {
@@ -27,9 +28,15 @@ module.exports = async function (context, req) {
     }
     const b = req.body || {};
     if (b.op === "linkCreate") {
-      const r = await require("../_lib/sharelink").create(b.name, b.expiresAt, by);
+      const r = await require("../_lib/sharelink").create(b.name, b.expiresAt, by, b.perm);
       if (r.error) return reply(context, 400, { ok: false, error: r.error });
       return reply(context, 200, { ok: true, id: r.id, token: r.token, expiresAt: r.expiresAt });
+    }
+    if (b.op === "editRevert") {
+      const PE = require("../_lib/prodedits"), lg = await PE.log(5000), row = lg.find((x) => x.id === String(b.id || ""));
+      if (!row) return reply(context, 404, { ok: false, error: "Không tìm thấy dòng lịch sử." });
+      const base = await PR.loadBase(); let item = null; (base.categories || []).forEach((c) => c.items.forEach((x) => { if (x.id === row.pid) item = x; }));
+      try { const rows = await PE.revert(item, row.id, by); return reply(context, 200, { ok: true, changed: rows.length }); } catch (e) { return reply(context, 400, { ok: false, error: e.message }); }
     }
     if (b.op === "linkRevoke") return reply(context, 200, { ok: await require("../_lib/sharelink").revoke(String(b.id || "")) });
     if (b.op === "analyze") {

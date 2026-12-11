@@ -14,8 +14,8 @@ module.exports = async function (context, req) {
     const d = await PR.load();
     let gl = []; try { gl = (await require("../_lib/glossary").merged()).map((g) => ({ t: g.t, a: g.a, x: g.x })); } catch (e) { gl = []; }
     return reply(context, 200, {
-      ok: true, name: s.name, updatedAt: d.updatedAt || 0, glossary: gl,
-      categories: (d.categories || []).map((c) => ({ id: c.id, name: c.name, dataDate: c.dataDate || "", items: c.items.map((x) => ({ id: x.id, model: x.model, name: x.name, status: x.status, active: x.active, price: x.price, fields: x.fields, certs: CE.forItem(x) })) }))
+      ok: true, name: s.name, canEdit: s.via === "link" && s.perm === "edit", brands: require("../_lib/prodedits").BRANDS, updatedAt: d.updatedAt || 0, glossary: gl,
+      categories: (d.categories || []).map((c) => ({ id: c.id, name: c.name, dataDate: c.dataDate || "", items: c.items.map((x) => ({ id: x.id, model: x.model, name: x.name, status: x.status, active: x.active, price: x.price, fields: x.fields, lbBrand: x.lbBrand || "", lbType: x.lbType || "", certs: CE.forItem(x) })) }))
     });
   } catch (e) {
     context.log.error(e);

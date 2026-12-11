@@ -273,7 +273,7 @@ a.nv{text-decoration:none}
 var $=function(i){return document.getElementById(i)},ALL=[];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var P={lambai:'Trang làm bài',xacthuc:'Xác thực kết quả',lichsu:'Lịch sử',ketqua:'Kết quả',tailieu:'Tài liệu',dangky:'Đăng ký đào tạo',hoclieu:'Học liệu',sanpham:'Tra cứu sản phẩm',exam:'Trang làm bài',history:'Lịch sử',paper:'Xem lại đề'};
-var A={view:'Vào trang',gate:'Ở cổng quét mặt',search:'Tìm kiếm',filter:'Lọc',open:'Mở',cert:'Xem chứng nhận',compare:'So sánh',ai:'Hỏi trợ lí',download:'Tải về'};
+var A={view:'Vào trang',gate:'Ở cổng quét mặt',search:'Tìm kiếm',filter:'Lọc',open:'Mở',cert:'Xem chứng nhận',compare:'So sánh',ai:'Hỏi trợ lí',download:'Tải về',edit:'Chỉnh sửa sản phẩm'};
 var M={face:'Đăng nhập bằng khuôn mặt',manual:'Đăng nhập bằng mã NV + email',manual_face:'Đăng nhập mã NV + email + khuôn mặt'};
 function get(q){return fetch('/api/kt-admin?'+q,{headers:{'X-Requested-With':'livotec'},credentials:'same-origin'}).then(function(r){return r.json().catch(function(){return null})})}
 function ago(ms){var d=new Date(ms+7*3600000),p=function(n){return('0'+n).slice(-2)};return p(d.getUTCDate())+'/'+p(d.getUTCMonth()+1)+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())}

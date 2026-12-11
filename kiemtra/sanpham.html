@@ -252,11 +252,15 @@ a.nv{text-decoration:none}
   </div>
   <div class="pcard"><h2>Dữ liệu đang dùng</h2><div class="sub" id="curInfo">Đang tải…</div><div class="grid" id="curGrid"></div></div>
   <div class="pcard"><h2>Link tra cứu có thời hạn</h2>
-    <div class="sub">Tạo link riêng cho từng phòng ban để vào trang Tra cứu sản phẩm mà không cần quét khuôn mặt. Link chỉ cho xem (không sửa được dữ liệu, không vào Học liệu hay mục quản trị), tự hết hạn đúng ngày bạn đặt và thu hồi được bất cứ lúc nào. Mã đầy đủ của link chỉ hiện một lần lúc tạo, hãy sao chép ngay.</div>
-    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="lkN" placeholder="Phòng ban / người nhận (vd. Phòng Marketing)" style="flex:1;min-width:220px;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><select id="lkD" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><option value="1">Hết hạn sau 1 ngày</option><option value="3">Hết hạn sau 3 ngày</option><option value="7" selected>Hết hạn sau 7 ngày</option><option value="30">Hết hạn sau 30 ngày</option><option value="90">Hết hạn sau 90 ngày</option><option value="date">Chọn ngày cụ thể…</option></select><input type="date" id="lkE" style="display:none;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px"><button type="button" class="btn pri" id="lkMake">Tạo link</button></div>
+    <div class="sub">Tạo link riêng cho từng phòng ban để vào trang Tra cứu sản phẩm mà không cần quét khuôn mặt. Quyền "Chỉ xem" không sửa được gì; quyền "Xem và chỉnh sửa" cho sửa nhãn và mọi thông tin sản phẩm, mọi lần sửa đều được lưu lịch sử ở mục bên dưới để bạn xem và hoàn tác. Cả hai đều không vào được Học liệu hay mục quản trị. Link tự hết hạn đúng ngày bạn đặt và thu hồi được bất cứ lúc nào. Mã đầy đủ của link chỉ hiện một lần lúc tạo, hãy sao chép ngay.</div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="lkN" placeholder="Phòng ban / người nhận (vd. Phòng Marketing)" style="flex:1;min-width:220px;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><select id="lkD" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><option value="1">Hết hạn sau 1 ngày</option><option value="3">Hết hạn sau 3 ngày</option><option value="7" selected>Hết hạn sau 7 ngày</option><option value="30">Hết hạn sau 30 ngày</option><option value="90">Hết hạn sau 90 ngày</option><option value="date">Chọn ngày cụ thể…</option></select><select id="lkP" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><option value="view">Chỉ xem</option><option value="edit">Xem và chỉnh sửa</option></select><input type="date" id="lkE" style="display:none;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px"><button type="button" class="btn pri" id="lkMake">Tạo link</button></div>
     <div id="lkM" class="msg" style="margin-top:8px"></div>
     <div id="lkNew" style="margin-top:8px"></div>
     <div id="lkL" style="margin-top:12px"></div>
+  </div>
+  <div class="pcard"><h2>Lịch sử chỉnh sửa sản phẩm qua link</h2>
+    <div class="sub">Mọi thay đổi của người dùng link "Xem và chỉnh sửa" được lưu ở đây: ai sửa, lúc nào, sản phẩm nào, giá trị trước và sau. Bấm "Hoàn tác" để đưa một thông tin về giá trị trước đó. Chỉnh sửa nằm riêng, nhập lại file Excel không làm mất.</div>
+    <div id="elL" style="margin-top:10px;overflow:auto"></div>
   </div>
   <div class="pcard"><h2>Giải thích thuật ngữ</h2>
     <div class="sub">Khi nhân viên bấm vào thuật ngữ trong chi tiết sản phẩm (tên thông số như Loại Cốc, Màng RO, hoặc giá trị như ProV, Vát), hệ thống hiện đoạn giải thích dưới đây. Mỗi dòng một thuật ngữ, viết theo mẫu: <b>Thuật ngữ | tên gọi khác (cách nhau dấu phẩy, có thể bỏ trống) | giải thích</b>.</div>
@@ -330,9 +334,9 @@ glLoad();
   function load(){fetch('/api/sanpham-admin?links=1',{credentials:'same-origin',headers:{'X-Requested-With':'livotec'}}).then(function(r){return r.json()}).then(function(j){
     var L=$('lkL');if(!j||!j.ok){L.innerHTML='';return}
     if(!j.items.length){L.innerHTML='<div class="sub">Chưa có link nào.</div>';return}
-    L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:#6b7a99"><th style="padding:6px 4px">Tên</th><th>Hạn dùng</th><th>Lượt dùng</th><th>Tình trạng</th><th></th></tr>'+j.items.map(function(x){
+    L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:#6b7a99"><th style="padding:6px 4px">Tên</th><th>Quyền</th><th>Hạn dùng</th><th>Lượt dùng</th><th>Tình trạng</th><th></th></tr>'+j.items.map(function(x){
       var dead=x.revoked?'Đã thu hồi':(x.expiresAt<Date.now()?'Hết hạn':'Đang dùng');
-      return '<tr style="border-top:1px solid #e3e8f2"><td style="padding:8px 4px"><b>'+E(x.name)+'</b><br><small>tạo '+fmt(x.createdAt)+' bởi '+E(x.createdBy||'')+'</small></td><td>'+fmt(x.expiresAt)+'</td><td>'+x.uses+(x.lastAt?'<br><small>gần nhất '+fmt(x.lastAt)+'</small>':'')+'</td><td>'+dead+'</td><td>'+(dead==='Đang dùng'?'<button type="button" class="btn ghost sm" data-r="'+x.id+'">Thu hồi</button>':'')+'</td></tr>'}).join('')+'</table>';
+      return '<tr style="border-top:1px solid #e3e8f2"><td style="padding:8px 4px"><b>'+E(x.name)+'</b><br><small>tạo '+fmt(x.createdAt)+' bởi '+E(x.createdBy||'')+'</small></td><td>'+(x.perm==='edit'?'Xem và sửa':'Chỉ xem')+'</td><td>'+fmt(x.expiresAt)+'</td><td>'+x.uses+(x.lastAt?'<br><small>gần nhất '+fmt(x.lastAt)+'</small>':'')+'</td><td>'+dead+'</td><td>'+(dead==='Đang dùng'?'<button type="button" class="btn ghost sm" data-r="'+x.id+'">Thu hồi</button>':'')+'</td></tr>'}).join('')+'</table>';
   })}
   $('lkL').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-r]');if(!b)return;if(!confirm('Thu hồi link này? Người đang dùng sẽ bị thoát ngay.'))return;b.disabled=true;call('POST',{op:'linkRevoke',id:b.getAttribute('data-r')}).then(load)};
   $('lkMake').onclick=function(){
@@ -340,13 +344,31 @@ glLoad();
     if(!name){m.className='msg err';m.textContent='Nhập tên phòng ban / người nhận.';return}
     if(v==='date'){if(!$('lkE').value){m.className='msg err';m.textContent='Chọn ngày hết hạn.';return}exp=new Date($('lkE').value+'T23:59:59').getTime()}else exp=Date.now()+Number(v)*86400000;
     btn.disabled=true;m.className='msg';m.textContent='Đang tạo…';
-    call('POST',{op:'linkCreate',name:name,expiresAt:exp}).then(function(r){btn.disabled=false;
+    call('POST',{op:'linkCreate',name:name,expiresAt:exp,perm:$('lkP').value}).then(function(r){btn.disabled=false;
       if(!r.ok){m.className='msg err';m.textContent=r.error||'Không tạo được.';return}
       m.className='msg ok';m.textContent='Đã tạo link cho '+name+', hết hạn '+fmt(r.expiresAt)+'.';
       var url=location.origin+'/kiemtra/sanpham-tracuu.html?k='+r.token;
       $('lkNew').innerHTML='<div style="padding:10px 12px;border:1px solid #bcd0ff;background:#f3f7ff;border-radius:10px"><div class="sub" style="margin:0 0 6px">Link (chỉ hiện lần này):</div><input readonly id="lkU" value="'+url+'" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button type="button" class="btn pri sm" id="lkCp" style="margin-top:8px">Sao chép link</button></div>';
       $('lkCp').onclick=function(){var i=$('lkU');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.textContent='Đã sao chép'};
       $('lkN').value='';load()})};
+  load();
+})();
+
+/* lịch sử chỉnh sửa sản phẩm */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var fmt=function(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+  var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var KIND={name:'Tên',status:'Tình trạng',brand:'Thương hiệu (nhãn)',type:'Loại (nhãn)',field:'Thông số',price:'Giá'};
+  var show=function(v){return v==null||v===''?'<i style="color:#8a97b2">(trống)</i>':E(String(v).slice(0,120))};
+  function load(){fetch('/api/sanpham-admin?editlog=1',{credentials:'same-origin',headers:{'X-Requested-With':'livotec'}}).then(function(r){return r.json()}).then(function(j){
+    var L=$('elL');if(!j||!j.ok){L.innerHTML='';return}
+    if(!j.items.length){L.innerHTML='<div class="sub">Chưa có chỉnh sửa nào.</div>';return}
+    L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;color:#6b7a99"><th style="padding:6px 4px">Lúc</th><th>Người sửa</th><th>Sản phẩm</th><th>Nội dung</th><th>Trước</th><th>Sau</th><th></th></tr>'+j.items.map(function(x){
+      return '<tr style="border-top:1px solid #e3e8f2;vertical-align:top"><td style="padding:7px 4px;white-space:nowrap">'+fmt(x.at)+'</td><td>'+E(x.by)+'</td><td><b>'+E(x.model)+'</b></td><td>'+E(KIND[x.kind]||x.kind)+(x.key?': '+E(x.key):'')+'</td><td>'+show(x.from)+'</td><td>'+show(x.to)+'</td><td><button type="button" class="btn ghost sm" data-u="'+E(x.id)+'">Hoàn tác</button></td></tr>'}).join('')+'</table>';
+  })}
+  $('elL').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-u]');if(!b)return;if(!confirm('Hoàn tác thay đổi này?'))return;b.disabled=true;
+    fetch('/api/sanpham-admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},body:JSON.stringify({op:'editRevert',id:b.getAttribute('data-u')})}).then(function(r){return r.json()}).then(function(r){if(!r.ok)alert(r.error||'Không hoàn tác được.');load()})};
   load();
 })();
 
