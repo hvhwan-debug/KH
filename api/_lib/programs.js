@@ -745,7 +745,7 @@ async function attendMail(p, cand) {
       '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Thư mời này được gửi riêng đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '), người đã đăng ký chương trình. Vui lòng không trả lời email này.</div></td></tr>' +
+      'Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" +
@@ -759,7 +759,7 @@ async function attendMail(p, cand) {
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + zaloNum].join("") +
     "\n\nTrân trọng,\n" + org +
-    "\n\n---\nThư mời này được gửi riêng đến " + np.pron + " (Mã nhân viên: " + cand.code + "), người đã đăng ký chương trình. Vui lòng không trả lời email này.";
+    "\n\n---\nThư gửi từ hệ thống tự động đến " + np.pron + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
   const subject = "Thư mời tham gia đào tạo: " + p.title;
   if (p.startAt && cand.email) {
     try {
