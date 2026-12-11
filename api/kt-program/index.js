@@ -146,9 +146,12 @@ const handler = async function (context, req) {
     if (!requireAjax(context, req)) return;
     const b = (req.body && typeof req.body === "object") ? req.body : {};
     if (b.op === "save") {
+      const old = (b.program && b.program.id) ? await P.get(String(b.program.id)) : null;
       const r = await P.save(b.program || {}, String(u.email).toLowerCase());
       if (r.error) return reply(context, 400, { ok: false, error: r.error });
-      return reply(context, 200, { ok: true, program: r.program });
+      // Đổi giờ chương trình đã có giờ: tự cập nhật lịch Google và gửi thư báo cho người đang đăng ký
+      const tn = await require("../_lib/programtime").notifyChange(old, r.program);
+      return reply(context, 200, { ok: true, program: r.program, timeNotice: tn.changed ? tn : null });
     }
     if (b.op === "hisDecide") {
       const hit = await hisAppr.decide(String(b.code || ""), !!b.approve, String(u.email).toLowerCase());

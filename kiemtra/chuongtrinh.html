@@ -1407,7 +1407,9 @@ async function saveForm(){
   if (prog.endAt && prog.endAt <= prog.startAt){ $('dlgMsg').innerHTML = '<div class="msg r">Thời gian kết thúc phải sau thời gian bắt đầu.</div>'; return; }
   $('dlgOk').disabled = true; var r = await api('POST', '/api/kt-program', { op:'save', program:prog }); $('dlgOk').disabled = false;
   if (!r.j.ok){ $('dlgMsg').innerHTML = '<div class="msg r">' + esc(r.j.error || 'Không lưu được.') + '</div>'; return; }
-  $('dlg').classList.add('hide'); toast('Đã lưu chương trình.');
+  $('dlg').classList.add('hide'); var tn = r.j.timeNotice;
+  toast(tn ? ('Đã lưu. Đổi giờ: đã gửi thư báo cho ' + tn.sent + '/' + tn.total + ' người đăng ký' + (tn.failed ? ' (' + tn.failed + ' người chưa gửi được: thiếu email hoặc lỗi gửi)' : '') + (tn.calendar ? ', đã cập nhật lịch Google.' : '.')) : 'Đã lưu chương trình.');
+  if (tn) { clearTimeout(toast._t); toast._t = setTimeout(function(){ $('toast').classList.add('hide'); }, 9000); }
   if (location.hash === '#p/' + r.j.program.id) openDetail(r.j.program.id); else location.hash = '#p/' + r.j.program.id;
 }
 /* ---------- điều hướng ---------- */

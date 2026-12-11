@@ -118,6 +118,14 @@ async function patchAttendees(eventId, attendees) {
   if (!r.ok) throw new Error(await apiErr(r));
   return r.json();
 }
+// Đổi giờ sự kiện đã tạo (khi quản trị viên đổi thời gian chương trình); sendUpdates=none vì thư báo do hệ thống gửi riêng.
+async function patchTime(eventId, start, end) {
+  const t = await getToken(), calId = calendarId();
+  const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events/" + encodeURIComponent(eventId) + "?sendUpdates=none",
+    { method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ start: evTime(start), end: evTime(end || start + 90 * 60000) }) });
+  if (!r.ok) throw new Error(await apiErr(r));
+  return r.json();
+}
 // Gắn thêm link Google Meet vào một sự kiện ĐÃ tạo trước đó mà chưa có (vd: sự kiện tạo trước khi tính năng này ra đời).
 async function addMeet(eventId) {
   const t = await getToken(), calId = calendarId();
@@ -158,4 +166,4 @@ async function status() {
   } catch (e) { return { configured: true, ok: false, error: String((e && e.message) || e), serviceAccount: serviceEmail() }; }
 }
 
-module.exports = { ready, status, serviceEmail, createEvent, getEvent, addAttendee, removeAttendee, addMeet, readMeetLink, meetLinkOf, _reset: () => { cached = { token: "", exp: 0 }; } };
+module.exports = { ready, status, serviceEmail, createEvent, patchTime, getEvent, addAttendee, removeAttendee, addMeet, readMeetLink, meetLinkOf, _reset: () => { cached = { token: "", exp: 0 }; } };
