@@ -672,26 +672,32 @@ function openDetail(id){
   T('open', x.model, x.catName);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="margin-right:8px;color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
-    '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' + fbBtn('price', p.label); }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
-    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + fbBtn('field', f.k) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var fb = e.target.closest('button.pt-fb'); if (fb) feedbackForm(x, fb.getAttribute('data-kind'), fb.getAttribute('data-key')); };
+    '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
+    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>' + fbBtn();  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   if ($('ptEd')) $('ptEd').onclick = function(){ editItem(x); };
   Array.prototype.forEach.call($('ptDp').querySelectorAll('.pt-cb1'), function(b){ b.onclick = function(){ openCert(b.getAttribute('data-c'), b.getAttribute('data-l'), b.getAttribute('data-k')); }; });
 }
 
 /* ---- phản hồi thông tin chưa đúng: nhân viên điền thông tin đúng, gửi quản trị viên xác nhận (dữ liệu chỉ đổi sau khi được xác nhận) ---- */
-function fbBtn(kind, key){ return PT.canEdit ? '' : '<button type="button" class="pt-fb" data-kind="' + kind + '" data-key="' + esc(key).replace(/"/g, '&quot;') + '">Thông tin chưa đúng? Phản hồi</button>'; }
-function feedbackForm(x, kind, key){
-  var cur = kind === 'price' ? ((x.price.filter(function(p){ return p.label === key; })[0] || {}).value || '') : ((x.fields.filter(function(f){ return f.k === key; })[0] || {}).v || '');
+function fbBtn(){ return PT.canEdit ? '' : '<div style="margin:18px 0 6px;padding-top:12px;border-top:1px dashed var(--line);text-align:center"><button type="button" class="pt-fb" style="display:inline-block;margin:0">Thông tin chưa đúng? Phản hồi</button></div>'; }
+function feedbackForm(x){
+  var opts = [];
+  x.fields.forEach(function(f){ opts.push({ kind:'field', key:f.k, label:f.k, cur:f.v }); });
+  x.price.forEach(function(p){ opts.push({ kind:'price', key:p.label, label:'Giá: ' + p.label, cur:p.value }); });
+  opts.push({ kind:'name', key:'Tên sản phẩm', label:'Tên sản phẩm', cur:x.name });
+  var sel = 0, kind = opts[0].kind, key = opts[0].key, cur = opts[0].cur;
   var bg = document.createElement('div'); bg.className = 'fb-bg';
   var inp = 'style="width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"';
-  bg.innerHTML = '<div class="fb-box"><h3>Phản hồi thông tin chưa đúng</h3><p class="fb-sub">' + esc(x.model) + ' · ' + esc(key) + '</p>' +
-    '<label>Thông tin hiện tại</label><div class="fb-cur">' + esc(cur) + '</div>' +
+  bg.innerHTML = '<div class="fb-box"><h3>Phản hồi thông tin chưa đúng</h3><p class="fb-sub">' + esc(x.model) + '</p>' +
+    '<label for="fbK">Thông tin cần sửa</label><select id="fbK" ' + inp + '>' + opts.map(function(o, i){ return '<option value="' + i + '">' + esc(o.label) + '</option>'; }).join('') + '</select>' +
+    '<label>Thông tin hiện tại</label><div class="fb-cur" id="fbC">' + esc(cur) + '</div>' +
     '<label for="fbP">Thông tin đúng là</label><textarea id="fbP" rows="3" maxlength="1500" ' + inp + '>' + esc(cur) + '</textarea>' +
     '<label for="fbN">Ghi chú, nguồn tài liệu (không bắt buộc)</label><textarea id="fbN" rows="2" maxlength="500" ' + inp + ' placeholder="Ví dụ: theo catalogue 2026 trang 32"></textarea>' +
     '<div id="fbM" class="fb-m"></div><div class="fb-row"><button type="button" id="fbX">Huỷ</button><button type="button" class="p" id="fbS">Gửi quản trị viên</button></div></div>';
   document.body.appendChild(bg);
   var close = function(){ if (bg.parentNode) bg.parentNode.removeChild(bg); };
+  bg.querySelector('#fbK').onchange = function(){ var o = opts[+this.value]; kind = o.kind; key = o.key; cur = o.cur; bg.querySelector('#fbC').textContent = cur; bg.querySelector('#fbP').value = cur; };
   bg.querySelector('#fbX').onclick = close;
   bg.querySelector('#fbS').onclick = function(){
     var b = this, m = bg.querySelector('#fbM'), pv = bg.querySelector('#fbP').value.trim();
