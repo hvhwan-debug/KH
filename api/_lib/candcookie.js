@@ -34,6 +34,10 @@ function hlCookie(code, name) { return base("kt_hl", session.sign({ k: "hl", c: 
 function hlFromReq(req) { const p = session.verify(parse(req).kt_hl); return p && p.k === "hl" && p.c ? { code: p.c, name: p.n || "" } : null; }
 const clearHl = () => base("kt_hl", "", 0);
 
+// PHIÊN LINK TRA CỨU CÓ THỜI HẠN (kt_sl): chỉ dùng cho trang Tra cứu sản phẩm, chỉ xem; còn hạn hay bị thu hồi được kiểm tra lại ở máy chủ mỗi lần dùng.
+function slCookie(id, name, exp, age) { return base("kt_sl", session.sign({ k: "sl", i: String(id), n: String(name || "").slice(0, 80), exp }), age); }
+function slFromReq(req) { const p = session.verify(parse(req).kt_sl); return p && p.k === "sl" && p.i ? { id: p.i, name: p.n || "" } : null; }
+
 function attach(context, cookie) { if (context && context.res && cookie) context.res.headers = Object.assign({}, context.res.headers, { "Set-Cookie": cookie }); }
 
-module.exports = { parse, bidFromReq, newBid, bidCookie, clearBid, candCookie, candFromReq, clearCand, hlCookie, hlFromReq, clearHl, attach, BID_AGE, CAND_AGE, HL_AGE };
+module.exports = { parse, bidFromReq, newBid, bidCookie, clearBid, candCookie, candFromReq, clearCand, hlCookie, hlFromReq, clearHl, slCookie, slFromReq, attach, BID_AGE, CAND_AGE, HL_AGE };

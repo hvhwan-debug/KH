@@ -4,7 +4,7 @@ const CE = require("../_lib/certs");
 function err(context, status, text) { context.res = { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }, body: text }; }
 module.exports = async function (context, req) {
   try {
-    if (!CK.hlFromReq(req)) return err(context, 401, "Vui lòng xác thực khuôn mặt để xem phiếu.");
+    if (!(await require("../_lib/sharelink").session(req))) return err(context, 401, "Vui lòng xác thực khuôn mặt để xem phiếu.");
     const id = String((req.query || {}).id || "");
     if (!/^[cg]\d{2,3}$/.test(id)) return err(context, 404, "Không tìm thấy.");
     const f = CE.file(id);

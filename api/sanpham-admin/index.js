@@ -17,6 +17,7 @@ module.exports = async function (context, req) {
     if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });
     const by = String(u.email).toLowerCase();
     if (req.method === "GET") {
+      if (req.query && req.query.links) return reply(context, 200, { ok: true, items: await require("../_lib/sharelink").list() });
       const cur = await PR.load();
       if (req.query && req.query.glossary) {
         const GL = require("../_lib/glossary"), mine = await GL.stored(), all = await GL.merged();
@@ -25,6 +26,12 @@ module.exports = async function (context, req) {
       return reply(context, 200, { ok: true, updatedAt: cur.updatedAt || 0, file: cur.file || "", by: cur.by || "", categories: (cur.categories || []).map(sum) });
     }
     const b = req.body || {};
+    if (b.op === "linkCreate") {
+      const r = await require("../_lib/sharelink").create(b.name, b.expiresAt, by);
+      if (r.error) return reply(context, 400, { ok: false, error: r.error });
+      return reply(context, 200, { ok: true, id: r.id, token: r.token, expiresAt: r.expiresAt });
+    }
+    if (b.op === "linkRevoke") return reply(context, 200, { ok: await require("../_lib/sharelink").revoke(String(b.id || "")) });
     if (b.op === "analyze") {
       const r = PR.normalize(b.sheets, b.fileName);
       if (!r.cats.length) return reply(context, 400, { ok: false, error: "Không nhận ra bảng sản phẩm nào trong file (cần có dòng tiêu đề với cột Model / Mã sản phẩm)." });

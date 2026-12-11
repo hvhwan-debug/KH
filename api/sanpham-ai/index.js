@@ -50,7 +50,7 @@ module.exports = async function (context, req) {
     if (guardConfigured(context)) return;
     if (req.method !== "POST") return reply(context, 405, { ok: false, error: "Phương thức không hợp lệ." });
     if (!requireAjax(context, req)) return;
-    const s = CK.hlFromReq(req);
+    const s = await require("../_lib/sharelink").session(req);
     if (!s) return reply(context, 401, { ok: false, error: "Vui lòng xác thực khuôn mặt để dùng trợ lí." });
     const b = req.body || {};
     const q = String(b.q || "").trim().slice(0, 500);

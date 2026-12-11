@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -464,7 +465,7 @@ html,body{max-width:100%;overflow-x:hidden}
         <div class="gate-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3"/><path d="M8 16.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8"/></svg></div>
         <p class="gate-kick">Xác thực khuôn mặt để vào</p>
         <h1>Tra cứu sản phẩm</h1>
-        <p class="gate-desc">Để bảo vệ thông tin sản phẩm nội bộ, vui lòng quét khuôn mặt để tra cứu.</p><p class="gate-note-priv" style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#6B7FA3">Khi quét, hệ thống lưu lịch sử truy cập và một ảnh khuôn mặt thu nhỏ (tự xoá sau 90 ngày) để quản trị viên đối chiếu khi cần.</p>
+        <p class="gate-desc">Để bảo vệ thông tin sản phẩm nội bộ, vui lòng quét khuôn mặt để tra cứu.</p>
         <div id="gMsg" role="alert"></div>
         <button type="button" class="gate-go" id="gGo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2l1-1.5h7l1 1.5h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span>Quét khuôn mặt để tiếp tục</span><svg class="i go-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <ul class="gate-feats">
@@ -798,7 +799,13 @@ function enter(j){
   load();
 }
 $('gGo').addEventListener('click', openFace);
-req('/api/sanpham?me=1').then(function(j){ if (j && j.ok) enter(j); }).catch(function(){});
+/* link có thời hạn (?k=...): đổi mã lấy phiên chỉ-xem, xoá mã khỏi thanh địa chỉ rồi vào thẳng, không cần quét mặt */
+var LK = (location.search.match(/[?&]k=([A-Za-z0-9_-]{20,60})/) || [])[1] || '';
+if (LK) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+(LK ? req('/api/sanpham-link', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ k: LK }) }).then(function(r){
+  if (r && r.ok) return;
+  $('gMsg').innerHTML = '<div class="pmsg">' + esc((r && r.error) || 'Link không dùng được.') + ' Bạn vẫn có thể xác thực khuôn mặt để vào.</div>';
+}) : Promise.resolve()).then(function(){ return req('/api/sanpham?me=1'); }).then(function(j){ if (j && j.ok) enter(j); }).catch(function(){});
 </script>
 <script src="/kiemtra/birthask.js?v=7" defer></script>
 <script src="/kiemtra/notifybell.js?v=5"></script>

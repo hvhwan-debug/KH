@@ -8,7 +8,7 @@ module.exports = async function (context, req) {
   try {
     if (guardConfigured(context)) return;
     if (!requireAjax(context, req)) return;
-    const s = CK.hlFromReq(req);
+    const s = await require("../_lib/sharelink").session(req);
     if (req.query && req.query.me) return reply(context, 200, s ? { ok: true, name: s.name } : { ok: false });
     if (!s) return reply(context, 401, { ok: false, error: "Vui lòng xác thực khuôn mặt để tra cứu sản phẩm." });
     const d = await PR.load();

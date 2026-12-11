@@ -17,7 +17,7 @@ async function write(req, e) {
   try {
     const page = PAGES.indexOf(e.page) >= 0 ? e.page : "", action = ACTIONS.indexOf(e.action) >= 0 ? e.action : "";
     if (!page || !action) return;
-    const who = CK.hlFromReq(req) || (() => { const c = CK.candFromReq(req); return c ? { code: c.code, name: "" } : null; })(), d = device.capture(req, null, "view");
+    const who = CK.hlFromReq(req) || (() => { const l = CK.slFromReq(req); return l ? { code: "LINK", name: "Link: " + l.name } : null; })() || (() => { const c = CK.candFromReq(req); return c ? { code: c.code, name: "" } : null; })(), d = device.capture(req, null, "view");
     const row = { at: Date.now(), page, action, target: clip(e.target, 120), detail: clip(e.detail, 200), code: who ? String(who.code).toUpperCase() : "", name: who ? clip(who.name, 80) : "",
       ip: d.ip || "", dev: [d.type, d.os, d.browser].filter(Boolean).join(" · ").slice(0, 80), n: 1 };
     await store.update(KEY, (cur) => {
