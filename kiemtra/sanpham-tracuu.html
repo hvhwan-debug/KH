@@ -331,6 +331,31 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-fg .o{display:flex;flex-wrap:wrap;gap:7px}.pt-fg .o button{border:1.5px solid #D5E4F8;background:#F7FAFF;border-radius:99px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;color:#33507F;cursor:pointer}
 .pt-fg .o button.on{background:var(--brand);border-color:var(--brand);color:#fff}.pt-fg .o b{opacity:.7;font-weight:600;margin-left:5px}.pt-fg .o button:disabled{opacity:.4;cursor:default}
 .pt-fnote{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ---- giao diện gọn ---- */
+.pt-hero{margin-top:12px;padding:12px clamp(16px,2.4vw,28px);border-radius:18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+.pt-hero h1{font-size:clamp(20px,2.2vw,26px)}.pt-hero p{margin:0;font-size:13px}
+.pt-ai{margin-top:10px;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pt-ai-h{font-size:14.5px;white-space:nowrap}.pt-ai-h .ic{width:28px;height:28px;border-radius:9px}.pt-ai-h small{display:none}
+.pt-ai-row{margin:0;flex:1 1 360px}.pt-ai-row input{height:40px;border-radius:12px;font-size:14px}.pt-ai-row button{height:40px;padding:0 18px;border-radius:12px;font-size:14px}
+.pt-ai-sg{margin:0;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px}.pt-ai-sg button{white-space:nowrap;font-size:12px;padding:4px 10px}
+.pt-ai-log{flex:1 1 100%;margin:0;max-height:300px}.pt-ai-note{display:none}
+.pt-bar{margin:10px 0 8px;gap:8px}.pt-search{flex:1 1 260px;height:42px;padding:0 14px}.pt-search input{font-size:14.5px}
+.pt-bar button,.pt-bar select{border:1.5px solid #CFE0F6;background:#fff;border-radius:12px;height:42px;padding:0 14px;font:inherit;font-weight:700;font-size:13.5px;color:#33507F;cursor:pointer}
+.pt-bar .on{background:#E8F1FF;border-color:var(--brand);color:var(--brand2)}.pt-bar .clr{border-color:transparent;background:none;color:#B3261E}
+.pt-tg{font-size:13px}
+.pt-chips{gap:6px;margin:0 0 4px}.pt-chips button{padding:5px 12px;font-size:13px}
+.pt-fl{margin:4px 0 8px;padding:8px 14px}.pt-fg{padding:6px 0}.pt-fg .o button{padding:4px 11px;font-size:12.5px}
+.pt-meta{margin:4px 2px 8px;font-size:12.5px}
+.pt-grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:10px}
+.pt-card{padding:11px 12px 10px;border-radius:14px;gap:5px}
+.pt-card .cat{font-size:10.5px}.pt-card h3{font-size:16px;padding-right:74px}.pt-card .nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-card .pr{font-size:17px}.pt-card .pr small{display:inline;margin-left:6px;font-size:11px}.pt-card .nopr{font-size:12.5px}
+.pt-card ul{font-size:12.5px;gap:2px}.pt-card li:nth-child(n+3){display:none}.pt-card li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-ct{font-size:11px;padding:2px 9px}
+.pt-cmp{position:absolute;top:9px;right:10px;margin:0;padding:0;border:0;font-size:12px}
+.pt-st{font-size:10.5px;padding:1px 8px;margin-left:4px}
+@media(max-width:640px){.pt-bar{gap:6px}.pt-grid{grid-template-columns:1fr 1fr;gap:8px}.pt-card h3{padding-right:0}.pt-cmp{position:static;border-top:1px dashed #DCE7F6;padding-top:5px;margin-top:2px}}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -383,10 +408,10 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
     <div class="pt-ai-log" id="ptAiLog" aria-live="polite"></div>
     <p class="pt-ai-note">Trợ lí chỉ dựa trên dữ liệu sản phẩm; giá là giá niêm yết. Thông tin quan trọng nên đối chiếu lại trong chi tiết sản phẩm.</p>
   </section>
-  <div class="pt-bar"><label class="pt-search"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ptQ" type="search" placeholder="Gõ model, tên sản phẩm hoặc đặc điểm. Ví dụ: LWH-V20, bếp từ 4800W, 20L" autocomplete="off"></label>
-    <label class="pt-tg"><input type="checkbox" id="ptAll"> Hiện cả sản phẩm ngừng kinh doanh</label></div>
+  <div class="pt-bar"><label class="pt-search"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ptQ" type="search" placeholder="Tìm model hoặc đặc điểm. Ví dụ: LWH-V20, bếp từ 4800W, 20L" autocomplete="off"></label>
+    <button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button>
+    <label class="pt-tg"><input type="checkbox" id="ptAll"> Cả hàng ngừng kinh doanh</label></div>
   <div class="pt-chips" id="ptCats"></div>
-  <div class="pt-fh"><button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button></div>
   <div class="pt-fl" id="ptFl"></div>
   <div class="pt-meta" id="ptMeta"></div>
   <div class="pt-grid" id="ptGrid"></div>
