@@ -402,6 +402,11 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-card>*{min-width:0}.pt-card h3{overflow-wrap:anywhere}.pt-card .nm,.pt-card li{max-width:100%}
 .pt-search{min-width:0}.pt-search input{width:100%}
 @media(max-width:640px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-card{overflow:hidden}.pt-card .nm{display:none}}
+
+.pt-fg .o button{border:1.5px solid #CFE0F6;background:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px;color:#33507F;cursor:pointer}
+.pt-fg .o button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pt-fg .o .pt-tg{padding:2px 0}
+.pt-fdone{position:sticky;bottom:-8px;background:linear-gradient(#fff0,#fff 30%);padding:10px 0 2px}.pt-fdone button{width:100%;height:42px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -448,9 +453,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div id="appView" class="hide">
   <section class="pt-hero"><h1>Tra cứu sản phẩm</h1><p id="ptWho"></p><p id="ptDate"></p></section>
   <div class="pt-bar"><label class="pt-search"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ptQ" type="search" placeholder="Tìm model hoặc đặc điểm. Ví dụ: LWH-V20, bếp từ 4800W, 20L" autocomplete="off"></label>
-    <button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button>
-    <label class="pt-tg"><input type="checkbox" id="ptAll"> Cả hàng ngừng kinh doanh</label></div>
-  <div class="pt-chips" id="ptCats"></div>
+    <button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button></div>
   <div class="pt-fl" id="ptFl"></div>
   <div class="pt-meta" id="ptMeta"></div>
   <div class="pt-grid" id="ptGrid"></div>
@@ -532,13 +535,16 @@ function passF(x, skip){
   return FACETS.every(function(F){ if (F.id === skip) return true; var sel = PT.f[F.id]; if (!sel.length) return true; return x._f[F.id].some(function(v){ return sel.indexOf(v) >= 0; }); });
 }
 function baseSet(){ return PT.items.filter(function(x){ return (!PT.cat || x.cat === PT.cat) && (PT.all || x.active); }); }
-function fCount(){ var n = 0; FACETS.forEach(function(F){ n += PT.f[F.id].length; }); return n; }
+function fCount(){ var n = PT.cat ? 1 : 0; if (PT.all) n++; FACETS.forEach(function(F){ n += PT.f[F.id].length; }); return n; }
+function resetF(){ PT.cat = ''; PT.all = false; FACETS.forEach(function(F){ PT.f[F.id] = []; }); }
 function renderFilters(){
   var base = baseSet(), n = fCount();
   $('ptFt').textContent = 'Bộ lọc' + (n ? ' (' + n + ')' : ''); $('ptFt').classList.toggle('on', PT.fopen || n > 0);
   $('ptFc').classList.toggle('hide', !n); $('ptFl').classList.toggle('on', PT.fopen);
   if (!PT.fopen) return;
-  var html = '';
+  var counts = {}, tot = 0; PT.items.forEach(function(x){ if (PT.all || x.active) { counts[x.cat] = (counts[x.cat] || 0) + 1; tot++; } });
+  var html = '<div class="pt-fg"><h5>Ngành hàng</h5><div class="o"><button type="button" data-c="" class="' + (PT.cat ? '' : 'on') + '">Tất cả<b>' + tot + '</b></button>' + PT.cats.map(function(c){ return '<button type="button" data-c="' + esc(c.id) + '" class="' + (PT.cat === c.id ? 'on' : '') + '">' + esc(c.name) + '<b>' + (counts[c.id] || 0) + '</b></button>'; }).join('') + '</div></div>' +
+    '<div class="pt-fg"><h5>Tình trạng</h5><div class="o"><label class="pt-tg"><input type="checkbox" id="ptAll"' + (PT.all ? ' checked' : '') + '> Hiện cả sản phẩm ngừng kinh doanh</label></div></div>';
   FACETS.forEach(function(F){
     var cnt = {}, order = [];
     if (F.id === 'price') PRICE_B.forEach(function(b){ order.push(b[0]); });
@@ -549,12 +555,16 @@ function renderFilters(){
     html += '<div class="pt-fg"><h5>' + esc(F.label) + '</h5><div class="o">' + vals.map(function(v){ var on = PT.f[F.id].indexOf(v) >= 0, c = cnt[v] || 0; return '<button type="button" data-f="' + F.id + '" data-v="' + esc(v) + '" class="' + (on ? 'on' : '') + '"' + (!c && !on ? ' disabled' : '') + '>' + esc(v) + '<b>' + c + '</b></button>'; }).join('') + '</div></div>';
   });
   var noPrice = base.filter(function(x){ return !x._p; }).length;
-  $('ptFl').innerHTML = (html || '<div class="pt-fnote">Ngành hàng này chưa có đủ dữ liệu để lọc.</div>') + (noPrice ? '<div class="pt-fnote">' + noPrice + ' sản phẩm chưa có giá trong dữ liệu nên không nằm trong bộ lọc mức giá.</div>' : '') + '<div class="pt-fnote">Các nhóm được gom từ nội dung các cột trong file sản phẩm. Chọn nhiều mục trong cùng nhóm là hoặc, giữa các nhóm là và.</div>';
+  $('ptFl').innerHTML = html + (html.indexOf('data-f=') < 0 ? '<div class="pt-fnote">Ngành hàng này chưa có đủ dữ liệu để lọc thêm.</div>' : '') + (noPrice ? '<div class="pt-fnote">' + noPrice + ' sản phẩm chưa có giá trong dữ liệu nên không nằm trong bộ lọc mức giá.</div>' : '') + '<div class="pt-fnote">Chọn nhiều mục trong cùng nhóm là hoặc, giữa các nhóm là và.</div><div class="pt-fdone"><button type="button" id="ptFd">Xem ' + visible().length + ' sản phẩm</button></div>';
 }
 $('ptFt').addEventListener('click', function(){ PT.fopen = !PT.fopen; renderFilters(); });
-$('ptFc').addEventListener('click', function(){ FACETS.forEach(function(F){ PT.f[F.id] = []; }); PT.page = 1; render(); });
+$('ptFc').addEventListener('click', function(){ resetF(); PT.page = 1; render(); });
 $('ptSort').addEventListener('change', function(){ PT.sort = this.value; PT.page = 1; render(); });
-$('ptFl').addEventListener('click', function(e){ var b = e.target.closest('button[data-f]'); if (!b) return; var a = PT.f[b.getAttribute('data-f')], v = b.getAttribute('data-v'), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); PT.page = 1; render(); });
+$('ptFl').addEventListener('change', function(e){ if (e.target.id === 'ptAll') { PT.all = e.target.checked; PT.page = 1; render(); } });
+$('ptFl').addEventListener('click', function(e){
+  if (e.target.closest('#ptFd')) { PT.fopen = false; renderFilters(); window.scrollTo({top: 0}); return; }
+  var c = e.target.closest('button[data-c]'); if (c) { PT.cat = c.getAttribute('data-c'); FACETS.forEach(function(F){ PT.f[F.id] = []; }); PT.page = 1; render(); return; }
+  var b = e.target.closest('button[data-f]'); if (!b) return; var a = PT.f[b.getAttribute('data-f')], v = b.getAttribute('data-v'), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); PT.page = 1; render(); });
 
 function visible(){
   var q = norm(PT.q.trim()).split(/\s+/).filter(Boolean);
@@ -576,9 +586,6 @@ function render(){
       '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
   }).join('') : '<div class="pt-empty">Không tìm thấy sản phẩm phù hợp. Thử từ khoá khác hoặc bật "Hiện cả sản phẩm ngừng kinh doanh".</div>';
   $('ptMore').classList.toggle('hide', l.length <= n);
-  var counts = {}; PT.items.forEach(function(x){ if (PT.all || x.active) counts[x.cat] = (counts[x.cat] || 0) + 1; });
-  var tot = 0; Object.keys(counts).forEach(function(k){ tot += counts[k]; });
-  $('ptCats').innerHTML = '<button type="button" data-c="" class="' + (PT.cat ? '' : 'on') + '">Tất cả<b>' + tot + '</b></button>' + PT.cats.map(function(c){ return '<button type="button" data-c="' + esc(c.id) + '" class="' + (PT.cat === c.id ? 'on' : '') + '">' + esc(c.name) + '<b>' + (counts[c.id] || 0) + '</b></button>'; }).join('');
   $('ptCb').classList.toggle('on', PT.sel.length > 0); $('ptCbT').textContent = 'Đã chọn ' + PT.sel.length + '/3 sản phẩm'; $('ptCbGo').disabled = PT.sel.length < 2; $('ptCbGo').style.opacity = PT.sel.length < 2 ? .5 : 1;
   renderFilters();
 }
@@ -644,8 +651,6 @@ function openCmp(){
 
 /* ---- thao tác ---- */
 $('ptQ').addEventListener('input', function(){ PT.q = this.value; PT.page = 1; render(); });
-$('ptAll').addEventListener('change', function(){ PT.all = this.checked; PT.page = 1; render(); });
-$('ptCats').addEventListener('click', function(e){ var b = e.target.closest('button[data-c]'); if (!b) return; PT.cat = b.getAttribute('data-c'); FACETS.forEach(function(F){ PT.f[F.id] = []; }); PT.page = 1; render(); });
 $('ptMore').addEventListener('click', function(){ PT.page++; render(); });
 $('ptGrid').addEventListener('click', function(e){
   var c = e.target.closest('.pcmp');
