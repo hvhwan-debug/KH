@@ -173,4 +173,46 @@ function cleanName(name, x, sheetName) {
   return n.replace(/\s+/g, " ").trim();
 }
 
-module.exports = { loadBase, cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };
+// ---- Thêm tay một sản phẩm (không cần file Excel). Sản phẩm thêm tay có cờ manual:true và được giữ lại khi nhập file Excel mới. ----
+async function addItem(b, by) {
+  const model = clip(b.model, 60); if (!model) return { error: "Hãy nhập model." };
+  const base = await loadBase(), cats = base.categories || [];
+  let cat = cats.find((c) => c.id === String(b.catId || ""));
+  if (!cat) {
+    const nm = clip(b.catName, 60).replace(/\s+/g, " "); if (!nm) return { error: "Hãy chọn ngành hàng hoặc nhập tên ngành hàng mới." };
+    cat = cats.find((c) => c.id === slug(nm));
+    if (!cat) { cat = { id: slug(nm), name: nm.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase()), sheet: nm, shown: [], hidden: [], items: [], notes: [], dataDate: "" }; cats.push(cat); }
+  }
+  const id = cat.id + "-" + slug(model);
+  if (cats.some((c) => c.items.some((x) => x.id === id))) return { error: "Model " + model + " đã có trong ngành hàng này." };
+  const fields = (Array.isArray(b.fields) ? b.fields : []).slice(0, 60).map((f) => ({ k: clip(f && f.k, 80), v: clip(cleanVal(f && f.v), 600) })).filter((f) => f.k && f.v);
+  const price = (Array.isArray(b.price) ? b.price : []).slice(0, 5).map((p) => ({ label: clip(p && p.label, 80) || "Giá niêm yết (VNĐ)", value: fmtPrice(p && p.value) })).filter((p) => p.value);
+  if (!fields.length && !price.length) return { error: "Hãy nhập ít nhất một thông số hoặc giá." };
+  const status = clip(b.status, 40), brand = clip(b.brand, 40) || (/karofi/i.test(cat.sheet) ? "Karofi" : /livotec/i.test(cat.sheet) ? "Livotec" : "");
+  const item = { id, cat: cat.id, brand, model, name: clip(b.name, 160) || model, status, active: !status || ACTIVE.test(noTone(status)), price, fields, manual: true, addedBy: by, addedAt: Date.now() };
+  cat.items.push(item);
+  const saved = await save(cats, { file: base.file, sheetDate: base.sheetDate, by: base.by || by });
+  const dt = new Date(saved.updatedAt + 7 * 3600e3), dateTxt = String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "/" + dt.getUTCFullYear();
+  await syncKai(cats, dateTxt, by);
+  return { ok: true, id, cat: cat.name };
+}
+async function removeManual(id, by) {
+  const base = await loadBase(), cats = base.categories || []; let hit = false;
+  cats.forEach((c) => { const n = c.items.length; c.items = c.items.filter((x) => !(x.id === id && x.manual)); if (c.items.length !== n) hit = true; });
+  if (!hit) return { error: "Chỉ xóa được sản phẩm thêm tay." };
+  const saved = await save(cats.filter((c) => c.items.length), { file: base.file, sheetDate: base.sheetDate, by: base.by || by });
+  const dt = new Date(saved.updatedAt + 7 * 3600e3), dateTxt = String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "/" + dt.getUTCFullYear();
+  await syncKai(saved.categories, dateTxt, by);
+  return { ok: true };
+}
+// Khi nhập file Excel mới: giữ lại sản phẩm thêm tay mà file không có
+function carryManual(oldCats, newCats) {
+  const have = new Set(); newCats.forEach((c) => c.items.forEach((x) => have.add(x.id)));
+  (oldCats || []).forEach((c) => c.items.filter((x) => x.manual && !have.has(x.id)).forEach((x) => {
+    let t = newCats.find((n) => n.id === c.id); if (!t) { t = Object.assign({}, c, { items: [] }); newCats.push(t); }
+    t.items.push(x);
+  }));
+  return newCats;
+}
+
+module.exports = { addItem, removeManual, carryManual, loadBase, cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };

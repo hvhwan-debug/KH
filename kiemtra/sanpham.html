@@ -203,6 +203,7 @@ a.nv{text-decoration:none}
 <style>
 .pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,37,73,.05)}
 .pcard h2{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.mf{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}.mf label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--navy)}.mf label.wide{grid-column:1/-1}.mf input,.mf select,.mf textarea{font:inherit;font-size:14px;font-weight:400;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn:disabled{opacity:.55;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
@@ -251,6 +252,21 @@ a.nv{text-decoration:none}
     <div id="prev"></div>
   </div>
   <div class="pcard"><h2>Dữ liệu đang dùng</h2><div class="sub" id="curInfo">Đang tải…</div><div class="grid" id="curGrid"></div></div>
+  <div class="pcard"><h2>Thêm sản phẩm thủ công</h2>
+    <div class="sub">Thêm một sản phẩm mới mà không cần file Excel. Sản phẩm thêm tay được giữ lại khi sau này bạn nhập file Excel mới. Chỉ nhập thông tin có nguồn chính thức, ô nào chưa biết thì để trống.</div>
+    <div class="mf">
+      <label>Ngành hàng<select id="mC"></select></label>
+      <label id="mCNw" style="display:none">Tên ngành hàng mới<input id="mCN" maxlength="60" placeholder="vd. Nồi cơm điện"></label>
+      <label>Model *<input id="mM" maxlength="60" placeholder="vd. LRC-E8218"></label>
+      <label>Tên sản phẩm (để trống thì lấy theo model)<input id="mN" maxlength="160"></label>
+      <label>Thương hiệu<input id="mB" maxlength="40" placeholder="vd. Livotec"></label>
+      <label>Tình trạng<input id="mS" maxlength="40" placeholder="vd. Đang kinh doanh"></label>
+      <label>Giá niêm yết (VNĐ)<input id="mP" maxlength="40" placeholder="vd. 3.380.000"></label>
+      <label class="wide"><span>Thông số, mỗi dòng một thông số theo mẫu "Tên thông số: giá trị"</span><textarea id="mF" rows="8" placeholder="Dung tích: 1,8 L&#10;Công suất: 700 W&#10;Bảo hành: 24 tháng"></textarea></label>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="mAdd">Thêm sản phẩm</button><span id="mMsg" class="msg"></span></div>
+    <div id="mList" style="margin-top:12px"></div>
+  </div>
   <div class="pcard"><h2>Link tra cứu có thời hạn</h2>
     <div class="sub">Tạo link riêng cho từng phòng ban để vào trang Tra cứu sản phẩm mà không cần quét khuôn mặt. Quyền "Chỉ xem" không sửa được gì; quyền "Xem và chỉnh sửa" cho sửa nhãn và mọi thông tin sản phẩm, mọi lần sửa đều được lưu lịch sử ở mục bên dưới để bạn xem và hoàn tác. Cả hai đều không vào được Học liệu hay mục quản trị. Link tự hết hạn đúng ngày bạn đặt và thu hồi được bất cứ lúc nào. Mã đầy đủ của link chỉ hiện một lần lúc tạo, hãy sao chép ngay.</div>
     <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="lkN" placeholder="Phòng ban / người nhận (vd. Phòng Marketing)" style="flex:1;min-width:220px;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><select id="lkD" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><option value="1">Hết hạn sau 1 ngày</option><option value="3">Hết hạn sau 3 ngày</option><option value="7" selected>Hết hạn sau 7 ngày</option><option value="30">Hết hạn sau 30 ngày</option><option value="90">Hết hạn sau 90 ngày</option><option value="date">Chọn ngày cụ thể…</option></select><select id="lkP" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><option value="view">Chỉ xem</option><option value="edit">Xem và chỉnh sửa</option></select><input type="date" id="lkE" style="display:none;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px"><button type="button" class="btn pri" id="lkMake">Tạo link</button></div>
@@ -291,6 +307,7 @@ function catHtml(c,withSample){
 function loadCur(){call('GET').then(function(j){
   if(!j.ok){$('curInfo').textContent=j.error||'Không tải được.';return}
   $('curInfo').textContent=j.updatedAt?'Đăng lúc '+fmt(j.updatedAt)+(j.file?' · file '+j.file:'')+(j.by?' · bởi '+j.by:''):'Chưa có dữ liệu. Hãy nhập file ở trên.';
+  mRender(j);
   $('curGrid').innerHTML=(j.categories||[]).map(function(c){return catHtml(c,false)}).join('');
 })}
 $('bPick').onclick=function(){$('f').click()};
@@ -315,6 +332,17 @@ $('f').onchange=async function(){
   }catch(e){$('prev').innerHTML='<div class="msg bad">'+esc((e&&e.message)||'Không đọc được file.')+'</div>'}
 };
 loadCur();
+var mCats=[];
+function mRender(j){mCats=j.categories||[];$('mC').innerHTML=mCats.map(function(c){return'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('')+'<option value="__new">Ngành hàng mới…</option>';$('mCNw').style.display=$('mC').value==='__new'?'':'none';
+  $('mList').innerHTML=(j.manual&&j.manual.length)?'<div class="sub"><b>Sản phẩm đã thêm tay</b></div>'+j.manual.map(function(m){return'<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span><b>'+esc(m.model)+'</b> · '+esc(m.cat)+'</span><button type="button" class="btn" data-rm="'+esc(m.id)+'">Xóa</button></div>'}).join(''):''}
+$('mC').onchange=function(){$('mCNw').style.display=this.value==='__new'?'':'none'};
+$('mAdd').onclick=function(){var m=$('mMsg'),btn=this,nw=$('mC').value==='__new',fields=[];
+  $('mF').value.split('\n').forEach(function(l){var i=l.indexOf(':');if(i<1)return;var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(k&&v)fields.push({k:k,v:v})});
+  var pv=$('mP').value.trim();
+  btn.disabled=true;m.className='msg';m.textContent='Đang thêm…';
+  call('POST',{op:'addItem',catId:nw?'':$('mC').value,catName:nw?$('mCN').value:'',model:$('mM').value,name:$('mN').value,brand:$('mB').value,status:$('mS').value,price:pv?[{label:'Giá niêm yết (VNĐ)',value:pv}]:[],fields:fields}).then(function(r){
+    btn.disabled=false;if(r.ok){m.className='msg ok';m.textContent='Đã thêm '+$('mM').value.trim()+' vào '+r.cat+'. Nhân viên thấy ngay trên trang Tra cứu và trợ lí AI đã được cập nhật.';['mM','mN','mB','mS','mP','mF','mCN'].forEach(function(i){$(i).value=''});loadCur()}else{m.className='msg bad';m.textContent=r.error||'Không thêm được.'}});};
+$('mList').onclick=function(e){var b=e.target.closest('button[data-rm]');if(!b)return;if(!confirm('Xóa sản phẩm này khỏi danh mục? Chỉ xóa được sản phẩm thêm tay.'))return;b.disabled=true;call('POST',{op:'removeManual',id:b.getAttribute('data-rm')}).then(function(r){if(r.ok)loadCur();else{b.disabled=false;alert(r.error||'Không xóa được.')}})};
 function glParse(){return $('glT').value.split('\n').map(function(l){var p=l.split('|');if(p.length<3)return null;var t=p[0].trim(),x=p.slice(2).join('|').trim();if(!t||!x)return null;return{t:t,a:p[1].split(',').map(function(a){return a.trim()}).filter(Boolean),x:x}}).filter(Boolean)}
 function glLoad(){fetch('/api/sanpham-admin?glossary=1',{headers:{'X-Requested-With':'livotec'},credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
   if(!j||!j.ok)return;

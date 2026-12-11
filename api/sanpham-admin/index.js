@@ -25,7 +25,8 @@ module.exports = async function (context, req) {
         const GL = require("../_lib/glossary"), mine = await GL.stored(), all = await GL.merged();
         return reply(context, 200, { ok: true, items: mine.items, fromExcel: all.filter((x) => x.src === "excel").map((x) => ({ t: x.t, x: x.x })), suggest: await GL.suggest(all), updatedAt: mine.updatedAt, by: mine.by });
       }
-      return reply(context, 200, { ok: true, updatedAt: cur.updatedAt || 0, file: cur.file || "", by: cur.by || "", categories: (cur.categories || []).map(sum) });
+      const manual = [];(cur.categories || []).forEach((c) => c.items.filter((x) => x.manual).forEach((x) => manual.push({ id: x.id, model: x.model, cat: c.name })));
+      return reply(context, 200, { ok: true, manual, updatedAt: cur.updatedAt || 0, file: cur.file || "", by: cur.by || "", categories: (cur.categories || []).map(sum) });
     }
     const b = req.body || {};
     if (b.op === "linkCreate") {
@@ -59,6 +60,16 @@ module.exports = async function (context, req) {
       await store.put(DRAFT, { at, by, cats: r.cats, file: r.file, sheetDate: String(b.sheetDate || "").slice(0, 20) });
       return reply(context, 200, { ok: true, draftAt: at, file: r.file, skipped: r.skipped, categories: r.cats.map(sum), diff: PR.diff(cur, r.cats), hadBefore: !!(cur.categories || []).length });
     }
+    if (b.op === "addItem") {
+      const r = await PR.addItem(b, by);
+      if (r.error) return reply(context, 400, { ok: false, error: r.error });
+      return reply(context, 200, r);
+    }
+    if (b.op === "removeManual") {
+      const r = await PR.removeManual(String(b.id || ""), by);
+      if (r.error) return reply(context, 400, { ok: false, error: r.error });
+      return reply(context, 200, r);
+    }
     if (b.op === "saveGlossary") {
       const saved = await require("../_lib/glossary").save(b.items, by);
       return reply(context, 200, { ok: true, count: saved.length });
@@ -66,6 +77,7 @@ module.exports = async function (context, req) {
     if (b.op === "commit") {
       const d = await store.get(DRAFT);
       if (!d || d.at !== Number(b.draftAt)) return reply(context, 409, { ok: false, error: "Bản phân tích đã cũ, hãy chọn lại file." });
+      PR.carryManual((await PR.loadBase()).categories, d.cats);
       const saved = await PR.save(d.cats, { file: d.file, sheetDate: d.sheetDate, by });
       const dt = new Date(saved.updatedAt + 7 * 3600e3), dateTxt = String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "/" + dt.getUTCFullYear();
       const n = await PR.syncKai(d.cats, dateTxt, by);
