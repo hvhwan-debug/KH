@@ -142,6 +142,6 @@ async function syncKai(cats, dateTxt, by) {
 }
 
 // Một sheet có thể chứa cả Karofi lẫn Livotec: tên ngành hàng theo thương hiệu của từng model (model bắt đầu bằng "Livotec" là Livotec)
-function catLabel(name, model) { const isL = /^livotec\b/i.test(String(model || "")); return /livotec|karofi/i.test(name) ? String(name).replace(/livotec|karofi/ig, isL ? "Livotec" : "Karofi") : name; }
+function catLabel(name, model) { const m = String(model || ""), b = /^livotec\b/i.test(m) ? "Livotec" : /^kori ?home\b/i.test(m) ? "Korihome" : ""; return b && /livotec|karofi|kori ?home/i.test(name) ? String(name).replace(/livotec|karofi|kori ?home/ig, b) : name; }
 
 module.exports = { catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };

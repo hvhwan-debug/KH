@@ -746,13 +746,13 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('pt
 /* Một sheet Excel có thể chứa cả Karofi lẫn Livotec: tách theo thương hiệu của từng model để tên ngành hàng không bị nhầm */
 /* Tên thương hiệu trong nhãn ngành hàng hiện bằng logo (tệp /kiemtra/brand-karofi.png, brand-livotec.png); chưa có tệp thì tự về chữ */
 function catHtml(name){
-  var m = /(karofi|livotec)/i.exec(String(name || '')); if (!m) return esc(name);
-  var b = m[1].toLowerCase(), t = esc(m[1]);
+  var m = /(karofi|livotec|kori ?home)/i.exec(String(name || '')); if (!m) return esc(name);
+  var b = m[1].toLowerCase().replace(' ', ''), t = esc(m[1]);
   return esc(String(name).replace(m[0], '').replace(/\s+/g, ' ').trim()) + ' <img class="pt-bl" src="/kiemtra/brand-' + b + '.png" alt="' + t + '" onerror="this.outerHTML=\'' + t + '\'">';
 }
 function brandCat(name, model){
-  var m = String(model || ''), isL = /^livotec\b/i.test(m);
-  if (/livotec|karofi/i.test(name)) return name.replace(/livotec|karofi/ig, isL ? 'Livotec' : 'Karofi');
+  var m = String(model || ''), b = /^livotec\b/i.test(m) ? 'Livotec' : /^kori ?home\b/i.test(m) ? 'Korihome' : '';
+  if (b && /livotec|karofi|kori ?home/i.test(name)) return name.replace(/livotec|karofi|kori ?home/ig, b);
   return name;
 }
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
