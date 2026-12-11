@@ -331,14 +331,18 @@ glLoad();
   var fmt=function(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
   var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   $('lkD').onchange=function(){$('lkE').style.display=this.value==='date'?'':'none'};
+  var LK={};
   function load(){fetch('/api/sanpham-admin?links=1',{credentials:'same-origin',headers:{'X-Requested-With':'livotec'}}).then(function(r){return r.json()}).then(function(j){
     var L=$('lkL');if(!j||!j.ok){L.innerHTML='';return}
     if(!j.items.length){L.innerHTML='<div class="sub">Chưa có link nào.</div>';return}
     L.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:#6b7a99"><th style="padding:6px 4px">Tên</th><th>Quyền</th><th>Hạn dùng</th><th>Lượt dùng</th><th>Tình trạng</th><th></th></tr>'+j.items.map(function(x){
       var dead=x.revoked?'Đã thu hồi':(x.expiresAt<Date.now()?'Hết hạn':'Đang dùng');
-      return '<tr style="border-top:1px solid #e3e8f2"><td style="padding:8px 4px"><b>'+E(x.name)+'</b><br><small>tạo '+fmt(x.createdAt)+' bởi '+E(x.createdBy||'')+'</small></td><td>'+(x.perm==='edit'?'Xem và sửa':'Chỉ xem')+'</td><td>'+fmt(x.expiresAt)+'</td><td>'+x.uses+(x.lastAt?'<br><small>gần nhất '+fmt(x.lastAt)+'</small>':'')+'</td><td>'+dead+'</td><td>'+(dead==='Đang dùng'?'<button type="button" class="btn ghost sm" data-r="'+x.id+'">Thu hồi</button>':'')+'</td></tr>'}).join('')+'</table>';
+      LK[x.id]=x;return '<tr style="border-top:1px solid #e3e8f2"><td style="padding:8px 4px"><b>'+E(x.name)+'</b><br><small>tạo '+fmt(x.createdAt)+' bởi '+E(x.createdBy||'')+'</small></td><td>'+(x.perm==='edit'?'Xem và sửa':'Chỉ xem')+'</td><td>'+fmt(x.expiresAt)+'</td><td>'+x.uses+(x.lastAt?'<br><small>gần nhất '+fmt(x.lastAt)+'</small>':'')+(x.visits&&x.visits.length?'<br><button type="button" class="btn ghost sm" style="margin-top:4px" data-v="'+x.id+'">Chi tiết lượt dùng</button>':'')+'</td><td>'+dead+'</td><td>'+(dead==='Đang dùng'?'<button type="button" class="btn ghost sm" data-r="'+x.id+'">Thu hồi</button>':'')+'</td></tr>'}).join('')+'</table>';
   })}
-  $('lkL').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-r]');if(!b)return;if(!confirm('Thu hồi link này? Người đang dùng sẽ bị thoát ngay.'))return;b.disabled=true;call('POST',{op:'linkRevoke',id:b.getAttribute('data-r')}).then(load)};
+  $('lkL').onclick=function(e){var v=e.target.closest&&e.target.closest('button[data-v]');if(v){var x=LK[v.getAttribute('data-v')];var box=v.parentNode.querySelector('.lkv');if(box){box.remove();return}
+    var d=document.createElement('div');d.className='lkv';d.style.cssText='margin-top:6px;padding:8px 10px;background:#f3f7ff;border-radius:8px;font-size:12.5px;line-height:1.55;text-align:left';
+    d.innerHTML=x.visits.map(function(t){return '<div style="padding:4px 0;border-top:1px solid #dde6f7"><b>'+fmt(t.at)+'</b> · '+E(t.dev||'')+'<br>IP '+E(t.ip||'')+' · ngôn ngữ '+E(t.lang||'?')+' · múi giờ '+E(t.tz||'?')+' · màn hình '+E(t.scr||'?')+(t.ref?' · từ '+E(t.ref):'')+'</div>'}).join('');v.parentNode.appendChild(d);return}
+    var b=e.target.closest&&e.target.closest('button[data-r]');if(!b)return;if(!confirm('Thu hồi link này? Người đang dùng sẽ bị thoát ngay.'))return;b.disabled=true;call('POST',{op:'linkRevoke',id:b.getAttribute('data-r')}).then(load)};
   $('lkMake').onclick=function(){
     var m=$('lkM'),btn=this,name=$('lkN').value.trim(),v=$('lkD').value,exp;
     if(!name){m.className='msg err';m.textContent='Nhập tên phòng ban / người nhận.';return}

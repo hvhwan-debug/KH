@@ -9,7 +9,7 @@ const MAX_COOKIE_MS = 12 * 3600 * 1000;
 const hash = (t) => crypto.createHash("sha256").update(String(t)).digest("hex");
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\r\n\u0000-\u001f]+/g, " ").trim().slice(0, n);
 async function all() { const v = await store.get(KEY); return Array.isArray(v) ? v : []; }
-const view = (x) => ({ id: x.id, name: x.name, createdAt: x.createdAt, createdBy: x.by, perm: x.perm === "edit" ? "edit" : "view", expiresAt: x.expiresAt, revoked: !!x.revoked, uses: x.uses || 0, lastAt: x.lastAt || 0 });
+const view = (x) => ({ id: x.id, name: x.name, createdAt: x.createdAt, createdBy: x.by, perm: x.perm === "edit" ? "edit" : "view", expiresAt: x.expiresAt, revoked: !!x.revoked, uses: x.uses || 0, lastAt: x.lastAt || 0, visits: (x.visits || []).slice(-20).reverse() });
 async function list() { return (await all()).map(view).sort((a, b) => b.createdAt - a.createdAt); }
 async function create(name, expiresAt, by, perm) {
   name = clip(name, 80); expiresAt = Number(expiresAt);
@@ -22,11 +22,11 @@ async function create(name, expiresAt, by, perm) {
 }
 async function revoke(id) { let ok = false; await store.update(KEY, (cur) => { const l = Array.isArray(cur) ? cur : []; l.forEach((x) => { if (x.id === id) { x.revoked = true; ok = true; } }); return l; }); return ok; }
 const live = (x) => x && !x.revoked && x.expiresAt > Date.now();
-async function redeem(token) {
+async function redeem(token, visit) {
   const h = hash(token); let found = null;
   const l = await all(); const x = l.find((y) => y.h === h);
   if (!live(x)) return null;
-  await store.update(KEY, (cur) => { const m = (Array.isArray(cur) ? cur : []).find((y) => y.h === h); if (m) { m.uses = (m.uses || 0) + 1; m.lastAt = Date.now(); } return cur || []; }).catch(() => {});
+  await store.update(KEY, (cur) => { const m = (Array.isArray(cur) ? cur : []).find((y) => y.h === h); if (m) { m.uses = (m.uses || 0) + 1; m.lastAt = Date.now(); if (visit) { m.visits = (m.visits || []).concat([Object.assign({ at: m.lastAt }, visit)]).slice(-40); } } return cur || []; }).catch(() => {});
   return { id: x.id, name: x.name, expiresAt: x.expiresAt };
 }
 function cookieFor(r) { const age = Math.max(60, Math.floor((Math.min(r.expiresAt, Date.now() + MAX_COOKIE_MS) - Date.now()) / 1000)); return CK.slCookie(r.id, r.name, Date.now() + age * 1000, age); }

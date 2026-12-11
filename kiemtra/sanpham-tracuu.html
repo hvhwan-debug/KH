@@ -868,7 +868,7 @@ $('gGo').addEventListener('click', openFace);
 /* link có thời hạn (?k=...): đổi mã lấy phiên chỉ-xem, xoá mã khỏi thanh địa chỉ rồi vào thẳng, không cần quét mặt */
 var LK = (location.search.match(/[?&]k=([A-Za-z0-9_-]{20,60})/) || [])[1] || '';
 if (LK) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-(LK ? req('/api/sanpham-link', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ k: LK }) }).then(function(r){
+(LK ? req('/api/sanpham-link', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ k: LK, env: { lang: navigator.language || '', tz: (function(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } })(), scr: screen.width + 'x' + screen.height + (window.devicePixelRatio ? ' @' + window.devicePixelRatio : ''), ref: document.referrer ? new URL(document.referrer).hostname : '' } }) }).then(function(r){
   if (r && r.ok) return;
   $('gMsg').innerHTML = '<div class="pmsg">' + esc((r && r.error) || 'Link không dùng được.') + ' Bạn vẫn có thể xác thực khuôn mặt để vào.</div>';
 }) : Promise.resolve()).then(function(){ return req('/api/sanpham?me=1'); }).then(function(j){ if (j && j.ok) enter(j); }).catch(function(){});

@@ -16,7 +16,10 @@ module.exports = async function (context, req) {
     if (limited(req)) return reply(context, 429, { ok: false, error: "Thử quá nhiều lần, vui lòng đợi ít phút." });
     const k = String((req.body || {}).k || "").trim();
     if (!/^[A-Za-z0-9_-]{20,60}$/.test(k)) return reply(context, 400, { ok: false, error: "Link không hợp lệ." });
-    const r = await SL.redeem(k);
+    const e = (req.body || {}).env || {}, cl = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, n);
+    const d = require("../_lib/device").capture(req, null, "view");
+    const visit = { ip: d.ip || "", dev: [d.type, d.os, d.browser].filter(Boolean).join(" · ").slice(0, 80), lang: cl(e.lang, 20), tz: cl(e.tz, 40), scr: cl(e.scr, 20), ref: cl(e.ref, 80) };
+    const r = await SL.redeem(k, visit);
     if (!r) return reply(context, 403, { ok: false, error: "Link đã hết hạn hoặc đã bị thu hồi. Vui lòng liên hệ Đào tạo Kinh doanh để lấy link mới." });
     require("../_lib/activity").write(Object.assign({}, req, { headers: Object.assign({}, req.headers, { cookie: CK.slCookie(r.id, r.name, r.expiresAt, 60).split(";")[0] }) }), { page: "sanpham", action: "gate", detail: "Vào bằng link: " + r.name });
     reply(context, 200, { ok: true, name: "Link: " + r.name, expiresAt: r.expiresAt });
