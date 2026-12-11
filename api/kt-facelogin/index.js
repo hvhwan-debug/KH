@@ -5,7 +5,7 @@
 // Các lớp bảo vệ:
 //   (1) ảnh phải chụp trực tiếp và PHẢI do AI máy chủ xác nhận (không có AI xác nhận thì từ chối, không "cho qua" như các nơi khác);
 //   (2) đúng một khuôn mặt, nhận diện 1-N với ngưỡng chặt + yêu cầu cách xa người giống thứ hai (facegallery);
-//   (3) chỉ nhân viên còn trong danh sách và chưa nghỉ; (4) giới hạn số lần thử theo IP; (5) ghi nhật ký mọi lần (không lưu ảnh).
+//   (3) chỉ nhân viên còn trong danh sách và chưa nghỉ; (4) giới hạn số lần thử theo IP; (5) ghi nhật ký mọi lần; lượt đăng nhập thành công lưu kèm ảnh khuôn mặt thu nhỏ (loginphoto.js, tự xoá sau 90 ngày).
 // Tắt nhanh bằng biến môi trường FACE_LOGIN=off.
 const _http = require("../_lib/http");
 const { guardConfigured, requireAjax } = _http;
@@ -76,7 +76,7 @@ module.exports = async function (context, req) {
     }
     await log(req, c, true, "ok", "khoảng cách " + id.distance.toFixed(3) + (id.second != null ? " · người thứ hai " + id.second.toFixed(3) : "") + (aiOk ? "" : " · AI nhìn ảnh không trả lời, dựa vào thử thách quay mặt"));
     // Vé dùng ở bước bắt đầu làm bài: không phải quét mặt lần hai (nếu đề bật faceLoginSkip). Gắn với mã NV + đúng ảnh vừa quét.
-    await require("../_lib/loginlog").write(req, { code: c.code, name: c.name, manager: c.manager, method: "face", page: "exam", exam: String(b.examId || ""), test: !!c.test, note: "độ lệch " + id.distance.toFixed(3) });
+    await require("../_lib/loginlog").write(req, { code: c.code, name: c.name, manager: c.manager, method: "face", page: (b.examId === "hoclieu" ? (b.page === "sanpham" ? "sanpham" : "hoclieu") : "exam"), exam: String(b.examId || ""), test: !!c.test, photo, note: "độ lệch " + id.distance.toFixed(3) });
     const pass = require("../_lib/facepass").issue(c.code, photo, { distance: id.distance, second: id.second, ai: aiOk });
     reply(context, 200, { ok: true, code: c.code, email: c.email, name: c.name || "", facePass: pass || undefined, faceLogin: require("../_lib/facepass").issueLogin(c.code), birth: await require("../_lib/birthask").forCandidate(c), xmas: require("../_lib/birthday").xmasFor(c), bday: require("../_lib/birthday").greetFor(c) });
     // Vào từ trang Học liệu: ghi nhớ phiên 8 giờ bằng cookie (tải lại trang không phải quét lại)

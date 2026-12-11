@@ -54,6 +54,7 @@ module.exports = async function (context, req) {
     if (!s) return reply(context, 401, { ok: false, error: "Vui lòng xác thực khuôn mặt để dùng trợ lí." });
     const b = req.body || {};
     const q = String(b.q || "").trim().slice(0, 500);
+    if (q) require("../_lib/activity").write(req, { page: "sanpham", action: "ai", detail: q }); // nhật ký thao tác: câu hỏi gửi trợ lí
     if (q.length < 2) return reply(context, 400, { ok: false, error: "Hãy nhập câu hỏi." });
     const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map((h) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "").slice(0, 1200) }));
 

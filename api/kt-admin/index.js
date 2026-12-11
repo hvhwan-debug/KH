@@ -462,6 +462,25 @@ const handler = async function (context, req) {
         const ppl = Object.values(people).sort((a, b) => b.last - a.last);
         return reply(context, 200, { ok: true, total: list.length, stat, people: ppl.slice(0, 1000), peopleTotal: ppl.length, items: list.slice(0, 500), titles });
       }
+      if (op === "loginphoto") { // ảnh khuôn mặt thu nhỏ của một lượt đăng nhập; mỗi lần xem được ghi nhật ký truy cập
+        if (!isOwner(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền xem ảnh đăng nhập." }); // cùng quyền với ảnh đại diện
+        const id = String(req.query.id || ""), d = await require("../_lib/loginphoto").get(id);
+        if (!d) return reply(context, 404, { ok: false, error: "Ảnh không còn (đã quá thời hạn lưu) hoặc chưa được lưu." });
+        await require("../_lib/accesslog").write(req, { kind: "photo", role: "admin", attempt: { id: "login:" + id }, by: u.email, byName: u.name, via: "Lịch sử đăng nhập", note: "xem ảnh đăng nhập" });
+        return reply(context, 200, { ok: true, photo: d, days: require("../_lib/loginphoto").days() });
+      }
+      if (op === "activity") { // nhật ký thao tác trên Học liệu / Tra cứu sản phẩm, gộp theo người
+        const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
+        const q = norm(String(req.query.q || "").trim().slice(0, 80)), page = String(req.query.page || ""), action = String(req.query.action || "");
+        const days = Math.max(0, Math.min(365, parseInt(req.query.days, 10) || 0)), from = days ? Date.now() - days * 86400e3 : 0;
+        let list = (await require("../_lib/activity").read()).slice().reverse();
+        if (from) list = list.filter((v) => v.at >= from);
+        if (page) list = list.filter((v) => v.page === page);
+        if (action) list = list.filter((v) => v.action === action);
+        if (q) list = list.filter((v) => norm([v.code, v.name, v.target, v.detail, v.ip, v.dev].join(" ")).indexOf(q) >= 0);
+        const anon = list.filter((v) => !v.code).reduce((n, v) => n + (v.n || 1), 0);
+        return reply(context, 200, { ok: true, total: list.length, anon, items: list.slice(0, 600) });
+      }
       if (op === "access") {
         const id = String((req.query && req.query.id) || ""), kind = String(req.query.kind || ""), role = String(req.query.role || "");
         const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();

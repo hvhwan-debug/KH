@@ -251,6 +251,13 @@ a.nv{text-decoration:none}
     <div id="prev"></div>
   </div>
   <div class="pcard"><h2>Dữ liệu đang dùng</h2><div class="sub" id="curInfo">Đang tải…</div><div class="grid" id="curGrid"></div></div>
+  <div class="pcard"><h2>Giải thích thuật ngữ</h2>
+    <div class="sub">Khi nhân viên bấm vào thuật ngữ trong chi tiết sản phẩm (ví dụ ProV, cốc vát), hệ thống hiện đoạn giải thích dưới đây. Mỗi dòng một thuật ngữ, viết theo mẫu: <b>Thuật ngữ | tên gọi khác (cách nhau dấu phẩy, có thể bỏ trống) | giải thích</b>.</div>
+    <textarea id="glT" rows="9" style="width:100%;margin-top:10px;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px" placeholder="ProV | Pro V | Lõi thô thế hệ mới, ..."></textarea>
+    <div id="glS" class="sub" style="margin-top:8px"></div>
+    <div id="glX" class="sub" style="margin-top:8px"></div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="glSave">Lưu giải thích</button><span id="glM" class="msg"></span></div>
+  </div>
 </div>
 </div>
 <script src="/kiemtra/docread.js?v=1"></script>
@@ -293,6 +300,17 @@ $('f').onchange=async function(){
   }catch(e){$('prev').innerHTML='<div class="msg bad">'+esc((e&&e.message)||'Không đọc được file.')+'</div>'}
 };
 loadCur();
+function glParse(){return $('glT').value.split('\n').map(function(l){var p=l.split('|');if(p.length<3)return null;var t=p[0].trim(),x=p.slice(2).join('|').trim();if(!t||!x)return null;return{t:t,a:p[1].split(',').map(function(a){return a.trim()}).filter(Boolean),x:x}}).filter(Boolean)}
+function glLoad(){fetch('/api/sanpham-admin?glossary=1',{headers:{'X-Requested-With':'livotec'},credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.ok)return;
+  $('glT').value=(j.items||[]).map(function(g){return g.t+' | '+(g.a||[]).join(', ')+' | '+g.x}).join('\n');
+  $('glS').textContent=(j.fromExcel&&j.fromExcel.length)?'Đã có sẵn '+j.fromExcel.length+' thuật ngữ lấy từ chú giải trong file Excel ('+j.fromExcel.map(function(g){return g.t}).join(', ')+'). Mục nào bạn soạn lại ở đây sẽ được ưu tiên.':'';
+  $('glX').innerHTML=(j.suggest&&j.suggest.length)?'<b>Thuật ngữ hay gặp chưa có giải thích</b> (bấm để thêm dòng mới): '+j.suggest.map(function(g){return'<button type="button" class="btn" data-t="'+esc(g.t)+'" style="margin:3px 4px 0 0;padding:4px 10px;font-size:12.5px">'+esc(g.t)+' · '+g.n+'</button>'}).join(''):'';
+})}
+$('glX').onclick=function(e){var b=e.target.closest('button[data-t]');if(!b)return;var v=$('glT').value;$('glT').value=(v&&!/\n$/.test(v)?v+'\n':v)+b.getAttribute('data-t')+' |  | ';$('glT').focus();b.remove()};
+$('glSave').onclick=function(){var m=$('glM');this.disabled=true;m.className='msg';m.textContent='Đang lưu…';var btn=this;
+  call('POST',{op:'saveGlossary',items:glParse()}).then(function(r){btn.disabled=false;if(r.ok){m.className='msg ok';m.textContent='Đã lưu '+r.count+' thuật ngữ.';glLoad()}else{m.className='msg err';m.textContent=r.error||'Không lưu được.'}})};
+glLoad();
 })();
 
 /* menu bên trái */

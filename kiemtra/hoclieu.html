@@ -299,7 +299,7 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
         <p class="gate-kick">Xác thực khuôn mặt để vào</p>
         <h1>Học liệu</h1>
         <p class="gate-desc">Để bảo vệ học liệu nội bộ, vui lòng quét khuôn mặt để truy cập kho học liệu.</p>
-        <div id="gMsg" role="alert"></div>
+        <p class="gate-note-priv" style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#6B7FA3">Khi quét, hệ thống lưu lịch sử truy cập và một ảnh khuôn mặt thu nhỏ (tự xoá sau 90 ngày) để quản trị viên đối chiếu khi cần.</p><div id="gMsg" role="alert"></div>
         <button type="button" class="gate-go" id="gGo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2l1-1.5h7l1 1.5h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg><span>Quét khuôn mặt để tiếp tục</span><svg class="i go-ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <ul class="gate-feats">
           <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9.3 12 1.8 1.8 3.6-3.6"/></svg></span><span>Bảo mật<br>thông tin</span></li>
@@ -477,6 +477,7 @@ function loadPdfJs(){
 }
 function openItem(id){
   var it = D.items.filter(function(x){ return x.id === id; })[0]; if (!it) return;
+  T('open', it.title, id);
   VW.id = id; var seq = ++VW.pdfSeq;
   $('vT').textContent = it.title; $('vC').textContent = (catIdx[it.cat] || {}).name || ''; $('vC').classList.toggle('hide', !(catIdx[it.cat]));
   $('vD').innerHTML = (it.desc ? '<b>Giới thiệu</b><br>' + esc(it.desc).replace(/\n/g, '<br>') : '') + '<small>' + esc(meta(it)) + ' · ' + nf(it.views) + ' lượt xem · Chỉ xem trực tuyến, không hỗ trợ tải xuống.</small>' +
@@ -594,7 +595,7 @@ document.addEventListener('click', function(e){ if (!e.target.closest('#bar')) $
 function closeFace(){ if (window.FaceHUD) FaceHUD.close(); }
 function openFace(){
   FaceHUD.open({ kicker:'AI FACE VERIFY', title:'Xác thực khuôn mặt', target:'Vào trang Học liệu',
-    verify: function(photo, live){ return req('/api/kt-facelogin', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ photo: photo, live: live || undefined, examId:'hoclieu' }) }); },
+    verify: function(photo, live){ return req('/api/kt-facelogin', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ photo: photo, live: live || undefined, examId:'hoclieu', page:'hoclieu' }) }); },
     done: function(j){ enter(j); },
     fail: function(j){
       if (j && j.off){ closeFace(); $('gMsg').innerHTML = '<div class="pmsg">' + esc(j.error) + '</div>'; return false; }
@@ -603,6 +604,7 @@ function openFace(){
   });
 }
 function enter(j){
+  T('view', '', '');
   if (j && j.bday && window.BirthGreet) BirthGreet.show(j.bday);
   if (j && j.xmas && window.XmasGreet) XmasGreet.show(j.xmas);
   if (j && j.birth && window.BirthAsk) BirthAsk.ask(j.birth); // xin ngày sinh (nhắc nhẹ, bỏ qua được)
@@ -619,6 +621,8 @@ req('/api/hoclieu?me=1').then(function(j){ if (j && j.ok) enter(j); }).catch(fun
 </script>
 <script src="/kiemtra/birthask.js?v=7" defer></script>
 <script src="/kiemtra/notifybell.js?v=5"></script>
+<script src="/kiemtra/track.js?v=1"></script>
+<script>function T(a, t, d){ if (window.KTrack) KTrack.send("hoclieu", a, t, d); }</script>
 <script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>

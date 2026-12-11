@@ -2752,13 +2752,14 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
         <div class="aufil lg-fil">
           <input type="search" id="lgQ" placeholder="Tìm tên, mã nhân viên, quản lí, IP…" aria-label="Tìm trong lịch sử đăng nhập">
           <select id="lgMethod" aria-label="Cách đăng nhập"><option value="">Mọi cách đăng nhập</option><option value="face">Khuôn mặt</option><option value="manual">Mã NV + email</option><option value="manual_face">Mã NV + email, xác minh khuôn mặt</option></select>
-          <select id="lgPage" aria-label="Trang"><option value="">Mọi trang</option><option value="exam">Trang làm bài</option><option value="history">Tra cứu lịch sử</option><option value="paper">Xem lại đề</option></select>
+          <select id="lgPage" aria-label="Trang"><option value="">Mọi trang</option><option value="exam">Trang làm bài</option><option value="history">Tra cứu lịch sử</option><option value="paper">Xem lại đề</option><option value="hoclieu">Học liệu</option><option value="sanpham">Tra cứu sản phẩm</option></select>
           <select id="lgDays" aria-label="Khoảng thời gian"><option value="1">24 giờ qua</option><option value="7" selected>7 ngày qua</option><option value="30">30 ngày qua</option><option value="0">Tất cả</option></select>
         </div>
-        <div class="cand-views lg-views" role="tablist" aria-label="Cách xem"><button type="button" id="lgVP" class="on" role="tab" onclick="lgView('people')">Theo nhân viên</button><button type="button" id="lgVI" role="tab" onclick="lgView('items')">Từng lượt đăng nhập</button></div>
+        <div class="cand-views lg-views" role="tablist" aria-label="Cách xem"><button type="button" id="lgVP" class="on" role="tab" onclick="lgView('people')">Theo nhân viên</button><button type="button" id="lgVI" role="tab" onclick="lgView('items')">Từng lượt đăng nhập</button><button type="button" id="lgVA" role="tab" onclick="lgView('acts')">Thao tác Học liệu / Tra cứu</button></div>
         <div class="small" id="lgSum" style="margin:8px 0"></div>
         <div style="overflow-x:auto"><table class="dt lg-tab" id="lgPeople"><thead><tr><th>Nhân viên</th><th>Lần gần nhất</th><th>Cách đăng nhập</th><th class="num">Số lượt</th></tr></thead><tbody id="lgPeopleB"></tbody></table>
-        <table class="dt lg-tab hide" id="lgItems"><thead><tr><th>Thời điểm</th><th>Nhân viên</th><th>Cách đăng nhập</th><th>Ở trang</th><th>IP / thiết bị</th></tr></thead><tbody id="lgItemsB"></tbody></table></div>
+        <table class="dt lg-tab hide" id="lgItems"><thead><tr><th>Thời điểm</th><th>Nhân viên</th><th>Cách đăng nhập</th><th>Ở trang</th><th>IP / thiết bị</th><th>Ảnh</th></tr></thead><tbody id="lgItemsB"></tbody></table>
+        <table class="dt lg-tab hide" id="lgActs"><thead><tr><th>Thời điểm</th><th>Nhân viên</th><th>Trang</th><th>Thao tác</th><th>IP / thiết bị</th></tr></thead><tbody id="lgActsB"></tbody></table></div>
       </div>
       <div class="card hide" id="candStatsCard">
         <div class="st-h"><h1 style="margin:0">Thống kê hồ sơ nhân sự</h1><span class="small" id="stNote"></span></div>
@@ -7266,15 +7267,18 @@ const AL_KIND = { score:'Xem điểm', paper:'Xem lại đề, bài làm', photo
 const AL_ROLE = { public:'Người có liên kết', candidate:'Thí sinh', manager:'Quản lí', admin:'Quản trị viên' };
 /* ---------- Lịch sử đăng nhập ---------- */
 const LG_M = { face:'Khuôn mặt', manual:'Mã NV + email', manual_face:'Mã NV + email + khuôn mặt' };
-const LG_P = { exam:'Trang làm bài', history:'Tra cứu lịch sử', paper:'Xem lại đề' };
+const LG_P = { exam:'Trang làm bài', history:'Tra cứu lịch sử', paper:'Xem lại đề', hoclieu:'Học liệu', sanpham:'Tra cứu sản phẩm' };
+const LG_A = { view:'Vào trang', gate:'Ở cổng quét mặt', search:'Tìm kiếm', filter:'Lọc', open:'Mở', cert:'Xem chứng nhận', compare:'So sánh', ai:'Hỏi trợ lí', download:'Tải về' };
 let LG_V = 'people', LG_T = null;
 const lgPill = m => '<span class="lg-m ' + esc(m) + '">' + esc(LG_M[m] || m) + '</span>';
 function lgView(v){
-  LG_V = v === 'items' ? 'items' : 'people';
-  $('lgVP').classList.toggle('on', LG_V === 'people'); $('lgVI').classList.toggle('on', LG_V === 'items');
-  $('lgPeople').classList.toggle('hide', LG_V !== 'people'); $('lgItems').classList.toggle('hide', LG_V !== 'items');
+  LG_V = v === 'items' ? 'items' : v === 'acts' ? 'acts' : 'people';
+  $('lgVP').classList.toggle('on', LG_V === 'people'); $('lgVI').classList.toggle('on', LG_V === 'items'); $('lgVA').classList.toggle('on', LG_V === 'acts');
+  $('lgPeople').classList.toggle('hide', LG_V !== 'people'); $('lgItems').classList.toggle('hide', LG_V !== 'items'); $('lgActs').classList.toggle('hide', LG_V !== 'acts');
+  if (LG_V === 'acts') loadActs();
 }
 async function loadLogins(){
+  if (LG_V === 'acts') return loadActs();
   const qs = 'op=logins&q=' + encodeURIComponent($('lgQ').value.trim()) + '&method=' + encodeURIComponent($('lgMethod').value) + '&page=' + encodeURIComponent($('lgPage').value) + '&days=' + encodeURIComponent($('lgDays').value);
   const { j } = await api('GET', '/api/kt-admin?' + qs);
   if (!j || !j.ok){ $('lgSum').textContent = (j && j.error) || 'Không tải được lịch sử đăng nhập.'; return; }
@@ -7293,6 +7297,24 @@ async function loadLogins(){
     '<td class="lg-who"><b>' + esc(v.name || v.code) + '</b><small>' + esc(v.code) + (v.manager ? ' · QL ' + esc(v.manager) : '') + '</small></td>' +
     '<td>' + lgPill(v.method) + (v.note ? '<small>' + esc(v.note) + '</small>' : '') + '</td>' +
     '<td>' + esc(LG_P[v.page] || v.page) + (v.exam ? '<small>' + esc(T[v.exam] || v.exam) + '</small>' : '') + '</td>' +
+    '<td class="small">' + esc(v.ip || '') + (v.dev ? '<br>' + esc(v.dev) : '') + '</td>' +
+    '<td>' + (v.pid ? '<button type="button" class="btn sm" onclick="lgPhoto(this,\'' + esc(v.pid) + '\')">Xem ảnh</button>' : '<span class="small">–</span>') + '</td></tr>').join('') || '<tr><td colspan="6" class="small">Không có dữ liệu.</td></tr>';
+}
+async function lgPhoto(btn, id){
+  btn.disabled = true; btn.textContent = 'Đang tải…';
+  const { j } = await api('GET', '/api/kt-admin?op=loginphoto&id=' + encodeURIComponent(id));
+  if (!j || !j.ok){ btn.disabled = false; btn.textContent = (j && j.error) || 'Không xem được'; return; }
+  btn.replaceWith(Object.assign(document.createElement('img'), { src: j.photo, alt: 'Ảnh đăng nhập', style: 'width:96px;height:auto;border-radius:10px;display:block' }));
+}
+async function loadActs(){
+  const qs = 'op=activity&q=' + encodeURIComponent($('lgQ').value.trim()) + '&page=' + encodeURIComponent(['hoclieu','sanpham'].indexOf($('lgPage').value) >= 0 ? $('lgPage').value : '') + '&days=' + encodeURIComponent($('lgDays').value);
+  const { j } = await api('GET', '/api/kt-admin?' + qs);
+  if (!j || !j.ok){ $('lgSum').textContent = (j && j.error) || 'Không tải được nhật ký thao tác.'; return; }
+  $('lgSum').textContent = j.total ? j.total + ' dòng thao tác' + (j.total > j.items.length ? ' (hiện ' + j.items.length + ' dòng gần nhất)' : '') + (j.anon ? ', trong đó ' + j.anon + ' lượt chưa xác thực khuôn mặt' : '') : 'Chưa có thao tác nào trong khoảng thời gian này.';
+  $('lgActsB').innerHTML = (j.items || []).map(v => '<tr><td style="white-space:nowrap">' + lkTime(v.at) + (v.n > 1 ? '<small>' + v.n + ' lần</small>' : '') + '</td>' +
+    '<td class="lg-who">' + (v.code ? '<b>' + esc(v.name || v.code) + '</b><small>' + esc(v.code) + '</small>' : '<b>Chưa xác thực</b>') + '</td>' +
+    '<td>' + esc(LG_P[v.page] || v.page) + '</td>' +
+    '<td><b>' + esc(LG_A[v.action] || v.action) + '</b>' + (v.target ? '<small>' + esc(v.target) + '</small>' : '') + (v.detail ? '<small>' + esc(v.detail) + '</small>' : '') + '</td>' +
     '<td class="small">' + esc(v.ip || '') + (v.dev ? '<br>' + esc(v.dev) : '') + '</td></tr>').join('') || '<tr><td colspan="5" class="small">Không có dữ liệu.</td></tr>';
 }
 (function lgBind(){ if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', lgBind); return; }

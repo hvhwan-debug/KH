@@ -18,6 +18,10 @@ module.exports = async function (context, req) {
     const by = String(u.email).toLowerCase();
     if (req.method === "GET") {
       const cur = await PR.load();
+      if (req.query && req.query.glossary) {
+        const GL = require("../_lib/glossary"), mine = await GL.stored(), all = await GL.merged();
+        return reply(context, 200, { ok: true, items: mine.items, fromExcel: all.filter((x) => x.src === "excel").map((x) => ({ t: x.t, x: x.x })), suggest: await GL.suggest(all), updatedAt: mine.updatedAt, by: mine.by });
+      }
       return reply(context, 200, { ok: true, updatedAt: cur.updatedAt || 0, file: cur.file || "", by: cur.by || "", categories: (cur.categories || []).map(sum) });
     }
     const b = req.body || {};
@@ -27,6 +31,10 @@ module.exports = async function (context, req) {
       const cur = await PR.load(), at = Date.now();
       await store.put(DRAFT, { at, by, cats: r.cats, file: r.file, sheetDate: String(b.sheetDate || "").slice(0, 20) });
       return reply(context, 200, { ok: true, draftAt: at, file: r.file, skipped: r.skipped, categories: r.cats.map(sum), diff: PR.diff(cur, r.cats), hadBefore: !!(cur.categories || []).length });
+    }
+    if (b.op === "saveGlossary") {
+      const saved = await require("../_lib/glossary").save(b.items, by);
+      return reply(context, 200, { ok: true, count: saved.length });
     }
     if (b.op === "commit") {
       const d = await store.get(DRAFT);

@@ -12,8 +12,9 @@ module.exports = async function (context, req) {
     if (req.query && req.query.me) return reply(context, 200, s ? { ok: true, name: s.name } : { ok: false });
     if (!s) return reply(context, 401, { ok: false, error: "Vui lòng xác thực khuôn mặt để tra cứu sản phẩm." });
     const d = await PR.load();
+    let gl = []; try { gl = (await require("../_lib/glossary").merged()).map((g) => ({ t: g.t, a: g.a, x: g.x })); } catch (e) { gl = []; }
     return reply(context, 200, {
-      ok: true, name: s.name, updatedAt: d.updatedAt || 0,
+      ok: true, name: s.name, updatedAt: d.updatedAt || 0, glossary: gl,
       categories: (d.categories || []).map((c) => ({ id: c.id, name: c.name, dataDate: c.dataDate || "", items: c.items.map((x) => ({ id: x.id, model: x.model, name: x.name, status: x.status, active: x.active, price: x.price, fields: x.fields, certs: CE.forItem(x) })) }))
     });
   } catch (e) {
