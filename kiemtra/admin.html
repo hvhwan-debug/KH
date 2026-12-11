@@ -2621,6 +2621,11 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 
     <div id="tab-candidates" class="tabpane hide">
       <div class="cand-views" role="tablist" aria-label="Chế độ xem hồ sơ học tập"><button type="button" id="cvList" class="on" role="tab" onclick="candView('list')">Danh sách</button><button type="button" id="cvStats" role="tab" onclick="candView('stats')">Thống kê hồ sơ</button><button type="button" id="cvLogins" role="tab" onclick="candView('logins')">Lịch sử đăng nhập</button></div>
+      <div class="card hide" id="faceAppCard" style="border-color:#7BB6F0">
+        <h1>Đăng ký khuôn mặt chờ duyệt (<span id="faceAppCount">0</span>)</h1>
+        <p class="small" style="margin-top:-4px">Nhân viên chưa có trong hệ thống tự đăng ký và quét khuôn mặt. Kiểm tra ảnh, sửa thông tin nếu cần rồi bấm <b>Duyệt</b>: hệ thống tạo hồ sơ và lưu khuôn mặt để lần sau vào được bằng khuôn mặt. Mã nhân viên bắt buộc và không được trùng.</p>
+        <div id="faceAppList"></div>
+      </div>
       <div class="card hide" id="candReqCard" style="border-color:#F0C36A">
         <h1>Yêu cầu điều chỉnh thông tin (<span id="candReqCount">0</span>)</h1>
         <p class="small" style="margin-top:-4px">Thí sinh báo thông tin chưa đúng ở bước xác nhận trước khi làm bài. Chỉ khi bạn bấm <b>Xác nhận đúng</b> thì dữ liệu mới được cập nhật.</p>
@@ -5923,6 +5928,41 @@ function renderChangeRequests(list){
       '<button class="btn ghost sm" type="button" onclick="crqReject(\'' + esc(r.id) + '\')">' + (rows ? 'Từ chối' : 'Đã xử lý') + '</button></div></div>';
   }).join('');
 }
+/* ---------- Đơn đăng ký khuôn mặt của nhân viên mới (chờ duyệt) ---------- */
+function renderFaceApps(list){
+  const card = $('faceAppCard'); if (!card) return;
+  $('faceAppCount').textContent = list.length; card.classList.toggle('hide', !list.length);
+  const ia = 'style="width:100%;box-sizing:border-box;margin:0"';
+  $('faceAppList').innerHTML = list.map(r => '<div class="crq" data-fa="' + esc(r.id) + '" style="display:flex;gap:14px;flex-wrap:wrap">' +
+    '<div style="flex:0 0 110px">' + (r.photo ? '<img src="' + esc(r.photo) + '" alt="Ảnh quét khuôn mặt" style="width:110px;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">' : '') + '<div class="small" style="margin-top:6px">' + esc(new Date(r.at).toLocaleString('vi-VN', { hour12:false })) + '</div></div>' +
+    '<div style="flex:1;min-width:240px"><div class="grid2">' +
+    '<div><label>Mã nhân viên</label><input type="text" data-f="code" ' + ia + ' value="' + esc(r.code || '') + '" placeholder="Bắt buộc"></div>' +
+    '<div><label>Họ và tên</label><input type="text" data-f="name" ' + ia + ' value="' + esc(r.name || '') + '"></div>' +
+    '<div><label>Email</label><input type="text" data-f="email" ' + ia + ' value="' + esc(r.email || '') + '"></div>' +
+    '<div><label>Chức danh</label><input type="text" data-f="title" ' + ia + ' value="' + esc(r.title || '') + '"></div>' +
+    '<div><label>Số điện thoại</label><input type="text" data-f="phone" ' + ia + ' value="' + esc(r.phone || '') + '"></div>' +
+    '<div><label>Quản lí (không bắt buộc)</label><input type="text" data-f="manager" ' + ia + '></div></div>' +
+    '<div class="msg err hide" data-m style="margin-top:8px"></div>' +
+    '<div class="ac" style="margin-top:10px"><button class="btn sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',true)">Duyệt, tạo hồ sơ</button><button class="btn ghost sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',false)">Từ chối</button></div></div></div>').join('');
+}
+async function loadFaceApps(){
+  const { j } = await api('GET','/api/kt-admin?op=faceApplications');
+  if (j && j.ok) renderFaceApps(j.applications || []);
+}
+async function faceAppDo(id, ok){
+  const box = document.querySelector('[data-fa="' + id + '"]'); if (!box) return;
+  const m = box.querySelector('[data-m]'), body = { op: ok ? 'approveFaceApp' : 'rejectFaceApp', id };
+  if (ok){
+    box.querySelectorAll('[data-f]').forEach(i => { body[i.getAttribute('data-f')] = i.value.trim(); });
+    if (!body.code){ m.textContent = 'Vui lòng nhập mã nhân viên.'; m.classList.remove('hide'); return; }
+  } else {
+    const reason = prompt('Lý do từ chối (không bắt buộc):', ''); if (reason === null) return; body.reason = reason;
+  }
+  m.classList.add('hide');
+  const { j } = await api('POST','/api/kt-admin', body);
+  if (!j.ok){ m.textContent = j.error || 'Có lỗi xảy ra.'; m.classList.remove('hide'); return; }
+  renderFaceApps(j.applications || []); if (ok) loadCandidates();
+}
 async function loadChangeRequests(){
   const { j } = await api('GET','/api/kt-admin?op=changeRequests');
   if (j && j.ok) renderChangeRequests(j.requests || []);
@@ -6025,7 +6065,7 @@ async function loadCandidates(){
   setNavCount('nvCand', j.candidates.length);
   CANDIDATES = j.candidates; CAND_LOADED = true; ASG_LITE = null;
   renderCandidates(); if (PENDING_EDIT) candDeepRun(); if (typeof asgRender === 'function') asgRender(); if ($('candStatsCard') && !$('candStatsCard').classList.contains('hide')) candStatsRender();
-  loadChangeRequests();
+  loadChangeRequests(); loadFaceApps();
 }
 function resetCandFilters(){
   ['candSearch'].forEach(id => { const e = $(id); if (e) e.value = ''; });

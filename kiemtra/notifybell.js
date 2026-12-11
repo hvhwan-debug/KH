@@ -4,7 +4,7 @@
    Dùng các hàm có sẵn của trang quản trị: api(), esc(), switchTab(). Tự cập nhật mỗi phút khi đang mở trang. */
 (function () {
   'use strict';
-  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'],
+  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], faceApply: ['#1559C4', '#E4EEFC', 'Đăng ký khuôn mặt'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'],
     pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'], job: ['#6B3FC4', '#EFE8FB', 'Việc AI'] };
   var N = { items: [], shown: false, open: false, busy: false };
   // Chuông dùng chung cho mọi trang quản trị: trang nào chưa có sẵn api()/esc()/switchTab() thì dùng bản dự phòng ở đây.
@@ -79,6 +79,7 @@
       var k = KIND[it.kind] || KIND.confirm, un = unread(it, s);
       var acts = it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
         : it.kind === 'request' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem yêu cầu</button>'
+        : it.kind === 'faceApply' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem và duyệt</button>'
         : (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'job') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">' + (it.kind === 'job' ? jobLabel(it) : 'Xem chương trình') + '</button>'
         : '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem</button>';
       return '<div class="ntf-it' + (un ? ' un' : '') + '"' + (it.kind === 'job' ? ' data-view="' + attr(it.id) + '" style="cursor:pointer"' : '') + '><span class="ntf-dot" style="background:' + k[0] + '"></span><div class="ntf-b"><div class="ntf-t">' + esc(it.title) + '</div>' +
@@ -121,7 +122,7 @@
       if (it.kind === 'job' && it.jobStatus === 'done' && it.jobKind === 'slides') { window.open('/kiemtra/slides.html?id=' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'job') { window.open('/kiemtra/chuongtrinh.html?open=' + (it.jobStatus === 'done' ? 'outline' : 'jobs') + '#p/' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'pgReg' || it.kind === 'pgCancel') { window.open('/kiemtra/chuongtrinh.html#p/' + encodeURIComponent(it.programId), '_blank'); return; }
-      if (it.kind === 'request') { switchTab('candidates'); setTimeout(function () { var c = document.getElementById('candReqCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
+      if (it.kind === 'request' || it.kind === 'faceApply') { switchTab('candidates'); setTimeout(function () { var c = document.getElementById(it.kind === 'faceApply' ? 'faceAppCard' : 'candReqCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
       else { switchTab('notify'); setTimeout(function () { if (window.scOpenStatus) window.scOpenStatus(it.batchId, it.kind === 'dispute' ? 'disputed' : 'all'); }, 250); }
       return;
     }
