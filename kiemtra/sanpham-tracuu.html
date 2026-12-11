@@ -390,6 +390,18 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
   .pt-cm table{min-width:0;table-layout:fixed}.pt-cm th:first-child,.pt-cm td:first-child{width:27%}.pt-cm th,.pt-cm td{word-break:break-word;font-size:12px}
   .pt-aip{height:min(70vh,560px)}.pt-aip .hd small{display:none}
 }
+
+.pt-cv .bd{flex:1;overflow:auto;background:#E9EEF6;padding:10px;-webkit-overflow-scrolling:touch}.pt-cv .bd canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 4px 14px rgba(10,40,100,.18);border-radius:4px}
+.pt-cv .pgi{position:sticky;top:0;z-index:2;width:max-content;margin:0 auto 8px;background:rgba(11,42,102,.88);color:#fff;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
+.pt-cv .st{padding:40px 10px;text-align:center;color:var(--muted)}
+
+/* chống tràn ngang (iPhone tự thu nhỏ cả trang khi có phần tử rộng hơn màn hình) */
+html,body{max-width:100%;overflow-x:hidden}
+.wrap,#appView,.pt-bar,.pt-chips,.pt-grid,.pt-card,.pt-hero{min-width:0;max-width:100%}
+.pt-grid{grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr))}
+.pt-card>*{min-width:0}.pt-card h3{overflow-wrap:anywhere}.pt-card .nm,.pt-card li{max-width:100%}
+.pt-search{min-width:0}.pt-search input{width:100%}
+@media(max-width:640px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-card{overflow:hidden}.pt-card .nm{display:none}}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -579,11 +591,45 @@ function openDetail(id){
     ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + esc(f.k) + '</dt><dd>' + esc(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   Array.prototype.forEach.call($('ptDp').querySelectorAll('.pt-cb1'), function(b){ b.onclick = function(){ openCert(b.getAttribute('data-c'), b.getAttribute('data-l')); }; });
 }
+var PDFJS = '/kiemtra/vendor/pdfjs/', pdfP = null, certSeq = 0;
+function loadPdfJs(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfP) pdfP = new Promise(function(ok, no){
+    var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = function(){ if (window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(pdfjsLib); } else { pdfP = null; no(new Error('pdfjs')); } };
+    sc.onerror = function(){ pdfP = null; no(new Error('pdfjs')); };
+    document.head.appendChild(sc);
+  });
+  return pdfP;
+}
+function closeCert(){ certSeq++; var v = $('ptCv'); if (v){ v.classList.remove('on'); v.innerHTML = ''; } document.documentElement.style.overflow = ''; }
 function openCert(id, label){
   var v = document.getElementById('ptCv'); if (!v){ v = document.createElement('div'); v.id = 'ptCv'; v.className = 'pt-cv'; document.body.appendChild(v); }
-  var url = '/api/sanpham-cert?id=' + encodeURIComponent(id);
-  v.innerHTML = '<div class="bx"><div class="hd"><b>Phiếu thử nghiệm ' + esc(label) + '</b><a href="' + url + '" target="_blank" rel="noopener">Mở toàn màn hình</a><button type="button" id="ptCvX">Đóng</button></div><iframe src="' + url + '" title="Phiếu thử nghiệm"></iframe></div>';
-  v.classList.add('on'); $('ptCvX').onclick = function(){ v.classList.remove('on'); v.innerHTML = ''; };
+  var seq = ++certSeq;
+  v.innerHTML = '<div class="bx"><div class="hd"><b>' + esc(label) + '</b><button type="button" id="ptCvX">Đóng</button></div><div class="bd" id="ptCvB"><div class="st">Đang tải tài liệu…</div></div></div>';
+  v.classList.add('on'); document.documentElement.style.overflow = 'hidden'; $('ptCvX').onclick = closeCert;
+  var b = $('ptCvB');
+  Promise.all([loadPdfJs(), fetch('/api/sanpham-cert?id=' + encodeURIComponent(id), { credentials:'same-origin' }).then(function(r){ if (!r.ok) throw new Error('file'); return r.arrayBuffer(); })]).then(function(a){
+    return a[0].getDocument({ data: a[1] }).promise;
+  }).then(function(doc){
+    if (seq !== certSeq) return;
+    b.innerHTML = '<div class="pgi" id="ptPgi">Trang 1/' + doc.numPages + '</div><div id="ptPgs"></div>';
+    var box = $('ptPgs'), width = Math.min(960, b.clientWidth - 20), cvs = [];
+    for (var n = 1; n <= doc.numPages; n++){ var c = document.createElement('canvas'); c.dataset.n = n; c.width = width; c.height = Math.round(width * 1.41); c.style.width = width + 'px'; c.style.height = Math.round(width * 1.41) + 'px'; box.appendChild(c); cvs.push(c); }
+    var done = {}, io = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (e.isIntersecting && !done[e.target.dataset.n]){ done[e.target.dataset.n] = 1; drawPg(doc, e.target, width, seq); }
+      if (e.isIntersecting) $('ptPgi').textContent = 'Trang ' + e.target.dataset.n + '/' + doc.numPages;
+    }); }, { root: b, rootMargin:'300px 0px' });
+    cvs.forEach(function(c){ io.observe(c); });
+  }).catch(function(e){ if (seq === certSeq) b.innerHTML = '<div class="st">Không mở được tài liệu. Vui lòng kiểm tra kết nối mạng rồi thử lại.</div>'; });
+}
+function drawPg(doc, cv, width, seq){
+  doc.getPage(+cv.dataset.n).then(function(pg){
+    if (seq !== certSeq) return;
+    var v1 = pg.getViewport({ scale:1 }), sc = width / v1.width, dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: sc * dpr });
+    cv.width = vp.width; cv.height = vp.height; cv.style.width = width + 'px'; cv.style.height = Math.round(vp.height / dpr) + 'px';
+    pg.render({ canvasContext: cv.getContext('2d'), viewport: vp });
+  });
 }
 function openCmp(){
   var L = PT.sel.map(byId).filter(Boolean); if (L.length < 2) return;
@@ -615,7 +661,7 @@ $('ptCbGo').addEventListener('click', openCmp);
 $('ptCbCl').addEventListener('click', function(){ PT.sel = []; render(); });
 $('ptDr').addEventListener('click', function(e){ if (e.target === $('ptDr')) $('ptDr').classList.remove('on'); });
 $('ptCmp').addEventListener('click', function(e){ if (e.target === $('ptCmp')) $('ptCmp').classList.remove('on'); });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('ptDr').classList.remove('on'); $('ptCmp').classList.remove('on'); var v = $('ptCv'); if (v){ v.classList.remove('on'); v.innerHTML = ''; } } });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('ptDr').classList.remove('on'); $('ptCmp').classList.remove('on'); closeCert(); } });
 
 /* ---- tải dữ liệu ---- */
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
