@@ -400,7 +400,12 @@
     "name": "Nồi cơm điện tử Livotec LRC-E8118",
     "status": "",
     "active": true,
-    "price": [],
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "2.520.000đ"
+     }
+    ],
     "fields": [
      {
       "k": "Dung tích",
@@ -457,23 +462,56 @@
     "name": "Nồi cơm điện Livotec LRC-6118",
     "status": "",
     "active": true,
-    "price": [],
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.850.000đ"
+     }
+    ],
     "fields": [
      {
+      "k": "Dung tích",
+      "v": "1,8 L (4-6 người ăn)"
+     },
+     {
+      "k": "Công suất",
+      "v": "700 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220-240V~/50-60Hz"
+     },
+     {
       "k": "Lòng nồi",
-      "v": "Bán niêu phủ Ceramic, chống dính"
+      "v": "Bán niêu, phủ 5 lớp gốm Ceramic (chuẩn CE, CB, LFGB Đức); mâm nhiệt dày 3,4 mm, đường kính 22 cm"
      },
      {
-      "k": "Nắp trong",
-      "v": "Thép không gỉ"
-     },
-     {
-      "k": "Mâm nhiệt",
-      "v": "Lớn hơn 1,5 lần"
+      "k": "Số chế độ nấu",
+      "v": "2 (Nấu và Giữ ấm)"
      },
      {
       "k": "Công nghệ",
-      "v": "UDO & iCook 3.0; giữ cơm 12 giờ"
+      "v": "UDO và iCook 3.0 (gia nhiệt 3 giai đoạn); giữ ấm đến 12 giờ"
+     },
+     {
+      "k": "Nắp trong",
+      "v": "Thép không gỉ, tháo rời được"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "LRC-6118B (Be), LRC-6118P (Hồng)"
+     },
+     {
+      "k": "Kích thước",
+      "v": "326 x 326 x 323 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "3,1 kg"
+     },
+     {
+      "k": "Phụ kiện",
+      "v": "Giá hấp nhựa PP, muôi cơm PP, cốc đong PS"
      },
      {
       "k": "Bảo hành",
@@ -481,7 +519,7 @@
      },
      {
       "k": "Nguồn thông tin",
-      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-e8218.html (livotec.com, lấy ngày 11/12/2026)"
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-6118.html (livotec.com, lấy ngày 11/12/2026)"
      }
     ],
     "manual": true,
@@ -501,17 +539,337 @@
     "price": [
      {
       "label": "Giá niêm yết (VNĐ)",
-      "value": "1.830.000đ"
+      "value": "2.020.000đ"
      }
     ],
     "fields": [
+     {
+      "k": "Dung tích",
+      "v": "1,8 L (4-6 người ăn)"
+     },
+     {
+      "k": "Công suất",
+      "v": "700 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220-240V~/50-60Hz"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "Bán niêu, 5 lớp phủ gốm Ceramic (chuẩn CE, CB, LFGB Đức); mâm nhiệt dày 3,4 mm, đường kính 22 cm"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "2 (Nấu và Giữ ấm)"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "UDO và iCook 3.0 (gia nhiệt 3 giai đoạn); giữ ấm 12 giờ"
+     },
+     {
+      "k": "Nắp trong",
+      "v": "Thép không gỉ"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "LRC-6218B (Be), LRC-6218G (Xanh)"
+     },
+     {
+      "k": "Kích thước",
+      "v": "283 x 283 x 320 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "3,2 kg"
+     },
+     {
+      "k": "Phụ kiện",
+      "v": "Giá hấp nhựa PP, muôi cơm PP, cốc đong PS"
+     },
      {
       "k": "Bảo hành",
       "v": "24 tháng"
      },
      {
       "k": "Nguồn thông tin",
-      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-8118.html (livotec.com, lấy ngày 11/12/2026)"
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-6218.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-5112b",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-5112B",
+    "name": "Nồi cơm điện Livotec LRC-5112B",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.026.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng sản phẩm",
+      "v": "Điện cơ"
+     },
+     {
+      "k": "Dung tích",
+      "v": "1,2 L (3-4 người ăn)"
+     },
+     {
+      "k": "Công suất",
+      "v": "500 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220V/50Hz"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "Hợp kim nhôm phủ chống dính đạt chuẩn FDA Hoa Kỳ, niêu 6 lớp"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "2 (Nấu và Giữ ấm)"
+     },
+     {
+      "k": "Mâm nhiệt",
+      "v": "17,26 cm, tràn viền"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "i-Cook 3.0"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "Nâu"
+     },
+     {
+      "k": "Kích thước",
+      "v": "230 x 245 x 245 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "2 kg"
+     },
+     {
+      "k": "Phụ kiện",
+      "v": "Giá hấp, muôi cơm, cốc đong"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-5112b.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-5118b",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-5118B",
+    "name": "Nồi cơm điện Livotec LRC-5118B",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.170.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng sản phẩm",
+      "v": "Điện cơ"
+     },
+     {
+      "k": "Dung tích",
+      "v": "1,8 L (4-6 người ăn)"
+     },
+     {
+      "k": "Công suất",
+      "v": "700 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220V/50Hz"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "Hợp kim nhôm phủ chống dính đạt chuẩn FDA Hoa Kỳ, niêu 6 lớp"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "2 (Nấu và Giữ ấm)"
+     },
+     {
+      "k": "Mâm nhiệt",
+      "v": "19 cm, tràn viền"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "i-Cook 3.0; xửng hấp đi kèm"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "Nâu"
+     },
+     {
+      "k": "Kích thước",
+      "v": "260 x 275 x 275 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "2,6 kg"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-5118b.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-5118c",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-5118C",
+    "name": "Nồi cơm điện Livotec LRC-5118C",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.150.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dung tích",
+      "v": "1,8 L, kèm xửng hấp (5-6 người ăn)"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "6 lớp, phủ chống dính"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "i-Cook 3.0 (cảm biến nhiệt)"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "Champagne"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-5118.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-5218c",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-5218C",
+    "name": "Nồi cơm điện Livotec LRC-5218C",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.520.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng sản phẩm",
+      "v": "Điện cơ"
+     },
+     {
+      "k": "Dung tích",
+      "v": "1,8 L (4-6 người ăn)"
+     },
+     {
+      "k": "Công suất",
+      "v": "700 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220V/50Hz"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "Hợp kim nhôm phủ chống dính đạt chuẩn LFGB Đức và EU, 6 lớp"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "2 (Nấu và Giữ ấm)"
+     },
+     {
+      "k": "Mâm nhiệt",
+      "v": "Vòng cung 3D, 17,5 cm"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "UDO và i-Cook 3.0"
+     },
+     {
+      "k": "Màu sắc",
+      "v": "Nâu kem"
+     },
+     {
+      "k": "Kích thước",
+      "v": "260 x 260 x 290 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "3,05 kg"
+     },
+     {
+      "k": "Phụ kiện",
+      "v": "Giá hấp, muôi cơm, cốc đong"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-livotec-lrc-5218.html (livotec.com, lấy ngày 11/12/2026)"
      }
     ],
     "manual": true,
