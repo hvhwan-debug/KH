@@ -9,27 +9,23 @@ const plain = (w) => String(w || "").split("|").map((x) => x.trim()).filter(Bool
 function changed(old, nw) { return !!(old && old.startAt && nw && nw.startAt && (old.startAt !== nw.startAt || (old.endAt || 0) !== (nw.endAt || 0))); }
 
 function render(p, oldWhen, cand) {
-  const PG = require("./programs");
   let H = ""; try { H = require("./honorific").honorific(cand.name, true) || ""; } catch (e) { H = ""; }
-  const AC = H || "Anh/Chị", name = String(cand.name || "").trim();
-  const base = (cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "");
-  const nw = plain(p.when), od = plain(oldWhen), where = plain(p.where), title = p.title || "Chương trình đào tạo";
-  const subject = "Thay đổi thời gian chương trình: " + title;
-  const gr = "Kính gửi " + AC + " " + name + ",";
-  const l1 = "Chương trình đào tạo mà " + AC + " đã đăng ký có thay đổi về thời gian tổ chức. " + AC + " vui lòng ghi nhận thời gian mới dưới đây.";
-  const sign = "Chân thành xin lỗi " + AC + " về sự thay đổi này và cảm ơn " + AC + " đã thông cảm.";
-  const row = (l, v, strong) => '<tr><td style="padding:6px 0;font-size:12px;font-weight:700;letter-spacing:.08em;color:' + BR.muted + ';width:120px;vertical-align:top">' + l + '</td><td style="padding:6px 0;font-size:15px;font-weight:700;color:' + BR.ink + ';line-height:1.5">' + v + "</td></tr>";
+  const AC = H || "Anh/Chị", name = String(cand.name || "").trim(), title = p.title || "Chương trình đào tạo";
+  const subject = "Điều chỉnh thời gian tổ chức chương trình: " + title;
+  const gr = "Kính gửi " + AC + (name ? " " + name : "") + ",";
+  const P1a = "Do một số nguyên nhân khách quan, Đào tạo Kinh doanh xin thông báo điều chỉnh thời gian tổ chức chương trình đào tạo ", P1b = ".";
+  const P2 = "Thời gian tổ chức mới sẽ được cập nhật và gửi tới " + AC + " thông qua Thư mời đào tạo trong thời gian tới.";
+  const P3 = AC + " vui lòng theo dõi thông tin và cập nhật lịch mới để chủ động sắp xếp công việc, tham gia chương trình đầy đủ.";
+  const P4 = "Đào tạo Kinh doanh rất mong nhận được sự thông cảm và phối hợp từ " + AC + ".";
+  const pp = (t) => '<p style="margin:0 0 14px;font-size:14.5px;line-height:1.75">' + t + "</p>";
   const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#CFE8FC;font-family:' + FONT + ';color:' + BR.ink + '"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:26px 10px">' +
     '<table role="presentation" width="560" cellspacing="0" cellpadding="0" style="max-width:560px;width:100%;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 34px rgba(0,86,195,.18)">' +
-    '<tr><td bgcolor="#0056C3" style="background-color:#0056C3;background-image:linear-gradient(135deg,#0056C3,#2896FD);padding:28px 32px 24px"><div style="font-size:12px;font-weight:800;letter-spacing:.16em;color:#CFE8FC">THÔNG BÁO</div><div style="font-size:23px;font-weight:800;color:#fff;line-height:1.3;margin-top:8px">Thay đổi thời gian chương trình</div><div style="width:56px;height:5px;line-height:5px;font-size:0;background:' + BR.gold + ';border-radius:3px;margin-top:14px">&nbsp;</div></td></tr>' +
-    '<tr><td style="padding:26px 32px 8px"><p style="margin:0 0 14px;font-size:16px;font-weight:800;color:' + BR.navy + '">' + esc(gr) + '</p><p style="margin:0 0 16px;font-size:14.5px;line-height:1.75">' + esc(l1) + '</p>' +
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:' + BR.soft + ';border-left:5px solid ' + BR.navy + ';border-radius:12px"><tr><td style="padding:10px 18px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">' +
-    row("CHƯƠNG TRÌNH", esc(title)) + (od ? row("THỜI GIAN CŨ", '<span style="color:' + BR.muted + ';text-decoration:line-through;font-weight:600">' + esc(od) + "</span>") : "") + row("THỜI GIAN MỚI", '<span style="color:' + BR.navy + '">' + esc(nw) + "</span>") + (where ? row("HÌNH THỨC / ĐỊA ĐIỂM", esc(where)) : "") + '</table></td></tr></table>' +
-    '<p style="margin:16px 0 0;font-size:14.5px;line-height:1.75">' + esc(sign) + '</p></td></tr>' +
-    '<tr><td style="padding:14px 32px 6px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:' + BR.soft + ';border-radius:12px"><tr><td style="padding:14px 18px;font-size:14px;line-height:1.8;color:' + BR.ink + '">Mọi thắc mắc, vui lòng liên hệ <b style="color:' + BR.navy + '">Đào tạo Kinh doanh – Kênh GT</b><br>Email: <a href="mailto:' + esc(PG.EMAIL_DEFAULT) + '" style="color:' + BR.navy + ';font-weight:700;text-decoration:none">' + esc(PG.EMAIL_DEFAULT) + '</a> &nbsp;|&nbsp; Zalo: <a href="' + esc(PG.ZALO_URL_DEFAULT) + '" style="color:' + BR.navy + ';font-weight:700;text-decoration:none">' + esc(PG.ZALO_DEFAULT) + '</a></td></tr></table></td></tr>' +
-    '<tr><td style="padding:18px 32px 24px"><p style="margin:0 0 12px;font-size:14.5px;line-height:1.6">Trân trọng,</p><table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="width:5px;background:' + BR.navy + ';border-radius:3px">&nbsp;</td><td style="padding-left:12px"><div style="font-size:14px;font-weight:800;color:' + BR.navy + ';letter-spacing:.03em">ĐÀO TẠO KINH DOANH – KÊNH GT</div></td></tr></table><div style="margin-top:12px;font-size:11.5px;line-height:1.6;color:' + BR.muted + '">Email được gửi tự động từ hệ thống đào tạo. Vui lòng không phản hồi (Reply) email này.</div></td></tr>' +
+    '<tr><td bgcolor="#0056C3" style="background-color:#0056C3;background-image:linear-gradient(135deg,#0056C3,#2896FD);padding:28px 32px 24px"><div style="font-size:12px;font-weight:800;letter-spacing:.16em;color:#CFE8FC">THÔNG BÁO</div><div style="font-size:23px;font-weight:800;color:#fff;line-height:1.3;margin-top:8px">Điều chỉnh thời gian tổ chức</div><div style="width:56px;height:5px;line-height:5px;font-size:0;background:' + BR.gold + ';border-radius:3px;margin-top:14px">&nbsp;</div></td></tr>' +
+    '<tr><td style="padding:26px 32px 8px"><p style="margin:0 0 14px;font-size:16px;font-weight:800;color:' + BR.navy + '">' + esc(gr) + '</p>' +
+    pp(esc(P1a) + '<b style="color:' + BR.navy + '">' + esc(title) + '</b>' + P1b) + pp(esc(P2)) + pp(esc(P3)) + pp(esc(P4)) + '</td></tr>' +
+    '<tr><td style="padding:6px 32px 24px"><p style="margin:0 0 12px;font-size:14.5px;line-height:1.6">Trân trọng,</p><table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="width:5px;background:' + BR.navy + ';border-radius:3px">&nbsp;</td><td style="padding-left:12px"><div style="font-size:14px;font-weight:800;color:' + BR.navy + ';letter-spacing:.03em">ĐÀO TẠO KINH DOANH – KÊNH GT</div></td></tr></table><div style="margin-top:12px;font-size:11.5px;line-height:1.6;color:' + BR.muted + '">Email được gửi tự động từ hệ thống đào tạo. Vui lòng không phản hồi (Reply) email này.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
-  const text = gr + "\n" + l1 + "\n\nChương trình: " + title + (od ? "\nThời gian cũ: " + od : "") + "\nThời gian mới: " + nw + (where ? "\nHình thức / địa điểm: " + where : "") + "\n\n" + sign + "\n\nMọi thắc mắc, vui lòng liên hệ Đào tạo Kinh doanh – Kênh GT · Email: " + PG.EMAIL_DEFAULT + " · Zalo: " + PG.ZALO_DEFAULT + "\n\nTrân trọng,\nĐÀO TẠO KINH DOANH – KÊNH GT\nEmail được gửi tự động từ hệ thống đào tạo. Vui lòng không phản hồi (Reply) email này.";
+  const text = gr + "\n" + P1a + title + P1b + "\n" + P2 + "\n" + P3 + "\n" + P4 + "\n\nTrân trọng,\nĐÀO TẠO KINH DOANH – KÊNH GT\nEmail được gửi tự động từ hệ thống đào tạo. Vui lòng không phản hồi (Reply) email này.";
   return { subject, html, text };
 }
 
