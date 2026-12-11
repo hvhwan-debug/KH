@@ -687,6 +687,43 @@ async function successMail(p, cand, opts) {
   return { subject, html, text, attachments: atts.length ? atts : undefined, previewHtml };
 }
 
+// ---- email THÔNG BÁO SỐ GIỜ ĐÀO TẠO TRONG THÁNG (gửi cho từng nhân viên) ----
+// items: [{ title, date (ms), hours }] — các buổi người này đã có mặt trong tháng; month: "YYYY-MM"
+async function hoursMail(cand, month, items, org0) {
+  const np = nameParts(cand.name), org = org0 || ORG_DEFAULT, C = { navy: "#0B2A6B", brand: "#1559C4", ink: "#1C2B4A", body: "#33425E", muted: "#6B7A96", line: "#E1E8F3", tile: "#F1F6FD" };
+  const FFh = "'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+  const [yy, mm] = String(month).split("-"), mLabel = "tháng " + Number(mm) + "/" + yy;
+  const fmtH = (h) => String(Math.round(h * 100) / 100).replace(".", ",");
+  const total = (items || []).reduce((a, x) => a + (Number(x.hours) || 0), 0);
+  const d2 = (ms) => { const d = new Date(ms + 7 * 3600e3); return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
+  const rows = (items || []).map((x) => '<tr><td style="padding:12px 14px;border-top:1px solid ' + C.line + ';font-size:14px;color:' + C.muted + ';white-space:nowrap" valign="top">' + d2(x.date) + '</td>' +
+    '<td style="padding:12px 8px;border-top:1px solid ' + C.line + ';font-size:14.5px;color:' + C.ink + ';line-height:1.45" valign="top">' + esc(x.title) + '</td>' +
+    '<td align="right" style="padding:12px 14px;border-top:1px solid ' + C.line + ';font-size:14.5px;font-weight:800;color:' + C.navy + ';white-space:nowrap" valign="top">' + fmtH(x.hours) + ' giờ</td></tr>').join("");
+  const atts = []; let hero = null;
+  try { hero = await require("./inviteart").hero({ title: "Số giờ đào tạo " + mLabel, label: "TỔNG KẾT ĐÀO TẠO", script: ["Cảm ơn bạn", "đã đồng hành"], tagline: "Mỗi giờ đào tạo là một bước tiến trong công việc" }); } catch (e) { hero = null; }
+  if (hero) atts.push({ filename: "tong-ket.jpg", content: hero, contentType: "image/jpeg", cid: "pg-hero" });
+  const none = !(items || []).length;
+  const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>' +
+    '<body style="margin:0;padding:0;background:#EEF3FA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA"><tr><td align="center" style="padding:24px 10px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:18px;border-collapse:separate;overflow:hidden;font-family:' + FFh + ';color:' + C.body + '">' +
+    (hero ? '<tr><td style="padding:0;background:#EAF2FD"><img src="cid:pg-hero" width="640" alt="Số giờ đào tạo ' + esc(mLabel) + '" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>' : '') +
+    '<tr><td style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>' +
+    (none ? esc(org) + ' gửi ' + esc(np.pron) + ' thông tin đào tạo ' + esc(mLabel) + '. Trong tháng này hệ thống chưa ghi nhận buổi đào tạo nào ' + esc(np.pron) + ' có mặt.'
+      : 'Cảm ơn ' + esc(np.pron) + ' đã dành thời gian cho các buổi đào tạo trong ' + esc(mLabel) + '. Dưới đây là số giờ đào tạo ' + esc(np.pron) + ' đã tham gia.') + '</td></tr>' +
+    (none ? '' : '<tr><td style="padding:18px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:16px"><tr><td align="center" style="padding:24px 16px">' +
+      '<div style="font-size:13px;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase">Tổng số giờ đào tạo ' + esc(mLabel) + '</div>' +
+      '<div style="margin-top:6px;font-size:44px;line-height:1.1;font-weight:900;color:' + C.brand + '">' + fmtH(total) + '<span style="font-size:20px;font-weight:800;color:' + C.navy + '"> giờ</span></div>' +
+      '<div style="margin-top:6px;font-size:14px;color:' + C.body + '">' + items.length + ' buổi đào tạo có mặt</div></td></tr></table></td></tr>' +
+      '<tr><td style="padding:18px 36px 0"><div style="font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase;margin:0 0 6px">Chi tiết các buổi</div>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' + C.line + ';border-radius:12px;border-collapse:separate;overflow:hidden">' + rows + '</table></td></tr>') +
+    '<tr><td style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
+    '<tr><td style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Số giờ tính theo các buổi đã được điểm danh có mặt. Vui lòng không trả lời email này.</div></td></tr>' +
+    '</table></td></tr></table></body></html>';
+  const subject = "[KAROFILIVOTEC] Số giờ đào tạo " + mLabel + " của " + np.call;
+  const text = "Thân gửi " + np.call + ",\n" + (none ? "Trong " + mLabel + " hệ thống chưa ghi nhận buổi đào tạo nào bạn có mặt." : "Tổng số giờ đào tạo " + mLabel + ": " + fmtH(total) + " giờ (" + items.length + " buổi)\n" + items.map((x) => "- " + d2(x.date) + ": " + x.title + " – " + fmtH(x.hours) + " giờ").join("\n")) + "\n\nTrân trọng,\n" + org;
+  return { subject, html, text, attachments: atts.length ? atts : undefined };
+}
+
 // ---- email "MỜI THAM GIA ĐÀO TẠO" — khác hẳn email xác nhận đăng ký (successMail) ở trên ----
 // successMail: gửi TỰ ĐỘNG ngay lúc đăng ký xong, mục đích XÁC NHẬN hệ thống đã ghi nhận đăng ký.
 // attendMail (hàm này): CHỈ gửi khi quản trị viên CHỦ ĐỘNG bấm — dùng ở giai đoạn chuẩn bị tổ chức buổi học, cho
@@ -838,4 +875,4 @@ async function photoCodes(pid) {
   try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
 }
 
-module.exports = { confirmUrl, getConfirms, confirmAttend, setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+module.exports = { hoursMail, confirmUrl, getConfirms, confirmAttend, setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };

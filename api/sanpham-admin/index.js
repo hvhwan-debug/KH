@@ -1,0 +1,44 @@
+// Chỉ quản trị viên: nhập dữ liệu sản phẩm từ file Excel (phân tích -> xem trước -> đăng) và đồng bộ sang trợ lí KAI.
+const { reply, guardConfigured, requireAjax, requireUserActive } = require("../_lib/http");
+const { isAdmin } = require("../_lib/config");
+const store = require("../_lib/store");
+const PR = require("../_lib/products");
+
+const DRAFT = "kb/products-draft.json";
+const sum = (c) => ({ id: c.id, name: c.name, sheet: c.sheet, items: c.items.length, active: c.items.filter((x) => x.active).length, withPrice: c.items.filter((x) => x.price.length).length, activeNoPrice: c.items.filter((x) => x.active && !x.price.length).length, shown: c.shown, hidden: c.hidden,
+  sample: c.items.filter((x) => x.active).slice(0, 3).map((x) => ({ model: x.model, name: x.name, status: x.status, price: x.price, fields: x.fields.slice(0, 6) })) });
+
+module.exports = async function (context, req) {
+  try {
+    if (guardConfigured(context)) return;
+    if (!requireAjax(context, req)) return;
+    const u = await requireUserActive(context, req);
+    if (!u) return;
+    if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });
+    const by = String(u.email).toLowerCase();
+    if (req.method === "GET") {
+      const cur = await PR.load();
+      return reply(context, 200, { ok: true, updatedAt: cur.updatedAt || 0, file: cur.file || "", by: cur.by || "", categories: (cur.categories || []).map(sum) });
+    }
+    const b = req.body || {};
+    if (b.op === "analyze") {
+      const r = PR.normalize(b.sheets, b.fileName);
+      if (!r.cats.length) return reply(context, 400, { ok: false, error: "Không nhận ra bảng sản phẩm nào trong file (cần có dòng tiêu đề với cột Model / Mã sản phẩm)." });
+      const cur = await PR.load(), at = Date.now();
+      await store.put(DRAFT, { at, by, cats: r.cats, file: r.file, sheetDate: String(b.sheetDate || "").slice(0, 20) });
+      return reply(context, 200, { ok: true, draftAt: at, file: r.file, skipped: r.skipped, categories: r.cats.map(sum), diff: PR.diff(cur, r.cats), hadBefore: !!(cur.categories || []).length });
+    }
+    if (b.op === "commit") {
+      const d = await store.get(DRAFT);
+      if (!d || d.at !== Number(b.draftAt)) return reply(context, 409, { ok: false, error: "Bản phân tích đã cũ, hãy chọn lại file." });
+      const saved = await PR.save(d.cats, { file: d.file, sheetDate: d.sheetDate, by });
+      const dt = new Date(saved.updatedAt + 7 * 3600e3), dateTxt = String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "/" + dt.getUTCFullYear();
+      const n = await PR.syncKai(d.cats, dateTxt, by);
+      return reply(context, 200, { ok: true, kaiDocs: n, categories: d.cats.length, items: d.cats.reduce((a, c) => a + c.items.length, 0) });
+    }
+    return reply(context, 400, { ok: false, error: "Thao tác không hợp lệ." });
+  } catch (e) {
+    context.log.error(e);
+    return reply(context, 500, { ok: false, error: "Lỗi máy chủ, vui lòng thử lại." });
+  }
+};

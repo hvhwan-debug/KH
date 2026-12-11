@@ -1,0 +1,576 @@
+[
+ {
+  "id": "c01",
+  "brand": "Karofi",
+  "label": "PLATINUM S2-S6-S22-S66",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM - PLATINUM S2-S6-S22-S66"
+ },
+ {
+  "id": "c02",
+  "brand": "Karofi",
+  "label": "CAFÉ X68",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ TH NGHIỆM FCE9WJUUYN6R_CAFÉ X68"
+ },
+ {
+  "id": "c03",
+  "brand": "Karofi",
+  "label": "KAD-HK68",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC08ZZQUQ0TO-KAD-HK68"
+ },
+ {
+  "id": "c04",
+  "brand": "Karofi",
+  "label": "KAFÉ T38",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC24A9Y2BWWW_KAFÉ T38"
+ },
+ {
+  "id": "c05",
+  "brand": "Karofi",
+  "label": "KAH-GA59",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC2L2U4Y2907-KAH-GA59"
+ },
+ {
+  "id": "c06",
+  "brand": "Karofi",
+  "label": "KAD-GA69",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC30B2LMTL0U-KAD-GA69"
+ },
+ {
+  "id": "c07",
+  "brand": "Karofi",
+  "label": "Diamond SA66",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC34JQD0MICN_Diamond SA66"
+ },
+ {
+  "id": "c08",
+  "brand": "Karofi",
+  "label": "KAH-HK58",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC36SVQW80U7-KAH-HK58"
+ },
+ {
+  "id": "c09",
+  "brand": "Karofi",
+  "label": "KAQ-G39",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC3N283F9374-KAQ-G39"
+ },
+ {
+  "id": "c10",
+  "brand": "Karofi",
+  "label": "KAD-GB65",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC6AV4J4MTHQ_KAD-GB65"
+ },
+ {
+  "id": "c11",
+  "brand": "Karofi",
+  "label": "KAQ-GB15",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC8D3GIEKD2W_KAQ-GB15"
+ },
+ {
+  "id": "c12",
+  "brand": "Karofi",
+  "label": "Platinum U12G",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC8Y2F32X1TG_Platinum U12G"
+ },
+ {
+  "id": "c13",
+  "brand": "Karofi",
+  "label": "KAH-GB35",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCCN9JRASRAN_KAH-GB35"
+ },
+ {
+  "id": "c14",
+  "brand": "Karofi",
+  "label": "DIAMOND S28E",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCCQ9TVQB6KA-DIAMOND S28E"
+ },
+ {
+  "id": "c15",
+  "brand": "Karofi",
+  "label": "KAQ-GZ26",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCCXT8MSRRAH_KAQ-GZ26"
+ },
+ {
+  "id": "c16",
+  "brand": "Karofi",
+  "label": "Platinum K22",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCEEYIA09U8B_Platinum K22"
+ },
+ {
+  "id": "c17",
+  "brand": "Karofi",
+  "label": "DIAMOND S68E",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCG68B8W8BHE-DIAMOND S68E"
+ },
+ {
+  "id": "c18",
+  "brand": "Karofi",
+  "label": "Platinum SA2",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCICNX97UYUY_Platinum SA2"
+ },
+ {
+  "id": "c19",
+  "brand": "Karofi",
+  "label": "Diamond U12",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCJ80QT9IH42_Diamond U12"
+ },
+ {
+  "id": "c20",
+  "brand": "Karofi",
+  "label": "Platinum L26",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCKE8JMP9D6I_Platinum L26"
+ },
+ {
+  "id": "c21",
+  "brand": "Karofi",
+  "label": "Platinum U12X",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCL1YL78RYUI_Platinum U12X"
+ },
+ {
+  "id": "c22",
+  "brand": "Karofi",
+  "label": "KAD-GZ68",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCOG7292HAG5_KAD-GZ68"
+ },
+ {
+  "id": "c23",
+  "brand": "Karofi",
+  "label": "KAFÉ S28",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCPIW858W01_KAFÉ S28"
+ },
+ {
+  "id": "c24",
+  "brand": "Karofi",
+  "label": "Platinum S8",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCQVKBB875O9_Platinum S8"
+ },
+ {
+  "id": "c25",
+  "brand": "Karofi",
+  "label": "KAH-GZ36",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCSCZBFL1HZ1_KAH-GZ36"
+ },
+ {
+  "id": "c26",
+  "brand": "Karofi",
+  "label": "KAE-HKT68",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCSZJG3MKDKF-KAE-HKT68"
+ },
+ {
+  "id": "c27",
+  "brand": "Karofi",
+  "label": "KAQ-C28",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCT2OXVSAOOC_KAQ-C28"
+ },
+ {
+  "id": "c28",
+  "brand": "Karofi",
+  "label": "KAD-C66",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCV1YT51HOAV-KAD-C66"
+ },
+ {
+  "id": "c29",
+  "brand": "Karofi",
+  "label": "KAQ-HK38",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCV9KE8CO1DV-KAQ-HK38"
+ },
+ {
+  "id": "c30",
+  "brand": "Karofi",
+  "label": "KAQ-U96PRO",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCX134VK17SN-KAQ-U96PRO"
+ },
+ {
+  "id": "c31",
+  "brand": "Karofi",
+  "label": "Diamond SA26",
+  "pages": 4,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCXQAXWO5MG6_Diamond SA26"
+ },
+ {
+  "id": "c32",
+  "brand": "Karofi",
+  "label": "L56",
+  "pages": 6,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FC17SLJRNRSR-L56"
+ },
+ {
+  "id": "c33",
+  "brand": "Karofi",
+  "label": "K20",
+  "pages": 6,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCARP2PSLRRX-K20"
+ },
+ {
+  "id": "c34",
+  "brand": "Karofi",
+  "label": "L36",
+  "pages": 6,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCEFZEBỊPW1-L36"
+ },
+ {
+  "id": "c35",
+  "brand": "Karofi",
+  "label": "SA5",
+  "pages": 6,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCKXWJDH6ACS-SA5"
+ },
+ {
+  "id": "c36",
+  "brand": "Karofi",
+  "label": "L56,L36, K20,SA5",
+  "pages": 24,
+  "src": "KRF_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM_L56,L36, K20,SA5"
+ },
+ {
+  "id": "c37",
+  "brand": "Livotec",
+  "label": "Livotec 686i",
+  "pages": 3,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FC3GS56AH3Z9_Livotec 686i"
+ },
+ {
+  "id": "c38",
+  "brand": "Livotec",
+  "label": "Livotec 688",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCA01UM3HFWY_Livotec 688"
+ },
+ {
+  "id": "c39",
+  "brand": "Livotec",
+  "label": "Livotec 625",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCA59BGL7H4V_Livotec 625"
+ },
+ {
+  "id": "c40",
+  "brand": "Livotec",
+  "label": "Livotec 610",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCBXUAVFQL93_Livotec 610"
+ },
+ {
+  "id": "c41",
+  "brand": "Livotec",
+  "label": "Livotec 238",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCFO3HFUDBIN_Livotec 238"
+ },
+ {
+  "id": "c42",
+  "brand": "Livotec",
+  "label": "Livotec 668",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCI06Q8VWQVC-Livotec 668"
+ },
+ {
+  "id": "c43",
+  "brand": "Livotec",
+  "label": "Livotec 618",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCI6V403X4TJ_Livotec 618"
+ },
+ {
+  "id": "c44",
+  "brand": "Livotec",
+  "label": "Livotec 886i_2",
+  "pages": 3,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCNGS165RER_Livotec 886i_2"
+ },
+ {
+  "id": "c45",
+  "brand": "Livotec",
+  "label": "Livotec 662",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCPUSX1SMMYJ-Livotec 662"
+ },
+ {
+  "id": "c46",
+  "brand": "Livotec",
+  "label": "Livotec 689",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM FCWHVCU0NIQF_Livotec 689"
+ },
+ {
+  "id": "c47",
+  "brand": "Livotec",
+  "label": "Livotec 888",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FC6CI3W9MSMI Livotec 888"
+ },
+ {
+  "id": "c48",
+  "brand": "Livotec",
+  "label": "Livotec 258",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FC6GR7CHZ9JB Livotec 258"
+ },
+ {
+  "id": "c49",
+  "brand": "Livotec",
+  "label": "Livotec 868",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCMPUDTKFKZP Livotec 868"
+ },
+ {
+  "id": "c50",
+  "brand": "Livotec",
+  "label": "Livotec 639",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCP1CU2P8X1A  Livotec 639"
+ },
+ {
+  "id": "c51",
+  "brand": "Livotec",
+  "label": "Livotec 858",
+  "pages": 4,
+  "src": "LVT_QCVN 6-1_PHIẾU KẾT QUẢ THỬ NGHIỆM-FCWYMWSOJBII Livotec 858"
+ },
+ {
+  "id": "c52",
+  "brand": "Karofi",
+  "label": "KAD-D66S PRO",
+  "pages": 4,
+  "src": "KAD-D66S PRO_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM 025HR"
+ },
+ {
+  "id": "c53",
+  "brand": "Karofi",
+  "label": "KAD-EC66",
+  "pages": 4,
+  "src": "KAD-EC66_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM PV25FV-LO 025IFB"
+ },
+ {
+  "id": "c54",
+  "brand": "Karofi",
+  "label": "KAD-L82",
+  "pages": 4,
+  "src": "KAD-L82_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI 025K-LO025HPJ"
+ },
+ {
+  "id": "c55",
+  "brand": "Karofi",
+  "label": "KAD-L85",
+  "pages": 4,
+  "src": "KAD-L85_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI 025JR-LO025HPJ"
+ },
+ {
+  "id": "c56",
+  "brand": "Karofi",
+  "label": "KAD-M82",
+  "pages": 4,
+  "src": "KAD-M82_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI P025MV-LO025HPJ"
+ },
+ {
+  "id": "c57",
+  "brand": "Karofi",
+  "label": "KAD-M85",
+  "pages": 4,
+  "src": "KAD-M85_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI P025NA-LO025HPJ"
+ },
+ {
+  "id": "c58",
+  "brand": "Karofi",
+  "label": "KAD-N91",
+  "pages": 4,
+  "src": "KAD-N91_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM DK25HJ-LO025DMI"
+ },
+ {
+  "id": "c59",
+  "brand": "Karofi",
+  "label": "KAD-X56",
+  "pages": 4,
+  "src": "KAD-X56_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM VA25XH-LO025DMI"
+ },
+ {
+  "id": "c60",
+  "brand": "Karofi",
+  "label": "KAD-X58",
+  "pages": 4,
+  "src": "KAD-X58_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM PN25NH-LO025DMI"
+ },
+ {
+  "id": "c61",
+  "brand": "Karofi",
+  "label": "KAD-X59",
+  "pages": 4,
+  "src": "KAD-X59_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI VC25JT-LO 025HPJ"
+ },
+ {
+  "id": "c62",
+  "brand": "Karofi",
+  "label": "KAD-X68",
+  "pages": 4,
+  "src": "KAD-X68_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM BM25EB-LO025DMI"
+ },
+ {
+  "id": "c63",
+  "brand": "Karofi",
+  "label": "KAD-X69",
+  "pages": 4,
+  "src": "KAD-X69_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI VE25CT-LO 025HPJ"
+ },
+ {
+  "id": "c64",
+  "brand": "Karofi",
+  "label": "KAE-S66",
+  "pages": 4,
+  "src": "KAE-S66_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI VR25VR-LO025HPJ"
+ },
+ {
+  "id": "c65",
+  "brand": "Karofi",
+  "label": "KAE-S68 PRO",
+  "pages": 4,
+  "src": "KAE-S68 PRO_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI HA25RX-LO025HPJ"
+ },
+ {
+  "id": "c66",
+  "brand": "Karofi",
+  "label": "KAE-S695",
+  "pages": 4,
+  "src": "KAE-S695_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI VT25JK-LO025HPJ"
+ },
+ {
+  "id": "c67",
+  "brand": "Karofi",
+  "label": "KAE-S86 PRO",
+  "pages": 4,
+  "src": "KAE-S86 PRO_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI PP25HA-LO025HPJ"
+ },
+ {
+  "id": "c68",
+  "brand": "Karofi",
+  "label": "KAH-X29",
+  "pages": 4,
+  "src": "KAH-X29_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM KV25CK-LO025DMI"
+ },
+ {
+  "id": "c69",
+  "brand": "Karofi",
+  "label": "KAQ-UE03",
+  "pages": 4,
+  "src": "KAQ- UE03_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM JE25RM-LO025IFB"
+ },
+ {
+  "id": "c70",
+  "brand": "Karofi",
+  "label": "KAQ-EC19",
+  "pages": 4,
+  "src": "KAQ-EC19_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM MR25VP-LO025IFB"
+ },
+ {
+  "id": "c71",
+  "brand": "Karofi",
+  "label": "KAQ-L22",
+  "pages": 4,
+  "src": "KAQ-L22_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI PJ25IK-LO025HPJ"
+ },
+ {
+  "id": "c72",
+  "brand": "Karofi",
+  "label": "KAQ-M22",
+  "pages": 4,
+  "src": "KAQ-M22_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI HC25KP-LO025 HPJ"
+ },
+ {
+  "id": "c73",
+  "brand": "Karofi",
+  "label": "KAQ-U98 PRO",
+  "pages": 6,
+  "src": "KAQ-U98 PRO_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM 0250I-LO025DMI"
+ },
+ {
+  "id": "c74",
+  "brand": "Karofi",
+  "label": "KAQ-US08",
+  "pages": 4,
+  "src": "KAQ-US08_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM 025JC-LO025DMI "
+ },
+ {
+  "id": "c75",
+  "brand": "Karofi",
+  "label": "KAQ-X18",
+  "pages": 4,
+  "src": "KAQ-X18_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM P25DR-LO025DMI"
+ },
+ {
+  "id": "c76",
+  "brand": "Karofi",
+  "label": "KAQ-X26S",
+  "pages": 4,
+  "src": "KAQ-X26S_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI VA25FF-LO025HPJ"
+ },
+ {
+  "id": "c77",
+  "brand": "Karofi",
+  "label": "KAQ-X26",
+  "pages": 4,
+  "src": "KAQ-X26_KRF_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM H25RT-LO025DMI"
+ },
+ {
+  "id": "c78",
+  "brand": "Korihome",
+  "label": "WPK-938",
+  "pages": 4,
+  "src": "WPK-938_KRH_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM HF50CTB2BF1K"
+ },
+ {
+  "id": "c79",
+  "brand": "Korihome",
+  "label": "WPK-962",
+  "pages": 4,
+  "src": "WPK-962_KORIHOME_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI FCMTLIID06BU"
+ },
+ {
+  "id": "c80",
+  "brand": "Korihome",
+  "label": "WPK-965",
+  "pages": 4,
+  "src": "WPK-965_KORIHOME_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI FC75CWB1OS2"
+ },
+ {
+  "id": "c81",
+  "brand": "Korihome",
+  "label": "WPK-966",
+  "pages": 4,
+  "src": "WPK-966_KORIHOME_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI FCSF1ZIJ3MIR"
+ },
+ {
+  "id": "c82",
+  "brand": "Korihome",
+  "label": "WPK-968",
+  "pages": 4,
+  "src": "WPK-968_KORIHOME_QCVN 6-1 PHIẾU KẾT QUẢ THỬ NGHIỆM SERI FCQ0BLNBABRI"
+ }
+]

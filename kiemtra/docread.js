@@ -117,9 +117,9 @@ async function readXlsx(z,struct){
   for(var i=0;i<sheets.length;i++){
     var sh=sheets[i];if(/hidden/i.test(attr(sh,'state')))continue;
     var path=rels[attr(sh,'id')]||('xl/worksheets/sheet'+(i+1)+'.xml'),x=await z.text(path);if(!x)continue;
-    var data=kid(parseXml(x).documentElement,'sheetData'),rows=[],g=[];
+    var xdoc=parseXml(x),data=kid(xdoc.documentElement,'sheetData'),rows=[],g=[],gr=[];
     if(data)kids(data,'row').slice(0,5000).forEach(function(r){
-      var cells=[];
+      var cells=[],rn=parseInt(attr(r,'r'),10)||0;
       kids(r,'c').forEach(function(c){
         var idx=colIndex(attr(c,'r')),t=attr(c,'t'),v=kid(c,'v'),val='';
         if(t==='s')val=shared[parseInt(v&&v.textContent,10)]||'';
@@ -130,9 +130,22 @@ async function readXlsx(z,struct){
         if(idx<0)idx=cells.length;while(cells.length<idx)cells.push('');cells[idx]=val;
       });
       while(cells.length&&!cells[cells.length-1])cells.pop();
-      if(cells.some(Boolean)){rows.push(cells.join(' | '));g.push(cells.slice())}
+      if(cells.some(Boolean)){rows.push(cells.join(' | '));g.push(cells.slice());gr.push(rn)}
     });
-    if(rows.length){out.push('# '+attr(sh,'name')+'\n'+rows.join('\n'));grid.push({name:attr(sh,'name'),rows:g})}
+    if(rows.length){out.push('# '+attr(sh,'name')+'\n'+rows.join('\n'));
+      if(struct){ // gộp ô (merge): điền giá trị ô trên-trái vào cả vùng gộp để mỗi dòng đủ dữ liệu
+        var mp={};gr.forEach(function(n,k){mp[n]=g[k]});
+        var mc=kid(xdoc.documentElement,'mergeCells');
+        if(mc)kids(mc,'mergeCell').forEach(function(m){
+          var ab=String(attr(m,'ref')||'').split(':');if(ab.length!==2)return;
+          var c1=colIndex(ab[0]),c2=colIndex(ab[1]),r1=parseInt(ab[0].replace(/[^0-9]/g,''),10),r2=parseInt(ab[1].replace(/[^0-9]/g,''),10);
+          if(!(c1>=0&&c2>=c1&&r1>0&&r2>=r1)||(r2-r1)>200)return;
+          var v=(mp[r1]||[])[c1];if(!v)return;
+          for(var rr=r1;rr<=r2;rr++){var row=mp[rr]||(mp[rr]=[]);for(var cc=c1;cc<=c2;cc++){while(row.length<cc)row.push('');if(!row[cc])row[cc]=v}}
+        });
+        g=Object.keys(mp).map(Number).sort(function(a,b){return a-b}).map(function(n){return mp[n]});
+      }
+      grid.push({name:attr(sh,'name'),rows:g})}
   }
   return struct?grid:out.join('\n\n');
 }
