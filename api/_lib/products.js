@@ -112,7 +112,20 @@ function diff(oldCat, newCats) {
   return out;
 }
 
-async function loadBase() { return (await store.get(KEY)) || { categories: [], updatedAt: 0 }; }
+// Sản phẩm bổ sung bằng mã nguồn (kèm nguồn chính thức): chỉ thêm khi chưa có trong dữ liệu đã nhập
+function withSeed(d) {
+  let sd; try { sd = require("./seed/livotec-bep-noi-com.json"); } catch (e) { return d; }
+  const cats = (d.categories || []).map((c) => Object.assign({}, c, { items: c.items.slice() })), have = new Set();
+  cats.forEach((c) => c.items.forEach((x) => have.add(x.id)));
+  (sd.items || []).forEach((r) => {
+    if (have.has(r.item.id)) return;
+    let c = cats.find((y) => y.id === r.catId);
+    if (!c) { const nm = (sd.cats || {})[r.catId] || r.catId; c = { id: r.catId, name: nm, sheet: nm, shown: [], hidden: [], items: [], notes: [], dataDate: "" }; cats.push(c); }
+    c.items.push(JSON.parse(JSON.stringify(r.item)));
+  });
+  return Object.assign({}, d, { categories: cats });
+}
+async function loadBase() { return withSeed((await store.get(KEY)) || { categories: [], updatedAt: 0 }); }
 // Dữ liệu đang dùng = dữ liệu nhập từ Excel + lớp chỉnh sửa qua link (xem _lib/prodedits.js)
 async function load() { const d = await loadBase(); try { const PE = require("./prodedits"); return PE.apply(d, await PE.edits()); } catch (e) { return d; } }
 async function save(cats, meta) {

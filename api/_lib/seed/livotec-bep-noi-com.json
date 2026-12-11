@@ -1,0 +1,522 @@
+{
+ "note": "Sản phẩm lấy từ livotec.com ngày 11/12/2026, thêm bằng mã nguồn. Muốn bỏ một sản phẩm thì xóa khỏi file này.",
+ "cats": {
+  "bep-tu-don": "Bếp Từ Đơn",
+  "bep-tu-doi": "Bếp Từ Đôi",
+  "noi-com-dien": "Nồi Cơm Điện"
+ },
+ "items": [
+  {
+   "catId": "bep-tu-don",
+   "item": {
+    "id": "bep-tu-don-lis-626",
+    "cat": "bep-tu-don",
+    "brand": "Livotec",
+    "model": "LIS-626",
+    "name": "Bếp từ đơn Livotec E-Smart LIS-626",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "2.190.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V~240VAC, 50/60Hz"
+     },
+     {
+      "k": "Công suất vùng nấu",
+      "v": "2.200 W"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "6 chế độ cài sẵn (phần mô tả ghi 9 mức nhiệt)"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng trượt"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Eduraz"
+     },
+     {
+      "k": "Mâm từ",
+      "v": "100% đồng, đường kính 17,4 cm"
+     },
+     {
+      "k": "Loại nồi",
+      "v": "Chỉ dùng nồi có đế nhiễm từ"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi không có nồi, quá nhiệt, quá tải; khóa trẻ em; hẹn giờ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Năm ra mắt",
+      "v": "2025"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-don-livotec-lis-626.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-don",
+   "item": {
+    "id": "bep-tu-don-lis-646",
+    "cat": "bep-tu-don",
+    "brand": "Livotec",
+    "model": "LIS-646",
+    "name": "Bếp từ đơn Livotec E-Smart LIS-646",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "2.390.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V~240VAC, 50/60Hz"
+     },
+     {
+      "k": "Công suất vùng nấu",
+      "v": "2.100 W (bảng thông số trên web hãng; phần mô tả ghi 2200W)"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "6 chế độ cài sẵn, kèm nấu liu riu và Booster"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Eduraz"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi không có nồi, quá nhiệt, quá tải, tràn nước; khóa trẻ em; hẹn giờ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Năm ra mắt",
+      "v": "2025"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-don-livotec-lis-646.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-don",
+   "item": {
+    "id": "bep-tu-don-lis-668",
+    "cat": "bep-tu-don",
+    "brand": "Livotec",
+    "model": "LIS-668",
+    "name": "Bếp điện từ Livotec LIS-668",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.950.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V-50Hz"
+     },
+     {
+      "k": "Công suất",
+      "v": "2.000 W"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "8 chế độ cài sẵn, 8 mức công suất"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng chạm trượt"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Ceramic, chịu nhiệt trên 550°C"
+     },
+     {
+      "k": "Kích thước khoét đá",
+      "v": "390 x 320 x 42 mm"
+     },
+     {
+      "k": "Hẹn giờ tắt",
+      "v": "Tối đa 240 phút"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi quá nhiệt, khóa an toàn, khóa trẻ em, cảnh báo điện áp thấp, không có nồi, mặt bếp nóng"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Năm ra mắt",
+      "v": "2023"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-dien-tu-livotec-lis-668.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-don",
+   "item": {
+    "id": "bep-tu-don-lis-826",
+    "cat": "bep-tu-don",
+    "brand": "Livotec",
+    "model": "LIS-826",
+    "name": "Bếp từ đơn Livotec E-Smart LIS-826",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "2.700.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V~240VAC, 50/60Hz"
+     },
+     {
+      "k": "Công suất vùng nấu",
+      "v": "2.100 W"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "6 chế độ cài sẵn, kèm nấu liu riu"
+     },
+     {
+      "k": "Bảng điều khiển",
+      "v": "Cảm ứng trượt"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Eduraz"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi không có nồi, quá nhiệt, quá tải, tràn nước; khóa trẻ em; hẹn giờ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Năm ra mắt",
+      "v": "2025"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-tu-don-livotec-lis-826.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "bep-tu-doi",
+   "item": {
+    "id": "bep-tu-doi-lid-888",
+    "cat": "bep-tu-doi",
+    "brand": "Livotec",
+    "model": "LID-888",
+    "name": "Bếp điện từ đôi Livotec LID-888",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "8.999.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Điện áp",
+      "v": "220V, 50Hz"
+     },
+     {
+      "k": "Công suất",
+      "v": "Tổng 4.000 W, mỗi vùng 2.000 W, có Booster"
+     },
+     {
+      "k": "Số mức công suất",
+      "v": "9 mức mỗi vùng, chạm trượt"
+     },
+     {
+      "k": "Mặt bếp",
+      "v": "Kính Eduraz Ceramic"
+     },
+     {
+      "k": "Kích thước khoét đá",
+      "v": "680 x 390 mm"
+     },
+     {
+      "k": "Lắp đặt",
+      "v": "Âm hoặc đặt mặt bàn"
+     },
+     {
+      "k": "An toàn",
+      "v": "Ngắt khi quá nhiệt, cảnh báo điện áp thấp, chống tràn, cảnh báo không nồi, mặt bếp nóng, khóa trẻ em"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Sản xuất tại",
+      "v": "Trung Quốc"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/bep-dien-tu-doi-livotec-lid-888.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-e8218",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-E8218",
+    "name": "Nồi cơm điện tử Livotec LRC-E8218",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "3.380.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dung tích",
+      "v": "1,8 L (phù hợp 4-6 người)"
+     },
+     {
+      "k": "Công suất",
+      "v": "700 W"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "5 lớp, ruột gang phủ gốm Ceramic dày 1,7 mm, nặng 1,4 kg"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "9 chương trình tự động"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "UDO Smart, iCook 9.0; giữ ấm 48 giờ; hẹn giờ 24 giờ; mâm nhiệt 17 cm"
+     },
+     {
+      "k": "Kích thước",
+      "v": "340 x 287 x 240 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "4,3 kg"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-e8218.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-e8118",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-E8118",
+    "name": "Nồi cơm điện tử Livotec LRC-E8118",
+    "status": "",
+    "active": true,
+    "price": [],
+    "fields": [
+     {
+      "k": "Dung tích",
+      "v": "1,8 L"
+     },
+     {
+      "k": "Công suất",
+      "v": "650 W"
+     },
+     {
+      "k": "Điện áp",
+      "v": "220-240V~/50-60Hz"
+     },
+     {
+      "k": "Lòng nồi",
+      "v": "Ruột gang 5 lớp, phủ gốm Ceramic dày 1,8 mm, nặng 1,4 kg; mâm nhiệt 17 cm dày 2,8 mm"
+     },
+     {
+      "k": "Số chế độ nấu",
+      "v": "8 chương trình tự động"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "UDO Smart, iCook 8.0; giữ cơm 48 giờ"
+     },
+     {
+      "k": "Kích thước",
+      "v": "340 x 287 x 240 mm"
+     },
+     {
+      "k": "Trọng lượng",
+      "v": "4,3 kg"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-8118.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-6118",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-6118",
+    "name": "Nồi cơm điện Livotec LRC-6118",
+    "status": "",
+    "active": true,
+    "price": [],
+    "fields": [
+     {
+      "k": "Lòng nồi",
+      "v": "Bán niêu phủ Ceramic, chống dính"
+     },
+     {
+      "k": "Nắp trong",
+      "v": "Thép không gỉ"
+     },
+     {
+      "k": "Mâm nhiệt",
+      "v": "Lớn hơn 1,5 lần"
+     },
+     {
+      "k": "Công nghệ",
+      "v": "UDO & iCook 3.0; giữ cơm 12 giờ"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-e8218.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "noi-com-dien",
+   "item": {
+    "id": "noi-com-dien-lrc-6218",
+    "cat": "noi-com-dien",
+    "brand": "Livotec",
+    "model": "LRC-6218",
+    "name": "Nồi cơm điện Livotec LRC-6218",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết (VNĐ)",
+      "value": "1.830.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Bảo hành",
+      "v": "24 tháng"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/noi-com-dien-tu-livotec-lrc-8118.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  }
+ ]
+}
