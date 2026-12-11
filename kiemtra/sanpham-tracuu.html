@@ -508,7 +508,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="pt-meta" id="ptMeta"></div>
   <div class="pt-grid" id="ptGrid"></div>
   <button type="button" class="pt-more hide" id="ptMore">Xem thêm sản phẩm</button>
-<button type="button" class="pt-fab" id="ptAiFab" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg><span>Hỏi trợ lí AI</span></button>
+<button type="button" class="pt-fab" id="ptAiFab" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z"/><path d="M18.5 12.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/><path d="M18 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg><span>Hỏi trợ lí AI</span></button>
 <section class="pt-aip" id="ptAi" aria-label="Trợ lí AI tra cứu sản phẩm">
   <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg></span><div><b>Trợ lí AI sản phẩm</b><small>Trả lời từ dữ liệu sản phẩm đã đăng. Giá là giá niêm yết.</small></div><button type="button" class="x" id="ptAiX" aria-label="Thu nhỏ">&times;</button></div>
   <div class="pt-ai-log" id="ptAiLog" aria-live="polite"></div>
@@ -927,11 +927,12 @@ function mdHtml(text){
   return { html: out.join(''), hasT: hasT };
 }
 var aiHist = [], aiBusy = false;
-function aiAdd(cls, text, items){
+function aiAdd(cls, text, items, srcs){
   var d = document.createElement('div'); d.className = 'pt-m ' + cls;
   if (cls === 'a') { var m = mdHtml(text); d.classList.add('md'); if (m.hasT) d.classList.add('hasT'); d.innerHTML = m.html; } else d.textContent = text;
   if (items && items.length){ var l = document.createElement('div'); l.className = 'lk';
     items.forEach(function(it){ var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Xem ' + it.model; b.onclick = function(){ openDetail(it.id); if (window.innerWidth < 700) aiOpen(false); }; l.appendChild(b); }); d.appendChild(l); }
+  if (srcs && srcs.length){ var sd = document.createElement('div'); sd.className = 'pt-src'; sd.appendChild(document.createTextNode('Nguồn đối thủ: dienmayxanh.com, ' + (srcs[0].date || '') + ' · ')); srcs.forEach(function(x, i){ if (i) sd.appendChild(document.createTextNode(', ')); var a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = x.label; sd.appendChild(a); }); d.appendChild(sd); }
   var log = $('ptAiLog'); log.appendChild(d); log.scrollTop = (cls === 'a' && d.offsetHeight > log.clientHeight - 24) ? Math.max(0, d.offsetTop - log.offsetTop - 10) : log.scrollHeight; return d; /* câu trả lời dài: cuộn về đầu câu trả lời để đọc từ trên xuống */
 }
 function aiAsk(q){
@@ -939,7 +940,7 @@ function aiAsk(q){
   $('ptAiSg').classList.add('off'); aiAdd('u', q); var w = aiAdd('a', 'Đang tra cứu...');
   req('/api/sanpham-ai', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ q:q, history:aiHist }) }).then(function(r){
     w.remove();
-    if (r && r.ok){ aiAdd('a', r.answer, r.items); aiHist.push({ role:'user', content:q }, { role:'assistant', content:r.answer }); aiHist = aiHist.slice(-6); }
+    if (r && r.ok){ aiAdd('a', r.answer, r.items, r.sources); aiHist.push({ role:'user', content:q }, { role:'assistant', content:r.answer }); aiHist = aiHist.slice(-6); }
     else { aiAdd('a err', (r && r.error) || 'Không kết nối được, thử lại sau.'); }
   }).catch(function(){ w.remove(); aiAdd('a err', 'Không kết nối được, thử lại sau.'); }).then(function(){ aiBusy = false; $('ptAiB').disabled = false; $('ptAiQ').focus(); });
 }
