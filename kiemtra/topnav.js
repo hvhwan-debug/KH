@@ -85,3 +85,10 @@
     bar.querySelectorAll('#ktNav a').forEach(function(x, i){ var on = ITEMS[i][0] === k; x.classList.toggle('cur', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   });
 })();
+
+/* Nhật ký truy cập: báo lượt vào trang (Học liệu và Tra cứu sản phẩm tự báo riêng nên bỏ qua ở đây) */
+(function(){ try {
+  var M = { '/kiemtra/': 'lambai', '/kiemtra/index': 'lambai', '/kiemtra/tracuu': 'xacthuc', '/kiemtra/lichsu': 'lichsu', '/kiemtra/ketqua': 'ketqua', '/kiemtra/tailieu': 'tailieu', '/kiemtra/dangky-daotao': 'dangky' };
+  var k = M[location.pathname.replace(/\.html$/, '')]; if (!k) return;
+  fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'livotec' }, body: JSON.stringify({ page: k, action: 'view', target: '', detail: '' }), keepalive: true, credentials: 'same-origin' }).catch(function(){});
+} catch (e) {} })();
