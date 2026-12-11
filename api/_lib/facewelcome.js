@@ -15,7 +15,7 @@ function render(c) {
   const l1 = "Đăng ký nhận diện khuôn mặt của " + AC + " đã được Quản trị viên phê duyệt thành công.";
   const l2 = "Kể từ thời điểm này, " + AC + " có thể sử dụng tính năng nhận diện khuôn mặt để truy cập hệ thống mà không cần nhập mã nhân viên.";
   const tips = ["Đứng tại vị trí đủ ánh sáng.", "Giữ khuôn mặt hướng thẳng về camera.", "Không đeo khẩu trang hoặc kính màu khi thực hiện nhận diện."];
-  const last = "Trường hợp hệ thống không nhận diện được khuôn mặt, vui lòng liên hệ Bộ phận Đào tạo Kinh doanh để được hỗ trợ.";
+  const last = "Trường hợp hệ thống không nhận diện được khuôn mặt, vui lòng liên hệ Đào tạo Kinh doanh – Kênh GT để được hỗ trợ.";
   const H = (t) => '<div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:' + BR.navy + ';margin:20px 0 8px">' + t + "</div>";
   const row = (l, v) => '<tr><td style="padding:6px 0;font-size:12px;font-weight:700;letter-spacing:.08em;color:' + BR.muted + ';width:130px">' + l + '</td><td style="padding:6px 0;font-size:15px;font-weight:700;color:' + BR.ink + '">' + esc(v) + "</td></tr>";
   const li = (t) => '<div style="font-size:14.5px;line-height:1.85">&bull;&nbsp; ' + t + "</div>";
