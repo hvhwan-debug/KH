@@ -776,6 +776,9 @@ function load(){
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
     GL.set(j.glossary || []);
     PT.cats = []; PT.items = [];
+    /* Cùng một model xuất hiện ở hai sheet (vd. Livotec nằm cả ở sheet Karofi lẫn sheet Livotec): chỉ giữ bản ở sheet đúng thương hiệu */
+    var own = {}; j.categories.forEach(function(c){ c.items.forEach(function(x){ var k = norm(x.model).replace(/ /g, ''), b = brandOf(x).toLowerCase(); if (b && norm(c.name).indexOf(b) >= 0) own[k] = c.id; }); });
+    j.categories.forEach(function(c){ c.items = c.items.filter(function(x){ var k = norm(x.model).replace(/ /g, ''); return !own[k] || own[k] === c.id; }); });
     j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
     $('ptDate').textContent = (j.updatedAt ? 'Đã cập nhật ' + fmtD(j.updatedAt) + '. ' : '') + 'Giá hiển thị là giá niêm yết.';
