@@ -751,7 +751,7 @@ function catHtml(name){
   return esc(String(name).replace(m[0], '').replace(/\s+/g, ' ').trim()) + ' <img class="pt-bl" src="/kiemtra/brand-' + b + '.png" alt="' + t + '" onerror="this.outerHTML=\'' + t + '\'">';
 }
 function brandCat(name, model){
-  var m = String(model || ''), b = /^livotec\b/i.test(m) ? 'Livotec' : /^kori ?home\b/i.test(m) ? 'Korihome' : '';
+  var m = String(model || ''), b = /^livotec\b/i.test(m) ? 'Livotec' : /^(kori ?home\b|wpk\b)/i.test(m) ? 'Korihome' : '';
   if (b && /livotec|karofi|kori ?home/i.test(name)) return name.replace(/livotec|karofi|kori ?home/ig, b);
   return name;
 }
