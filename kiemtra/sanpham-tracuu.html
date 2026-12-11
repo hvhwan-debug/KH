@@ -447,6 +447,10 @@ html,body{max-width:100%;overflow-x:hidden}
 /* thuật ngữ */
 .pt-dp button.gl{all:unset;cursor:help;color:var(--brand2);border-bottom:1.5px dotted var(--brand);-webkit-tap-highlight-color:transparent}
 .pt-dp button.gl:hover,.pt-dp button.gl:focus-visible{background:#E8F1FF;border-radius:3px}
+/* bảng thông tin sản phẩm: hiện chính giữa màn hình (thay cho ngăn kéo bên phải) */
+.pt-dr{justify-content:center;align-items:center;padding:clamp(10px,2.4vw,32px)}
+.pt-dr .pt-dp{width:min(780px,100%);max-height:100%;border-radius:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
+@media(max-width:560px){.pt-dr{padding:0}.pt-dr .pt-dp{border-radius:0;height:100%}}
 .pt-gl{position:fixed;inset:0;z-index:320;background:rgba(8,24,56,.5);display:none;align-items:center;justify-content:center;padding:18px}.pt-gl.on{display:flex}
 .pt-gl .gb{width:min(440px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:18px;padding:18px 20px 20px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
 .pt-gl h5{margin:14px 0 4px;font-size:14px;color:var(--brand2)}.pt-gl h4{margin:0 0 8px;font-size:18px;color:var(--ink);padding-right:70px}.pt-gl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
