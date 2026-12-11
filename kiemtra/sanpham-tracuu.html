@@ -703,18 +703,18 @@ function isPlat(x){ if (x._pl === undefined) x._pl = /platinum/.test(norm(x.mode
 var SRC_K = 'Nguồn thông tin';
 function srcFoot(x){ var f = (x.fields || []).filter(function(y){ return y.k === SRC_K && y.v; })[0]; if (!f) return ''; var v = String(f.v), m = v.match(/https?:\/\/[^\s)]+/), note = v.replace(/https?:\/\/[^\s)]+/, '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim(); var host = m ? m[0].replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : ''; return '<div class="pt-src">Nguồn: ' + (m ? '<a href="' + esc(m[0]) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + '</a>' : esc(v)) + (note && m ? ' · ' + esc(note.replace(/^[^,]*,\s*/, '')) : '') + '</div>'; }
 var CORE_T = { 'prov': [['Smax Pro V1','Lọc cặn bẩn, sạn, bùn lớn hơn 5 micron'], ['Smax Pro V2','Than hoạt tính: khử clo, mùi và chất hữu cơ'], ['Smax Pro V3','Lọc cặn mịn lớn hơn 1 micron']], 'duo': [['Smax Duo 1','Vi lọc, giữ cặn lớn hơn 5 micron'], ['Smax Duo 2','Than hoạt tính, hấp phụ tạp chất và mùi'], ['Smax Duo 3','Vi lọc đa điểm, giữ cặn lớn hơn 1 micron']] };
-var CORE_F = { 'hp6.2': [['T33-GAC','Than hoạt tính, giúp nước ngọt hơn'], ['Mineral','Bổ sung khoáng, nâng pH'], ['ORP Alkaline','Giảm chỉ số ORP, hỗ trợ chống lão hóa'], ['Nano Silver','Diệt khuẩn, chống tái nhiễm sau màng RO'], ['Tourmaline','Tạo ion âm, giúp nước dễ hấp thu'], ['Hydrogen Plus','Bổ sung hydro, nâng pH']], 'hp6.1': [['T33-GAC','Than hoạt tính, giúp nước ngọt hơn'], ['Mineral','Bổ sung khoáng, nâng pH'], ['Far-infrared','Hồng ngoại xa, hoạt hóa nước'], ['Nano Silver','Diệt khuẩn, chống tái nhiễm sau màng RO'], ['Tourmaline','Tạo ion âm, giúp nước dễ hấp thu'], ['Hydrogen','Bổ sung hydro, hỗ trợ chống lão hóa']] };
+var CORE_F = { 'hp6.0': [['Mineral (khoáng đá)','Bổ sung khoáng, nâng pH'], ['Bioceramic','Lõi chức năng của cụm HP6.0'], ['Far Infrared','Hồng ngoại xa, hoạt hóa nước'], ['Tourmaline','Tạo ion âm, giúp nước dễ hấp thu'], ['T33-GAC','Than hoạt tính, giúp nước ngọt hơn'], ['Nano Silver Plus','Diệt khuẩn, chống tái nhiễm sau màng RO']],  'hp6.2': [['T33-GAC','Than hoạt tính, giúp nước ngọt hơn'], ['Mineral','Bổ sung khoáng, nâng pH'], ['ORP Alkaline','Giảm chỉ số ORP, hỗ trợ chống lão hóa'], ['Nano Silver','Diệt khuẩn, chống tái nhiễm sau màng RO'], ['Tourmaline','Tạo ion âm, giúp nước dễ hấp thu'], ['Hydrogen Plus','Bổ sung hydro, nâng pH']], 'hp6.1': [['T33-GAC','Than hoạt tính, giúp nước ngọt hơn'], ['Mineral','Bổ sung khoáng, nâng pH'], ['Far-infrared','Hồng ngoại xa, hoạt hóa nước'], ['Nano Silver','Diệt khuẩn, chống tái nhiễm sau màng RO'], ['Tourmaline','Tạo ion âm, giúp nước dễ hấp thu'], ['Hydrogen','Bổ sung hydro, hỗ trợ chống lão hóa']] };
 function coreBlock(x){
   function g(k){ var f = (x.fields || []).filter(function(y){ return y.k === k && y.v; })[0]; return f ? String(f.v).trim() : ''; }
   var raw = g('Lõi thô').toLowerCase().replace(/\s+/g, ''), fn = g('Hệ lõi chức năng').toLowerCase().replace(/\s+/g, ''), ro = g('Màng RO');
   var th = CORE_T[raw] || null, ff = CORE_F[fn] || null, rm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(ro);
   if (!th && !ff && !rm) return '';
-  var n = 0, all = th && ff && rm;
-  function row(a, d, t){ n++; return '<li><b>' + (all ? 'Lõi ' + n + ': ' : '') + esc(a) + '</b><span>' + esc(d) + (t ? ' · ' + esc(t) : '') + '</span></li>'; }
+  var n = 0, all = th && rm;
+  function row(a, d, t, nu){ if (nu) n++; return '<li><b>' + (all && nu ? 'Lõi ' + n + ': ' : '') + esc(a) + '</b><span>' + esc(d) + (t ? ' · ' + esc(t) : '') + '</span></li>'; }
   var h = '';
-  if (th) h += '<h5>Lõi thô</h5><ol>' + th.map(function(r){ return row(r[0], r[1], 'thay tối đa 12 tháng'); }).join('') + '</ol>';
-  if (rm) h += '<h5>Màng lọc RO</h5><ol>' + row('RO ' + rm[2] + ' GPD, ' + (rm[1] === 'Mỹ' ? 'sản xuất tại Mỹ' : 'sản xuất tại Hàn Quốc'), 'Lọc sạch vi khuẩn, kim loại nặng, tạp chất hòa tan', rm[1] === 'Mỹ' ? 'thay 24 đến 36 tháng' : '') + '</ol>';
-  if (ff) h += '<h5>Lõi chức năng (' + esc(g('Hệ lõi chức năng')) + ')</h5><ol>' + ff.map(function(r){ return row(r[0], r[1], ''); }).join('') + '</ol>';
+  if (th) h += '<h5>Lõi thô</h5><ol>' + th.map(function(r){ return row(r[0], r[1], 'thay tối đa 12 tháng', 1); }).join('') + '</ol>';
+  if (rm) h += '<h5>Màng lọc RO</h5><ol>' + row('RO ' + rm[2] + ' GPD, ' + (rm[1] === 'Mỹ' ? 'sản xuất tại Mỹ' : 'sản xuất tại Hàn Quốc'), 'Lọc sạch vi khuẩn, kim loại nặng, tạp chất hòa tan', rm[1] === 'Mỹ' ? 'thay 24 đến 36 tháng' : '', 1) + '</ol>';
+  if (ff) h += '<h5>Lõi chức năng, cụm ' + esc(g('Hệ lõi chức năng')) + ' (hãng không đánh số từng lõi)</h5><ol>' + ff.map(function(r){ return row(r[0], r[1], ''); }).join('') + '</ol>';
   return '<div class="pt-core"><h4>Các lõi lọc gồm</h4>' + h + '<p>Theo thông tin hãng công bố trên karofi.com. Thời gian thay là mức tối đa khuyến cáo, tùy nguồn nước.</p></div>';
 }
 function openDetail(id){

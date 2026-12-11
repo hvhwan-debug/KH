@@ -123,6 +123,17 @@ function withSeed(d) {
     if (!c) { const nm = (sd.cats || {})[r.catId] || r.catId; c = { id: r.catId, name: nm, sheet: nm, shown: [], hidden: [], items: [], notes: [], dataDate: "" }; cats.push(c); }
     c.items.push(JSON.parse(JSON.stringify(r.item)));
   });
+  // Bổ sung thông số lấy từ trang chính thức của hãng: chỉ thêm mục mà sản phẩm chưa có, không ghi đè dữ liệu đã nhập
+  try {
+    const ko = require("./seed/official-specs.json").items || {}, nk = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+    const byKey = {}; Object.keys(ko).forEach((k) => { byKey[nk(k)] = ko[k]; });
+    cats.forEach((c) => { c.items = c.items.map((x) => {
+      const m = nk(x.model), add = byKey[m] || byKey[m.replace(/(XANH|TRANG|TRẮNG)$/, "")];
+      if (!add) return x;
+      const keys = new Set((x.fields || []).map((f) => nk(f.k))), extra = add.filter((f) => !keys.has(nk(f[0]))).map((f) => ({ k: f[0], v: f[1] }));
+      return extra.length ? Object.assign({}, x, { fields: (x.fields || []).concat(extra) }) : x;
+    }); });
+  } catch (e) { /* không có tệp bổ sung */ }
   return Object.assign({}, d, { categories: cats });
 }
 async function loadBase() { return withSeed((await store.get(KEY)) || { categories: [], updatedAt: 0 }); }
@@ -228,4 +239,4 @@ function carryManual(oldCats, newCats) {
   return newCats;
 }
 
-module.exports = { addItem, removeManual, carryManual, loadBase, cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };
+module.exports = { withSeed, addItem, removeManual, carryManual, loadBase, cleanName, catLabel, normalize, dataDate, diff, load, save, syncKai, kaiDocs, noTone };
