@@ -1148,7 +1148,7 @@ function examQr(p){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.conf = r.j.conf || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }

@@ -245,6 +245,16 @@ function readToken(t) {
   const p = session.verify(String(t || "").slice(0, 600));
   return p && p.k === "pg" && p.p && p.c && p.exp > Date.now() ? { id: String(p.p), code: up(p.c) } : null;
 }
+// Xác nhận THAM GIA buổi đào tạo (khác đăng ký): người nhận thư mời tham gia bấm nút -> ghi nhận đã xác nhận. Lưu riêng: kt/program/<id>.conf.json
+const confKey = (id) => "kt/program/" + id + ".conf.json";
+const confirmUrl = (id, code) => (cfg().appUrl || "") + "/kiemtra/xacnhan-tham-gia.html?t=" + encodeURIComponent(token(id, code));
+async function getConfirms(id) { try { const d = await store.get(confKey(id)); return (d && d.conf) || {}; } catch (e) { return {}; } }
+async function confirmAttend(id, code, ua) {
+  const c = await getConfirms(id), k = up(code);
+  if (c[k]) return { already: true, at: c[k].at };
+  c[k] = { at: Date.now(), ua: clip(ua, 160) }; await store.put(confKey(id), { conf: c });
+  return { at: c[k].at };
+}
 function joinUrl(id, code) { return (cfg().appUrl || "") + "/kiemtra/dangky.html?t=" + encodeURIComponent(token(id, code)); }
 
 // Trạng thái chương trình đối với một người
@@ -688,18 +698,18 @@ async function attendMail(p, cand) {
   const heroP = Object.assign({}, p, { label: "MỜI THAM GIA ĐÀO TẠO", script: ["Nâng cao kỹ năng", "Gia Tăng thu nhập!"] });
   const atts = [], cid = (k) => "cid:pg-" + k;
   let hero = null, I = null;
-  try { const A = require("./inviteart"); hero = await A.hero(heroP); I = await A.icons(); } catch (e) { hero = null; I = null; }
+  try { const A = require("./inviteart"); try { hero = require("fs").readFileSync(require("path").join(__dirname, "assets", "attend-hero.jpg")); } catch (e2) { hero = await A.hero(heroP); } I = await A.icons(); } catch (e) { hero = null; I = null; }
   if (hero) atts.push({ filename: "thu-moi-tham-gia.jpg", content: hero, contentType: "image/jpeg", cid: "pg-hero" });
   const heroSrc = cid("hero");
   const used = {};
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where);
-  const tile = (ic, label, v) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
+  const tile = (ic, label, v, btn) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
     '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
-    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td></tr></table></td></tr>';
-  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where) : ""].filter(Boolean);
+    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td>' + (btn ? '<td valign="middle" align="right" style="padding:0 18px 0 0;white-space:nowrap">' + btn + '</td>' : '') + '</tr></table></td></tr>';
+  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where, p.gcalMeetLink ? '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#17794A" style="background:#17794A;background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:10px"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:10px 16px;font-size:13.5px;font-weight:800;color:#ffffff;text-decoration:none;white-space:nowrap">Vào Google Meet</a></td></tr></table>' : "") : ""].filter(Boolean);
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
   // để trống thì dùng nội dung mặc định bên dưới.
@@ -726,6 +736,12 @@ async function attendMail(p, cand) {
     '<tr><td bgcolor="#17794A" style="background:#17794A;background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:14px;text-align:center">' +
     '<a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Tham gia Google Meet</a>' +
     '</td></tr></table></td></tr>' : '';
+  const cfUrl = confirmUrl(p.id, cand.code);
+  // Hai nút hành động đặt chung MỘT khối: (1) Xác nhận tham gia — nút chính; (2) Vào Google Meet — nút phụ, dùng khi buổi bắt đầu.
+  const confirmBtn = '<tr><td class="pad" style="padding:22px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    '<tr><td bgcolor="#1559C4" style="background:#1559C4;background:linear-gradient(135deg,#2F7BFF,#1559C4);border-radius:14px;text-align:center">' +
+    '<a href="' + esc(cfUrl) + '" target="_blank" style="display:block;padding:16px 20px;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:.2px">Xác nhận tham gia</a></td></tr></table>' +
+    '<div style="margin-top:8px;font-size:12.5px;line-height:1.5;color:' + C.muted + ';text-align:center">Bấm để cho ' + esc(org) + ' biết bạn sẽ tham dự buổi đào tạo.</div></td></tr>';
   const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' +
     '<style>@media only screen and (max-width:560px){.pad{padding-left:20px!important;padding-right:20px!important}.tl{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>' +
     '<body style="margin:0;padding:0;background:#EEF3FA">' +
@@ -736,7 +752,7 @@ async function attendMail(p, cand) {
       : '<div style="padding:34px 32px"><div style="display:inline-block;background:#DBEAFE;color:#1D4ED8;font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px">MỜI THAM GIA ĐÀO TẠO</div><div style="margin-top:14px;font-size:28px;font-weight:800;color:' + C.navy + ';line-height:1.25">' + esc(p.title) + '</div></div>') + '</td></tr>' +
     '<tr><td class="pad" style="padding:30px 36px 6px;font-size:16px;line-height:1.65;color:' + C.ink + '"><b>Thân gửi ' + esc(np.call) + ',</b><div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>' + intro + '</td></tr>' +
     (tiles.length ? '<tr><td class="pad" style="padding:22px 36px 0">' + sectionLabel("Thông tin chương trình") + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">' + tiles.join("") + '</table></td></tr>' : '') +
-    gcalBtn +
+    confirmBtn +
     '<tr><td class="pad" style="padding:22px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + sectionLabel("Một số lưu ý") +
       '<ul style="margin:6px 0 0;padding-left:20px">' + noteItems.map((n) => '<li style="margin-bottom:4px">' + richHtml(n) + '</li>').join("") + '</ul></td></tr>' +
     '<tr><td class="pad" style="padding:18px 36px 0;font-size:14.5px;line-height:1.7;color:' + C.body + '">' + closing + '</td></tr>' +
@@ -754,7 +770,7 @@ async function attendMail(p, cand) {
     org + " mời " + np.pron + " tham gia chương trình đào tạo “" + p.title + "”.\n\n" +
     "THÔNG TIN CHƯƠNG TRÌNH\n" +
     [["Thời gian", [when.main, when.sub].filter(Boolean).join(" – ")], ["Hình thức / địa điểm", [where.main, where.sub].filter(Boolean).join(" – ")]].filter((r) => r[1]).map((r) => "- " + r[0] + ": " + r[1]).join("\n") +
-    (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
+    "\n\nXÁC NHẬN THAM GIA\n" + cfUrl + (p.gcalMeetLink ? "\n\nTHAM GIA CHƯƠNG TRÌNH\n" + p.gcalMeetLink : "") +
     "\n\nMỘT SỐ LƯU Ý\n" + noteItems.map((n) => "- " + stripRich(n)).join("\n") +
     "\n\n" + closing.replace(/<\/?[^>]+>/g, "") +
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
@@ -822,4 +838,4 @@ async function photoCodes(pid) {
   try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
 }
 
-module.exports = { setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+module.exports = { confirmUrl, getConfirms, confirmAttend, setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };

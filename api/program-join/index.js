@@ -26,7 +26,11 @@ module.exports = async function (context, req) {
     if (!t) return reply(context, 400, { ok: false, error: "Liên kết không hợp lệ hoặc đã hết hạn. Vui lòng liên hệ người gửi thư mời." });
     const p = await P.get(t.id);
     if (!p) return reply(context, 404, { ok: false, error: "Chương trình này không còn tồn tại." });
-    if (req.method === "GET") return reply(context, 200, view(p, await P.regs(p.id), t));
+    if (req.method === "GET") return reply(context, 200, view(p, await P.regs(p.id), t, { confirmedAt: ((await P.getConfirms(p.id))[t.code] || {}).at || 0 }));
+    if (b.op === "attendConfirm") { // xác nhận THAM GIA buổi đào tạo (từ nút trong thư mời tham gia)
+      const r = await P.confirmAttend(p.id, t.code, (req.headers && req.headers["user-agent"]) || "");
+      return reply(context, 200, view(p, await P.regs(p.id), t, { confirmedAt: r.at, already: !!r.already }));
+    }
     if (b.op === "answer") {
       const a = await P.answer(p.id, t.code, b);
       if (a.error) return reply(context, a.status || 400, { ok: false, error: a.error });
