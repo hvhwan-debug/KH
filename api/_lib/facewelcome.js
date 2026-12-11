@@ -14,7 +14,7 @@ function render(c) {
   const subject = "Đăng ký nhận diện khuôn mặt của " + AC + " đã được phê duyệt";
   const gr = "Kính gửi " + AC + " " + name + ",";
   const l1 = "Đăng ký nhận diện khuôn mặt của " + AC + " đã được Quản trị viên phê duyệt thành công.";
-  const l2 = "Kể từ thời điểm này, " + AC + " có thể sử dụng tính năng nhận diện khuôn mặt để truy cập hệ thống mà không cần nhập mã nhân viên.";
+  const l2 = "Kể từ thời điểm này, " + AC + " có thể sử dụng tính năng nhận diện khuôn mặt để truy cập hệ thống.";
   const tips = ["Đứng tại vị trí đủ ánh sáng.", "Giữ khuôn mặt hướng thẳng về camera.", "Không đeo khẩu trang hoặc kính màu khi thực hiện nhận diện."];
   const last = "Trường hợp hệ thống không nhận diện được khuôn mặt, vui lòng liên hệ Đào tạo Kinh doanh – Kênh GT để được hỗ trợ.";
   const H = (t) => '<div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:' + BR.navy + ';margin:20px 0 8px">' + t + "</div>";
