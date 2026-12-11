@@ -72,11 +72,11 @@ module.exports = async function (context, req) {
     const notes = noteCats.length ? "\n\nGHI CHÚ GIẢI THÍCH CÔNG NGHỆ:\n" + noteCats.map((c) => "[" + c.name + "]\n" + c.notes.join("\n")).join("\n") : "";
     const sys = "Bạn là trợ lí tra cứu sản phẩm Karofi và Livotec cho nhân viên bán hàng kênh GT. Trả lời bằng tiếng Việt, ngắn gọn, dễ đọc, xưng \"mình\".\n" +
       "QUY TẮC: chỉ dùng số liệu, thông số, giá trong phần DỮ LIỆU bên dưới; tuyệt đối không bịa. Thiếu thông tin thì nói rõ là dữ liệu chưa có. Giá trong dữ liệu là giá niêm yết, nói rõ như vậy khi nhắc giá. " +
-      "Nêu tên model chính xác. Sản phẩm ngừng kinh doanh phải ghi chú. Khi so sánh hoặc gợi ý, nêu lí do dựa trên thông số, có thể thêm một câu gợi ý cách tư vấn cho khách. Không dùng biểu tượng cảm xúc. Không dùng bảng markdown; dùng câu và gạch đầu dòng ngắn.\n\n" +
+      "Nêu tên model chính xác. Sản phẩm ngừng kinh doanh phải ghi chú. Khi so sánh hoặc gợi ý, nêu lí do dựa trên thông số, có thể thêm một câu gợi ý cách tư vấn cho khách. Không dùng biểu tượng cảm xúc. Khi so sánh từ 2 model trở lên, trình bày bằng MỘT bảng markdown: dòng đầu là tên các model (cột đầu để trống hoặc ghi \"Tiêu chí\"), mỗi dòng sau là một tiêu chí (giá niêm yết, số lõi lọc, hệ lõi chức năng, lõi bổ sung, kênh bán, tính năng khác nếu có), chỉ lấy các tiêu chí có trong dữ liệu và khác nhau hoặc quan trọng, ô thiếu dữ liệu ghi \"chưa có\"; sau bảng viết 1-2 câu gợi ý tư vấn. Câu hỏi khác thì dùng câu ngắn và gạch đầu dòng. Dùng **đậm** cho tên model, không dùng tiêu đề #.\n\n" +
       "TỔNG QUAN DANH MỤC:\n" + overview + "\n\nDỮ LIỆU LIÊN QUAN:\n" + ctx + notes;
     let answer;
     try {
-      answer = await llm.chat([{ role: "system", content: sys }].concat(hist, [{ role: "user", content: q }]), { temperature: 0.3, max_tokens: 700, timeoutMs: 25000 });
+      answer = await llm.chat([{ role: "system", content: sys }].concat(hist, [{ role: "user", content: q }]), { temperature: 0.3, max_tokens: 1000, timeoutMs: 25000 });
     } catch (e) {
       context.log.warn("sanpham-ai " + (e && e.message));
       return reply(context, 503, { ok: false, error: "Trợ lí đang bận, thử lại sau ít giây." });

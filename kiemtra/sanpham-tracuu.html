@@ -303,6 +303,10 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-cm table{width:100%;border-collapse:collapse;font-size:13.5px}.pt-cm th,.pt-cm td{border-top:1px solid #E6EEF9;padding:9px 10px;vertical-align:top;text-align:left;white-space:pre-line}.pt-cm th{color:var(--ink);font-size:14px;background:#F1F7FF}.pt-cm td:first-child{color:var(--muted);font-weight:700;width:150px}.pt-cm .diff td:not(:first-child){background:#FFF9E8}
 
 .pt-m{max-width:88%;padding:11px 15px;border-radius:16px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.pt-m.md{white-space:normal}.pt-m.md p{margin:0 0 8px}.pt-m.md p:last-child,.pt-m.md ul:last-child{margin-bottom:0}.pt-m.md ul{margin:0 0 8px;padding-left:19px}.pt-m.md li{margin:2px 0}
+.pt-m.md.hasT{max-width:100%;width:100%}.pt-m.md .tbw{overflow-x:auto;margin:2px 0 10px;border:1px solid #C9DDF7;border-radius:10px;background:#fff}
+.pt-m.md table{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.45}.pt-m.md th,.pt-m.md td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #E1ECFA}
+.pt-m.md th{background:#DCEBFF;color:var(--brand);font-weight:800;white-space:nowrap}.pt-m.md td:first-child{font-weight:700;color:var(--ink);background:#F6FAFF}.pt-m.md tr:last-child td{border-bottom:0}
 .pt-m.u{align-self:flex-end;background:#1366E0;color:#fff;border-bottom-right-radius:5px}
 .pt-m.a{align-self:flex-start;background:#EEF5FF;color:var(--ink);border-bottom-left-radius:5px}
 .pt-m.a.err{background:#FFF1F0;color:#B3261E}
@@ -862,12 +866,39 @@ function load(){
 }
 
 /* ---- trợ lí AI ---- */
+/* ---- hiển thị câu trả lời của trợ lí: **đậm**, gạch đầu dòng, bảng (không để lộ dấu markdown) ---- */
+function mdInline(t){ return esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '$1'); }
+function mdHtml(text){
+  var L = String(text || '').replace(/\r/g, '').split('\n'), out = [], i = 0, hasT = false;
+  var isRow = function(x){ return /^\s*\|.*\|\s*$/.test(x); }, isSep = function(x){ return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(x); };
+  var cells = function(x){ return x.trim().replace(/^\||\|$/g, '').split('|').map(function(c){ return c.trim(); }); };
+  while (i < L.length){
+    var ln = L[i];
+    if (isRow(ln) && i + 1 < L.length && isSep(L[i + 1])){
+      var head = cells(ln); i += 2; var rows = [];
+      while (i < L.length && isRow(L[i])) { rows.push(cells(L[i])); i++; }
+      hasT = true;
+      out.push('<div class="tbw"><table><thead><tr>' + head.map(function(h){ return '<th>' + mdInline(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.map(function(r){ return '<tr>' + head.map(function(_, k){ return '<td>' + mdInline(r[k] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>');
+      continue;
+    }
+    if (/^\s*[-*\u2022]\s+/.test(ln)){
+      var li = []; while (i < L.length && /^\s*[-*\u2022]\s+/.test(L[i])) { li.push(L[i].replace(/^\s*[-*\u2022]\s+/, '')); i++; }
+      out.push('<ul>' + li.map(function(x){ return '<li>' + mdInline(x) + '</li>'; }).join('') + '</ul>'); continue;
+    }
+    if (!ln.trim()) { i++; continue; }
+    var para = []; while (i < L.length && L[i].trim() && !isRow(L[i]) && !/^\s*[-*\u2022]\s+/.test(L[i])) { para.push(mdInline(L[i].replace(/^#{1,6}\s+/, ''))); i++; }
+    out.push('<p>' + para.join('<br>') + '</p>');
+  }
+  return { html: out.join(''), hasT: hasT };
+}
 var aiHist = [], aiBusy = false;
 function aiAdd(cls, text, items){
-  var d = document.createElement('div'); d.className = 'pt-m ' + cls; d.textContent = text;
+  var d = document.createElement('div'); d.className = 'pt-m ' + cls;
+  if (cls === 'a') { var m = mdHtml(text); d.classList.add('md'); if (m.hasT) d.classList.add('hasT'); d.innerHTML = m.html; } else d.textContent = text;
   if (items && items.length){ var l = document.createElement('div'); l.className = 'lk';
     items.forEach(function(it){ var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Xem ' + it.model; b.onclick = function(){ openDetail(it.id); if (window.innerWidth < 700) aiOpen(false); }; l.appendChild(b); }); d.appendChild(l); }
-  var log = $('ptAiLog'); log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  var log = $('ptAiLog'); log.appendChild(d); log.scrollTop = (cls === 'a' && d.offsetHeight > log.clientHeight - 24) ? Math.max(0, d.offsetTop - log.offsetTop - 10) : log.scrollHeight; return d; /* câu trả lời dài: cuộn về đầu câu trả lời để đọc từ trên xuống */
 }
 function aiAsk(q){
   q = (q || '').trim(); if (!q || aiBusy) return; aiBusy = true; $('ptAiB').disabled = true; $('ptAiQ').value = '';
