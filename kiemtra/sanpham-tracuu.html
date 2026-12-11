@@ -270,6 +270,9 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-meta{margin:6px 2px 12px;font-size:13px;color:var(--muted)}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .pt-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 22px -16px rgba(10,60,160,.45);cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left}
+.pt-th{height:150px;margin:-4px -4px 2px;border-radius:12px;background:#F3F8FF;display:flex;align-items:center;justify-content:center;overflow:hidden}.pt-th img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pt-gal{margin:0 0 12px}.pt-gm{background:#F3F8FF;border-radius:14px;aspect-ratio:1/1;max-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden}.pt-gm img{max-width:100%;max-height:100%;object-fit:contain}.pt-gt{display:flex;gap:8px;margin-top:8px;overflow-x:auto}.pt-gt button{flex:0 0 58px;height:58px;padding:2px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.pt-gt button.on{border-color:var(--brand)}.pt-gt img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:640px){.pt-th{height:110px}}
 .pt-card:hover{border-color:#8FB8F0;transform:translateY(-1px)}
 .pt-card .cat{padding-right:80px;line-height:1.5}
 @media(max-width:640px){.pt-card .cat{padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.pt-fb{display:block;margin:4px 0 0;padding:0;border:0;background:none;font:inherit;font-size:11.5px;color:#8a97b2;text-decoration:underline;cursor:pointer}.pt-fb:hover{color:var(--brand)}
@@ -621,7 +624,7 @@ function render(){
   $('ptMeta').textContent = l.length + ' sản phẩm' + (PT.q ? ' khớp "' + PT.q + '"' : '');
   $('ptGrid').innerHTML = l.length ? l.slice(0, n).map(function(x){
     var on = PT.sel.indexOf(x.id) >= 0;
-    return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + catHtml(x) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
+    return '<div class="pt-card" data-id="' + esc(x.id) + '">' + (x.imgs.length ? '<div class="pt-th"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="cat">' + catHtml(x) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
       (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
       '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
@@ -671,13 +674,19 @@ var GL = (function(){
   }
   return { set:set, wrap:wrap, show:show, label:label };
 })();
+function gal(x){
+  if (!x.imgs.length) return '';
+  var g = '<div class="pt-gal"><div class="pt-gm"><img id="ptGm" src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" decoding="async" onerror="this.parentNode.parentNode.style.display=\'none\'"></div>';
+  if (x.imgs.length > 1) g += '<div class="pt-gt">' + x.imgs.map(function(u, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-u="' + esc(u) + '" aria-label="Ảnh ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></button>'; }).join('') + '</div>';
+  return g + '</div>';
+}
 function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="margin-right:8px;color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
-    '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
-    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>' + fbBtn();  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
+    gal(x) + '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
+    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>' + fbBtn();  $('ptDp').onclick = function(e){ var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   if ($('ptEd')) $('ptEd').onclick = function(){ editItem(x); };
   Array.prototype.forEach.call($('ptDp').querySelectorAll('.pt-cb1'), function(b){ b.onclick = function(){ openCert(b.getAttribute('data-c'), b.getAttribute('data-l'), b.getAttribute('data-k')); }; });
@@ -849,15 +858,19 @@ function catHtml(x){
   return esc(c.type) + (c.brand ? (BLOGO[k] ? ' <img class="pt-bl b-' + k + '" src="/kiemtra/brand-' + k + '.png" alt="' + esc(c.brand) + '" onerror="this.outerHTML=\'' + esc(c.brand) + '\'">' : ' ' + esc(c.brand)) : '');
 }
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
+/* Ảnh sản phẩm lấy từ trang chính thức của hãng: tệp product-images.json (mã sản phẩm -> danh sách link ảnh). Chỉ nhận link https của cdn.livotec.com; ảnh lỗi thì tự ẩn. */
+var IMG_OK = /^https:\/\/cdn\.livotec\.com\/[A-Za-z0-9_\-\/.]+\.(png|jpe?g|webp)$/i;
+function imgMap(){ return fetch('/kiemtra/product-images.json?v=1', { cache:'no-cache' }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }); }
 function load(){
-  req('/api/sanpham').then(function(j){
+  Promise.all([req('/api/sanpham'), imgMap()]).then(function(ar){
+    var j = ar[0], IM = ar[1] || {};
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
     GL.set(j.glossary || []); PT.canEdit = !!j.canEdit; PT.brands = j.brands || ['Karofi','Livotec','Korihome','Purastar'];
     PT.cats = []; PT.items = [];
     /* Cùng một model xuất hiện ở hai sheet (vd. Livotec nằm cả ở sheet Karofi lẫn sheet Livotec): chỉ giữ bản ở sheet đúng thương hiệu */
     var own = {}; j.categories.forEach(function(c){ c.items.forEach(function(x){ var k = norm(x.model).replace(/ /g, ''), b = brandOf(x).toLowerCase(); if (b && norm(c.name).indexOf(b) >= 0) own[k] = c.id; }); });
     j.categories.forEach(function(c){ c.items = c.items.filter(function(x){ var k = norm(x.model).replace(/ /g, ''); return !own[k] || own[k] === c.id; }); });
-    j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
+    j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.imgs = ((IM[x.id] || []).filter(function(u){ return IMG_OK.test(u); })); x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
     $('ptDate').textContent = (j.updatedAt ? 'Đã cập nhật ' + fmtD(j.updatedAt) + '. ' : '') + 'Giá hiển thị là giá niêm yết.';
     render();
