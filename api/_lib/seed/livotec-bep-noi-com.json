@@ -3,7 +3,8 @@
  "cats": {
   "bep-tu-don": "Bếp Từ Đơn",
   "bep-tu-doi": "Bếp Từ Đôi",
-  "noi-com-dien": "Nồi Cơm Điện"
+  "noi-com-dien": "Nồi Cơm Điện",
+  "binh-nuoc-nong": "Bình Nước Nóng"
  },
  "items": [
   {
@@ -870,6 +871,322 @@
      {
       "k": "Nguồn thông tin",
       "v": "https://livotec.com/noi-com-dien-livotec-lrc-5218.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-v15a26s",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-V15A26S",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-V15A26S",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "3.690.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "A26S"
+     },
+     {
+      "k": "Dung tích",
+      "v": "15L"
+     },
+     {
+      "k": "Kiểu dáng",
+      "v": "Vuông, thiết kế kiểu Pháp"
+     },
+     {
+      "k": "Thời gian đun nóng",
+      "v": "15-30 phút"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay, màn LED hiển thị nhiệt độ"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "Titan Incoloy® 840"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "XMAS MG+ cỡ lớn, chống ăn mòn"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium Plus (100% men Ferro của Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU) mật độ cao"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy giật, van an toàn, lớp cách nhiệt chống cháy IPX1, bộ ổn nhiệt TBST"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm; 1 đổi 1 trong 15 ngày"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-livotec-lwh-v15a26s.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-v20a26s",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-V20A26S",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-V20A26S",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "3.990.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "A26S"
+     },
+     {
+      "k": "Dung tích",
+      "v": "20L"
+     },
+     {
+      "k": "Kiểu dáng",
+      "v": "Vuông, thiết kế kiểu Pháp"
+     },
+     {
+      "k": "Thời gian đun nóng",
+      "v": "15-30 phút"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Núm xoay, màn LED hiển thị nhiệt độ"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "Titan Incoloy® 840"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "XMAS MG+ cỡ lớn, chống ăn mòn"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium Plus (100% men Ferro của Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU) mật độ cao"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy giật, van an toàn, lớp cách nhiệt chống cháy IPX1, bộ ổn nhiệt TBST"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Linh kiện 2 năm, bình chứa 8 năm; 1 đổi 1 trong 15 ngày"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-livotec-lwh-v20a26s.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-i20a26s",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-I20A26S",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-I20A26S",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "4.290.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "A26S"
+     },
+     {
+      "k": "Dung tích",
+      "v": "20L (gia đình khoảng 3-4 người)"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Màn LED hiển thị nhiệt độ"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "Titan Incoloy® 840"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "XMAS MG+ cỡ lớn, chống ăn mòn"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium Plus (100% men Ferro của Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU) mật độ cao"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy giật, van an toàn, lớp cách nhiệt chống cháy IPX1, bộ ổn nhiệt TBST"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Thanh đốt trọn đời, bình chứa 8 năm, linh kiện 2 năm"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-livotec-lwh-i20a26s.html (livotec.com, lấy ngày 11/12/2026)"
+     }
+    ],
+    "manual": true,
+    "addedBy": "seed"
+   }
+  },
+  {
+   "catId": "binh-nuoc-nong",
+   "item": {
+    "id": "binh-nuoc-nong-lwh-i30a26s",
+    "cat": "binh-nuoc-nong",
+    "brand": "Livotec",
+    "model": "LWH-I30A26S",
+    "name": "Bình nước nóng gián tiếp Livotec LWH-I30A26S",
+    "status": "",
+    "active": true,
+    "price": [
+     {
+      "label": "Giá niêm yết",
+      "value": "4.990.000đ"
+     }
+    ],
+    "fields": [
+     {
+      "k": "Dòng",
+      "v": "A26S"
+     },
+     {
+      "k": "Dung tích",
+      "v": "30L (gia đình khoảng 4-5 người)"
+     },
+     {
+      "k": "Điều khiển",
+      "v": "Màn LED hiển thị nhiệt độ"
+     },
+     {
+      "k": "Đầu đốt",
+      "v": "Đầu đốt kép"
+     },
+     {
+      "k": "Công suất",
+      "v": "2500W"
+     },
+     {
+      "k": "Thanh đốt",
+      "v": "Titan Incoloy® 840"
+     },
+     {
+      "k": "Thanh magie",
+      "v": "XMAS MG+ cỡ lớn, chống ăn mòn"
+     },
+     {
+      "k": "Ruột bình",
+      "v": "Tráng men Titanium Plus (100% men Ferro của Mỹ)"
+     },
+     {
+      "k": "Lớp bảo ôn",
+      "v": "Polyurethane (PU) mật độ cao"
+     },
+     {
+      "k": "Nhiệt độ làm nóng tối đa",
+      "v": "78°C"
+     },
+     {
+      "k": "Giữ nhiệt",
+      "v": "48 giờ (công nghệ IPUS)"
+     },
+     {
+      "k": "An toàn",
+      "v": "5 cấp: ELCB chuẩn Châu Âu, rơ-le chống cháy giật, van an toàn, lớp cách nhiệt chống cháy IPX1, bộ ổn nhiệt TBST"
+     },
+     {
+      "k": "Bảo hành",
+      "v": "Thanh đốt vĩnh viễn"
+     },
+     {
+      "k": "Nguồn thông tin",
+      "v": "https://livotec.com/binh-nuoc-nong-gian-tiep-livotec-lwh-i30a26s.html (livotec.com, lấy ngày 11/12/2026)"
      }
     ],
     "manual": true,
