@@ -252,7 +252,7 @@ a.nv{text-decoration:none}
   </div>
   <div class="pcard"><h2>Dữ liệu đang dùng</h2><div class="sub" id="curInfo">Đang tải…</div><div class="grid" id="curGrid"></div></div>
   <div class="pcard"><h2>Giải thích thuật ngữ</h2>
-    <div class="sub">Khi nhân viên bấm vào thuật ngữ trong chi tiết sản phẩm (ví dụ ProV, cốc vát), hệ thống hiện đoạn giải thích dưới đây. Mỗi dòng một thuật ngữ, viết theo mẫu: <b>Thuật ngữ | tên gọi khác (cách nhau dấu phẩy, có thể bỏ trống) | giải thích</b>.</div>
+    <div class="sub">Khi nhân viên bấm vào thuật ngữ trong chi tiết sản phẩm (tên thông số như Loại Cốc, Màng RO, hoặc giá trị như ProV, Vát), hệ thống hiện đoạn giải thích dưới đây. Mỗi dòng một thuật ngữ, viết theo mẫu: <b>Thuật ngữ | tên gọi khác (cách nhau dấu phẩy, có thể bỏ trống) | giải thích</b>.</div>
     <textarea id="glT" rows="9" style="width:100%;margin-top:10px;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px" placeholder="ProV | Pro V | Lõi thô thế hệ mới, ..."></textarea>
     <div id="glS" class="sub" style="margin-top:8px"></div>
     <div id="glX" class="sub" style="margin-top:8px"></div>
@@ -305,7 +305,7 @@ function glLoad(){fetch('/api/sanpham-admin?glossary=1',{headers:{'X-Requested-W
   if(!j||!j.ok)return;
   $('glT').value=(j.items||[]).map(function(g){return g.t+' | '+(g.a||[]).join(', ')+' | '+g.x}).join('\n');
   $('glS').textContent=(j.fromExcel&&j.fromExcel.length)?'Đã có sẵn '+j.fromExcel.length+' thuật ngữ lấy từ chú giải trong file Excel ('+j.fromExcel.map(function(g){return g.t}).join(', ')+'). Mục nào bạn soạn lại ở đây sẽ được ưu tiên.':'';
-  $('glX').innerHTML=(j.suggest&&j.suggest.length)?'<b>Thuật ngữ hay gặp chưa có giải thích</b> (bấm để thêm dòng mới): '+j.suggest.map(function(g){return'<button type="button" class="btn" data-t="'+esc(g.t)+'" style="margin:3px 4px 0 0;padding:4px 10px;font-size:12.5px">'+esc(g.t)+' · '+g.n+'</button>'}).join(''):'';
+  $('glX').innerHTML=(j.suggest&&j.suggest.length)?'<b>Thông số và thuật ngữ chưa có giải thích</b> (bấm để thêm dòng mới; chữ đậm là tên thông số): '+j.suggest.map(function(g){return'<button type="button" class="btn" data-t="'+esc(g.t)+'" style="margin:3px 4px 0 0;padding:4px 10px;font-size:12.5px">'+esc(g.t)+' · '+g.n+'</button>'}).join(''):'';
 })}
 $('glX').onclick=function(e){var b=e.target.closest('button[data-t]');if(!b)return;var v=$('glT').value;$('glT').value=(v&&!/\n$/.test(v)?v+'\n':v)+b.getAttribute('data-t')+' |  | ';$('glT').focus();b.remove()};
 $('glSave').onclick=function(){var m=$('glM');this.disabled=true;m.className='msg';m.textContent='Đang lưu…';var btn=this;

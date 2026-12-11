@@ -30,14 +30,17 @@ async function save(items, by) {
   await store.put(KEY, { items: clean, updatedAt: Date.now(), by: clip(by, 120) });
   return clean;
 }
-// Giá trị hay gặp trong các cột nhưng chưa có giải thích: gợi ý để quản trị viên soạn
+// Tên thông số (cột) và giá trị hay gặp nhưng chưa có giải thích: gợi ý để quản trị viên soạn
 async function suggest(covered) {
   const d = await PR.load(), cnt = {}, have = new Set();
   covered.forEach((x) => { have.add(key(x.t)); (x.a || []).forEach((a) => have.add(key(a))); });
+  const lab = {};
   (d.categories || []).forEach((c) => c.items.forEach((it) => { if (!it.active) return; (it.fields || []).forEach((f) => {
+    const kk = clip(f.k, 50); if (kk) lab[kk] = (lab[kk] || 0) + 1;
     const v = clip(f.v, 40); if (!v || v.length > 28 || /^[\d.,\s]+$/.test(v) || /^(không|có|không có|tất cả|gt|mt|oem|khác|karofi|livotec)$/i.test(v)) return;
     cnt[v] = (cnt[v] || 0) + 1;
   }); }));
-  return Object.keys(cnt).filter((v) => !have.has(key(v)) && cnt[v] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 60).map((v) => ({ t: v, n: cnt[v] }));
+  const labels = Object.keys(lab).filter((v) => !have.has(key(v))).sort((a, b) => lab[b] - lab[a]).slice(0, 40).map((v) => ({ t: v, n: lab[v], label: true }));
+  return labels.concat(Object.keys(cnt).filter((v) => !have.has(key(v)) && cnt[v] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 60).map((v) => ({ t: v, n: cnt[v] })));
 }
 module.exports = { merged, stored, save, suggest, fromNotes, key };

@@ -429,7 +429,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-dp button.gl:hover,.pt-dp button.gl:focus-visible{background:#E8F1FF;border-radius:3px}
 .pt-gl{position:fixed;inset:0;z-index:320;background:rgba(8,24,56,.5);display:none;align-items:center;justify-content:center;padding:18px}.pt-gl.on{display:flex}
 .pt-gl .gb{width:min(440px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:18px;padding:18px 20px 20px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6)}
-.pt-gl h4{margin:0 0 8px;font-size:18px;color:var(--ink);padding-right:70px}.pt-gl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.pt-gl h5{margin:14px 0 4px;font-size:14px;color:var(--brand2)}.pt-gl h4{margin:0 0 8px;font-size:18px;color:var(--ink);padding-right:70px}.pt-gl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
 .pt-gl .gx{float:right;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700;font:inherit;font-weight:700;margin:-4px -6px 0 8px}
 @media(max-width:640px){.pt-gl{align-items:flex-end;padding:0}.pt-gl .gb{border-radius:20px 20px 0 0;max-height:70vh;padding-bottom:28px}}
 
@@ -638,14 +638,23 @@ var GL = (function(){
     }
     return out + esc(text.slice(last));
   }
-  function show(i){
+  function find(text){
+    var out = [], seen = {}; text = String(text || ''); if (!re) return out; re.lastIndex = 0; var m;
+    while ((m = re.exec(text))){ var a = m.index, b = a + m[0].length; if (isW(text.charAt(a - 1)) || isW(text.charAt(b))) continue; var i = map[k(m[0])]; if (i != null && !seen[i]){ seen[i] = 1; out.push(i); } }
+    return out;
+  }
+  function label(text, value){
+    var i = map[k(text)]; if (i == null) return esc(text);
+    return '<button type="button" class="gl" data-g="' + i + '" data-v="' + esc(value) + '">' + esc(text) + '</button>';
+  }
+  function show(i, val){
     var g = list[i]; if (!g) return;
     var v = document.getElementById('ptGl'); if (!v){ v = document.createElement('div'); v.id = 'ptGl'; v.className = 'pt-gl'; document.body.appendChild(v);
       v.addEventListener('click', function(e){ if (e.target === v || e.target.closest('.gx')) v.classList.remove('on'); }); }
-    v.innerHTML = '<div class="gb" role="dialog" aria-modal="true"><button type="button" class="gx">Đóng</button><h4>' + esc(g.t) + '</h4><p>' + esc(g.x).replace(/\n/g, '<br>') + '</p></div>';
+    v.innerHTML = '<div class="gb" role="dialog" aria-modal="true"><button type="button" class="gx">Đóng</button><h4>' + esc(g.t) + '</h4><p>' + esc(g.x).replace(/\n/g, '<br>') + '</p>' + (val ? find(val).filter(function(j){ return j !== i; }).map(function(j){ return '<h5>' + esc(list[j].t) + '</h5><p>' + esc(list[j].x).replace(/\n/g, '<br>') + '</p>'; }).join('') : '') + '</div>';
     v.classList.add('on'); if (window.T) T('open', 'Thuật ngữ: ' + g.t, '');
   }
-  return { set:set, wrap:wrap, show:show };
+  return { set:set, wrap:wrap, show:show, label:label };
 })();
 function openDetail(id){
   var x = byId(id); if (!x) return;
@@ -653,7 +662,7 @@ function openDetail(id){
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + esc(x.catName) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
     '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>'; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
-    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.wrap(f.k) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) GL.show(+g.getAttribute('data-g')); };
+    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   Array.prototype.forEach.call($('ptDp').querySelectorAll('.pt-cb1'), function(b){ b.onclick = function(){ openCert(b.getAttribute('data-c'), b.getAttribute('data-l'), b.getAttribute('data-k')); }; });
 }
