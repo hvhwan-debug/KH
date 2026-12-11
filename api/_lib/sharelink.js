@@ -35,6 +35,6 @@ async function session(req) {
   const f = CK.hlFromReq(req); if (f) return { code: f.code, name: f.name, via: "face" };
   const s = CK.slFromReq(req); if (!s) return null;
   const x = (await all()).find((y) => y.id === s.id);
-  return live(x) ? { code: "LINK", name: "Link: " + x.name, via: "link" } : null;
+  return live(x) ? { code: "LINK-" + x.id, name: "Link: " + x.name, via: "link" } : null;
 }
 module.exports = { list, create, revoke, redeem, cookieFor, session };
