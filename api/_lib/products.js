@@ -160,7 +160,7 @@ function catLabel(name, x) {
   const it = x && typeof x === "object" ? x : { model: x, fields: [] };
   const b = brandOf(it, ""), line = noTone(fieldOf(it, "dong san pham")).toLowerCase();
   const base = String(name).replace(/livotec|karofi|kori ?home|purastar/ig, "").replace(/\s+/g, " ").trim();
-  const type = it.lbType || (/^cay nong lanh/.test(line) ? "Cây nóng lạnh" : base);
+  const type = it.lbType || (/^cay nong lanh/.test(line) ? "Cây nóng lạnh" : /^may chuyen doi/.test(line) ? "Máy chuyển đổi" : base);
   return { type, brand: b, label: (type + " " + b).trim() };
 }
 
@@ -169,6 +169,7 @@ function cleanName(name, x, sheetName) {
   const L = catLabel(sheetName || "", x); let n = String(name || "");
   if (L.brand && n.toLowerCase().indexOf(L.brand.toLowerCase()) >= 0) BRANDS.filter((b) => b !== L.brand).forEach((b) => { n = n.replace(new RegExp("\\b" + b + "\\s*", "ig"), ""); });
   if (L.type === "Cây nóng lạnh") n = n.replace(/^máy lọc nước( nóng lạnh)?/i, "Cây nóng lạnh");
+  else if (L.type === "Máy chuyển đổi") n = n.replace(/^máy lọc nước( hydro-ion kiềm)?/i, "Máy chuyển đổi$1");
   return n.replace(/\s+/g, " ").trim();
 }
 

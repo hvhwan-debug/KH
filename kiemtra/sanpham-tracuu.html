@@ -789,7 +789,7 @@ function brandOf(x){
 }
 function catOf(cname, x){
   var b = brandOf(x), base = String(cname).replace(/livotec|karofi|kori ?home|purastar/ig, '').replace(/\s+/g, ' ').trim();
-  var type = x.lbType || (/^cay nong lanh/.test(norm(fld(x, 'dong san pham'))) ? 'Cây nóng lạnh' : base);
+  var type = x.lbType || (function(l){ return /^cay nong lanh/.test(l) ? 'Cây nóng lạnh' : /^may chuyen doi/.test(l) ? 'Máy chuyển đổi' : base; })(norm(fld(x, 'dong san pham')));
   return { type:type, brand:b, name:(type + ' ' + b).trim() };
 }
 function cleanName(x, ci){
