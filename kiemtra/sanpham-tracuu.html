@@ -292,6 +292,7 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-card li b{color:var(--ink)}
 .pt-st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-left:6px;vertical-align:middle}
 .st-on{background:#E3F5EA;color:#16794A}.st-new{background:#FFF1D6;color:#8A5A00}.st-off{background:#EEF2F8;color:#5A6F92}
+.pt-cmpimg{height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}.pt-cmpimg img{max-width:100%;max-height:120px;object-fit:contain}@media(max-width:640px){.pt-cmpimg{height:80px}.pt-cmpimg img{max-height:80px}}
 .pt-cmp{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:6px;border-top:1px dashed #DCE7F6}
 .pt-more{display:block;margin:18px auto 0;border:1.5px solid #BFD8F6;background:#fff;border-radius:99px;padding:11px 26px;font-weight:800;color:var(--brand);cursor:pointer}
 .pt-empty{padding:40px 10px;text-align:center;color:var(--muted)}
@@ -800,7 +801,7 @@ function openCmp(){
   T('compare', PT.sel.map(function(i){ var x = byId(i); return x ? x.model : i; }).join(' | '), '');
   var L = PT.sel.map(byId).filter(Boolean); if (L.length < 2) return;
   var keys = []; L.forEach(function(x){ x.fields.forEach(function(f){ if (keys.indexOf(f.k) < 0) keys.push(f.k); }); });
-  var rows = '<tr><th></th>' + L.map(function(x){ return '<th>' + esc(x.model) + '</th>'; }).join('') + '</tr><tr><td>Giá niêm yết</td>' + L.map(function(x){ return '<td>' + (x.price.length ? esc(x.price.map(function(p){ return p.value; }).join(' / ')) : '—') + '</td>'; }).join('') + '</tr>';
+  var rows = '<tr><th></th>' + L.map(function(x){ return '<th>' + (x.imgs.length ? '<div class="pt-cmpimg"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + esc(x.model) + '</th>'; }).join('') + '</tr><tr><td>Giá niêm yết</td>' + L.map(function(x){ return '<td>' + (x.price.length ? esc(x.price.map(function(p){ return p.value; }).join(' / ')) : '—') + '</td>'; }).join('') + '</tr>';
   keys.forEach(function(k){ var v = L.map(function(x){ var f = x.fields.filter(function(f){ return f.k === k; })[0]; return f ? f.v : '—'; }); var diff = v.some(function(a){ return a !== v[0]; });
     rows += '<tr' + (diff ? ' class="diff"' : '') + '><td>' + esc(k) + '</td>' + v.map(function(a){ return '<td>' + esc(a) + '</td>'; }).join('') + '</tr>'; });
   rows += '<tr><td>Chứng nhận / phiếu thử nghiệm</td>' + L.map(function(x){ return '<td>' + (x.certs.length ? 'Có' : '—') + '</td>'; }).join('') + '</tr>';
