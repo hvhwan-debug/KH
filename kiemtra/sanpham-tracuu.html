@@ -860,7 +860,7 @@ function catHtml(x){
 }
 function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
 /* Ảnh sản phẩm lấy từ trang chính thức của hãng: tệp product-images.json (mã sản phẩm -> danh sách link ảnh). Chỉ nhận link https của cdn.livotec.com và karofi.karofi.com; ảnh lỗi thì tự ẩn. */
-var IMG_OK = /^https:\/\/(cdn\.livotec\.com\/|karofi\.karofi\.com\/karofi-com\/)[A-Za-z0-9_\-\/.]+\.(png|jpe?g|webp)$/i;
+var IMG_OK = /^https:\/\/(cdn\.livotec\.com\/|karofi\.karofi\.com\/karofi-com\/|sudospaces\.com\/korihome\/)[A-Za-z0-9_\-\/.]+\.(png|jpe?g|webp)$/i;
 function imgMap(){ return fetch('/kiemtra/product-images.json?v=2', { cache:'no-cache' }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }); }
 function load(){
   Promise.all([req('/api/sanpham'), imgMap()]).then(function(ar){
