@@ -463,7 +463,7 @@ const handler = async function (context, req) {
         return reply(context, 200, { ok: true, total: list.length, stat, people: ppl.slice(0, 1000), peopleTotal: ppl.length, items: list.slice(0, 500), titles });
       }
       if (op === "loginphoto") { // ảnh khuôn mặt thu nhỏ của một lượt đăng nhập; mỗi lần xem được ghi nhật ký truy cập
-        if (!isOwner(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền xem ảnh đăng nhập." }); // cùng quyền với ảnh đại diện
+        // quản trị viên xem được; mỗi lần xem đều ghi sổ truy cập bên dưới
         const id = String(req.query.id || ""), d = await require("../_lib/loginphoto").get(id);
         if (!d) return reply(context, 404, { ok: false, error: "Ảnh không còn (đã quá thời hạn lưu) hoặc chưa được lưu." });
         await require("../_lib/accesslog").write(req, { kind: "photo", role: "admin", attempt: { id: "login:" + id }, by: u.email, byName: u.name, via: "Lịch sử đăng nhập", note: "xem ảnh đăng nhập" });
