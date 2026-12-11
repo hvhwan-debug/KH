@@ -875,4 +875,4 @@ async function photoCodes(pid) {
   try { const pre = photoKey(pid, "X").replace(/X\.json$/, ""); return (await require("./store").list(pre)).map((n) => n.slice(pre.length).replace(/\.json$/, "")); } catch (e) { return []; }
 }
 
-module.exports = { hoursMail, confirmUrl, getConfirms, confirmAttend, setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
+module.exports = { EMAIL_DEFAULT, ZALO_DEFAULT, ZALO_URL_DEFAULT, hoursMail, confirmUrl, getConfirms, confirmAttend, setExcluded, isExcluded, greet, nameParts, savePhoto, getPhoto, photoCodes, seedPlan, eligible, targetText, titleKey, syncExam, ensureExam, ensureCalendarEvent, ORG_DEFAULT, ASK_DEFAULT, answer, list, get, regs, save, remove, token, readToken, joinUrl, stateOf, act, markInvited, inviteMail, remindMail, successMail, attendMail, markAttendMail, vnTime, up, notifications };
