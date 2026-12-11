@@ -13,7 +13,7 @@ function render(p, oldWhen, cand) {
   const AC = H || "Anh/Chị", name = String(cand.name || "").trim(), title = p.title || "Chương trình đào tạo";
   const subject = "Điều chỉnh thời gian tổ chức chương trình: " + title;
   const gr = "Kính gửi " + AC + (name ? " " + name : "") + ",";
-  const P1a = "Do một số nguyên nhân khách quan, Đào tạo Kinh doanh xin thông báo điều chỉnh thời gian tổ chức chương trình đào tạo. Thông tin chương trình dưới đây sẽ bị thay đổi:", P1b = "";
+  const P1a = "Do một số nguyên nhân khách quan, Đào tạo Kinh doanh xin thông báo điều chỉnh thời gian tổ chức chương trình đào tạo.", P1b = "";
   const P2 = "Thời gian tổ chức mới sẽ được cập nhật và gửi tới " + AC + " thông qua Thư mời đào tạo trong thời gian tới.";
   const P3 = AC + " vui lòng theo dõi thông tin và cập nhật lịch mới để chủ động sắp xếp công việc, tham gia chương trình đầy đủ.";
   const P4 = "Đào tạo Kinh doanh rất mong nhận được sự thông cảm và phối hợp từ " + AC + ".";
