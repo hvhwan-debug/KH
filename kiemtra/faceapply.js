@@ -18,7 +18,7 @@
   function form(err, v){
     v = v || {}; close();
     bg = document.createElement('div'); bg.className = 'fa-bg';
-    bg.innerHTML = '<div class="fa-box"><h2>Đăng ký khuôn mặt</h2><p>Điền thông tin rồi quét khuôn mặt. Quản trị viên sẽ xem và duyệt; sau khi được duyệt bạn quét mặt để vào như bình thường.</p>' +
+    bg.innerHTML = '<div class="fa-box"><h2>Đăng ký nhận diện khuôn mặt</h2><p>Vui lòng cung cấp đầy đủ thông tin và thực hiện quét khuôn mặt để hoàn tất đăng ký.</p><p>Yêu cầu đăng ký sẽ được gửi đến Quản trị viên để kiểm tra và phê duyệt. Sau khi được phê duyệt, bạn có thể sử dụng tính năng nhận diện khuôn mặt để vào hệ thống như bình thường.</p>' +
       '<form id="faF" autocomplete="off"><label>Họ và tên</label><input id="faN" required maxlength="100" value="' + E(v.name) + '">' +
       '<label>Số điện thoại</label><input id="faP" required maxlength="20" inputmode="tel" value="' + E(v.phone) + '">' +
       '<label>Email</label><input id="faE" type="email" required maxlength="120" inputmode="email" value="' + E(v.email) + '">' +
@@ -33,7 +33,7 @@
       var vals = { name: faN.value.trim(), phone: faP.value.trim(), email: faE.value.trim(), title: faT.value.trim(), code: faC.value.trim() };
       if (!vals.name || !vals.phone || !vals.email || !vals.title) { form('Vui lòng điền đủ họ tên, số điện thoại, email và chức danh / bộ phận.', vals); return; }
       close();
-      FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Đăng ký khuôn mặt', target:'Chờ quản trị viên duyệt',
+      FaceHUD.open({ kicker:'AI FACE REGISTER', title:'Đăng ký nhận diện khuôn mặt', target:'Chờ quản trị viên duyệt',
         verify: function(photo, live){
           return fetch('/api/sanpham-apply', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' },
             body: JSON.stringify(Object.assign({ photo: photo, live: live || undefined }, vals)) }).then(function(r){ return r.json().catch(function(){ return { ok:false, error:'Lỗi máy chủ.' }; }); });

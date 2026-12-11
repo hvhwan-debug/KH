@@ -322,6 +322,8 @@ glLoad();
 
 /* link tra cứu có thời hạn */
 (function(){
+  var $=function(i){return document.getElementById(i)};
+  var call=function(method,body){return fetch('/api/sanpham-admin',{method:method,headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},credentials:'same-origin',body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return{ok:false,error:'Lỗi máy chủ.'}})})};
   var fmt=function(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
   var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   $('lkD').onchange=function(){$('lkE').style.display=this.value==='date'?'':'none'};
