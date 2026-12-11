@@ -357,6 +357,39 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-ai-row button{height:40px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:14px;color:#fff;background:#1366E0;cursor:pointer}.pt-ai-row button:disabled{opacity:.6}
 .pt-m{max-width:92%;font-size:14px}
 @media(max-width:640px){.pt-aip{right:8px;left:8px;bottom:8px;width:auto;height:min(78vh,620px)}.pt-fab span{display:none}.pt-fab{padding:14px}}
+
+/* ---- di động ---- */
+.pt-dp .x{position:sticky;top:0;z-index:3;margin:0 0 0 8px;box-shadow:0 2px 8px rgba(10,40,100,.12)}
+.pt-cm{overflow:auto}.pt-cm table{min-width:520px}
+@media(max-width:640px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .pt-hero{margin-top:8px;padding:10px 14px;border-radius:14px;gap:0 10px}.pt-hero h1{font-size:19px}.pt-hero p{font-size:12px;flex:1 1 100%}#ptDate{display:none}
+  .pt-bar{gap:6px;margin:8px 0 6px}.pt-search{flex:1 1 100%;height:42px}
+  .pt-bar button,.pt-bar select{flex:1 1 auto;height:38px;padding:0 10px;font-size:13px}.pt-bar select{min-width:0;max-width:48%}
+  .pt-tg{flex:1 1 100%;font-size:12.5px}
+  .pt-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 2px;padding:2px 12px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pt-chips::-webkit-scrollbar{display:none}.pt-chips button{white-space:nowrap;flex:0 0 auto}
+  .pt-meta{margin:2px 2px 6px}
+  .pt-fl{padding:6px 12px}.pt-fg .o{gap:6px}
+  .pt-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .pt-card{padding:10px 10px 8px;gap:4px}.pt-card h3{font-size:14.5px;padding-right:0;word-break:break-word}.pt-card .cat{font-size:9.5px;letter-spacing:.03em}
+  .pt-card .nm{display:none}.pt-card .pr{font-size:15px}.pt-card .pr small{display:none}.pt-card ul{font-size:11.5px}.pt-card li:nth-child(n+2){display:none}
+  .pt-st{display:block;width:max-content;margin:3px 0 0}
+  .pt-cmp{position:static;margin-top:auto;padding-top:5px;border-top:1px dashed #DCE7F6;font-size:12px}
+  .pt-dp{width:100%;padding:12px 14px 34px}.pt-dp h2{font-size:20px}
+  .pt-dp dl{grid-template-columns:1fr}.pt-dp dt{padding:10px 0 0;border-top:1px solid #E6EEF9;font-size:12.5px}.pt-dp dd{border-top:0;padding:2px 0 10px}
+  .pt-cm{padding:14px 12px;border-radius:16px}.pt-cm th,.pt-cm td{padding:7px 8px;font-size:12.5px}
+  .pt-cb{left:8px;right:8px;bottom:68px;transform:none;justify-content:space-between;padding:8px 8px 8px 14px;font-size:13px}.pt-cb button{padding:8px 14px}
+  .pt-fab{right:12px;bottom:12px}
+  .pt-cv{padding:0}.pt-cv .bx{width:100%;height:100%;border-radius:0}.pt-cv .hd{padding:10px 12px;gap:8px}.pt-cv .hd b{font-size:13px}
+  .pt-more{margin-top:12px}
+}
+
+@media(max-width:640px){
+  .pt-ai-row{flex-direction:row!important}.pt-ai-row button{width:auto!important}
+  .pt-fl{max-height:52vh;overflow:auto}
+  .pt-cm table{min-width:0;table-layout:fixed}.pt-cm th:first-child,.pt-cm td:first-child{width:27%}.pt-cm th,.pt-cm td{word-break:break-word;font-size:12px}
+  .pt-aip{height:min(70vh,560px)}.pt-aip .hd small{display:none}
+}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
