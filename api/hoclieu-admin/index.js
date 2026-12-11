@@ -107,6 +107,35 @@ const handler = async function (context, req) {
       }
       return reply(context, 200, { ok: true, blob: name, mime: "image/jpeg", source: r.source, note: r.note || "", preview: "data:image/jpeg;base64," + r.buf.toString("base64") });
     }
+    if (op === "importCerts") { // nhập hàng loạt phiếu thử nghiệm sản phẩm (api/_lib/assets/certs) vào Học liệu; chạy lặp lại được, chỉ thêm phiếu còn thiếu
+      const CE = require("../_lib/certs");
+      const CAT = "ptn", all = CE.all();
+      const cur0 = (await hl.load()) || {};
+      const have = new Set((cur0.items || []).map((x) => x.id));
+      const todo = all.filter((c) => !have.has("hq" + c.id)).slice(0, 12);
+      const made = [];
+      for (const c of todo) {
+        const f = CE.file(c.id); if (!f) continue;
+        const name = "f/" + hl.rid(8);
+        await hl.stage(name, 0, f.buf);
+        const size = await hl.commit(name, 1, "application/pdf");
+        made.push({
+          id: "hq" + c.id, title: hl.clip("Phiếu thử nghiệm QCVN 6-1 - " + c.label, 150),
+          desc: "Kết quả thử nghiệm chất lượng nước theo QCVN 6-1:2010/BYT của " + c.brand + " " + c.label + ".",
+          cat: CAT, type: "pdf", dur: 0, pages: c.pages, featured: false, status: "published", views: 0, exams: [],
+          source: { kind: "upload", blob: name, mime: "application/pdf", size: Number(size) || f.buf.length, name: c.label + ".pdf" },
+          createdAt: Date.now(), updatedAt: Date.now()
+        });
+      }
+      if (made.length) await store.update(hl.INDEX, (cur) => {
+        const c = cur || {}; c.items = Array.isArray(c.items) ? c.items : [];
+        if (!Array.isArray(c.categories) || !c.categories.length) c.categories = hl.DEFAULT_CATS.slice();
+        if (!c.categories.some((k) => k.id === CAT)) c.categories.push({ id: CAT, name: "Phiếu thử nghiệm sản phẩm", icon: "doc" });
+        made.forEach((it) => { if (!c.items.some((x) => x.id === it.id)) c.items.push(it); });
+        return c;
+      });
+      return reply(context, 200, { ok: true, added: made.length, remaining: Math.max(0, all.length - have.size - made.length), total: all.length });
+    }
     if (op === "saveCats") {
       const cats = hl.cleanCats(b.categories); let moved = 0;
       await store.update(hl.INDEX, (cur) => { const c = cur || {}; c.categories = cats; c.items = (c.items || []).map((x) => { if (!cats.some((k) => k.id === x.cat)) { moved++; return Object.assign({}, x, { cat: cats[0].id }); } return x; }); return c; });

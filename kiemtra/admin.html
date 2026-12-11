@@ -2909,7 +2909,7 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
         <div class="hlx-top">
           <div><h1 style="margin:0">Học liệu</h1>
             <p class="small" style="margin:6px 0 0;max-width:62em">Tài liệu PDF và video cho học viên xem tại <code>kh.io.vn/kiemtra/hoclieu</code>. Học viên <b>chỉ xem trực tuyến, không có nút tải xuống</b>. Có thể tải tệp lên hoặc dán liên kết YouTube, Vimeo, Google Drive.</p></div>
-          <div class="hlx-act"><a class="btn ghost sm" href="/kiemtra/hoclieu.html" target="_blank" rel="noopener"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg> Mở trang học liệu</a><button type="button" class="btn sm" id="hlAdd">+ Thêm học liệu</button></div>
+          <div class="hlx-act"><button type="button" class="btn ghost sm" id="hlImpCerts">Nhập phiếu thử nghiệm sản phẩm</button><a class="btn ghost sm" href="/kiemtra/hoclieu.html" target="_blank" rel="noopener"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg> Mở trang học liệu</a><button type="button" class="btn sm" id="hlAdd">+ Thêm học liệu</button></div>
         </div>
         <div class="kpis" id="hlKpis"></div>
         <div class="kaix-sub" id="hlSub"><button type="button" data-v="list" class="on">Danh sách</button><button type="button" data-v="cats">Danh mục</button></div>
@@ -3490,6 +3490,21 @@ const HLC = 3 * 1024 * 1024;
 function hlMsg(t, c){ msg('hlMsg', t, c); }
 function hlBytes(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function hlCatName(id){ const c = HL.cats.find(x => x.id === id); return c ? c.name : '—'; }
+$('hlImpCerts').addEventListener('click', async function(){
+  const b = this; b.disabled = true; let added = 0;
+  try {
+    for (let i = 0; i < 20; i++) {
+      hlMsg('Đang nhập phiếu thử nghiệm… đã thêm ' + added + ' phiếu.');
+      const r = await api('POST', '/api/hoclieu-admin', { op:'importCerts' });
+      if (!r.j.ok){ hlMsg(r.j.error || 'Nhập không thành công.'); b.disabled = false; return; }
+      added += r.j.added || 0;
+      if (!r.j.added || !r.j.remaining) break;
+    }
+    hlMsg(added ? 'Đã thêm ' + added + ' phiếu thử nghiệm vào Học liệu (danh mục "Phiếu thử nghiệm sản phẩm").' : 'Các phiếu thử nghiệm đã có đủ trong Học liệu.', 'ok');
+    await hlOpen();
+  } catch (e) { hlMsg('Không kết nối được, thử lại sau.'); }
+  b.disabled = false;
+});
 async function hlOpen(){
   hlMsg('');
   const r = await api('GET', '/api/hoclieu-admin?op=list');
