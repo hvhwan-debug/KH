@@ -13,11 +13,17 @@ const PAGES = ["hoclieu", "sanpham", "lambai", "xacthuc", "lichsu", "ketqua", "t
 const ACTIONS = ["view", "gate", "search", "filter", "open", "cert", "compare", "ai", "download", "leave", "edit", "feedback"];
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\r\n\u0000-\u001f]+/g, " ").trim().slice(0, n);
 
+// Tài khoản thử nghiệm (mục "Tài khoản thử nghiệm" ở Hồ sơ thí sinh, vd. "Test hệ thống 1") KHÔNG ghi vào nhật ký truy cập.
+const TEST_NAME = /^\s*test\s+h(ệ|e)\s+th(ố|o)ng/i;
+async function testCodes() { try { return new Set((await require("./quiz").getTestAccounts()).map((t) => String(t.code || "").trim().toUpperCase()).filter(Boolean)); } catch (e) { return new Set(); } }
+const isTestRow = (codes, code, name) => (code && codes.has(String(code).toUpperCase())) || TEST_NAME.test(String(name || ""));
+
 async function write(req, e) {
   try {
     const page = PAGES.indexOf(e.page) >= 0 ? e.page : "", action = ACTIONS.indexOf(e.action) >= 0 ? e.action : "";
     if (!page || !action) return;
     const who = CK.hlFromReq(req) || (() => { const l = CK.slFromReq(req); return l ? { code: "LINK-" + l.id, name: "Link: " + l.name } : null; })() || (() => { const c = CK.candFromReq(req); return c ? { code: c.code, name: "" } : null; })(), d = device.capture(req, null, "view");
+    if (who && isTestRow(await testCodes(), who.code, who.name)) return;
     const row = { at: Date.now(), page, action, target: clip(e.target, 120), detail: clip(e.detail, 200), code: who ? String(who.code).toUpperCase() : "", name: who ? clip(who.name, 80) : "",
       ip: d.ip || "", dev: [d.type, d.os, d.browser].filter(Boolean).join(" · ").slice(0, 80), n: 1 };
     await store.update(KEY, (cur) => {
@@ -32,5 +38,5 @@ async function write(req, e) {
     });
   } catch (err) { /* không chặn luồng chính */ }
 }
-async function read() { return (await store.get(KEY)) || []; }
+async function read() { const l = (await store.get(KEY)) || [], codes = await testCodes(); return l.filter((x) => !isTestRow(codes, x.code, x.name)); }
 module.exports = { write, read, PAGES, ACTIONS };
