@@ -78,4 +78,12 @@ async function revert(base, logId, by) {
   else if (r.kind === "price") p.price = [{ label: r.key, value: r.from == null ? "" : r.from }];
   return save(x, r.pid, p, (by || "") + " (hoàn tác)");
 }
-module.exports = { edits, apply, merge, save, log, revert, BRANDS, noTone };
+// Áp một thay đổi đơn lẻ (dùng khi quản trị viên xác nhận phản hồi của nhân viên)
+async function applyOne(base, id, kind, key, value, by) {
+  const cur = merge(base, ((await edits()).items || {})[id] || {}), p = {};
+  if (kind === "name") p.name = value; else if (kind === "status") p.status = value;
+  else if (kind === "price") p.price = [{ label: key, value }];
+  else { const has = cur.fields.some((f) => f.k === key); p.fields = (has ? cur.fields.map((f) => f.k === key ? { k: key, v: value } : f) : cur.fields.concat([{ k: key, v: value }])); }
+  return save(base, id, p, by);
+}
+module.exports = { applyOne, edits, apply, merge, save, log, revert, BRANDS, noTone };

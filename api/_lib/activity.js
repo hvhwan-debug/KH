@@ -10,7 +10,7 @@ const KEY = "kt/activity-log.json";
 const MAX = 30000;
 const MERGE_MS = 2 * 60 * 1000;
 const PAGES = ["hoclieu", "sanpham", "lambai", "xacthuc", "lichsu", "ketqua", "tailieu", "dangky"];
-const ACTIONS = ["view", "gate", "search", "filter", "open", "cert", "compare", "ai", "download", "leave", "edit"];
+const ACTIONS = ["view", "gate", "search", "filter", "open", "cert", "compare", "ai", "download", "leave", "edit", "feedback"];
 const clip = (s, n) => String(s == null ? "" : s).replace(/[\r\n\u0000-\u001f]+/g, " ").trim().slice(0, n);
 
 async function write(req, e) {

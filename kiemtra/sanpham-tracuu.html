@@ -271,7 +271,13 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .pt-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 8px 22px -16px rgba(10,60,160,.45);cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left}
 .pt-card:hover{border-color:#8FB8F0;transform:translateY(-1px)}
-.pt-card .cat{padding-right:80px;line-height:1.5}.ed-g{margin:8px 0}.ed-g label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.pt-card .cat{padding-right:80px;line-height:1.5}.pt-fb{display:block;margin:4px 0 0;padding:0;border:0;background:none;font:inherit;font-size:11.5px;color:#8a97b2;text-decoration:underline;cursor:pointer}.pt-fb:hover{color:var(--brand)}
+.fb-bg{position:fixed;inset:0;z-index:99995;background:rgba(10,20,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.fb-box{background:#fff;color:#14233f;border-radius:18px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.fb-box h3{margin:0 0 4px;font-size:18px}.fb-sub{margin:0 0 10px;font-size:13.5px;color:#48587a;line-height:1.5}.fb-box label{display:block;font-size:12.5px;font-weight:700;color:#48587a;margin:10px 0 4px}
+.fb-cur{padding:9px 11px;background:#f3f6fc;border-radius:10px;font-size:14px;line-height:1.45;max-height:110px;overflow:auto;white-space:pre-wrap}.fb-m{min-height:18px;margin-top:8px;font-size:13px;color:#b42020}
+.fb-row{display:flex;gap:10px;margin-top:12px}.fb-row button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px;border-radius:12px;border:1px solid #cdd7ea;background:#fff;color:#14233f;cursor:pointer}.fb-row .p{background:var(--brand);border-color:var(--brand);color:#fff}
+.ed-g{margin:8px 0}.ed-g label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
 .pt-bl{height:14px;width:auto;margin:5px 0 3px;display:block}.pt-bl.b-karofi{height:20px;margin:2px 0 0}.pt-bl.b-korihome{height:14px}.pt-bl.b-livotec{height:14px}
 .pt-card .cat{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--brand);text-transform:uppercase}
 .pt-card h3{margin:0;font-size:18px;font-weight:900;color:var(--ink);line-height:1.25}
@@ -665,11 +671,39 @@ function openDetail(id){
   T('open', x.model, x.catName);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="margin-right:8px;color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
-    '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>'; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
-    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); };
+    '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' + fbBtn('price', p.label); }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
+    ch + '<dl>' + x.fields.map(function(f){ return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + GL.wrap(f.v) + fbBtn('field', f.k) + '</dd>'; }).join('') + '</dl>';  $('ptDp').onclick = function(e){ var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var fb = e.target.closest('button.pt-fb'); if (fb) feedbackForm(x, fb.getAttribute('data-kind'), fb.getAttribute('data-key')); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   if ($('ptEd')) $('ptEd').onclick = function(){ editItem(x); };
   Array.prototype.forEach.call($('ptDp').querySelectorAll('.pt-cb1'), function(b){ b.onclick = function(){ openCert(b.getAttribute('data-c'), b.getAttribute('data-l'), b.getAttribute('data-k')); }; });
+}
+
+/* ---- phản hồi thông tin chưa đúng: nhân viên điền thông tin đúng, gửi quản trị viên xác nhận (dữ liệu chỉ đổi sau khi được xác nhận) ---- */
+function fbBtn(kind, key){ return PT.canEdit ? '' : '<button type="button" class="pt-fb" data-kind="' + kind + '" data-key="' + esc(key).replace(/"/g, '&quot;') + '">Thông tin chưa đúng? Phản hồi</button>'; }
+function feedbackForm(x, kind, key){
+  var cur = kind === 'price' ? ((x.price.filter(function(p){ return p.label === key; })[0] || {}).value || '') : ((x.fields.filter(function(f){ return f.k === key; })[0] || {}).v || '');
+  var bg = document.createElement('div'); bg.className = 'fb-bg';
+  var inp = 'style="width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"';
+  bg.innerHTML = '<div class="fb-box"><h3>Phản hồi thông tin chưa đúng</h3><p class="fb-sub">' + esc(x.model) + ' · ' + esc(key) + '</p>' +
+    '<label>Thông tin hiện tại</label><div class="fb-cur">' + esc(cur) + '</div>' +
+    '<label for="fbP">Thông tin đúng là</label><textarea id="fbP" rows="3" maxlength="1500" ' + inp + '>' + esc(cur) + '</textarea>' +
+    '<label for="fbN">Ghi chú, nguồn tài liệu (không bắt buộc)</label><textarea id="fbN" rows="2" maxlength="500" ' + inp + ' placeholder="Ví dụ: theo catalogue 2026 trang 32"></textarea>' +
+    '<div id="fbM" class="fb-m"></div><div class="fb-row"><button type="button" id="fbX">Huỷ</button><button type="button" class="p" id="fbS">Gửi quản trị viên</button></div></div>';
+  document.body.appendChild(bg);
+  var close = function(){ if (bg.parentNode) bg.parentNode.removeChild(bg); };
+  bg.querySelector('#fbX').onclick = close;
+  bg.querySelector('#fbS').onclick = function(){
+    var b = this, m = bg.querySelector('#fbM'), pv = bg.querySelector('#fbP').value.trim();
+    if (!pv){ m.textContent = 'Vui lòng điền thông tin đúng.'; return; }
+    if (pv === cur){ m.textContent = 'Thông tin đúng đang giống thông tin hiện tại.'; return; }
+    b.disabled = true; m.style.color = '#48587a'; m.textContent = 'Đang gửi…';
+    req('/api/sanpham-feedback', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: x.id, kind: kind, key: key, proposed: pv, note: bg.querySelector('#fbN').value }) }).then(function(r){
+      b.disabled = false;
+      if (!r || !r.ok){ m.style.color = '#b42020'; m.textContent = (r && r.error) || 'Chưa gửi được, vui lòng thử lại.'; return; }
+      bg.querySelector('.fb-box').innerHTML = '<h3>Đã gửi phản hồi</h3><p class="fb-sub">Cảm ơn bạn. Quản trị viên sẽ kiểm tra và xác nhận. Thông tin trên trang sẽ được cập nhật sau khi được xác nhận.</p><div class="fb-row"><button type="button" class="p" id="fbOk">Đóng</button></div>';
+      bg.querySelector('#fbOk').onclick = close;
+    });
+  };
 }
 
 /* ---- chỉnh sửa sản phẩm (chỉ khi vào bằng link có quyền chỉnh sửa; mọi thay đổi được hệ thống ghi lịch sử) ---- */

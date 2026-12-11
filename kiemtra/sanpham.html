@@ -258,6 +258,10 @@ a.nv{text-decoration:none}
     <div id="lkNew" style="margin-top:8px"></div>
     <div id="lkL" style="margin-top:12px"></div>
   </div>
+  <div class="pcard"><h2>Phản hồi dữ liệu chưa đúng từ nhân viên <span id="fbCnt" style="font-size:13px;font-weight:800;color:#fff;background:#d6342c;border-radius:999px;padding:2px 9px;margin-left:6px;display:none"></span></h2>
+    <div class="sub">Nhân viên bấm "Thông tin chưa đúng? Phản hồi" cạnh từng thông tin và điền thông tin đúng. Dữ liệu trên trang chỉ đổi khi bạn bấm "Xác nhận và sửa" (bạn chỉnh được nội dung trước khi xác nhận); lần sửa được ghi vào lịch sử chỉnh sửa và hoàn tác được. "Từ chối" thì dữ liệu giữ nguyên.</div>
+    <div id="fbL" style="margin-top:10px"></div>
+  </div>
   <div class="pcard"><h2>Lịch sử chỉnh sửa sản phẩm qua link</h2>
     <div class="sub">Mọi thay đổi của người dùng link "Xem và chỉnh sửa" được lưu ở đây: ai sửa, lúc nào, sản phẩm nào, giá trị trước và sau. Bấm "Hoàn tác" để đưa một thông tin về giá trị trước đó. Chỉnh sửa nằm riêng, nhập lại file Excel không làm mất.</div>
     <div id="elL" style="margin-top:10px;overflow:auto"></div>
@@ -373,6 +377,33 @@ glLoad();
   })}
   $('elL').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-u]');if(!b)return;if(!confirm('Hoàn tác thay đổi này?'))return;b.disabled=true;
     fetch('/api/sanpham-admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},body:JSON.stringify({op:'editRevert',id:b.getAttribute('data-u')})}).then(function(r){return r.json()}).then(function(r){if(!r.ok)alert(r.error||'Không hoàn tác được.');load()})};
+  load();
+})();
+
+/* phản hồi dữ liệu chưa đúng */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var fmt=function(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+  var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var post=function(b){return fetch('/api/sanpham-admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{ok:false}})})};
+  var ST={approved:'Đã xác nhận',rejected:'Đã từ chối'};
+  function load(){fetch('/api/sanpham-admin?feedback=1',{credentials:'same-origin',headers:{'X-Requested-With':'livotec'}}).then(function(r){return r.json()}).then(function(j){
+    var L=$('fbL');if(!j||!j.ok){L.innerHTML='';return}
+    var pend=j.items.filter(function(x){return x.status==='pending'}),done=j.items.filter(function(x){return x.status!=='pending'});
+    $('fbCnt').style.display=pend.length?'':'none';$('fbCnt').textContent=pend.length+' chờ';
+    var h=pend.length?pend.map(function(x){return '<div style="border:1px solid #dbe5f6;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:13px;color:#6b7a99">'+fmt(x.at)+' · '+E(x.by)+(x.code&&x.code.indexOf('LINK-')!==0?' ('+E(x.code)+')':'')+'</div><div style="margin:4px 0"><b>'+E(x.model)+'</b> · '+E(x.key||x.kind)+'</div>'+
+      '<div style="font-size:13px;color:#6b7a99;margin-top:6px">Hiện tại</div><div style="padding:8px 10px;background:#f3f6fc;border-radius:8px;font-size:13.5px;white-space:pre-wrap">'+E(x.current)+'</div>'+
+      '<div style="font-size:13px;color:#6b7a99;margin-top:6px">Nhân viên đề xuất (bạn sửa được trước khi xác nhận)</div><textarea data-p="'+E(x.id)+'" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px">'+E(x.proposed)+'</textarea>'+
+      (x.note?'<div style="font-size:13px;margin-top:6px"><b>Ghi chú / nguồn:</b> '+E(x.note)+'</div>':'')+
+      '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn pri sm" data-a="'+E(x.id)+'">Xác nhận và sửa</button><button type="button" class="btn ghost sm" data-r="'+E(x.id)+'">Từ chối</button></div></div>'}).join(''):'<div class="sub">Chưa có phản hồi nào đang chờ.</div>';
+    if(done.length)h+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Đã xử lý ('+done.length+')</summary><table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px">'+done.map(function(x){return '<tr style="border-top:1px solid #e3e8f2;vertical-align:top"><td style="padding:6px 4px;white-space:nowrap">'+fmt(x.doneAt||x.at)+'</td><td>'+E(x.by)+'</td><td><b>'+E(x.model)+'</b> · '+E(x.key||x.kind)+'</td><td>'+E(x.status==='approved'?(x.applied||x.proposed):x.proposed)+'</td><td>'+(ST[x.status]||'')+(x.reason?': '+E(x.reason):'')+'</td></tr>'}).join('')+'</table></details>';
+    L.innerHTML=h;
+  })}
+  $('fbL').onclick=function(e){
+    var a=e.target.closest&&e.target.closest('button[data-a]'),r=e.target.closest&&e.target.closest('button[data-r]');
+    if(a){var id=a.getAttribute('data-a'),ta=$('fbL').querySelector('textarea[data-p="'+id+'"]');a.disabled=true;post({op:'feedbackApprove',id:id,proposed:ta?ta.value:undefined}).then(function(x){if(!x.ok)alert(x.error||'Không xác nhận được.');load()});return}
+    if(r){var why=prompt('Lý do từ chối (không bắt buộc):');if(why===null)return;r.disabled=true;post({op:'feedbackReject',id:r.getAttribute('data-r'),reason:why}).then(function(x){if(!x.ok)alert(x.error||'Không từ chối được.');load()})}
+  };
   load();
 })();
 

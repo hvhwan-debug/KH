@@ -17,6 +17,7 @@ module.exports = async function (context, req) {
     if (!isAdmin(u.email)) return reply(context, 403, { ok: false, error: "Bạn không có quyền quản trị." });
     const by = String(u.email).toLowerCase();
     if (req.method === "GET") {
+      if (req.query && req.query.feedback) return reply(context, 200, { ok: true, items: await require("../_lib/prodfeedback").list() });
       if (req.query && req.query.editlog) return reply(context, 200, { ok: true, items: await require("../_lib/prodedits").log(300) });
       if (req.query && req.query.links) return reply(context, 200, { ok: true, items: await require("../_lib/sharelink").list() });
       const cur = await PR.load();
@@ -31,6 +32,18 @@ module.exports = async function (context, req) {
       const r = await require("../_lib/sharelink").create(b.name, b.expiresAt, by, b.perm);
       if (r.error) return reply(context, 400, { ok: false, error: r.error });
       return reply(context, 200, { ok: true, id: r.id, token: r.token, expiresAt: r.expiresAt });
+    }
+    if (b.op === "feedbackApprove" || b.op === "feedbackReject") {
+      const FB = require("../_lib/prodfeedback"), PE = require("../_lib/prodedits"), row = await FB.get(String(b.id || ""));
+      if (!row || row.status !== "pending") return reply(context, 404, { ok: false, error: "Phản hồi không còn chờ xử lý (có thể đã được xử lý)." });
+      if (b.op === "feedbackReject") { await FB.resolve(row.id, { status: "rejected", doneBy: by, reason: String(b.reason || "").trim().slice(0, 300) }); return reply(context, 200, { ok: true }); }
+      const val = String(b.proposed != null ? b.proposed : row.proposed).trim().slice(0, 1500);
+      if (!val) return reply(context, 400, { ok: false, error: "Thông tin đúng không được để trống." });
+      const base = await PR.loadBase(); let item = null; (base.categories || []).forEach((c) => c.items.forEach((x) => { if (x.id === row.pid) item = x; }));
+      if (!item) return reply(context, 404, { ok: false, error: "Sản phẩm không còn trong dữ liệu." });
+      try { await PE.applyOne(item, row.pid, row.kind, row.key, val, by + " (duyệt phản hồi của " + row.by + ")"); } catch (e) { return reply(context, 400, { ok: false, error: e.message }); }
+      await FB.resolve(row.id, { status: "approved", doneBy: by, applied: val });
+      return reply(context, 200, { ok: true });
     }
     if (b.op === "editRevert") {
       const PE = require("../_lib/prodedits"), lg = await PE.log(5000), row = lg.find((x) => x.id === String(b.id || ""));
