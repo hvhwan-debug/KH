@@ -607,7 +607,8 @@ async function successMail(p, cand, opts) {
   const atts = [], cid = (k) => "cid:pg-" + k;
   let hero = null, I = null;
   // Ảnh đầu thư tạo MỘT LẦN lúc gửi (không "sống" như thư mời): nhãn "ĐÃ ĐĂNG KÝ THÀNH CÔNG" chỉ đúng tại đây, không nên tải lại ảnh mỗi lần mở thư.
-  try { const A = require("./inviteart"); hero = await A.hero(heroP); I = await A.icons(); } catch (e) { hero = null; I = null; }
+  // Banner "Đăng ký thành công" là ảnh cố định (assets/success-hero.jpg, đã có chữ trong ảnh); hỏng thì quay về ảnh vẽ tự động.
+  try { const A = require("./inviteart"); try { hero = require("fs").readFileSync(require("path").join(__dirname, "assets", "success-hero.jpg")); } catch (e2) { hero = await A.hero(heroP); } I = await A.icons(); } catch (e) { hero = null; I = null; }
   if (hero) atts.push({ filename: "xac-nhan.jpg", content: hero, contentType: "image/jpeg", cid: "pg-hero" });
   const heroSrc = cid("hero");
   const used = {};
