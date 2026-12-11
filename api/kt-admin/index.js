@@ -1492,7 +1492,17 @@ const handler = async function (context, req) {
       const phone = np(b.phone || app.phone || "");
       const manager = String(b.manager || "").trim().slice(0, 100);
       const list = await quiz.getCandidates();
-      if (list.some((c) => quiz.normCode(c.code) === code)) return reply(context, 409, { ok: false, error: "Mã " + code + " đã có người dùng trong hệ thống, vui lòng nhập mã khác." });
+      const exist = list.find((c) => quiz.normCode(c.code) === code);
+      if (exist) {
+        // Mã đã có hồ sơ: không tạo mới, chỉ gắn khuôn mặt đã quét vào hồ sơ đó (sau khi quản trị viên xác nhận đúng người).
+        if (b.link !== true) return reply(context, 409, { ok: false, exists: true, existing: { code: exist.code, name: exist.name || "", email: exist.email || "", title: exist.title || "" }, error: "Mã " + code + " đã có hồ sơ trong hệ thống." });
+        const rc = app.desc ? await require("../_lib/facegallery").identify(app.desc) : { ok: false };
+        if (rc.ok && quiz.normCode(rc.code || "") !== code) return reply(context, 409, { ok: false, error: "Khuôn mặt này đã được lưu dưới một mã khác. Vui lòng kiểm tra lại trước khi gắn." });
+        if (app.desc) { try { await require("../_lib/facegallery").enrol(code, app.desc, "face-apply"); } catch (e) { return reply(context, 500, { ok: false, error: "Chưa lưu được khuôn mặt, vui lòng thử lại." }); } }
+        app.status = "approved"; app.doneAt = Date.now(); app.by = u.email; app.linked = code;
+        await FA.saveAll(all);
+        return reply(context, 200, { ok: true, linked: true, candidate: exist, applications: all.filter((r) => r.status === "pending") });
+      }
       // Khuôn mặt đã dùng cho mã khác trong lúc chờ duyệt (hiếm, nhưng kiểm tra lại cho chắc trước khi tạo hồ sơ)
       const recheck = app.desc ? await require("../_lib/facegallery").identify(app.desc) : { ok: false };
       if (recheck.ok) return reply(context, 409, { ok: false, error: "Khuôn mặt trong đơn này đã được lưu dưới một mã khác trong lúc chờ duyệt. Vui lòng kiểm tra lại trước khi duyệt." });

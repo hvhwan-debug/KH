@@ -5967,7 +5967,12 @@ async function faceAppDo(id, ok){
     const reason = prompt('Lý do từ chối (không bắt buộc):', ''); if (reason === null) return; body.reason = reason;
   }
   m.classList.add('hide');
-  const { j } = await api('POST','/api/kt-admin', body);
+  let { j } = await api('POST','/api/kt-admin', body);
+  if (!j.ok && j.exists && ok){
+    const x = j.existing || {};
+    if (!confirm('Mã ' + x.code + ' đã có hồ sơ: ' + (x.name || '(chưa có tên)') + (x.email ? ' · ' + x.email : '') + (x.title ? ' · ' + x.title : '') + '.\n\nGắn khuôn mặt vừa quét vào hồ sơ này? (Chỉ bấm OK khi đúng là cùng một người.)')) return;
+    body.link = true; ({ j } = await api('POST','/api/kt-admin', body));
+  }
   if (!j.ok){ m.textContent = j.error || 'Có lỗi xảy ra.'; m.classList.remove('hide'); return; }
   renderFaceApps(j.applications || []); if (ok) loadCandidates();
 }
