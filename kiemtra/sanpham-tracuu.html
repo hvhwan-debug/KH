@@ -908,8 +908,8 @@ function load(){
     var own = {}; j.categories.forEach(function(c){ c.items.forEach(function(x){ var k = norm(x.model).replace(/ /g, ''), b = brandOf(x).toLowerCase(); if (b && norm(c.name).indexOf(b) >= 0) own[k] = c.id; }); });
     j.categories.forEach(function(c){ c.items = c.items.filter(function(x){ var k = norm(x.model).replace(/ /g, ''); return !own[k] || own[k] === c.id; }); });
     j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.imgs = ((IM[x.id] || []).filter(function(u){ return IMG_OK.test(u); })); x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
-    $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
-    $('ptDate').textContent = (j.updatedAt ? 'Đã cập nhật ' + fmtD(j.updatedAt) + '. ' : '') + 'Giá hiển thị là giá niêm yết.';
+    $('ptWho').textContent = 'Xin chào! Chào mừng bạn đến với công cụ Tra cứu thông tin sản phẩm.';
+    $('ptDate').textContent = 'Nhập mã model, tên sản phẩm hoặc đặc điểm cần tìm để tra cứu nhanh.';
     render();
     if (PT.reopen){ var ro = PT.reopen; PT.reopen = ''; openDetail(ro); }
   }).catch(function(){ $('ptMeta').textContent = 'Không tải được dữ liệu. Vui lòng thử lại.'; });
