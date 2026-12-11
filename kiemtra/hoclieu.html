@@ -241,6 +241,15 @@ body{display:flex;flex-direction:column}.wrap{flex:1 0 auto}.wrap:has(>.gate:not
   .fc h3{max-width:100%}.fc .ar{opacity:.35}
   .tools .sel{flex:1 1 140px}
   .vp{border-radius:18px}.vb video,.vb iframe{max-height:60vh}
+  /* trình xem tài liệu: gần toàn màn hình, tiêu đề một hàng riêng */
+  .vw{padding:0}.vp{width:100%;height:100%;border-radius:0}
+  .vh{flex-wrap:wrap;gap:6px 8px;padding:10px 12px}
+  .vh h2{flex:1 1 100%;font-size:15px;line-height:1.3}
+  .vh .tag{margin-right:auto;font-size:12px;padding:3px 10px}
+  .vx{width:38px;height:38px}
+  .vb.pdf{padding:8px}.vb.pdf canvas{margin-bottom:8px}
+  .vd{padding:8px 12px;max-height:18vh;overflow:auto;font-size:13px;line-height:1.5}
+  .vv{padding:8px 12px;gap:8px}.vv .vq{flex:1 1 100%;font-size:13px}.vbtn{height:36px;padding:0 12px;font-size:13px}
 }
 @media(min-width:1000px){.gate{--u:min(calc(100vw / 1440),2.2px)}
 .wrap>.gate .gate-in{max-width:none;grid-template-columns:minmax(0,1fr) calc(var(--u)*500);gap:calc(var(--u)*70);padding:calc(var(--u)*40) calc(var(--u)*90) calc(var(--u)*100);justify-content:center}
