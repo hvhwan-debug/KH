@@ -432,6 +432,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-gl h4{margin:0 0 8px;font-size:18px;color:var(--ink);padding-right:70px}.pt-gl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2)}
 .pt-gl .gx{float:right;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700;font:inherit;font-weight:700;margin:-4px -6px 0 8px}
 @media(max-width:640px){.pt-gl{align-items:flex-end;padding:0}.pt-gl .gb{border-radius:20px 20px 0 0;max-height:70vh;padding-bottom:28px}}
+
+.pt-docs{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#F3F9F5;border:1px solid #CFE8D8}.pt-docs .dh{font-size:13.5px;color:#14703A;margin-bottom:2px}
+.pt-docs .dl{all:unset;cursor:pointer;color:#14703A;font-weight:800;font-size:13.5px;text-decoration:underline dotted}
+.pt-docs .pt-cb1{margin-top:8px}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -481,6 +485,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button></div>
   <div class="pt-fl" id="ptFl"></div>
   <div class="pt-meta" id="ptMeta"></div>
+  <div class="pt-docs hide" id="ptDocs"></div>
   <div class="pt-grid" id="ptGrid"></div>
   <button type="button" class="pt-more hide" id="ptMore">Xem thêm sản phẩm</button>
 <button type="button" class="pt-fab" id="ptAiFab" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg><span>Hỏi trợ lí AI</span></button>
@@ -603,6 +608,7 @@ function visible(){
 function render(){
   var l = visible(), n = PT.page * PT.per;
   $('ptMeta').textContent = l.length + ' sản phẩm' + (PT.q ? ' khớp "' + PT.q + '"' : '');
+  renderDocs();
   $('ptGrid').innerHTML = l.length ? l.slice(0, n).map(function(x){
     var on = PT.sel.indexOf(x.id) >= 0;
     return '<div class="pt-card" data-id="' + esc(x.id) + '"><div class="cat">' + esc(x.catName) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
@@ -646,6 +652,21 @@ var GL = (function(){
   }
   return { set:set, wrap:wrap, show:show };
 })();
+/* phiếu thử nghiệm của các mã chưa có trong bảng sản phẩm: tra theo mã, xem và tải được */
+PT.orph = []; PT.docsAll = false;
+function renderDocs(){
+  var el = $('ptDocs'), q = norm(PT.q.trim()).replace(/[^a-z0-9]+/g, ''), n = PT.orph.length, list = [];
+  if (q.length >= 2) list = PT.orph.filter(function(c){ return [c.label].concat(c.keys || []).some(function(k){ return norm(k).replace(/[^a-z0-9]+/g, '').indexOf(q) >= 0; }); });
+  else if (PT.docsAll) list = PT.orph;
+  if (!n || (!list.length && !(q.length < 2))) { el.classList.add('hide'); return; }
+  var head = q.length >= 2 ? '<b>Phiếu thử nghiệm khớp "' + esc(PT.q.trim()) + '"</b> (mã này chưa có trong bảng sản phẩm)' : '<button type="button" class="dl" id="ptDocsT">' + (PT.docsAll ? 'Ẩn' : 'Xem') + ' ' + n + ' phiếu thử nghiệm của các mã chưa có trong bảng sản phẩm</button>';
+  el.innerHTML = '<div class="dh">' + head + '</div>' + list.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('');
+  el.classList.remove('hide');
+}
+$('ptDocs').addEventListener('click', function(e){
+  if (e.target.closest('#ptDocsT')) { PT.docsAll = !PT.docsAll; renderDocs(); return; }
+  var b = e.target.closest('.pt-cb1'); if (b) openCert(b.getAttribute('data-c'), b.getAttribute('data-l'), b.getAttribute('data-k'));
+});
 function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName);
@@ -734,7 +755,7 @@ function fmtD(ts){ var d = new Date(ts + 7 * 3600e3); return ('0' + d.getUTCDate
 function load(){
   req('/api/sanpham').then(function(j){
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
-    GL.set(j.glossary || []);
+    GL.set(j.glossary || []); PT.orph = j.orphanCerts || [];
     PT.cats = j.categories.map(function(c){ return { id:c.id, name:c.name }; }); PT.items = [];
     j.categories.forEach(function(c){ c.items.forEach(function(x){ x.cat = c.id; x.catName = c.name; x.dataDate = c.dataDate; x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, c.name, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào ' + (j.name || '') + '. Gõ model hoặc đặc điểm để tìm sản phẩm.';
