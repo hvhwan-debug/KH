@@ -27,7 +27,7 @@ async function list() { const d = (await store.get(LIST)) || {}; return Array.is
 async function get(id) { return (await list()).find((p) => p.id === id) || null; }
 async function regs(id) {
   const d = (await store.get(regKey(id))) || {};
-  return { invited: d.invited || {}, regs: d.regs || {}, cancels: d.cancels || {}, answers: d.answers || {}, attendMail: d.attendMail || {} };
+  return { invited: d.invited || {}, regs: d.regs || {}, cancels: d.cancels || {}, answers: d.answers || {}, attendMail: d.attendMail || {}, postponed: d.postponed || null };
 }
 
 // Chức danh -> khoá so khớp đối tượng: bỏ khoảng trắng, in hoa ("SR 1" -> "SR1")

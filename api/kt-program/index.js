@@ -58,7 +58,7 @@ const handler = async function (context, req) {
         }
         if (taken.length) { try { await Promise.race([require("../_lib/gexport").syncProgram(p.id), new Promise((r) => setTimeout(r, 6000))]); } catch (e) { context.log.error("sync att", e && e.message); } } // tự đồng bộ danh sách tham gia vào Drive
         if (p.examId && Object.keys(subs).length) { try { await SS.autoMark(p.id, subs); } catch (e) { context.log.error("autoMark", e && e.message); } } // người trong danh sách mời đã nộp bài trong ngày của buổi -> tự điểm danh có mặt
-        return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, sessions: await SS.load(p.id), conf: await P.getConfirms(p.id), candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
+        return reply(context, 200, { ok: true, taken, photos, program: Object.assign({}, p, counts(R)), invited: R.invited, regs: R.regs, cancels: R.cancels, answers: R.answers, attendMail: R.attendMail, postponed: R.postponed, sessions: await SS.load(p.id), conf: await P.getConfirms(p.id), candidates: cands, mail: mailConfigured(), askDefault: P.ASK_DEFAULT });
       }
       // Cả 3 op xem trước bên dưới đều nhận thêm tham số "code" KHÔNG BẮT BUỘC: khi admin xem trước TRƯỚC KHI bấm gửi
       // thật cho một người/một đợt cụ thể (xem trang quản trị — mọi nút gửi email đều mở xem trước trước khi gửi), hệ
@@ -152,6 +152,12 @@ const handler = async function (context, req) {
       // Đổi giờ chương trình đã có giờ: tự cập nhật lịch Google và gửi thư báo cho người đang đăng ký
       const tn = await require("../_lib/programtime").notifyChange(old, r.program);
       return reply(context, 200, { ok: true, program: r.program, timeNotice: tn.changed ? tn : null });
+    }
+    if (b.op === "postpone") { // hoãn chương trình, chưa có giờ mới: báo cho người đang đăng ký
+      const p = await P.get(String(b.id || ""));
+      if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
+      const r = await require("../_lib/programtime").postpone(p, String(u.email).toLowerCase());
+      return reply(context, 200, { ok: true, sent: r.sent, failed: r.failed, total: r.total });
     }
     if (b.op === "hisDecide") {
       const hit = await hisAppr.decide(String(b.code || ""), !!b.approve, String(u.email).toLowerCase());

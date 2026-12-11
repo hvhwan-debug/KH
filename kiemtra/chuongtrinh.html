@@ -519,7 +519,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
     <div class="pg-head"><div>
       <div class="crumb-row"><a href="#" id="back"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M15 18l-6-6 6-6"/></svg> Tất cả chương trình</a><span class="sep">›</span><span class="cur">Chi tiết chương trình</span></div>
       <div class="dttl-row"><h1 class="pg" id="dTitle" style="margin:0"></h1><div id="dChips"></div></div></div>
-      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
+      <div class="hdr-act"><button class="btn" type="button" id="bEdit">Sửa</button><button class="btn" type="button" id="bToggle"></button><button class="btn" type="button" id="bPostpone">Hoãn, chưa có giờ mới</button><button class="btn dng" type="button" id="bDel">Xoá</button></div></div>
     <div class="card"><div class="card-b"><div class="dstrip" id="dStrip"></div></div></div>
     <div class="dsecs" id="dSecs" role="tablist"></div>
     <div class="dgrid3" id="dCards"></div>
@@ -1148,7 +1148,7 @@ function examQr(p){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.conf = r.j.conf || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.postponed = r.j.postponed || null; S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.conf = r.j.conf || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -1219,6 +1219,7 @@ function renderDetail(){
   $('dTitle').textContent = p.title;
   $('dChips').innerHTML = '<span class="chip ' + s[1] + '">' + (s[1] === 'g' ? dico('check', 13) : '') + s[0] + '</span>';
   $('bToggle').textContent = p.status === 'closed' ? 'Mở lại đăng ký' : 'Đóng đăng ký';
+  if (S.postponed) $('dChips').insertAdjacentHTML('beforeend', ' <span class="chip w" title="Đã báo hoãn lúc ' + esc(vn(S.postponed.at)) + ' cho ' + S.postponed.sent + '/' + S.postponed.total + ' người đăng ký">Đã báo hoãn, chờ giờ mới</span>');
   // dải thông tin icon ngang (5 mục chính)
   var strip = [['calendar', 'Thời gian', p.when], ['pin', 'Hình thức / địa điểm', p.where], ['group', 'Đối tượng', p.audience], ['clock', 'Hạn đăng ký', p.deadline ? vn(p.deadline) : 'Không giới hạn'], ['seats', 'Số chỗ', p.capacity ? p.capacity + ' người' : 'Không giới hạn']].filter(function(x){ return x[2]; });
   $('dStrip').innerHTML = strip.map(function(x){ return '<div class="it"><i>' + dico(x[0]) + '</i><div><span>' + x[1] + '</span><b>' + esc(x[2]) + '</b></div></div>'; }).join('');
@@ -1429,6 +1430,14 @@ $('dlgNo').addEventListener('click', function(){ $('dlg').classList.add('hide');
 $('dlgOk').addEventListener('click', saveForm);
 $('back').addEventListener('click', function(e){ e.preventDefault(); location.hash = ''; });
 $('plist').addEventListener('click', function(e){ var b = e.target.closest('[data-id]'); if (b) location.hash = '#p/' + b.dataset.id; });
+$('bPostpone').addEventListener('click', async function(){
+  var p = S.cur, n = Object.keys(S.regs).length;
+  if (!window.confirm('Hoãn chương trình "' + p.title + '" khi chưa có giờ mới?\n\nHệ thống gửi ngay thư báo điều chỉnh thời gian cho ' + n + ' người đang đăng ký.' + (S.postponed ? '\n\nLưu ý: chương trình này đã báo hoãn trước đó, thư sẽ được gửi lại.' : '') + '\nKhi bạn đặt giờ mới, hệ thống chỉ cập nhật lịch và không gửi thêm thư báo thay đổi (người đăng ký nhận Thư mời đào tạo với giờ mới).')) return;
+  this.disabled = true; var r = await api('POST', '/api/kt-program', { op:'postpone', id:p.id }); this.disabled = false;
+  if (!r.j.ok){ toast(r.j.error || 'Chưa gửi được.'); return; }
+  toast('Đã gửi thư báo hoãn cho ' + r.j.sent + '/' + r.j.total + ' người' + (r.j.failed ? ' (' + r.j.failed + ' người chưa gửi được: thiếu email hoặc lỗi gửi)' : '') + '.'); clearTimeout(toast._t); toast._t = setTimeout(function(){ $('toast').classList.add('hide'); }, 9000);
+  openDetail(p.id);
+});
 $('bToggle').addEventListener('click', async function(){ var r = await api('POST', '/api/kt-program', { op:'setStatus', id:S.cur.id, status: S.cur.status === 'closed' ? 'open' : 'closed' }); if (r.j.ok){ toast(r.j.program.status === 'closed' ? 'Đã đóng đăng ký.' : 'Đã mở lại đăng ký.'); openDetail(S.cur.id); } else toast(r.j.error || 'Lỗi.'); });
 $('bDel').addEventListener('click', async function(){ if (!(await askC('Xoá chương trình "' + S.cur.title + '" và toàn bộ danh sách đăng ký? Liên kết trong các email đã gửi sẽ không dùng được nữa.'))) return; var r = await api('POST', '/api/kt-program', { op:'delete', id:S.cur.id }); if (r.j.ok){ toast('Đã xoá chương trình.'); location.hash = ''; } else toast(r.j.error || 'Lỗi.'); });
 function fitPvFrame(){ try { var f = $('pvF'), doc = f.contentWindow && f.contentWindow.document; if (!doc || !doc.body) return; var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight); f.style.height = Math.min(h + 4, Math.round(window.innerHeight * 0.8)) + 'px'; } catch (e) {} }

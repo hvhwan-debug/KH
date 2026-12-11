@@ -34,22 +34,41 @@ function render(p, oldWhen, cand) {
   return { subject, html, text };
 }
 
-// Cập nhật lịch Google + gửi thư cho người đang đăng ký. Không bao giờ làm hỏng việc lưu chương trình.
+const regKeyOf = (id) => "kt/program/" + id + ".json";
+async function sendAll(p, oldWhen) {
+  const PG = require("./programs"), M = require("./mail"), canMail = require("./config").mailConfigured();
+  const R = await PG.regs(p.id), out = { sent: 0, failed: 0, total: 0 };
+  const people = Object.keys(R.regs).map((k) => Object.assign({ code: k }, R.regs[k])).filter((x) => !PG.isExcluded(p, x));
+  out.total = people.length;
+  for (const x of people) {
+    if (!x.email || !canMail) { out.failed++; continue; }
+    try { const m = render(p, oldWhen, x); const ok = await M.send({ fromName: M.KT_NAME, to: x.email, subject: m.subject, html: m.html, text: m.text }); if (ok === false) out.failed++; else out.sent++; } catch (e) { out.failed++; }
+  }
+  return out;
+}
+// Cập nhật lịch Google + gửi thư cho người đang đăng ký khi đổi giờ. Nếu trước đó đã báo hoãn (chưa có giờ mới) thì chỉ cập nhật lịch và gỡ dấu "đã báo hoãn",
+// KHÔNG gửi thêm thư báo thay đổi (người đăng ký sẽ nhận Thư mời đào tạo với giờ mới). Không bao giờ làm hỏng việc lưu chương trình.
 async function notifyChange(old, p) {
-  const out = { changed: false, sent: 0, failed: 0, total: 0, calendar: false };
+  const out = { changed: false, sent: 0, failed: 0, total: 0, calendar: false, afterPostpone: false };
   try {
     if (!changed(old, p)) return out;
     out.changed = true;
-    const PG = require("./programs");
     try { if (p.gcalEventId || old.gcalEventId) { const g = require("./gcal"); if (await g.ready()) { await g.patchTime(p.gcalEventId || old.gcalEventId, p.startAt, p.endAt); out.calendar = true; } } } catch (e) { /* lịch lỗi không chặn việc báo thư */ }
-    const R = await PG.regs(p.id), M = require("./mail"), canMail = require("./config").mailConfigured();
-    const people = Object.keys(R.regs).map((k) => Object.assign({ code: k }, R.regs[k])).filter((x) => !PG.isExcluded(p, x));
-    out.total = people.length;
-    for (const x of people) {
-      if (!x.email || !canMail) { out.failed++; continue; }
-      try { const m = render(p, old.when, x); const ok = await M.send({ fromName: M.KT_NAME, to: x.email, subject: m.subject, html: m.html, text: m.text }); if (ok === false) out.failed++; else out.sent++; } catch (e) { out.failed++; }
+    const store = require("./store"), cur = (await store.get(regKeyOf(p.id))) || {};
+    if (cur.postponed) {
+      out.afterPostpone = true;
+      await store.update(regKeyOf(p.id), (c) => { const d = c || {}; d.postponedLast = Object.assign({}, d.postponed, { resolvedAt: Date.now() }); delete d.postponed; return d; });
+      return out;
     }
+    Object.assign(out, await sendAll(p, old.when));
   } catch (e) { /* bỏ qua */ }
   return out;
 }
-module.exports = { changed, render, notifyChange };
+// Nút "Hoãn chương trình, chưa có giờ mới": gửi thư báo ngay cho người đang đăng ký (thời gian cũ gạch ngang, thời gian mới: sẽ thông báo sau) và ghi lại.
+async function postpone(p, by) {
+  const r = await sendAll(p, p.when);
+  const store = require("./store");
+  await store.update(regKeyOf(p.id), (c) => { const d = c || {}; d.postponed = { at: Date.now(), by: String(by || ""), when: p.when || "", sent: r.sent, failed: r.failed, total: r.total }; return d; });
+  return r;
+}
+module.exports = { changed, render, notifyChange, postpone };
