@@ -11,7 +11,7 @@ const slug = (s) => noTone(s).replace(/\s+/g, "-").slice(0, 40) || "sp";
 // Cột nội bộ: không đưa lên cho nhân viên (so khớp theo tên cột đã bỏ dấu, chữ thường)
 const HIDDEN = new Set(["product id", "stt", "dmx", "nk", "cp", "mt mb", "nskx", "gt", "gt 2", "showroom", "loc tong", "sub cat remind", "note", "ghi chu", "van de", "mockup id", "lam moi", "cai tien", "cnhq", "qcvn", "thoi gian ra mat du kien", "tong", "luu y khac"]);
 const BAD_VAL = /^(#+|#n\/a|#ref!?|#value!?|#div\/0!?|nan|null|undefined|-|–|—)$/i;
-const ACTIVE = /dang kinh doanh|moi|dang ban/;
+const ACTIVE = /dang kinh doanh|moi|dang ban|dang xa|xa hang|xa not|thanh ly/;
 const EMPTY_HDR = (h) => !String(h || "").trim();
 
 function cleanVal(v) { const t = String(v == null ? "" : v).replace(/\s+/g, " ").trim(); return BAD_VAL.test(t) ? "" : t; }

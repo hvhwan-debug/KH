@@ -516,6 +516,47 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-cbm{display:block;width:100%;margin-top:6px;min-height:44px;padding:0 14px;border:1.5px solid #CFE0F6;border-radius:12px;background:#fff;color:#0B55C9;font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer}
 .pt-sbar{position:sticky;bottom:-1px;margin:16px -20px 0;padding:10px 20px 14px;background:#fff;border-top:1px solid #DCE7F6;z-index:5}
 .pt-sbar button{width:100%;min-height:50px;border:0;border-radius:14px;background:#1366E0;color:#fff;font:inherit;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+
+@media(max-width:560px){
+  .pt-dp .pt-gal{margin:8px 0}
+  .pt-dp .pt-gal .pt-gm{aspect-ratio:auto;height:min(30vh,230px)}
+  .pt-dp .pt-gal .pt-gt{margin-top:6px;gap:6px}.pt-dp .pt-gal .pt-gt button{flex:0 0 44px;height:44px}
+  .pt-dp .bigp{margin:6px 0 0}
+  .pt-dp{padding-bottom:0}.pt-sbar{padding-right:84px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .pt-tb{margin-top:8px}
+}
+
+.pt-nw{white-space:nowrap}.pt-tm{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px;position:relative;top:-.55em;background:#6B7C99}
+
+.pt-card{position:relative}.pt-stc{position:absolute;top:10px;right:10px;z-index:2}.pt-stc .pt-st{font-size:10.5px;padding:3px 8px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(10,40,100,.18);white-space:nowrap}
+
+
+.pt-tm.tm-on{background:#22A55B}.pt-tm.tm-sale{background:#F2B01E}.pt-tm.tm-off{background:#E0392D}.pt-tm.tm-new{background:#1366E0}.pt-tm.tm-etc{background:#6B7C99}
+
+/* ---- Gợi ý theo khu vực / thời điểm, thẻ gọn, đầu trang chi tiết ---- */
+.pt-cx{margin:10px 0 4px;padding:12px 14px;border:1px solid #CFE0F7;border-radius:16px;background:linear-gradient(180deg,#F4F9FF,#FFF)}
+.pt-cx.hide{display:none}
+.pt-cx .hh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+.pt-cx .hh em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:12px}
+.pt-cx .rw{display:grid;grid-template-columns:86px 1fr;gap:2px 12px;padding:9px 0;border-top:1px solid #E3EDFA;margin-top:8px}
+.pt-cx .rw:first-of-type{margin-top:8px}
+.pt-cx .rk{font-size:12px;font-weight:800;color:var(--brand2);padding-top:2px}
+.pt-cx .rt{font-size:14.5px;line-height:1.45;color:var(--ink);font-weight:700}
+.pt-cx .ra{font-size:13.5px;line-height:1.45;color:var(--ink2);margin-top:3px}
+.pt-cx .rg{margin-top:7px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pt-cx .pk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:700}
+.pt-cx .pk button{border:1px solid #BFD3F2;background:#fff;color:var(--brand2);border-radius:99px;padding:7px 16px;font:inherit;font-weight:800;cursor:pointer}
+.pt-cx .pk button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pt-cx details{margin-top:6px;font-size:12px;color:var(--muted)}.pt-cx summary{cursor:pointer;font-weight:700}.pt-cx details a{display:block;color:var(--brand2);margin-top:3px;word-break:break-word}
+.pt-cx .nt{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.pt-card .pt-cmp{position:absolute;top:12px;right:12px;z-index:2;margin:0;padding:4px 9px;border:1px solid #CFE0F7;border-radius:99px;background:rgba(255,255,255,.94);font-size:12px;font-weight:700}
+.pt-card .pt-th{margin-top:0}
+.pt-card h3{padding-right:0}
+.pt-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;margin:-4px 0 6px;padding:6px 0 8px;border-bottom:1px solid #E6EEF9}
+.pt-top .cat{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-top .x{float:none;position:static;margin:0 0 0 8px;box-shadow:none}
+.pt-wh{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#EEF6FF;font-size:14px;line-height:1.45;color:var(--ink)}.pt-wh b{color:var(--brand2);margin-right:6px}
+@media(max-width:640px){.pt-cx{padding:8px 12px;margin:8px 0 2px}.pt-cx .hh{font-size:11px}.pt-cx .rw{grid-template-columns:1fr;gap:0;padding:6px 0;margin-top:5px}.pt-cx .rk{padding:0;font-size:11px}.pt-cx .rt{font-size:13.5px;line-height:1.4}.pt-cx .ra{font-size:12.5px;line-height:1.4}.pt-cx .rg{margin-top:5px;padding:5px 12px;font-size:12.5px}.pt-card .pt-cmp span,.pt-card .pt-cmp{font-size:11px}.pt-card .pt-cmp{top:14px;right:14px;padding:3px 8px;font-size:11.5px}}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -562,6 +603,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div id="appView" class="hide">
   <section class="pt-hero"><h1>Tra cứu sản phẩm</h1><p id="ptWho"></p><p id="ptDate"></p></section>
   <div class="pt-ng" id="ptNg" role="group" aria-label="Ngành hàng"><button type="button" data-ng="loc">Máy lọc nước</button><button type="button" data-ng="gd">Gia dụng</button></div>
+  <section class="pt-cx hide" id="ptCx" aria-label="Gợi ý theo khu vực và thời điểm"></section>
   <div class="pt-bar"><label class="pt-search"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ptQ" type="search" placeholder="Tìm model hoặc đặc điểm. Ví dụ: LWH-V20, bếp từ 4800W, 20L" autocomplete="off"></label>
     <button type="button" id="ptFt">Bộ lọc</button><select id="ptSort" aria-label="Sắp xếp"><option value="">Sắp xếp mặc định</option><option value="pa">Giá thấp đến cao</option><option value="pd">Giá cao đến thấp</option></select><button type="button" class="clr hide" id="ptFc">Xoá bộ lọc</button></div>
   <div class="pt-qk" id="ptQk"></div>
@@ -590,12 +632,15 @@ html,body{max-width:100%;overflow-x:hidden}
 <script>
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
-function norm(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase(); }
+function norm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
 function req(path, opt){ opt = opt || {}; opt.headers = Object.assign({ 'X-Requested-With':'livotec' }, opt.headers || {}); opt.credentials = 'same-origin'; return fetch(path, opt).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
 var PT = { cats:[], items:[], cat:'', q:'', all:false, page:1, sel:[], per:24 };
 var KEYS = ['Điểm nổi bật','Điểm nhấn bán hàng','Phù hợp','KH mục tiêu','Dung tích','Chế độ & Dung tích nước','Công suất','Số lõi lọc','Số lượng lõi','Hệ lõi chức năng','Loại máy','Phân khúc','Dòng sản phẩm','Dòng'];
 var SKIP = ['Thương hiệu','Kênh bán','Năm ra mắt'];
-function st(x){ var s = norm(x.status); if (!x.status) return ''; if (/moi/.test(s)) return '<span class="pt-st st-new">' + esc(x.status) + '</span>'; if (x.active) return '<span class="pt-st st-on">' + esc(x.status) + '</span>'; return '<span class="pt-st st-off">' + esc(x.status) + '</span>'; }
+/* Màu nhãn: xanh = đang kinh doanh, vàng = đang xả hàng, đỏ = ngừng/dừng kinh doanh, xanh dương = mới, xám = trạng thái khác */
+function nameHtml(x){ var w = String(x.model || '').split(' '), last = w.pop(); return esc(w.join(' ')) + (w.length ? ' ' : '') + '<span class="pt-nw">' + esc(last) + st(x) + '</span>'; }
+function stKind(x){ var t = norm(x.status); if (/dang xa|xa hang|xa not|thanh ly/.test(t)) return 'sale'; if (/ngung|tam dung|dung kinh doanh|het hang/.test(t)) return 'off'; if (/moi/.test(t)) return 'new'; if (/dang kinh doanh|dang ban/.test(t)) return 'on'; return 'etc'; }
+function st(x){ if (!x.status) return ''; return '<i class="pt-tm tm-' + stKind(x) + '" role="img" aria-label="' + esc(x.status) + '" title="' + esc(x.status) + '"></i>'; }
 function facts(x){
   var out = [], used = {};
   KEYS.forEach(function(k){ if (out.length >= 3) return; var f = x.fields.filter(function(f){ return norm(f.k).indexOf(norm(k)) === 0 && !used[f.k]; })[0]; if (f) { used[f.k] = 1; out.push(f); } });
@@ -700,7 +745,53 @@ function visible(){
     return q.every(function(w){ return x._h.indexOf(w) >= 0; });
   }).sort(function(a, b){ if (!PT.sort) return isPlat(b) - isPlat(a); var pa = a._p || 0, pb = b._p || 0; if (!pa && !pb) return 0; if (!pa) return 1; if (!pb) return -1; return PT.sort === 'pa' ? pa - pb : pb - pa; });
 }
+
+/* ---- Gợi ý theo khu vực và thời điểm. Chỉ dùng thông tin có nguồn công khai; chưa có nguồn thì không viết ---- */
+var CX_SRC = {
+  vnu:['Tạp chí Khoa học ĐHQGHN: nước dưới đất đồng bằng sông Hồng','https://js.vnu.edu.vn/EES/article/view/4781/4090'],
+  agris:['Tran Le Luu (2019): chất lượng nước ngầm Việt Nam','https://agris.fao.org/search/en/records/65df5b344c5aef494fe21435'],
+  cc:['Cốc Cốc: toàn cảnh thị trường điện gia dụng','https://www.brandsvietnam.com/congdong/topic/344985-coc-coc-toan-canh-thi-truong-thiet-bi-dien-gia-dung-va-dien-tu-viet-nam'],
+  tt:['Tuổi Trẻ 1/2/2026: dự báo xâm nhập mặn miền Tây','https://tuoitre.vn/xam-nhap-man-gia-tang-o-mien-tay-dau-thang-2-va-tet-nguyen-dan-20260201093932215.htm'],
+  nd:['Nhân Dân: mặn tăng cao tháng 2 đến 4/2026','https://nhandan.vn/dieu-hanh-linh-hoat-nguon-nuoc-chu-dong-kiem-soat-xam-nhap-man-o-dong-bang-song-cuu-long-post944498.html'],
+  tinhte:['Tinh tế: tư vấn máy lọc nước (ý kiến người dùng)','https://tinhte.vn/threads/tu-van-toan-tap-ve-may-loc-nuoc.2642609/'],
+  vneco:['VnEconomy: thị trường điều hòa vào mùa nóng','https://vneconomy.vn/thi-truong-dieu-hoa-vao-mua-muon.htm'],
+  vnb:['Thời báo Kinh doanh (2017): mùa mua sắm cuối năm','https://vnbusiness.vn/doanh-nghiep-dien-may-hot-bac-cuoi-nam.html']
+};
+var DBSCL = /long an|tien giang|ben tre|tra vinh|vinh long|soc trang|bac lieu|ca mau|kien giang|hau giang|can tho|an giang|dong thap/;
+var RGN = ''; try { RGN = localStorage.getItem('pt_rg') || ''; } catch(e){}
+function cxRows(rg, ng, m, prov){
+  var r = [], dry = m >= 12 || m <= 5, ven = !prov || DBSCL.test(norm(prov));
+  if (rg === 'bac'){
+    if (ng === 'loc') r.push({ k:'Nguồn nước', t:'Nước giếng khoan vùng đồng bằng sông Hồng hay có asen, amoni và sắt cao.', a:'Hỏi khách dùng nước máy hay nước giếng trước khi gợi ý máy.', s:['vnu','agris'] });
+    else {
+      if (m >= 11 || m <= 2) r.push({ k:'Thời điểm', t:'Bình nước nóng bán chủ yếu ở miền Bắc và miền Trung, nay đang mùa rét.', go:/binh nuoc nong/, gl:'Xem bình nước nóng', s:['cc'] });
+      if (m >= 3 && m <= 5) r.push({ k:'Thời điểm', t:'Cuối tháng 4, đầu tháng 5 trời nóng lên, điều hòa bán mạnh.', go:/dieu hoa/, gl:'Xem điều hòa', s:['vneco'] });
+    }
+  } else if (rg === 'nam'){
+    if (ng === 'loc'){
+      if (dry && ven) r.push({ k:'Nguồn nước', t:'Mùa khô nước mặn lấn sâu vào sông miền Tây, cao điểm tháng 3 đến tháng 4.', a:'Khách ven biển: hỏi nguồn nước trước. Nước lợ, mặn nặng thì máy RO gia đình thường không phù hợp, nói thật để giữ uy tín.', s:['tt','nd','tinhte'] });
+      r.push({ k:'Nhu cầu', t:'Gần một nửa người tiêu dùng miền Nam có nhu cầu mua máy lọc nước.', s:['cc'] });
+    } else r.push({ k:'Thời điểm', t:'Điều hòa là món nổi bật với khách miền Nam. Bình nước nóng chủ yếu bán ở miền Bắc, miền Trung.', go:/dieu hoa/, gl:'Xem điều hòa', s:['cc'] });
+  }
+  if (ng === 'gd' && rg && (m === 12 || m === 1)) r.push({ k:'Gần Tết', t:'Tết Đinh Mùi đầu tháng 2/2027. Cuối năm là mùa khách sắm đồ bếp, gia dụng cho cả nhà.', go:/bep tu|bep doi|bep don|noi com/, gl:'Xem bếp từ', s:['vnb'] });
+  return r.slice(0, window.matchMedia && matchMedia('(max-width:640px)').matches ? 2 : 3);
+}
+function renderCx(){
+  var el = $('ptCx'); if (!el) return;
+  var rg = (PT.me && PT.me.region) || RGN, fixed = !!(PT.me && PT.me.region);
+  var rows = rg ? cxRows(rg, NG, new Date().getMonth() + 1, PT.me && PT.me.province) : [];
+  var pick = fixed ? '' : '<div class="pk">Bạn bán ở khu vực nào? <button type="button" data-rg="bac" class="' + (rg === 'bac' ? 'on' : '') + '">Miền Bắc</button><button type="button" data-rg="nam" class="' + (rg === 'nam' ? 'on' : '') + '">Miền Nam</button></div>';
+  if (!rows.length && !pick){ el.className = 'pt-cx hide'; el.innerHTML = ''; return; }
+  var used = {}, src = [];
+  rows.forEach(function(x){ x.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } }); });
+  el.className = 'pt-cx';
+  el.innerHTML = '<div class="hh">Hôm nay ' + (rg ? 'ở ' + (rg === 'bac' ? 'miền Bắc' : 'miền Nam') : 'bạn cần biết') + '<em>Tháng ' + (new Date().getMonth() + 1) + '</em></div>' + pick +
+    rows.map(function(x, i){ return '<div class="rw"><div class="rk">' + esc(x.k) + '</div><div><div class="rt">' + esc(x.t) + '</div>' + (x.a ? '<div class="ra">' + esc(x.a) + '</div>' : '') + (x.go ? '<button type="button" class="rg" data-cx="' + i + '">' + esc(x.gl) + '</button>' : '') + '</div></div>'; }).join('') +
+    (src.length ? '<details><summary>Nguồn tham khảo</summary>' + src.map(function(k){ return '<a href="' + esc(CX_SRC[k][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(CX_SRC[k][0]) + '</a>'; }).join('') + '<p class="nt">Tổng hợp từ báo cáo và báo chí công khai để tham khảo, chưa phải chính sách của công ty.</p></details>' : '');
+  el._rows = rows;
+}
 function renderTop(){
+  renderCx();
   Array.prototype.forEach.call(document.querySelectorAll('#ptNg button'), function(b){ var on = b.getAttribute('data-ng') === NG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   var qk = '', base = PT.items.filter(function(x){ return inNg(x) && (PT.all || x.active); });
   if (NG === 'loc'){
@@ -720,7 +811,7 @@ function render(){
   $('ptMeta').textContent = l.length + ' sản phẩm' + (PT.q ? ' khớp "' + PT.q + '"' : '');
   $('ptGrid').innerHTML = l.length ? l.slice(0, n).map(function(x){
     var on = PT.sel.indexOf(x.id) >= 0;
-    return '<div class="pt-card" data-id="' + esc(x.id) + '">' + (x.imgs.length ? '<div class="pt-th"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="cat">' + catHtml(x) + '</div><h3>' + esc(x.model) + st(x) + '</h3>' +
+    return '<div class="pt-card" data-id="' + esc(x.id) + '">' + (x.imgs.length ? '<div class="pt-th"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="cat">' + catHtml(x) + '</div><h3>' + nameHtml(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
       (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
       '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
@@ -825,8 +916,8 @@ function advHtml(x){
   var a = adviceOf(x), ask = askOf(x), fq = faqOf(x);
   var c = x.certs.length ? '<div class="pt-bx"><h4>Cho khách xem chứng nhận</h4>' + x.certs.map(function(k){ return '<button type="button" class="pt-cb1 pt-cbm" data-c="' + esc(k.id) + '" data-l="' + esc(k.title) + '" data-k="' + esc(k.kind || '') + '">' + esc(k.title) + '</button>'; }).join('') + '</div>' : '';
   return '<div class="pt-tb" role="tablist"><button type="button" class="on" data-pn="A">Tư vấn</button><button type="button" data-pn="S">Thông số</button></div><div class="pt-pn" id="ptPnA">' +
+    (a.who ? '<div class="pt-wh"><b>Hợp với</b>' + esc(a.who) + '</div>' : '') +
     '<div class="pt-bx"><h4>Hỏi khách trước</h4><ol>' + ask.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>' +
-    (a.who ? '<div class="pt-bx"><h4>Bán cho ai</h4><p>' + esc(a.who) + '</p></div>' : '') +
     (a.pts.length ? '<div class="pt-bx"><h4>' + a.pts.length + ' điều nói với khách</h4><ol>' + a.pts.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>' : '') +
     (fq.length ? '<div class="pt-bx"><h4>Khách hay hỏi</h4>' + fq.map(function(r){ return '<div class="pt-qa"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' : '') + c + '</div>';
 }
@@ -852,8 +943,8 @@ function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName); addRec(x.id);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
-  $('ptDp').innerHTML = '<button type="button" class="x" id="ptX">Đóng</button>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="margin-right:8px;color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + catHtml(x) + '</div><h2>' + esc(x.model) + st(x) + '</h2>' + (x.name !== x.model ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
-    gal(x) + '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + '<small style="margin-top:6px">Giá niêm yết' + (x.dataDate ? ', dữ liệu ' + esc(x.dataDate) : '') + '</small></div>' +
+  $('ptDp').innerHTML = '<div class="pt-top"><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + (x.catInfo && norm(x.model).indexOf(norm(x.catInfo.brand || '~')) >= 0 ? esc(x.catInfo.type) : catHtml(x)) + '</div>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<button type="button" class="x" id="ptX">Đóng</button></div><h2>' + nameHtml(x) + '</h2>' + (x.name !== x.model && norm(x.name).indexOf(norm(x.model)) < 0 ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
+    gal(x) + '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + (x.dataDate ? '<small style="margin-top:6px">Dữ liệu ' + esc(x.dataDate) + '</small>' : '') + '</div>' +
     advHtml(x) + '<div class="pt-pn" id="ptPnS"' + ' hidden' + '>' + ch + '<dl>' + (function(){ var cb = coreBlock(x), done = !cb; return x.fields.filter(function(f){ return f.k !== SRC_K; }).map(function(f){ if (!done && f.k === 'Số lõi lọc'){ done = true; return '<dt>' + GL.label(f.k, f.v) + '</dt><dd><span class="pt-corebtn" role="button" tabindex="0" aria-expanded="false">' + fmtVal(f.v) + '<i></i></span></dd>' + cb; } var ex = ''; if (f.k === 'Màng RO'){ var mm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(f.v).trim()); if (mm) ex = '<small class="pt-ex">Màng lọc RO sản xuất tại ' + (mm[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', công suất ' + mm[2] + ' GPD (gallon mỗi ngày, khoảng ' + Math.round(mm[2] * 3.785) + ' lít nước tinh khiết mỗi ngày).</small>'; } return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + fmtVal(f.v) + ex + '</dd>'; }).join('') + (done || !cb ? '' : ''); })() + '</dl>' + srcFoot(x) + fbBtn() + '</div><div class="pt-sbar"><button type="button" id="ptSend"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Gửi cho khách</button></div>';  $('ptDp').onclick = function(e){ var tb = e.target.closest('.pt-tb button'); if (tb){ var pa = tb.getAttribute('data-pn') === 'A'; Array.prototype.forEach.call(tb.parentNode.children, function(k){ k.classList.toggle('on', k === tb); }); if ($('ptPnA')) $('ptPnA').hidden = !pa; $('ptPnS').hidden = pa; return; } var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var cbn = e.target.closest('.pt-corebtn'); if (cbn){ var pn = cbn.closest('dd').nextElementSibling; if (pn){ var op = pn.hidden; pn.hidden = !op; cbn.setAttribute('aria-expanded', op ? 'true' : 'false'); cbn.classList.toggle('on', op); } return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
   $('ptSend').onclick = function(){ sendCustomer(x); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
@@ -982,6 +1073,8 @@ var qT = null;
 $('ptQ').addEventListener('input', function(){ PT.q = this.value; PT.page = 1; render(); clearTimeout(qT); var v = this.value.trim(); if (v.length > 1) qT = setTimeout(function(){ T('search', '', v); }, 1200); });
 $('ptMore').addEventListener('click', function(){ PT.page++; render(); });
 document.addEventListener('click', function(e){
+  var rgb = e.target.closest('#ptCx button[data-rg]'); if (rgb){ RGN = rgb.getAttribute('data-rg'); try { localStorage.setItem('pt_rg', RGN); } catch(er){} renderCx(); return; }
+  var cxb = e.target.closest('#ptCx button[data-cx]'); if (cxb){ var cr = $('ptCx')._rows[+cxb.getAttribute('data-cx')]; if (cr && cr.go){ var hit = PT.cats.filter(function(c){ return cr.go.test(norm(c.name)); })[0]; NG = 'gd'; try { localStorage.setItem('pt_ng', 'gd'); } catch(er){} resetF(); PT.cat = hit ? hit.id : ''; PT.page = 1; render(); var gr = $('ptGrid'); if (gr && gr.scrollIntoView) gr.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
   var g = e.target.closest('#ptNg button'); if (g){ var v = g.getAttribute('data-ng'); if (v !== NG){ NG = v; try { localStorage.setItem('pt_ng', v); } catch(er){} resetF(); PT.page = 1; render(); } return; }
   var nb = e.target.closest('#ptQk button[data-need]'); if (nb){ var nv = nb.getAttribute('data-need'), ix = PT.f.need.indexOf(nv); if (ix >= 0) PT.f.need.splice(ix, 1); else PT.f.need.push(nv); PT.page = 1; render(); return; }
   var qb = e.target.closest('#ptQk button[data-qc]'); if (qb){ var qv = qb.getAttribute('data-qc'); PT.cat = PT.cat === qv ? '' : qv; PT.page = 1; render(); return; }
@@ -1040,7 +1133,11 @@ function load(){
   Promise.all([req('/api/sanpham'), imgMap()]).then(function(ar){
     var j = ar[0], IM = ar[1] || {};
     if (!j || !j.ok){ $('appView').classList.add('hide'); $('gateView').classList.remove('hide'); $('gMsg').innerHTML = '<div class="pmsg">' + esc((j && j.error) || 'Không tải được dữ liệu. Vui lòng thử lại.') + '</div>'; return; }
-    GL.set(j.glossary || []); PT.canEdit = !!j.canEdit; PT.brands = j.brands || ['Karofi','Livotec','Korihome','Purastar'];
+    GL.set(j.glossary || []); PT.canEdit = !!j.canEdit;
+    /* Cá nhân hóa theo hồ sơ nhân viên: SR1 chỉ thấy máy lọc nước, SR2 chỉ thấy gia dụng (không hiện nút chuyển ngành); PC bán cả hai thì có nút chuyển. */
+    PT.me = j.me || null;
+    if (PT.me && PT.me.segment === 'may_loc') NG = 'loc'; else if (PT.me && PT.me.segment === 'gia_dung') NG = 'gd';
+    $('ptNg').classList.toggle('hide', !!(PT.me && PT.me.segment !== 'both')); PT.brands = j.brands || ['Karofi','Livotec','Korihome','Purastar'];
     PT.cats = []; PT.items = [];
     /* Cùng một model xuất hiện ở hai sheet (vd. Livotec nằm cả ở sheet Karofi lẫn sheet Livotec): chỉ giữ bản ở sheet đúng thương hiệu */
     var own = {}; j.categories.forEach(function(c){ c.items.forEach(function(x){ var k = norm(x.model).replace(/ /g, ''), b = brandOf(x).toLowerCase(); if (b && norm(c.name).indexOf(b) >= 0) own[k] = c.id; }); });

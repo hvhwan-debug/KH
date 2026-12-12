@@ -4,17 +4,29 @@ const PR = require("../_lib/products");
 const CK = require("../_lib/candcookie");
 const CE = require("../_lib/certs");
 
+// Cá nhân hóa: ngành và chức danh của người đang tra cứu, lấy từ hồ sơ nhân viên (quét mặt xong mới có mã). Link tra cứu thì không có.
+async function who(s) {
+  if (!s || s.via !== "face") return null;
+  try {
+    const Q = require("../_lib/quiz"), code = String(s.code || "").trim().toLowerCase();
+    const c = (await Q.getCandidates()).find((x) => String(x.code || "").trim().toLowerCase() === code);
+    if (!c) return null;
+    const seg = ["may_loc", "gia_dung", "both"].includes(c.segment) ? c.segment : "both";
+    return { segment: seg, title: String(c.title || "").trim().slice(0, 50) || "PC", region: Q.normRegion(c.region), province: String(c.province || "").trim().slice(0, 40) };
+  } catch (e) { return null; }
+}
+
 module.exports = async function (context, req) {
   try {
     if (guardConfigured(context)) return;
     if (!requireAjax(context, req)) return;
     const s = await require("../_lib/sharelink").session(req);
-    if (req.query && req.query.me) return reply(context, 200, s ? { ok: true, name: s.name } : { ok: false });
+    if (req.query && req.query.me) return reply(context, 200, s ? Object.assign({ ok: true, name: s.name }, await who(s) || {}) : { ok: false });
     if (!s) return reply(context, 401, { ok: false, error: "Vui lòng xác thực khuôn mặt để tra cứu sản phẩm." });
     const d = await PR.load();
     let gl = []; try { gl = (await require("../_lib/glossary").merged()).map((g) => ({ t: g.t, a: g.a, x: g.x })); } catch (e) { gl = []; }
     return reply(context, 200, {
-      ok: true, name: s.name, canEdit: s.via === "link" && s.perm === "edit", brands: require("../_lib/prodedits").BRANDS, updatedAt: d.updatedAt || 0, glossary: gl,
+      ok: true, name: s.name, me: await who(s), canEdit: s.via === "link" && s.perm === "edit", brands: require("../_lib/prodedits").BRANDS, updatedAt: d.updatedAt || 0, glossary: gl,
       categories: (d.categories || []).map((c) => ({ id: c.id, name: c.name, dataDate: c.dataDate || "", items: c.items.map((x) => ({ id: x.id, model: x.model, name: x.name, status: x.status, active: x.active, price: x.price, fields: x.fields, lbBrand: x.lbBrand || "", lbType: x.lbType || "", certs: CE.forItem(x) })) }))
     });
   } catch (e) {
