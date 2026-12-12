@@ -566,6 +566,28 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-cxs .tp{display:flex;align-items:center;gap:10px}.pt-cxs .tp b{flex:1;font-size:17px;font-weight:900;color:var(--ink)}
 .pt-cxs .tp button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 @media(min-width:700px){.pt-cxp{align-items:center}.pt-cxs{border-radius:20px}}
+
+.pt-cxs .rec{margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:#EEF6FF;border:1px solid #CFE0F7}
+.pt-cxs .rec .rl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.pt-cxs .rec .rh{margin-top:4px;font-size:16px;line-height:1.4;font-weight:900;color:var(--ink)}
+.pt-cxs .rec .rm{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pt-cxs .rec .rm button{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:10px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.pt-cxs .rec ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.pt-cxs .rec li b{color:var(--ink)}
+.pt-cxs .rec .rc{margin-top:8px;font-size:12px;color:var(--muted)}
+.pt-cxs .bs{margin:12px 0 0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.pt-cxs .tb{margin:10px 0 6px;padding:10px 12px;border:1px dashed #E0A800;border-radius:12px;background:#FFF9E6;display:flex;flex-wrap:wrap;gap:8px 12px}
+.pt-cxs .tb b{flex:1 1 100%;font-size:12.5px;color:#7A5A00}
+.pt-cxs .tb label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--ink2);flex:1 1 120px}
+.pt-cxs .tb select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid #D9C27A;border-radius:8px;background:#fff}
+
+.pt-hero{padding:8px 14px!important;border-radius:12px!important;display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap!important}
+.pt-hero h1{font-size:16px!important;white-space:nowrap}.pt-hero p{flex:1 1 auto!important;min-width:0;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}
+.pt-card .pt-cmp{position:absolute;top:12px;right:12px;padding:3px 9px;border:0;border-radius:99px;background:var(--brand);color:#fff;font-size:11px;font-weight:800}
+.pt-wn{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#FFF4E0;border:1px solid #F2C879;font-size:14px;line-height:1.45;color:#6B4700;font-weight:700}
+.pt-cadd{display:block;width:100%;margin:6px 0 10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--brand2);cursor:pointer}
+.pt-cxs .rec.nw{background:#fff}.pt-cxs .rec .rm button small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -657,7 +679,7 @@ function facts(x){
   return out;
 }
 function priceHtml(x, big){
-  if (!x.price.length) return '<div class="nopr">Chưa có giá trong dữ liệu</div>';
+  if (!x.price.length) return '';
   return x.price.map(function(p){ return '<div class="pr">' + esc(p.value) + '<small>' + esc(p.label) + '</small></div>'; }).join('');
 }
 
@@ -745,6 +767,7 @@ $('ptFl').addEventListener('click', function(e){
   var c = e.target.closest('button[data-c]'); if (c) { PT.cat = c.getAttribute('data-c'); FACETS.forEach(function(F){ PT.f[F.id] = []; }); PT.page = 1; render(); return; }
   var b = e.target.closest('button[data-f]'); if (!b) return; var a = PT.f[b.getAttribute('data-f')], v = b.getAttribute('data-v'), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); PT.page = 1; render(); });
 
+var RECID = [];
 function visible(){
   var q = norm(PT.q.trim()).split(/\s+/).filter(Boolean);
   return PT.items.filter(function(x){
@@ -753,7 +776,7 @@ function visible(){
     if (!PT.all && !x.active) return false;
     if (!passF(x)) return false;
     return q.every(function(w){ return x._h.indexOf(w) >= 0; });
-  }).sort(function(a, b){ if (!PT.sort) return isPlat(b) - isPlat(a); var pa = a._p || 0, pb = b._p || 0; if (!pa && !pb) return 0; if (!pa) return 1; if (!pb) return -1; return PT.sort === 'pa' ? pa - pb : pb - pa; });
+  }).sort(function(a, b){ if (!PT.sort){ var ra = RECID.indexOf(a.id) >= 0, rb = RECID.indexOf(b.id) >= 0; if (ra !== rb) return rb - ra; return isPlat(b) - isPlat(a); } var pa = a._p || 0, pb = b._p || 0; if (!pa && !pb) return 0; if (!pa) return 1; if (!pb) return -1; return PT.sort === 'pa' ? pa - pb : pb - pa; });
 }
 
 /* ---- Gợi ý theo khu vực và thời điểm. Chỉ dùng thông tin có nguồn công khai; chưa có nguồn thì không viết ---- */
@@ -765,8 +788,22 @@ var CX_SRC = {
   nd:['Nhân Dân: mặn tăng cao tháng 2 đến 4/2026','https://nhandan.vn/dieu-hanh-linh-hoat-nguon-nuoc-chu-dong-kiem-soat-xam-nhap-man-o-dong-bang-song-cuu-long-post944498.html'],
   tinhte:['Tinh tế: tư vấn máy lọc nước (ý kiến người dùng)','https://tinhte.vn/threads/tu-van-toan-tap-ve-may-loc-nuoc.2642609/'],
   vneco:['VnEconomy: thị trường điều hòa vào mùa nóng','https://vneconomy.vn/thi-truong-dieu-hoa-vao-mua-muon.htm'],
+  hnamo:['Báo Đầu tư: giếng phía Nam, Đông Nam Hà Nội ô nhiễm amoni','https://baodautu.vn/loi-giai-ben-vung-trong-cung-cap-nuoc-sinh-hoat-d97316.html'],
+  hnmn:['Cục Thống kê: Khảo sát mức sống dân cư 2025','https://www.nso.gov.vn/wp-content/uploads/2026/07/Thong-cao-bao-chi-ksms2025.pdf'],
+  kcc:['Điện Máy Xanh: khuyến cáo nguồn nước đầu vào máy Karofi','https://www.dienmayxanh.com/may-loc-nuoc/may-loc-nuoc-ro-nong-nguoi-lanh-hydrogen-ion-kiem-karofi-kae-s688-12-loi'],
   vnb:['Thời báo Kinh doanh (2017): mùa mua sắm cuối năm','https://vnbusiness.vn/doanh-nghiep-dien-may-hot-bac-cuoi-nam.html']
 };
+/* Người dùng hiệu lực: tài khoản thử nghiệm được tự chọn miền, tỉnh, đối tượng để xem giao diện (lưu trong trình duyệt) */
+function eff(){
+  var m = PT.me; if (!m) return null; if (!m.test) return m;
+  var o = null; try { o = JSON.parse(localStorage.getItem('pt_prev') || 'null'); } catch(e){}
+  return o ? { segment:o.sg || m.segment, title:o.tt || m.title, region:o.rg || '', province:o.pv || '', tenure:o.tn === 'old' ? 36 : o.tn === 'new' ? 1 : null, test:true } : m;
+}
+function applySeg(){
+  var m = eff();
+  if (m && m.segment === 'may_loc') NG = 'loc'; else if (m && m.segment === 'gia_dung') NG = 'gd';
+  $('ptNg').classList.toggle('hide', !!(m && m.segment !== 'both'));
+}
 var DBSCL = /long an|tien giang|ben tre|tra vinh|vinh long|soc trang|bac lieu|ca mau|kien giang|hau giang|can tho|an giang|dong thap/;
 var RGN = ''; try { RGN = localStorage.getItem('pt_rg') || ''; } catch(e){}
 function cxRows(rg, ng, m, prov){
@@ -786,23 +823,57 @@ function cxRows(rg, ng, m, prov){
   if (ng === 'gd' && rg && (m === 12 || m === 1)) r.push({ k:'Gần Tết', t:'Tết Đinh Mùi đầu tháng 2/2027. Cuối năm là mùa khách sắm đồ bếp, gia dụng cho cả nhà.', go:/bep tu|bep doi|bep don|noi com/, gl:'Xem bếp từ', s:['vnb'] });
   return r.slice(0, 3);
 }
+
+function cxRec(rg, ng, prov, sr, mo){
+  if (ng !== 'loc') return null;
+  var hn = /ha noi/.test(norm(prov || '')), lab = sr ? 'Nên đề xuất với đại lý' : 'Nên giới thiệu cho khách';
+  if (hn || rg === 'bac'){
+    var want = ['KAD-D66S PRO', 'KAQ-U95 PRO'], ms = want.map(function(m){ return PT.items.filter(function(x){ return x.active && norm(x.model) === norm(m); })[0]; }).filter(Boolean);
+    return { lab: lab, head: 'Máy RO lõi thô ProV, màng RO Mỹ 100 GPD, tầm trung. Khu giếng khoan: lọc thô trước, rồi mới gắn máy.', models: ms,
+      pts: ['<b>Vì sao:</b> ' + (hn ? 'Hà Nội thu nhập cao nhất nước (8,4 triệu/người/tháng) nhưng nước giếng phía Nam và Đông Nam nhiễm amoni, mangan.' : 'Nước giếng khoan đồng bằng sông Hồng hay có asen, amoni và sắt cao.'), '<b>Lưu ý:</b> hãng khuyến cáo không cấp thẳng nước giếng khoan, độ cứng cao hoặc nhiễm mặn vào máy RO. Hỏi nguồn nước trước khi chốt.'],
+      conf: 'Mức chắc: trung bình. Suy luận từ nguồn nước và thông số, chưa có số bán thật theo địa bàn.', s: ['vnu','agris','hnamo','hnmn','kcc'] };
+  }
+  if (rg === 'nam' && (mo >= 12 || mo <= 5) && (!prov || DBSCL.test(norm(prov)))){
+    return { lab: lab, head: 'Hỏi nguồn nước trước. Nước lợ, mặn nặng thì máy RO gia đình thường không phù hợp, nói thật để giữ uy tín.', models: [],
+      pts: ['<b>Vì sao:</b> mùa khô nước mặn lấn sâu vào sông miền Tây, cao điểm tháng 3 đến tháng 4.', '<b>Cơ hội:</b> gần một nửa người tiêu dùng miền Nam có nhu cầu mua máy lọc nước.'],
+      conf: 'Mức chắc: trung bình. Chưa có số bán thật theo địa bàn.', s: ['tt','nd','tinhte','cc'] };
+  }
+  return null;
+}
+function testBox(me){
+  var sel = function(k, cur, opts){ return '<label>' + k[1] + '<select data-pv="' + k[0] + '">' + opts.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+  var aud = me.segment === 'may_loc' ? 'SR 1' : me.segment === 'gia_dung' ? 'SR 2' : 'PC';
+  return '<div class="tb"><b>Xem thử giao diện (tài khoản thử nghiệm)</b>' +
+    sel(['rg','Miền'], me.region, [['', 'Chưa chọn'], ['bac', 'Miền Bắc'], ['nam', 'Miền Nam']]) +
+    sel(['pv','Tỉnh'], me.province, [['', 'Chưa chọn'], ['Hà Nội', 'Hà Nội'], ['TP.HCM', 'TP.HCM'], ['Cần Thơ', 'Cần Thơ'], ['Khác', 'Tỉnh khác']]) +
+    sel(['tn','Thâm niên'], me.tenure == null ? '' : me.tenure < 6 ? 'new' : 'old', [['', 'Chưa rõ'], ['new', 'Mới (dưới 6 tháng)'], ['old', 'Lâu năm']]) +
+    sel(['au','Đối tượng'], aud, [['PC', 'PC (cả hai ngành)'], ['SR 1', 'SR 1 (máy lọc nước)'], ['SR 2', 'SR 2 (gia dụng)']]) + '</div>';
+}
 function renderCx(first){
   var el = $('ptCx'); if (!el) return;
   var pop = $('ptCxP'); if (!pop){ pop = document.createElement('div'); pop.id = 'ptCxP'; pop.className = 'pt-cxp'; document.body.appendChild(pop); }
-  var rg = (PT.me && PT.me.region) || RGN, fixed = !!(PT.me && PT.me.region), mo = new Date().getMonth() + 1;
-  var rows = rg ? cxRows(rg, NG, mo, PT.me && PT.me.province) : [];
+  var me = eff(), prov = me && me.province || '', rg = (me && me.region) || (me && me.test ? '' : RGN), fixed = !!(me && (me.region || me.test)), mo = new Date().getMonth() + 1;
+  var rows = rg ? cxRows(rg, NG, mo, prov) : [];
+  var sr = !!(me && /^(sr|asm)/i.test(String(me.title || '').trim())), rec = (rg || prov) ? cxRec(rg, NG, prov, sr, mo) : null;
+  RECID = rec ? rec.models.map(function(x){ return x.id; }) : [];
+  var wn = whatsNew(), wnH = wn.length ? '<div class="rec nw"><div class="rl">Mới và thay đổi</div><div class="rm">' + wn.map(function(o){ return '<button type="button" data-open="' + esc(o.x.id) + '">' + esc(o.x.model) + '<small>' + o.t + '</small></button>'; }).join('') + '</div></div>' : '';
+  var hnp = /ha noi/.test(norm(prov)), tst = me && me.test ? testBox(me) : '';
   var pick = fixed ? '' : '<div class="pk">Bạn bán ở khu vực nào? <button type="button" data-rg="bac" class="' + (rg === 'bac' ? 'on' : '') + '">Miền Bắc</button><button type="button" data-rg="nam" class="' + (rg === 'nam' ? 'on' : '') + '">Miền Nam</button></div>';
-  if (!rows.length && !pick){ el.className = 'pt-cx hide'; el.innerHTML = ''; pop.classList.remove('on'); return; }
+  if (!rows.length && !pick && !rec && !tst && !wn.length){ el.className = 'pt-cx hide'; el.innerHTML = ''; pop.classList.remove('on'); return; }
   var used = {}, src = [];
   rows.forEach(function(x){ x.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } }); });
-  var ttl = rg ? 'Hôm nay ở ' + (rg === 'bac' ? 'miền Bắc' : 'miền Nam') + ', tháng ' + mo : 'Gợi ý theo khu vực';
+  if (rec) rec.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } });
+  var ttl = (rg || hnp) ? 'Hôm nay ở ' + (hnp ? 'Hà Nội' : rg === 'bac' ? 'miền Bắc' : 'miền Nam') + ', tháng ' + mo : 'Gợi ý theo khu vực';
   el.className = 'pt-cx';
-  el.innerHTML = '<button type="button" class="pt-cxb" id="ptCxO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + esc(rows.length ? ttl : 'Chọn khu vực để xem gợi ý bán hàng') + '</span>' + (rows.length ? '<b>' + rows.length + '</b>' : '') + '</button>';
-  pop.innerHTML = '<div class="pt-cxs" role="dialog" aria-label="' + esc(ttl) + '"><div class="tp"><b>' + esc(ttl) + '</b><button type="button" id="ptCxC">Đóng</button></div>' + pick +
+  el.innerHTML = '<button type="button" class="pt-cxb" id="ptCxO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + esc(rec && rec.models.length ? 'Nên bán: ' + rec.models.map(function(x){ return x.model; }).join(', ') : (rows.length || rec) ? ttl : wn.length ? 'Mới và thay đổi trong ngành hàng' : 'Chọn khu vực để xem gợi ý bán hàng') + '</span>' + ((rows.length || rec) ? '<b>' + (rows.length + (rec ? 1 : 0)) + '</b>' : '') + '</button>';
+  pop.innerHTML = '<div class="pt-cxs" role="dialog" aria-label="' + esc(ttl) + '"><div class="tp"><b>' + esc(ttl) + '</b><button type="button" id="ptCxC">Đóng</button></div>' + tst + pick +
+    (isOld() ? wnH : '') +
+    (rec ? '<div class="rec"><div class="rl">' + esc(rec.lab) + '</div><div class="rh">' + esc(rec.head) + '</div>' + (rec.models.length ? '<div class="rm">' + rec.models.map(function(x){ return '<button type="button" data-open="' + esc(x.id) + '">' + esc(x.model) + '</button>'; }).join('') + '</div>' : '') + '<ul>' + rec.pts.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul><div class="rc">' + esc(rec.conf) + '</div></div>' + (rows.length ? '<div class="bs">Căn cứ thị trường</div>' : '') : '') +
+    (isOld() ? '' : wnH) +
     rows.map(function(x, i){ return '<div class="rw"><div class="rk">' + esc(x.k) + '</div><div><div class="rt">' + esc(x.t) + '</div>' + (x.a ? '<div class="ra">' + esc(x.a) + '</div>' : '') + (x.go ? '<button type="button" class="rg" data-cx="' + i + '">' + esc(x.gl) + '</button>' : '') + '</div></div>'; }).join('') +
     (src.length ? '<details><summary>Nguồn tham khảo</summary>' + src.map(function(k){ return '<a href="' + esc(CX_SRC[k][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(CX_SRC[k][0]) + '</a>'; }).join('') + '<p class="nt">Tổng hợp từ báo cáo và báo chí công khai để tham khảo, chưa phải chính sách của công ty.</p></details>' : '') + '</div>';
   pop._rows = rows;
-  if (first && rows.length){ var td = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('pt_cxd') || ''; } catch(e){} if (seen !== td){ try { localStorage.setItem('pt_cxd', td); } catch(e){} pop.classList.add('on'); } }
+  if (first && (rows.length || rec || tst || wn.length)){ var td = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('pt_cxd') || ''; } catch(e){} if (seen !== td){ try { localStorage.setItem('pt_cxd', td); } catch(e){} pop.classList.add('on'); } }
 }
 function renderTop(){
   renderCx();
@@ -828,7 +899,7 @@ function render(){
     return '<div class="pt-card" data-id="' + esc(x.id) + '">' + (x.imgs.length ? '<div class="pt-th"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="cat">' + catHtml(x) + '</div><h3>' + nameHtml(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
       (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
-      '<label class="pt-cmp"><input type="checkbox" class="pcmp" data-id="' + esc(x.id) + '"' + (on ? ' checked' : '') + '> So sánh</label></div>';
+      (on ? '<span class="pt-cmp">Đã chọn so sánh</span>' : '') + '</div>';
   }).join('') : '<div class="pt-empty">Không tìm thấy sản phẩm phù hợp. Thử từ khoá khác hoặc bật "Hiện cả sản phẩm ngừng kinh doanh".</div>';
   $('ptMore').classList.toggle('hide', l.length <= n);
   $('ptCb').classList.toggle('on', PT.sel.length > 0); $('ptCbT').textContent = 'Đã chọn ' + PT.sel.length + '/3 sản phẩm'; $('ptCbGo').disabled = PT.sel.length < 2; $('ptCbGo').style.opacity = PT.sel.length < 2 ? .5 : 1;
@@ -919,6 +990,25 @@ function askOf(x){
   if (/dieu hoa/.test(t)) return ['Phòng rộng bao nhiêu mét vuông, hướng nắng ra sao?', 'Mỗi ngày dùng khoảng mấy tiếng?', 'Nhà mình ưu tiên tiết kiệm điện hay giá dễ tiếp cận?'];
   return ['Nhà mình mua để dùng cho ai, dùng vào việc gì?', 'Ngân sách nhà mình khoảng bao nhiêu?', 'Ai là người quyết định mua?'];
 }
+function isOld(){ var m = eff(); return !!(m && m.tenure != null && m.tenure >= 6); }
+var CHG_RE = /T\d{1,2}[.\/]20\d\d|từ tháng|từ \d{1,2}\/20\d\d|Q\d\/\d\d/;
+function changesOf(x){ return x.fields.filter(function(f){ return CHG_RE.test(String(f.v)) && f.v.length < 140; }).slice(0, 4); }
+function whatsNew(){
+  var yr = String(new Date().getFullYear()), L = PT.items.filter(function(x){ return inNg(x) && x.active; }), out = [];
+  L.forEach(function(x){ var k = stKind(x); if (k === 'new' || fre(x, /^nam ra mat$/) === yr) out.push({ x:x, t:'Mới' }); });
+  L.forEach(function(x){ if (stKind(x) === 'sale') out.push({ x:x, t:'Đang xả' }); });
+  L.forEach(function(x){ if (changesOf(x).length && !out.some(function(o){ return o.x === x; })) out.push({ x:x, t:'Đổi thông số' }); });
+  return out.slice(0, 6);
+}
+function isSr(){ var m = eff(); return !!(m && /^(sr|asm)/i.test(String(m.title || '').trim())); }
+function askDealer(x){
+  var t = norm((x.catName || '') + ' ' + (x.cat || '') + ' ' + (x.name || '') + ' ' + (x.model || ''));
+  if (isLoc(x)) return ['Cửa hàng đang bán máy lọc nước hãng nào, tầm giá nào bán chạy nhất?', 'Khách quanh đây dùng nước máy hay nước giếng khoan?', 'Mỗi tháng bán được mấy máy, đang tồn mấy máy?'];
+  if (/binh nuoc nong|may nuoc nong/.test(t)) return ['Mỗi tháng bán được mấy bình, dung tích nào chạy nhất?', 'Khách hỏi nhiều về an toàn, giữ nhiệt hay giá?', 'Còn chỗ trưng bày không, đang tồn mấy bình?'];
+  if (/bep tu|bep doi|bep don/.test(t)) return ['Mỗi tháng bán được mấy bếp, bếp đơn hay bếp đôi chạy hơn?', 'Khách hỏi nhiều về công suất, độ bền hay giá?', 'Còn chỗ trưng bày không, đang tồn mấy bếp?'];
+  if (/dieu hoa/.test(t)) return ['Mỗi tháng bán được mấy máy, công suất nào chạy nhất?', 'Khách hỏi nhiều về tiết kiệm điện, lắp đặt hay giá?', 'Cửa hàng có đội lắp đặt không, đang tồn mấy máy?'];
+  return ['Mỗi tháng cửa hàng bán được mấy sản phẩm này?', 'Khách của cửa hàng hay hỏi gì khi mua?', 'Đang tồn mấy sản phẩm, còn chỗ trưng bày không?'];
+}
 function faqOf(x){
   var q = [], w = fre(x, /^bao hanh$|^thoi gian bao hanh$/), pw = fre(x, /^cong suat( \(w\))?$|^cong suat tieu thu/);
   if (x.certs.length) q.push(['Máy có chứng nhận không?', 'Có ' + x.certs.length + ' tài liệu chứng nhận và phiếu thử nghiệm. Mở tab này, bấm vào để cho khách xem trực tiếp.']);
@@ -927,13 +1017,18 @@ function faqOf(x){
   return q;
 }
 function advHtml(x){
-  var a = adviceOf(x), ask = askOf(x), fq = faqOf(x);
+  var a = adviceOf(x), ask = isSr() ? askDealer(x) : askOf(x), fq = faqOf(x);
   var c = x.certs.length ? '<div class="pt-bx"><h4>Cho khách xem chứng nhận</h4>' + x.certs.map(function(k){ return '<button type="button" class="pt-cb1 pt-cbm" data-c="' + esc(k.id) + '" data-l="' + esc(k.title) + '" data-k="' + esc(k.kind || '') + '">' + esc(k.title) + '</button>'; }).join('') + '</div>' : '';
-  return '<div class="pt-tb" role="tablist"><button type="button" class="on" data-pn="A">Tư vấn</button><button type="button" data-pn="S">Thông số</button></div><div class="pt-pn" id="ptPnA">' +
+  var k = stKind(x), warn = k === 'sale' ? 'Model đang xả hàng. Kiểm tra tồn kho trước khi tư vấn.' : k === 'off' ? 'Model đã ngừng hoặc tạm dừng kinh doanh (' + x.status + '). Nên gợi ý model thay thế.' : '';
+  var chg = changesOf(x), sr = isSr();
+  return '<div class="pt-tb" role="tablist"><button type="button" class="on" data-pn="A">' + (sr ? 'Nói với đại lý' : 'Tư vấn') + '</button><button type="button" data-pn="S">Thông số</button></div><div class="pt-pn" id="ptPnA">' +
     (a.who ? '<div class="pt-wh"><b>Hợp với</b>' + esc(a.who) + '</div>' : '') +
-    '<div class="pt-bx"><h4>Hỏi khách trước</h4><ol>' + ask.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>' +
-    (a.pts.length ? '<div class="pt-bx"><h4>' + a.pts.length + ' điều nói với khách</h4><ol>' + a.pts.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>' : '') +
-    (fq.length ? '<div class="pt-bx"><h4>Khách hay hỏi</h4>' + fq.map(function(r){ return '<div class="pt-qa"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' : '') + c + '</div>';
+    (warn ? '<div class="pt-wn">' + esc(warn) + '</div>' : '') +
+    (a.pts.length ? '<div class="pt-bx"><h4>' + a.pts.length + (sr ? ' điều giúp đại lý bán được' : ' điều nói với khách') + '</h4><ol>' + a.pts.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>' : '') +
+    (chg.length ? '<div class="pt-bx"><h4>Thay đổi của model này</h4>' + chg.map(function(f){ return '<div class="pt-qa"><b>' + esc(f.k) + '</b><span>' + esc(f.v) + '</span></div>'; }).join('') + '</div>' : '') +
+    (isOld() ? '' : '<div class="pt-bx"><h4>' + (sr ? 'Hỏi đại lý trước' : 'Hỏi khách trước') + '</h4><ol>' + ask.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ol></div>') +
+    (fq.length ? '<div class="pt-bx"><h4>' + (sr ? 'Khách của đại lý hay hỏi' : 'Khách hay hỏi') + '</h4>' + fq.map(function(r){ return '<div class="pt-qa"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' : '') + c +
+    '<button type="button" class="pt-cadd" id="ptCadd" data-id="' + esc(x.id) + '">' + (PT.sel.indexOf(x.id) >= 0 ? 'Đã chọn so sánh (bấm để bỏ)' : 'So sánh với model khác') + '</button></div>';
 }
 function fre(x, re){ var r = ''; x.fields.some(function(f){ if (re.test(norm(f.k)) && f.v && norm(f.v) !== 'khong'){ r = String(f.v); return true; } return false; }); return r; }
 function adviceOf(x){
@@ -951,15 +1046,15 @@ function toast(m){ var d = document.createElement('div'); d.textContent = m; d.s
 function sendCustomer(x){
   var t = shareText(x);
   if (navigator.share){ navigator.share({ text: t }).catch(function(){}); return; }
-  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toast('Đã chép, dán vào Zalo để gửi khách'); }, function(){ toast('Không chép được, hãy thử lại'); }); }
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toast(isSr() ? 'Đã chép, dán vào Zalo để gửi đại lý' : 'Đã chép, dán vào Zalo để gửi khách'); }, function(){ toast('Không chép được, hãy thử lại'); }); }
 }
 function openDetail(id){
   var x = byId(id); if (!x) return;
   T('open', x.model, x.catName); addRec(x.id);
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<div class="pt-top"><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + (x.catInfo && norm(x.model).indexOf(norm(x.catInfo.brand || '~')) >= 0 ? esc(x.catInfo.type) : catHtml(x)) + '</div>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<button type="button" class="x" id="ptX">Đóng</button></div><h2>' + nameHtml(x) + '</h2>' + (x.name !== x.model && norm(x.name).indexOf(norm(x.model)) < 0 ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
-    gal(x) + '<div class="bigp">' + (x.price.length ? x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') : '<small>Chưa có giá trong dữ liệu</small>') + (x.dataDate ? '<small style="margin-top:6px">Dữ liệu ' + esc(x.dataDate) + '</small>' : '') + '</div>' +
-    advHtml(x) + '<div class="pt-pn" id="ptPnS"' + ' hidden' + '>' + ch + '<dl>' + (function(){ var cb = coreBlock(x), done = !cb; return x.fields.filter(function(f){ return f.k !== SRC_K; }).map(function(f){ if (!done && f.k === 'Số lõi lọc'){ done = true; return '<dt>' + GL.label(f.k, f.v) + '</dt><dd><span class="pt-corebtn" role="button" tabindex="0" aria-expanded="false">' + fmtVal(f.v) + '<i></i></span></dd>' + cb; } var ex = ''; if (f.k === 'Màng RO'){ var mm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(f.v).trim()); if (mm) ex = '<small class="pt-ex">Màng lọc RO sản xuất tại ' + (mm[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', công suất ' + mm[2] + ' GPD (gallon mỗi ngày, khoảng ' + Math.round(mm[2] * 3.785) + ' lít nước tinh khiết mỗi ngày).</small>'; } return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + fmtVal(f.v) + ex + '</dd>'; }).join('') + (done || !cb ? '' : ''); })() + '</dl>' + srcFoot(x) + fbBtn() + '</div><div class="pt-sbar"><button type="button" id="ptSend"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Gửi cho khách</button></div>';  $('ptDp').onclick = function(e){ var tb = e.target.closest('.pt-tb button'); if (tb){ var pa = tb.getAttribute('data-pn') === 'A'; Array.prototype.forEach.call(tb.parentNode.children, function(k){ k.classList.toggle('on', k === tb); }); if ($('ptPnA')) $('ptPnA').hidden = !pa; $('ptPnS').hidden = pa; return; } var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var cbn = e.target.closest('.pt-corebtn'); if (cbn){ var pn = cbn.closest('dd').nextElementSibling; if (pn){ var op = pn.hidden; pn.hidden = !op; cbn.setAttribute('aria-expanded', op ? 'true' : 'false'); cbn.classList.toggle('on', op); } return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
+    gal(x) + (x.price.length ? '<div class="bigp">' + x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') + (x.dataDate ? '<small style="margin-top:6px">Dữ liệu ' + esc(x.dataDate) + '</small>' : '') + '</div>' : '') +
+    advHtml(x) + '<div class="pt-pn" id="ptPnS"' + ' hidden' + '>' + ch + '<dl>' + (function(){ var cb = coreBlock(x), done = !cb; return x.fields.filter(function(f){ return f.k !== SRC_K; }).map(function(f){ if (!done && f.k === 'Số lõi lọc'){ done = true; return '<dt>' + GL.label(f.k, f.v) + '</dt><dd><span class="pt-corebtn" role="button" tabindex="0" aria-expanded="false">' + fmtVal(f.v) + '<i></i></span></dd>' + cb; } var ex = ''; if (f.k === 'Màng RO'){ var mm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(f.v).trim()); if (mm) ex = '<small class="pt-ex">Màng lọc RO sản xuất tại ' + (mm[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', công suất ' + mm[2] + ' GPD (gallon mỗi ngày, khoảng ' + Math.round(mm[2] * 3.785) + ' lít nước tinh khiết mỗi ngày).</small>'; } return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + fmtVal(f.v) + ex + '</dd>'; }).join('') + (done || !cb ? '' : ''); })() + '</dl>' + srcFoot(x) + fbBtn() + '</div><div class="pt-sbar"><button type="button" id="ptSend"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' + (isSr() ? 'Gửi cho đại lý' : 'Gửi cho khách') + '</button></div>';  $('ptDp').onclick = function(e){ var tb = e.target.closest('.pt-tb button'); if (tb){ var pa = tb.getAttribute('data-pn') === 'A'; Array.prototype.forEach.call(tb.parentNode.children, function(k){ k.classList.toggle('on', k === tb); }); if ($('ptPnA')) $('ptPnA').hidden = !pa; $('ptPnS').hidden = pa; return; } var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var cbn = e.target.closest('.pt-corebtn'); if (cbn){ var pn = cbn.closest('dd').nextElementSibling; if (pn){ var op = pn.hidden; pn.hidden = !op; cbn.setAttribute('aria-expanded', op ? 'true' : 'false'); cbn.classList.toggle('on', op); } return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
   $('ptSend').onclick = function(){ sendCustomer(x); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   if ($('ptEd')) $('ptEd').onclick = function(){ editItem(x); };
@@ -1088,6 +1183,11 @@ $('ptQ').addEventListener('input', function(){ PT.q = this.value; PT.page = 1; r
 $('ptMore').addEventListener('click', function(){ PT.page++; render(); });
 document.addEventListener('click', function(e){
   var cxo = e.target.closest('#ptCxO'); if (cxo){ $('ptCxP').classList.add('on'); return; } var cxc = e.target.closest('#ptCxC') || (e.target.id === 'ptCxP' ? e.target : null); if (cxc){ $('ptCxP').classList.remove('on'); return; }
+  var cad = e.target.closest('#ptCadd'); if (cad){ var ci = cad.getAttribute('data-id'), cx0 = PT.sel.indexOf(ci);
+    if (cx0 >= 0) PT.sel.splice(cx0, 1); else if (PT.sel.length >= 3){ toast('Chỉ so sánh tối đa 3 sản phẩm'); return; } else PT.sel.push(ci);
+    cad.textContent = PT.sel.indexOf(ci) >= 0 ? 'Đã chọn so sánh (bấm để bỏ)' : 'So sánh với model khác'; render();
+    if (PT.sel.length === 1 && PT.sel[0] === ci) toast('Đã chọn. Mở thêm 1 model nữa rồi bấm So sánh'); return; }
+  var opb = e.target.closest('#ptCxP button[data-open]'); if (opb){ $('ptCxP').classList.remove('on'); openDetail(opb.getAttribute('data-open')); return; }
   var rgb = e.target.closest('#ptCxP button[data-rg]'); if (rgb){ RGN = rgb.getAttribute('data-rg'); try { localStorage.setItem('pt_rg', RGN); } catch(er){} renderCx(); $('ptCxP').classList.add('on'); return; }
   var cxb = e.target.closest('#ptCxP button[data-cx]'); if (cxb){ $('ptCxP').classList.remove('on'); var cr = $('ptCxP')._rows[+cxb.getAttribute('data-cx')]; if (cr && cr.go){ var hit = PT.cats.filter(function(c){ return cr.go.test(norm(c.name)); })[0]; NG = 'gd'; try { localStorage.setItem('pt_ng', 'gd'); } catch(er){} resetF(); PT.cat = hit ? hit.id : ''; PT.page = 1; render(); var gr = $('ptGrid'); if (gr && gr.scrollIntoView) gr.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
   var g = e.target.closest('#ptNg button'); if (g){ var v = g.getAttribute('data-ng'); if (v !== NG){ NG = v; try { localStorage.setItem('pt_ng', v); } catch(er){} resetF(); PT.page = 1; render(); } return; }
@@ -1151,8 +1251,7 @@ function load(){
     GL.set(j.glossary || []); PT.canEdit = !!j.canEdit;
     /* Cá nhân hóa theo hồ sơ nhân viên: SR1 chỉ thấy máy lọc nước, SR2 chỉ thấy gia dụng (không hiện nút chuyển ngành); PC bán cả hai thì có nút chuyển. */
     PT.me = j.me || null;
-    if (PT.me && PT.me.segment === 'may_loc') NG = 'loc'; else if (PT.me && PT.me.segment === 'gia_dung') NG = 'gd';
-    $('ptNg').classList.toggle('hide', !!(PT.me && PT.me.segment !== 'both')); PT.brands = j.brands || ['Karofi','Livotec','Korihome','Purastar'];
+    applySeg(); PT.brands = j.brands || ['Karofi','Livotec','Korihome','Purastar'];
     PT.cats = []; PT.items = [];
     /* Cùng một model xuất hiện ở hai sheet (vd. Livotec nằm cả ở sheet Karofi lẫn sheet Livotec): chỉ giữ bản ở sheet đúng thương hiệu */
     var own = {}; j.categories.forEach(function(c){ c.items.forEach(function(x){ var k = norm(x.model).replace(/ /g, ''), b = brandOf(x).toLowerCase(); if (b && norm(c.name).indexOf(b) >= 0) own[k] = c.id; }); });
@@ -1165,6 +1264,15 @@ function load(){
   }).catch(function(){ $('ptMeta').textContent = 'Không tải được dữ liệu. Vui lòng thử lại.'; });
 }
 
+document.addEventListener('change', function(e){
+  var t = e.target; if (!t || !t.getAttribute || !t.closest('#ptCxP') || !t.getAttribute('data-pv')) return;
+  var o = {}; try { o = JSON.parse(localStorage.getItem('pt_prev') || '{}') || {}; } catch(er){}
+  var k = t.getAttribute('data-pv'), v = t.value;
+  if (k === 'tn') o.tn = v; else if (k === 'rg') o.rg = v; else if (k === 'pv') o.pv = v; else if (k === 'au'){ o.tt = v; o.sg = v === 'SR 1' ? 'may_loc' : v === 'SR 2' ? 'gia_dung' : 'both'; }
+  try { localStorage.setItem('pt_prev', JSON.stringify(o)); } catch(er){}
+  resetF(); PT.page = 1; applySeg(); render();
+  $('ptCxP').classList.add('on');
+});
 /* ---- trợ lí AI ---- */
 /* ---- hiển thị câu trả lời của trợ lí: **đậm**, gạch đầu dòng, bảng (không để lộ dấu markdown) ---- */
 function mdInline(t){ return esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '$1'); }
@@ -1250,7 +1358,6 @@ if (LK) { try { history.replaceState(null, '', location.pathname); } catch (e) {
 <script src="/kiemtra/notifybell.js?v=6"></script>
 <script src="/kiemtra/track.js?v=1"></script>
 <script>function T(a, t, d){ if (window.KTrack) KTrack.send("sanpham", a, t, d); }</script>
-<script src="/kiemtra/snow.js?v=6" defer></script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
 </body>
