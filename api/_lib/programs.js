@@ -846,10 +846,14 @@ async function markAttendMail(id, sent, failed) {
 async function notifications() {
   const out = [], week = Date.now() - 7 * 864e5;
   const all = (await list()).slice(0, 40);
-  const docs = await Promise.all(all.map((p) => regs(p.id).then((r) => ({ p, r })).catch(() => null)));
+  const docs = await Promise.all(all.map((p) => Promise.all([regs(p.id), getConfirms(p.id)]).then((a) => ({ p, r: a[0], cf: a[1] || {} })).catch(() => null)));
   docs.forEach((d) => {
     if (!d) return;
-    const { p, r } = d;
+    const { p, r, cf } = d;
+    Object.keys(cf || {}).forEach((k) => { // người nhận bấm "Xác nhận tham gia" trong thư mời tham gia đào tạo
+      const x = cf[k], nm = ((r.regs || {})[k] || {}).name || k; if (!x || !x.at || x.at < week || /^\s*test\s+h(ệ|e)\s+th(ố|o)ng/i.test(nm)) return;
+      out.push({ kind: "pgAttend", act: false, id: "pgattend:" + p.id + ":" + k, at: x.at, title: nm + " đã xác nhận tham gia", sub: p.title, programId: p.id, code: k, name: nm });
+    });
     Object.keys(r.regs || {}).forEach((k) => {
       const x = r.regs[k]; if (!x || x.at < week) return;
       out.push({ kind: "pgReg", act: false, id: "pgreg:" + p.id + ":" + k, at: x.at, title: (x.name || k) + " đã đăng ký chương trình", sub: p.title, programId: p.id, code: k, name: x.name || "" });

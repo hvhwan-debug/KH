@@ -541,6 +541,7 @@ table.t td input[type=checkbox],table.t th input[type=checkbox]{width:17px;heigh
       <div id="pAns" class="hide"></div>
       <div id="pReg" class="hide">
         <div class="fbar2"><input type="search" id="rq" placeholder="Tìm trong danh sách đăng ký…" autocomplete="off"><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="bResendAll" title="Gửi lại ĐÚNG email xác nhận đã đăng ký (không phải thư mời tham gia đào tạo)">Gửi lại xác nhận đăng ký (tất cả)</button><button class="btn sm pri" type="button" id="bAttendAll" title="Thư MỜI THAM GIA ĐÀO TẠO — nhắc lịch học + link Meet mới nhất, khác email xác nhận đăng ký">Mời tham gia đào tạo (tất cả)</button><button class="btn sm" type="button" id="bCsv"><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg> Tải Excel</button></div>
+        <div id="regSum" style="margin:8px 2px;font-size:13.5px;font-weight:700;color:var(--navy)"></div>
         <div class="tw"><table class="t" id="regT"></table></div>
       </div>
     </div></div>
@@ -733,13 +734,14 @@ function regXlsx(){
     .sort(function(a, b){ return S.regs[a].at - S.regs[b].at; });
   var info = [['Chương trình', p.title || ''], ['Thời gian tổ chức', p.when || ''], ['Hình thức / địa điểm', p.where || ''], ['Giảng viên / người chia sẻ', p.speaker || '']];
   if (p.gcalMeetLink) info.push(['Link Google Meet', p.gcalMeetLink]);
-  info.push(['Số người đăng ký', keys.length]);
+  var cfo = function(k){ var c = (S.conf || {})[String(k).toUpperCase()] || (S.conf || {})[k]; return c && c.at ? c : null; };
+  info.push(['Số người đăng ký', keys.length], ['Số người đã xác nhận tham gia', keys.filter(cfo).length]);
   xlsxMake({
     title: 'DANH SÁCH ĐĂNG KÝ CHƯƠNG TRÌNH ĐÀO TẠO', sheet: 'Đăng ký', name: 'Danh sach dang ky ' + String(p.id || '').replace(/[^A-Za-z0-9_-]/g, '') + '.xlsx',
     info: info,
-    head: ['STT','Mã NV','Họ tên','Chức danh','Quản lí','Email','Đăng ký lúc'],
-    widths: [6,13,28,14,24,32,18], center: { 0:1, 1:1, 6:1 },
-    rows: keys.map(function(k, i){ var r = S.regs[k], c = byC[k] || {}; return [i + 1, k, r.name || c.name || '', c.title || '', c.manager || '', r.email || c.email || '', vn(r.at)]; })
+    head: ['STT','Mã NV','Họ tên','Chức danh','Quản lí','Email','Đăng ký lúc','Xác nhận tham gia','Xác nhận lúc'],
+    widths: [6,13,28,14,24,32,18,18,18], center: { 0:1, 1:1, 6:1, 7:1, 8:1 },
+    rows: keys.map(function(k, i){ var r = S.regs[k], c = byC[k] || {}; return [i + 1, k, r.name || c.name || '', c.title || '', c.manager || '', r.email || c.email || '', vn(r.at), cfo(k) ? 'Đã xác nhận' : 'Chưa', cfo(k) ? vn(cfo(k).at) : '']; })
   });
 }
 function mountTaken(p, taken){
@@ -1337,12 +1339,15 @@ function renderReg(){
     return a.ok ? '<span class="chip g" title="Đã gửi lúc ' + esc(vn(a.at)) + (a.n > 1 ? ', ' + a.n + ' lần' : '') + '">Đã mời' + (a.n > 1 ? ' ×' + a.n : '') + '</span>'
       : '<span class="chip r" title="' + esc(a.error || '') + '">Lỗi gửi</span>';
   };
-  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Đăng ký qua</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
+  var nCf = l.filter(function(x){ var cf = (S.conf || {})[String(x.code).toUpperCase()] || (S.conf || {})[x.code]; return cf && cf.at; }).length;
+  if ($('regSum')) $('regSum').textContent = 'Đã xác nhận tham gia: ' + nCf + '/' + l.length + ' người đăng ký';
+  $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Đăng ký qua</th><th>Thư mời tham gia đào tạo</th><th>Xác nhận tham gia</th><th></th></tr></thead><tbody>' +
     (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' + '<td class="nw" style="font-size:12.5px">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button type="button" data-ph="' + esc(x.code) + '" title="Bấm để xem ảnh lúc đăng ký" style="border:0;background:none;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer">' + esc(viaTxt(x.via)) + '</button>' : esc(viaTxt(x.via))) + '</td>' +
       '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
+      '<td class="nw">' + (function(){ var cf = (S.conf || {})[String(x.code).toUpperCase()] || (S.conf || {})[x.code]; return cf && cf.at ? '<span class="chip g" title="Bấm xác nhận trong thư mời lúc ' + esc(vn(cf.at)) + '">Đã xác nhận<small style="display:block;font-weight:500">' + esc(vn(cf.at)) + '</small></span>' : '<span style="color:var(--muted);font-size:12px">Chưa</span>'; })() + '</td>' +
       '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button> <button class="btn sm" type="button" data-ex="' + esc(x.code) + '" title="Loại khỏi chương trình (nhập lý do, gửi thư thông báo)">Loại</button></td></tr>'; }).join('')
-      : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
-    (cs.length ? '<tbody><tr><td colspan="10" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
+      : '<tr><td colspan="11" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
+    (cs.length ? '<tbody><tr><td colspan="11" style="background:#F7F9FC;font-weight:700;color:var(--muted)">Đã huỷ (' + cs.length + ')</td></tr>' + cs.map(function(x){ return '<tr style="color:var(--muted)"><td></td><td class="code">' + esc(x.code) + '</td><td>' + esc(x.name) + '</td><td colspan="3">' + (x.admin ? 'Quản trị viên gỡ (' + esc(x.admin) + ')' : 'Tự huỷ') + '</td><td class="nw">' + esc(vn(x.at)) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody>' : '');
 }
 /* ---------- kỳ vọng & tình huống ---------- */
 function renderAns(){
