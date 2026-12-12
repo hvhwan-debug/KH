@@ -4,6 +4,12 @@ const PR = require("../_lib/products");
 const CK = require("../_lib/candcookie");
 const CE = require("../_lib/certs");
 
+// Miền theo tỉnh, chỉ khi chắc chắn (Bắc / Nam). Các tỉnh miền Trung không đoán, để người dùng tự chọn.
+const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/^(tp\.?|thanh pho|tinh)\s*/, "").trim();
+const BAC = /ha noi|hai phong|quang ninh|bac ninh|bac giang|hai duong|hung yen|thai binh|nam dinh|ninh binh|ha nam|vinh phuc|phu tho|thai nguyen|lang son|cao bang|bac kan|tuyen quang|ha giang|lao cai|yen bai|son la|dien bien|lai chau|hoa binh/;
+const NAM = /ho chi minh|hcm|sai gon|binh duong|dong nai|ba ria|vung tau|tay ninh|binh phuoc|long an|tien giang|ben tre|tra vinh|vinh long|soc trang|bac lieu|ca mau|kien giang|hau giang|can tho|an giang|dong thap/;
+function regionOf(Q, c) { const r = Q.normRegion(c.region); if (r) return r; const p = fold(c.province); return BAC.test(p) ? "bac" : NAM.test(p) ? "nam" : ""; }
+
 // Cá nhân hóa: ngành và chức danh của người đang tra cứu, lấy từ hồ sơ nhân viên (quét mặt xong mới có mã). Link tra cứu thì không có.
 async function who(s) {
   if (!s || s.via !== "face") return null;
@@ -12,7 +18,7 @@ async function who(s) {
     const c = (await Q.getCandidates()).find((x) => String(x.code || "").trim().toLowerCase() === code);
     if (!c) return null;
     const seg = ["may_loc", "gia_dung", "both"].includes(c.segment) ? c.segment : "both";
-    return { segment: seg, title: String(c.title || "").trim().slice(0, 50) || "PC", region: Q.normRegion(c.region), province: String(c.province || "").trim().slice(0, 40) };
+    return { segment: seg, title: String(c.title || "").trim().slice(0, 50) || "PC", region: regionOf(Q, c), province: String(c.province || "").trim().slice(0, 40) };
   } catch (e) { return null; }
 }
 

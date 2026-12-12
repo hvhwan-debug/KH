@@ -536,19 +536,19 @@ html,body{max-width:100%;overflow-x:hidden}
 /* ---- Gợi ý theo khu vực / thời điểm, thẻ gọn, đầu trang chi tiết ---- */
 .pt-cx{margin:10px 0 4px;padding:12px 14px;border:1px solid #CFE0F7;border-radius:16px;background:linear-gradient(180deg,#F4F9FF,#FFF)}
 .pt-cx.hide{display:none}
-.pt-cx .hh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
-.pt-cx .hh em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:12px}
-.pt-cx .rw{display:grid;grid-template-columns:86px 1fr;gap:2px 12px;padding:9px 0;border-top:1px solid #E3EDFA;margin-top:8px}
-.pt-cx .rw:first-of-type{margin-top:8px}
-.pt-cx .rk{font-size:12px;font-weight:800;color:var(--brand2);padding-top:2px}
-.pt-cx .rt{font-size:14.5px;line-height:1.45;color:var(--ink);font-weight:700}
-.pt-cx .ra{font-size:13.5px;line-height:1.45;color:var(--ink2);margin-top:3px}
-.pt-cx .rg{margin-top:7px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.pt-cx .pk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:700}
-.pt-cx .pk button{border:1px solid #BFD3F2;background:#fff;color:var(--brand2);border-radius:99px;padding:7px 16px;font:inherit;font-weight:800;cursor:pointer}
-.pt-cx .pk button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-.pt-cx details{margin-top:6px;font-size:12px;color:var(--muted)}.pt-cx summary{cursor:pointer;font-weight:700}.pt-cx details a{display:block;color:var(--brand2);margin-top:3px;word-break:break-word}
-.pt-cx .nt{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.pt-cxs .hh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+.pt-cxs .hh em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:12px}
+.pt-cxs .rw{display:grid;grid-template-columns:86px 1fr;gap:2px 12px;padding:9px 0;border-top:1px solid #E3EDFA;margin-top:8px}
+.pt-cxs .rw:first-of-type{margin-top:8px}
+.pt-cxs .rk{font-size:12px;font-weight:800;color:var(--brand2);padding-top:2px}
+.pt-cxs .rt{font-size:14.5px;line-height:1.45;color:var(--ink);font-weight:700}
+.pt-cxs .ra{font-size:13.5px;line-height:1.45;color:var(--ink2);margin-top:3px}
+.pt-cxs .rg{margin-top:7px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pt-cxs .pk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:700}
+.pt-cxs .pk button{border:1px solid #BFD3F2;background:#fff;color:var(--brand2);border-radius:99px;padding:7px 16px;font:inherit;font-weight:800;cursor:pointer}
+.pt-cxs .pk button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pt-cxs details{margin-top:6px;font-size:12px;color:var(--muted)}.pt-cxs summary{cursor:pointer;font-weight:700}.pt-cxs details a{display:block;color:var(--brand2);margin-top:3px;word-break:break-word}
+.pt-cxs .nt{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .pt-card .pt-cmp{position:absolute;top:12px;right:12px;z-index:2;margin:0;padding:4px 9px;border:1px solid #CFE0F7;border-radius:99px;background:rgba(255,255,255,.94);font-size:12px;font-weight:700}
 .pt-card .pt-th{margin-top:0}
 .pt-card h3{padding-right:0}
@@ -556,7 +556,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-top .cat{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt-top .x{float:none;position:static;margin:0 0 0 8px;box-shadow:none}
 .pt-wh{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#EEF6FF;font-size:14px;line-height:1.45;color:var(--ink)}.pt-wh b{color:var(--brand2);margin-right:6px}
-@media(max-width:640px){.pt-cx{padding:8px 12px;margin:8px 0 2px}.pt-cx .hh{font-size:11px}.pt-cx .rw{grid-template-columns:1fr;gap:0;padding:6px 0;margin-top:5px}.pt-cx .rk{padding:0;font-size:11px}.pt-cx .rt{font-size:13.5px;line-height:1.4}.pt-cx .ra{font-size:12.5px;line-height:1.4}.pt-cx .rg{margin-top:5px;padding:5px 12px;font-size:12.5px}.pt-card .pt-cmp span,.pt-card .pt-cmp{font-size:11px}.pt-card .pt-cmp{top:14px;right:14px;padding:3px 8px;font-size:11.5px}}
+@media(max-width:640px){.pt-cxs .hh{font-size:11px}.pt-cxs .rw{grid-template-columns:1fr;gap:0;padding:6px 0;margin-top:5px}.pt-cxs .rk{padding:0;font-size:11px}.pt-cxs .rt{font-size:13.5px;line-height:1.4}.pt-cxs .ra{font-size:12.5px;line-height:1.4}.pt-cxs .rg{margin-top:5px;padding:5px 12px;font-size:12.5px}.pt-card .pt-cmp span,.pt-card .pt-cmp{font-size:11px}.pt-card .pt-cmp{top:14px;right:14px;padding:3px 8px;font-size:11.5px}}
+
+.pt-cx{margin:8px 0 2px;padding:0;border:0;background:none}
+.pt-cxb{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #CFE0F7;background:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-size:14px;font-weight:800;color:var(--brand2);cursor:pointer;text-align:left}
+.pt-cxb svg{flex:none}.pt-cxb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-cxb b{flex:none;background:var(--brand);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px}
+.pt-cxp{position:fixed;inset:0;z-index:360;display:none;align-items:flex-end;justify-content:center;background:rgba(8,28,70,.45)}.pt-cxp.on{display:flex}
+.pt-cxs{background:#fff;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(8,28,70,.25)}
+.pt-cxs .tp{display:flex;align-items:center;gap:10px}.pt-cxs .tp b{flex:1;font-size:17px;font-weight:900;color:var(--ink)}
+.pt-cxs .tp button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+@media(min-width:700px){.pt-cxp{align-items:center}.pt-cxs{border-radius:20px}}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -689,6 +698,7 @@ function derive(x){
   x._p = pn;
 }
 var NG = 'loc'; try { NG = localStorage.getItem('pt_ng') === 'gd' ? 'gd' : 'loc'; } catch(e){}
+function isLoc(x){ var c = String(x.cat || '') + ' ' + norm(x.catName || ''); var b = norm(brandOf(x) || ''); return /may-loc-nuoc|may loc nuoc/.test(c) || /karofi|korihome|purastar/.test(b); }
 function inNg(x){ var c = String(x.cat || '') + ' ' + norm(x.catName || ''); var b = norm(brandOf(x) || ''); return (/may-loc-nuoc|may loc nuoc/.test(c) || /karofi|korihome|purastar/.test(b)) === (NG === 'loc'); }
 var REC = []; try { REC = JSON.parse(localStorage.getItem('pt_rec') || '[]') || []; } catch(e){}
 function addRec(id){ REC = [id].concat(REC.filter(function(k){ return k !== id; })).slice(0, 4); try { localStorage.setItem('pt_rec', JSON.stringify(REC)); } catch(e){} }
@@ -774,21 +784,25 @@ function cxRows(rg, ng, m, prov){
     } else r.push({ k:'Thời điểm', t:'Điều hòa là món nổi bật với khách miền Nam. Bình nước nóng chủ yếu bán ở miền Bắc, miền Trung.', go:/dieu hoa/, gl:'Xem điều hòa', s:['cc'] });
   }
   if (ng === 'gd' && rg && (m === 12 || m === 1)) r.push({ k:'Gần Tết', t:'Tết Đinh Mùi đầu tháng 2/2027. Cuối năm là mùa khách sắm đồ bếp, gia dụng cho cả nhà.', go:/bep tu|bep doi|bep don|noi com/, gl:'Xem bếp từ', s:['vnb'] });
-  return r.slice(0, window.matchMedia && matchMedia('(max-width:640px)').matches ? 2 : 3);
+  return r.slice(0, 3);
 }
-function renderCx(){
+function renderCx(first){
   var el = $('ptCx'); if (!el) return;
-  var rg = (PT.me && PT.me.region) || RGN, fixed = !!(PT.me && PT.me.region);
-  var rows = rg ? cxRows(rg, NG, new Date().getMonth() + 1, PT.me && PT.me.province) : [];
+  var pop = $('ptCxP'); if (!pop){ pop = document.createElement('div'); pop.id = 'ptCxP'; pop.className = 'pt-cxp'; document.body.appendChild(pop); }
+  var rg = (PT.me && PT.me.region) || RGN, fixed = !!(PT.me && PT.me.region), mo = new Date().getMonth() + 1;
+  var rows = rg ? cxRows(rg, NG, mo, PT.me && PT.me.province) : [];
   var pick = fixed ? '' : '<div class="pk">Bạn bán ở khu vực nào? <button type="button" data-rg="bac" class="' + (rg === 'bac' ? 'on' : '') + '">Miền Bắc</button><button type="button" data-rg="nam" class="' + (rg === 'nam' ? 'on' : '') + '">Miền Nam</button></div>';
-  if (!rows.length && !pick){ el.className = 'pt-cx hide'; el.innerHTML = ''; return; }
+  if (!rows.length && !pick){ el.className = 'pt-cx hide'; el.innerHTML = ''; pop.classList.remove('on'); return; }
   var used = {}, src = [];
   rows.forEach(function(x){ x.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } }); });
+  var ttl = rg ? 'Hôm nay ở ' + (rg === 'bac' ? 'miền Bắc' : 'miền Nam') + ', tháng ' + mo : 'Gợi ý theo khu vực';
   el.className = 'pt-cx';
-  el.innerHTML = '<div class="hh">Hôm nay ' + (rg ? 'ở ' + (rg === 'bac' ? 'miền Bắc' : 'miền Nam') : 'bạn cần biết') + '<em>Tháng ' + (new Date().getMonth() + 1) + '</em></div>' + pick +
+  el.innerHTML = '<button type="button" class="pt-cxb" id="ptCxO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + esc(rows.length ? ttl : 'Chọn khu vực để xem gợi ý bán hàng') + '</span>' + (rows.length ? '<b>' + rows.length + '</b>' : '') + '</button>';
+  pop.innerHTML = '<div class="pt-cxs" role="dialog" aria-label="' + esc(ttl) + '"><div class="tp"><b>' + esc(ttl) + '</b><button type="button" id="ptCxC">Đóng</button></div>' + pick +
     rows.map(function(x, i){ return '<div class="rw"><div class="rk">' + esc(x.k) + '</div><div><div class="rt">' + esc(x.t) + '</div>' + (x.a ? '<div class="ra">' + esc(x.a) + '</div>' : '') + (x.go ? '<button type="button" class="rg" data-cx="' + i + '">' + esc(x.gl) + '</button>' : '') + '</div></div>'; }).join('') +
-    (src.length ? '<details><summary>Nguồn tham khảo</summary>' + src.map(function(k){ return '<a href="' + esc(CX_SRC[k][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(CX_SRC[k][0]) + '</a>'; }).join('') + '<p class="nt">Tổng hợp từ báo cáo và báo chí công khai để tham khảo, chưa phải chính sách của công ty.</p></details>' : '');
-  el._rows = rows;
+    (src.length ? '<details><summary>Nguồn tham khảo</summary>' + src.map(function(k){ return '<a href="' + esc(CX_SRC[k][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(CX_SRC[k][0]) + '</a>'; }).join('') + '<p class="nt">Tổng hợp từ báo cáo và báo chí công khai để tham khảo, chưa phải chính sách của công ty.</p></details>' : '') + '</div>';
+  pop._rows = rows;
+  if (first && rows.length){ var td = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('pt_cxd') || ''; } catch(e){} if (seen !== td){ try { localStorage.setItem('pt_cxd', td); } catch(e){} pop.classList.add('on'); } }
 }
 function renderTop(){
   renderCx();
@@ -898,7 +912,7 @@ function coreBlock(x){
 }
 function askOf(x){
   var t = norm((x.catName || '') + ' ' + (x.cat || '') + ' ' + (x.name || '') + ' ' + (x.model || ''));
-  if (inNg(x)) return ['Nhà dùng nước máy, nước giếng hay nước khoan?', 'Nhà có mấy người uống nước mỗi ngày?', 'Ai là người quyết định mua, vợ hay chồng, có con nhỏ hoặc người lớn tuổi không?'];
+  if (isLoc(x)) return ['Nhà dùng nước máy, nước giếng hay nước khoan?', 'Nhà có mấy người uống nước mỗi ngày?', 'Ai là người quyết định mua, vợ hay chồng, có con nhỏ hoặc người lớn tuổi không?'];
   if (/binh nuoc nong|may nuoc nong/.test(t)) return ['Phòng tắm nhà mình rộng hay hẹp, treo cao hay thấp?', 'Nhà có mấy người tắm mỗi ngày, có người già hoặc trẻ nhỏ không?', 'Nhà mình ưu tiên nóng nhanh, an toàn hay tiết kiệm điện?'];
   if (/bep tu|bep doi|bep don/.test(t)) return ['Nhà nấu cho mấy người, mỗi ngày nấu mấy bữa?', 'Bếp nhà mình đang dùng gas hay bếp điện, có sẵn nồi dùng được với bếp từ chưa?', 'Nhà có trẻ nhỏ không?'];
   if (/noi com/.test(t)) return ['Nhà ăn cơm mấy người mỗi bữa?', 'Nhà hay nấu cơm hay còn nấu cháo, hầm, nấu món khác?', 'Nhà mình thích cơm dẻo hay cơm tơi?'];
@@ -1073,8 +1087,9 @@ var qT = null;
 $('ptQ').addEventListener('input', function(){ PT.q = this.value; PT.page = 1; render(); clearTimeout(qT); var v = this.value.trim(); if (v.length > 1) qT = setTimeout(function(){ T('search', '', v); }, 1200); });
 $('ptMore').addEventListener('click', function(){ PT.page++; render(); });
 document.addEventListener('click', function(e){
-  var rgb = e.target.closest('#ptCx button[data-rg]'); if (rgb){ RGN = rgb.getAttribute('data-rg'); try { localStorage.setItem('pt_rg', RGN); } catch(er){} renderCx(); return; }
-  var cxb = e.target.closest('#ptCx button[data-cx]'); if (cxb){ var cr = $('ptCx')._rows[+cxb.getAttribute('data-cx')]; if (cr && cr.go){ var hit = PT.cats.filter(function(c){ return cr.go.test(norm(c.name)); })[0]; NG = 'gd'; try { localStorage.setItem('pt_ng', 'gd'); } catch(er){} resetF(); PT.cat = hit ? hit.id : ''; PT.page = 1; render(); var gr = $('ptGrid'); if (gr && gr.scrollIntoView) gr.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
+  var cxo = e.target.closest('#ptCxO'); if (cxo){ $('ptCxP').classList.add('on'); return; } var cxc = e.target.closest('#ptCxC') || (e.target.id === 'ptCxP' ? e.target : null); if (cxc){ $('ptCxP').classList.remove('on'); return; }
+  var rgb = e.target.closest('#ptCxP button[data-rg]'); if (rgb){ RGN = rgb.getAttribute('data-rg'); try { localStorage.setItem('pt_rg', RGN); } catch(er){} renderCx(); $('ptCxP').classList.add('on'); return; }
+  var cxb = e.target.closest('#ptCxP button[data-cx]'); if (cxb){ $('ptCxP').classList.remove('on'); var cr = $('ptCxP')._rows[+cxb.getAttribute('data-cx')]; if (cr && cr.go){ var hit = PT.cats.filter(function(c){ return cr.go.test(norm(c.name)); })[0]; NG = 'gd'; try { localStorage.setItem('pt_ng', 'gd'); } catch(er){} resetF(); PT.cat = hit ? hit.id : ''; PT.page = 1; render(); var gr = $('ptGrid'); if (gr && gr.scrollIntoView) gr.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
   var g = e.target.closest('#ptNg button'); if (g){ var v = g.getAttribute('data-ng'); if (v !== NG){ NG = v; try { localStorage.setItem('pt_ng', v); } catch(er){} resetF(); PT.page = 1; render(); } return; }
   var nb = e.target.closest('#ptQk button[data-need]'); if (nb){ var nv = nb.getAttribute('data-need'), ix = PT.f.need.indexOf(nv); if (ix >= 0) PT.f.need.splice(ix, 1); else PT.f.need.push(nv); PT.page = 1; render(); return; }
   var qb = e.target.closest('#ptQk button[data-qc]'); if (qb){ var qv = qb.getAttribute('data-qc'); PT.cat = PT.cat === qv ? '' : qv; PT.page = 1; render(); return; }
@@ -1145,7 +1160,7 @@ function load(){
     j.categories.forEach(function(c){ c.items.forEach(function(x){ var ci0 = catOf(c.name, x), cn = ci0.name, ci = norm(cn).replace(/ /g, '-'); if (!PT.cats.some(function(k){ return k.id === ci; })) PT.cats.push({ id:ci, name:cn }); x.cat = ci; x.catName = cn; x.catInfo = ci0; x.name = cleanName(x, ci0); x.dataDate = c.dataDate; x.imgs = ((IM[x.id] || []).filter(function(u){ return IMG_OK.test(u); })); x.certs = x.certs || []; x._h = norm([x.model, x.name, x.status, cn, x.certs.length ? 'chung nhan phieu thu nghiem qcvn hop quy' : ''].concat(x.fields.map(function(f){ return f.k + ' ' + f.v; })).join(' ')); derive(x); PT.items.push(x); }); });
     $('ptWho').textContent = 'Xin chào! Chào mừng bạn đến với công cụ Tra cứu thông tin sản phẩm.';
     $('ptDate').textContent = 'Nhập mã model, tên sản phẩm hoặc đặc điểm cần tìm để tra cứu nhanh.';
-    render();
+    render(); renderCx(true);
     if (PT.reopen){ var ro = PT.reopen; PT.reopen = ''; openDetail(ro); }
   }).catch(function(){ $('ptMeta').textContent = 'Không tải được dữ liệu. Vui lòng thử lại.'; });
 }
