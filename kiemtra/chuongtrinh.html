@@ -728,18 +728,18 @@ function takenXlsx(p, taken){
 /* Xuất danh sách ĐĂNG KÝ ra Excel: thông tin chương trình ở đầu file, mỗi người một dòng, dùng ngay cho báo cáo */
 function regXlsx(){
   var p = S.cur || {}, byC = {}; S.cands.forEach(function(c){ byC[c.code] = c; });
-  var keys = Object.keys(S.regs).sort(function(a, b){ return S.regs[a].at - S.regs[b].at; });
-  var nInv = keys.filter(function(k){ return S.attend[k] && S.attend[k].ok; }).length;
+  var tst = {}; (S.tests || []).forEach(function(k){ tst[String(k).toUpperCase()] = 1; });
+  var keys = Object.keys(S.regs).filter(function(k){ return !tst[String(k).toUpperCase()] && !/^\s*test\s+h(ệ|e)\s+th(ố|o)ng/i.test(String((S.regs[k] || {}).name || (byC[k] || {}).name || '')); })
+    .sort(function(a, b){ return S.regs[a].at - S.regs[b].at; });
   var info = [['Chương trình', p.title || ''], ['Thời gian tổ chức', p.when || ''], ['Hình thức / địa điểm', p.where || ''], ['Giảng viên / người chia sẻ', p.speaker || '']];
   if (p.gcalMeetLink) info.push(['Link Google Meet', p.gcalMeetLink]);
-  info.push(['Số người đăng ký', keys.length], ['Số người đã được mời tham gia', nInv]);
+  info.push(['Số người đăng ký', keys.length]);
   xlsxMake({
     title: 'DANH SÁCH ĐĂNG KÝ CHƯƠNG TRÌNH ĐÀO TẠO', sheet: 'Đăng ký', name: 'Danh sach dang ky ' + String(p.id || '').replace(/[^A-Za-z0-9_-]/g, '') + '.xlsx',
     info: info,
-    head: ['STT','Mã NV','Họ tên','Chức danh','Quản lí','Email','Đăng ký lúc','Đăng ký qua','Thư mời tham gia đào tạo','Gửi mời lúc'],
-    widths: [6,13,28,14,24,32,18,22,22,18], center: { 0:1, 1:1, 6:1, 8:1, 9:1 },
-    rows: keys.map(function(k, i){ var r = S.regs[k], c = byC[k] || {}, a = S.attend[k];
-      return [i + 1, k, r.name || c.name || '', c.title || '', c.manager || '', r.email || c.email || '', vn(r.at), viaTxt(r.via), a ? (a.ok ? 'Đã mời' + (a.n > 1 ? ' (' + a.n + ' lần)' : '') : 'Lỗi gửi') : 'Chưa gửi', a && a.at ? vn(a.at) : '']; })
+    head: ['STT','Mã NV','Họ tên','Chức danh','Quản lí','Email','Đăng ký lúc'],
+    widths: [6,13,28,14,24,32,18], center: { 0:1, 1:1, 6:1 },
+    rows: keys.map(function(k, i){ var r = S.regs[k], c = byC[k] || {}; return [i + 1, k, r.name || c.name || '', c.title || '', c.manager || '', r.email || c.email || '', vn(r.at)]; })
   });
 }
 function mountTaken(p, taken){
@@ -1169,7 +1169,7 @@ function examQr(p){
 async function openDetail(id){
   var r = await api('GET', '/api/kt-program?op=detail&id=' + encodeURIComponent(id));
   if (!r.j.ok){ toast(r.j.error || 'Không mở được chương trình.'); location.hash = ''; return; }
-  S.postponed = r.j.postponed || null; S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.conf = r.j.conf || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
+  S.postponed = r.j.postponed || null; S.photos = {}; (r.j.photos || []).forEach(function(k){ S.photos[String(k).toUpperCase()] = 1; }); S.taken = r.j.taken || []; S.tests = r.j.tests || []; if (!S.cur || S.cur.id !== r.j.program.id) { S.sec = Object.keys(r.j.sessions || {}).length ? 'ses' : 'ov'; if (window.SesUI) { SesUI.prev = null; SesUI.open = {}; } } S.cur = r.j.program; S.invited = r.j.invited; S.regs = r.j.regs; S.cancels = r.j.cancels; S.cands = r.j.candidates || []; S.mail = r.j.mail !== false; S.sessions = r.j.sessions || {}; S.conf = r.j.conf || {}; S.answers = r.j.answers || {}; S.attend = r.j.attendMail || {}; S.askDefault = r.j.askDefault || S.askDefault;
   var keep = {}; Object.keys(S.sel).forEach(function(k){ if (!S.regs[k]) keep[k] = 1; }); S.sel = keep;
   renderDetail(); state('vDetail');
 }
@@ -1338,7 +1338,7 @@ function renderReg(){
       : '<span class="chip r" title="' + esc(a.error || '') + '">Lỗi gửi</span>';
   };
   $('regT').innerHTML = '<thead><tr><th>#</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Quản lí</th><th>Email</th><th>Ảnh</th><th>Đăng ký lúc</th><th>Đăng ký qua</th><th>Thư mời tham gia đào tạo</th><th></th></tr></thead><tbody>' +
-    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' + '<td class="nw" style="font-size:12.5px">' + esc(viaTxt(x.via)) + '</td>' +
+    (l.length ? l.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="code nw">' + esc(x.code) + '</td><td><b style="color:var(--navy)">' + esc(x.name) + '</b></td><td>' + esc(x.title) + '</td><td>' + esc(x.manager) + '</td><td>' + esc(x.email) + '</td><td class="nw">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button class="btn sm" type="button" data-ph="' + esc(x.code) + '">Xem ảnh</button>' : '<span style="color:var(--muted);font-size:12px">—</span>') + '</td><td class="nw">' + esc(vn(x.at)) + '</td>' + '<td class="nw" style="font-size:12.5px">' + ((S.photos || {})[String(x.code).toUpperCase()] ? '<button type="button" data-ph="' + esc(x.code) + '" title="Bấm để xem ảnh lúc đăng ký" style="border:0;background:none;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer">' + esc(viaTxt(x.via)) + '</button>' : esc(viaTxt(x.via))) + '</td>' +
       '<td class="nw">' + attBadge(x.code) + ' <button class="btn sm" type="button" data-attend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi mời học</button></td>' +
       '<td class="nw"><button class="btn sm" type="button" data-resend="' + esc(x.code) + '"' + (x.email ? '' : ' disabled title="Chưa có email"') + '>Gửi lại xác nhận</button> <button class="btn sm" type="button" data-rm="' + esc(x.code) + '">Gỡ</button> <button class="btn sm" type="button" data-ex="' + esc(x.code) + '" title="Loại khỏi chương trình (nhập lý do, gửi thư thông báo)">Loại</button></td></tr>'; }).join('')
       : '<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--muted)">' + (Object.keys(S.regs).length ? 'Không có ai khớp từ khoá.' : 'Chưa có ai đăng ký.') + '</td></tr>') + '</tbody>' +
