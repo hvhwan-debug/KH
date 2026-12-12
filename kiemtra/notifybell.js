@@ -4,7 +4,7 @@
    Dùng các hàm có sẵn của trang quản trị: api(), esc(), switchTab(). Tự cập nhật mỗi phút khi đang mở trang. */
 (function () {
   'use strict';
-  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], faceApply: ['#1559C4', '#E4EEFC', 'Đăng ký khuôn mặt'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'],
+  var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], faceApply: ['#1559C4', '#E4EEFC', 'Đăng ký khuôn mặt'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'], other: ['#5B6B86', '#EDF1F7', 'Thông báo'],
     pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'], pgAttend: ['#17794A', '#E3F5EA', 'Xác nhận tham gia'], job: ['#6B3FC4', '#EFE8FB', 'Việc AI'] };
   var N = { items: [], shown: false, open: false, busy: false };
   // Chuông dùng chung cho mọi trang quản trị: trang nào chưa có sẵn api()/esc()/switchTab() thì dùng bản dự phòng ở đây.
@@ -76,7 +76,7 @@
     var head = '<div class="ntf-h"><b>Thông báo hệ thống</b><button type="button" data-ntf="seen">Đánh dấu đã xem</button></div>' + permBar();
     if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi nhân viên gửi thắc mắc, yêu cầu, xác nhận điểm, đăng ký hoặc huỷ đăng ký chương trình, bạn sẽ thấy ở đây.</div>'; return; }
     p.innerHTML = head + N.items.map(function (it) {
-      var k = KIND[it.kind] || KIND.confirm, un = unread(it, s);
+      var k = KIND[it.kind] || KIND.other, un = unread(it, s);
       var acts = it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
         : it.kind === 'request' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem yêu cầu</button>'
         : it.kind === 'faceApply' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem và duyệt</button>'
@@ -98,7 +98,7 @@
   }
   function nativeShow(it) {
     if (!canNative() || Notification.permission !== 'granted') return;
-    var k = KIND[it.kind] || KIND.confirm, o = { body: [it.detail || it.sub || '', k[2]].filter(Boolean).join(' · ').slice(0, 160), tag: 'ntf-' + it.id, icon: '/icon-192.png', badge: '/icon-192.png' };
+    var k = KIND[it.kind] || KIND.other, o = { body: [it.detail || it.sub || '', k[2]].filter(Boolean).join(' · ').slice(0, 160), tag: 'ntf-' + it.id, icon: '/icon-192.png', badge: '/icon-192.png' };
     var title = it.title || 'Thông báo mới';
     try { var n = new Notification(title, o); n.onclick = function () { try { window.focus(); } catch (e) { /* bỏ qua */ } n.close(); if (!N.open) open(); }; }
     catch (e) { try { navigator.serviceWorker.ready.then(function (r) { r.showNotification(title, o); }); } catch (e2) { /* không hỗ trợ */ } }
