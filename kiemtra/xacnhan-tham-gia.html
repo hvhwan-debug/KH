@@ -97,7 +97,7 @@ h1{margin:0 0 10px;font-size:clamp(22px,5vw,28px);font-weight:900;color:var(--na
 </head>
 <body>
 <div class="card" role="main">
-  <div class="top"><img src="/kiemtra/logo-mark.png?v=3" alt=""><span>Xác nhận tham gia đào tạo</span></div>
+  <div class="top"><img src="/kiemtra/logo-mark.png?v=3" alt=""><span style="text-transform:uppercase;letter-spacing:.06em">Xác nhận tham gia đào tạo</span></div>
   <div class="main" id="box">
     <div class="ic wait"><div class="spin" aria-hidden="true"></div></div>
     <h1>Đang ghi nhận xác nhận…</h1>
@@ -119,14 +119,16 @@ var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 function rows(p){
   var r = [];
   if (p.when) r.push(['Thời gian', String(p.when).split('|').map(function(x){ return x.trim(); }).filter(Boolean).join(' · ')]);
-  if (p.where) r.push(['Hình thức / địa điểm', String(p.where).split('|')[0].trim()]);
+  if (p.where) r.push(['Hình thức / Địa điểm', String(p.where).split('|')[0].trim()]);
   return r.length ? '<div class="rows">' + r.map(function(x){ return '<div class="row"><div class="rt">' + esc(x[0]) + '<div class="rv">' + esc(x[1]) + '</div></div></div>'; }).join('') + '</div>' : '';
 }
 function bad(msg){ box.innerHTML = '<div class="ic bad">' + WARN + '</div><h1>Chưa xác nhận được</h1><p class="lead">' + esc(msg || 'Liên kết không hợp lệ hoặc đã hết hạn. Vui lòng liên hệ người gửi thư.') + '</p>'; }
 function done(j){
   var p = j.program || {}, nm = j.name ? esc(j.name) : 'bạn';
-  box.innerHTML = '<div class="ic ok">' + CHECK + '</div><h1>Đã xác nhận tham gia</h1><p class="lead">Cảm ơn ' + nm + '. Hệ thống đã ghi nhận bạn sẽ tham gia buổi đào tạo.</p>' +
+  box.innerHTML = '<div class="ic ok">' + CHECK + '</div><h1>Đã xác nhận tham gia!</h1><p class="lead">Cảm ơn ' + nm + '. Hệ thống đã ghi nhận xác nhận tham gia buổi đào tạo của bạn.</p>' +
     '<div class="prog"><div class="t">' + esc(p.title) + '</div>' + rows(p) + '</div>' +
+    '<p class="lead" style="margin-top:22px;font-size:14px;color:var(--muted)">Thông tin tham gia của bạn đã được ghi nhận thành công.</p>' +
+    '<p class="lead" style="margin-top:6px;font-weight:800;color:var(--ink)">Hẹn gặp bạn tại buổi đào tạo!</p>' +
     (j.already ? '<p class="lead" style="margin-top:14px;font-size:13px;color:var(--muted)">Bạn đã xác nhận trước đó, không cần bấm lại.</p>' : '');
 }
 if (!T) return bad();
