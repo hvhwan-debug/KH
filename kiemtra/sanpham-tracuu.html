@@ -834,8 +834,10 @@ function eff(){
 }
 function applySeg(){
   var m = eff();
-  if (m && m.segment === 'may_loc') NG = 'loc'; else if (m && m.segment === 'gia_dung') NG = 'gd';
-  $('ptNg').classList.toggle('hide', !!(m && m.segment !== 'both'));
+  /* Ai cũng thấy cả hai ngành và tự chọn; chỉ lần đầu mới mở sẵn ngành của mình */
+  var saved = null; try { saved = localStorage.getItem('pt_ng'); } catch(e){}
+  if (!saved){ if (m && m.segment === 'may_loc') NG = 'loc'; else if (m && m.segment === 'gia_dung') NG = 'gd'; }
+  $('ptNg').classList.remove('hide');
 }
 var DBSCL = /long an|tien giang|ben tre|tra vinh|vinh long|soc trang|bac lieu|ca mau|kien giang|hau giang|can tho|an giang|dong thap/;
 var RGN = ''; try { RGN = localStorage.getItem('pt_rg') || ''; } catch(e){}
