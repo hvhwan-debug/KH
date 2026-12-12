@@ -57,6 +57,7 @@ const isJpeg = (s, max) => typeof s === "string" && /^data:image\/jpe?g;base64,/
 // Mặc định "soft": chỉ ghi kết quả để hiệu chỉnh ngưỡng trên nhân viên thật, KHÔNG chặn. FACE_FLASH=on để bắt buộc, off để tắt.
 function flashMode() { const m = String(process.env.FACE_FLASH || (turnOn() ? "soft" : "on")).toLowerCase(); return m === "off" || m === "on" ? m : "soft"; }
 const FLASH_MIN = Number(process.env.FACE_FLASH_MIN) || 3;
+const FLASH_MIN2 = Number(process.env.FACE_FLASH_MIN2) > 0 ? Number(process.env.FACE_FLASH_MIN2) : 1.5; // phần nghìn tỉ lệ màu; đạt 2/3 màu và không màu nào ngược chiều
 function meanRGB(dataUrl) {
   const m = /^data:image\/jpe?g;base64,(.+)$/i.exec(String(dataUrl || ""));
   if (!m || dataUrl.length > 20000) return null;
@@ -74,12 +75,19 @@ function flashCheck(p, flash) {
   try {
     const m = fr.map(meanRGB);
     if (m.some((x) => !x)) return { ok: false, code: "bad", mode };
-    const idx = { r: 0, g: 1, b: 2 }, sc = [];
+    const idx = { r: 0, g: 1, b: 2 }, raw = [], sc = [];
     for (let i = 0; i < 3; i++) {
       const c = idx[seq[i]], d = [0, 1, 2].map((k) => m[i + 1][k] - m[0][k]);
-      sc.push(Math.round((d[c] - (d.reduce((a, v) => a + v, 0) - d[c]) / 2) * 10) / 10); // tăng ở kênh màu đang chiếu so với hai kênh còn lại
+      raw.push(Math.round((d[c] - (d.reduce((a, v) => a + v, 0) - d[c]) / 2) * 10) / 10); // cách chấm cũ, chỉ ghi lại để đối chiếu
     }
-    return { ok: sc.every((v) => v >= FLASH_MIN), score: sc, order: seq.join(""), mode };
+    // Chấm theo tỉ lệ màu (đã chia cho độ sáng) và so giữa các khung màu với nhau: không phụ thuộc camera tự chỉnh sáng hay phòng sáng/tối.
+    const ch = m.slice(1).map((v) => { const t = v[0] + v[1] + v[2] || 1; return v.map((x) => x / t); });
+    for (let i = 0; i < 3; i++) {
+      const c = idx[seq[i]], o = [0, 1, 2].filter((j) => j !== i);
+      sc.push(Math.round((ch[i][c] - (ch[o[0]][c] + ch[o[1]][c]) / 2) * 10000) / 10); // phần nghìn
+    }
+    const hit = sc.filter((v) => v >= FLASH_MIN2).length, against = sc.filter((v) => v <= -FLASH_MIN2).length;
+    return { ok: hit >= 2 && against === 0, score: sc, raw, order: seq.join(""), mode };
   } catch (e) { return { ok: false, code: "error", mode }; }
 }
 
@@ -132,4 +140,4 @@ async function verify(live, frontPhoto, pre) {
   }
 }
 
-module.exports = { mode, issue, verify, turnOn, TURN_MIN, FRONT_MAX, SAME_FT };
+module.exports = { flashCheck, mode, issue, verify, turnOn, TURN_MIN, FRONT_MAX, SAME_FT };
