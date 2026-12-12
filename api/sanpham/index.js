@@ -5,19 +5,41 @@ const CK = require("../_lib/candcookie");
 const CE = require("../_lib/certs");
 
 // Cá nhân hóa: ngành và chức danh của người đang tra cứu, lấy từ hồ sơ nhân viên (quét mặt xong mới có mã). Link tra cứu thì không có.
-// Thâm niên tính bằng tháng từ ngày vào làm trong hồ sơ; không có ngày thì null (trang coi như chưa rõ).
+// Cá nhân hóa: lấy từ đúng các nguồn mà báo cáo nhân sự của hệ thống đang dùng (hồ sơ kiểm tra + hồ sơ nhân sự + bài kiểm tra gần nhất).
+// Chỉ trả về cho CHÍNH người đang đăng nhập bằng khuôn mặt. Link tra cứu không gắn với ai nên không có.
 function tenureOf(c) {
-  try { const j = c.test ? "" : require("../_lib/probation").joinDateOf(c.code, c.joinDate); if (!j) return null; const m = Math.floor((Date.now() - Date.parse(j + "T00:00:00+07:00")) / (30.44 * 86400000)); return m >= 0 ? m : null; } catch (e) { return null; }
+  try {
+    if (c.test) return null;
+    const p = c.profile || {}, since = p.vaoLanDau || p.vaoCongTy;
+    if (since) { const m = require("../_lib/profile").monthsSince(since, Date.now()); if (m != null) return m; }
+    const j = require("../_lib/probation").joinDateOf(c.code, c.joinDate); if (!j) return null;
+    const m = Math.floor((Date.now() - Date.parse(j + "T00:00:00+07:00")) / (30.44 * 86400000)); return m >= 0 ? m : null;
+  } catch (e) { return null; }
+}
+// Mảng kiến thức còn yếu trong bài kiểm tra đã nộp gần nhất (tối đa 2 mảng, mỗi mảng có từ 2 câu và đúng dưới 70%).
+async function weakOf(Q, code) {
+  try {
+    const mine = (await Q.getIndex()).filter((r) => r && r.status === "submitted" && Q.normCode(r.code) === code).sort((x, y) => (y.submittedAt || 0) - (x.submittedAt || 0))[0];
+    if (!mine) return [];
+    const a = await Q.getAttempt(mine.id); if (!a || !Array.isArray(a.paper)) return [];
+    const cats = {}; a.paper.forEach((q) => { const cn = String(q.category || "").trim(); if (!cn) return; const x = cats[cn] = cats[cn] || { n: 0, ok: 0 }; x.n++; if (q.ok) x.ok++; });
+    return Object.keys(cats).filter((k) => cats[k].n >= 2).map((k) => ({ category: k.slice(0, 60), pct: Math.round(100 * cats[k].ok / cats[k].n), n: cats[k].n })).filter((x) => x.pct < 70).sort((x, y) => x.pct - y.pct).slice(0, 2);
+  } catch (e) { return []; }
 }
 async function who(s) {
   if (!s || s.via !== "face") return null;
   try {
-    const Q = require("../_lib/quiz"), code = String(s.code || "").trim().toLowerCase();
-    let c = (await Q.getCandidates()).find((x) => String(x.code || "").trim().toLowerCase() === code);
-    if (!c) { const t = (await Q.getTestAccounts()).find((x) => String(x.code || "").trim().toLowerCase() === code); if (t) c = { code: t.code, segment: t.segment, title: t.title, region: t.region, province: t.province, test: true }; }
+    const Q = require("../_lib/quiz"), PV = require("../_lib/provinces"), code = Q.normCode(s.code);
+    let c = (await Q.getCandidates()).find((x) => Q.normCode(x.code) === code);
+    if (!c) { const t = (await Q.getTestAccounts()).find((x) => Q.normCode(x.code) === code); if (t) c = { code: t.code, segment: t.segment, title: t.title, region: t.region, province: t.province, test: true }; }
     if (!c) return null;
-    const seg = ["may_loc", "gia_dung", "both"].includes(c.segment) ? c.segment : "both";
-    return { segment: seg, title: String(c.title || "").trim().slice(0, 50) || "PC", region: Q.normRegion(c.region), province: String(c.province || "").trim().slice(0, 40), test: !!c.test, tenure: tenureOf(c) };
+    const p = c.profile || {}, seg = ["may_loc", "gia_dung", "both"].includes(c.segment) ? c.segment : "both";
+    return {
+      segment: seg, title: String(c.title || "").trim().slice(0, 50) || "PC",
+      region: Q.normRegion(c.region) || Q.normRegion(p.mien),               // miền: lúc vào bài kiểm tra, không có thì theo hồ sơ nhân sự
+      province: PV.canonProvince(c.province) || PV.canonProvince(p.tinhPhuTrach) || PV.canonProvince(p.noiLamViec) || String(c.province || "").trim().slice(0, 40),
+      test: !!c.test, tenure: tenureOf(c), weak: c.test ? [] : await weakOf(Q, code)
+    };
   } catch (e) { return null; }
 }
 

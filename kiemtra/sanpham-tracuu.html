@@ -493,8 +493,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-ac .gh i{flex:0 0 8px;width:8px;height:8px;border-right:2px solid #7A8BA8;border-bottom:2px solid #7A8BA8;transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .15s}.pt-ac.open .gh i{transform:rotate(-135deg);margin-top:3px}
 .pt-ac .o{padding:0 0 14px}.pt-fg .pt-tg{padding:12px 2px;font-size:13.5px}
 
-.pt-ng{display:flex;gap:4px;padding:4px;margin:12px 0 0;background:#E3ECFA;border-radius:14px}
-.pt-ng button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;color:#5A6F92;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.pt-ng{display:flex;gap:2px;padding:3px;margin:10px 0 0;background:#E3ECFA;border-radius:10px;border-bottom:1px solid #C9D8EE}
+.pt-ng button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:#33507F;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .pt-ng button.on{background:#fff;color:#0B55C9;box-shadow:0 2px 8px -2px rgba(11,42,102,.25)}
 .pt-qk .h,.pt-rc .h{margin:16px 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#1B5FC4}
 .pt-qk .r,.pt-rc .r{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.pt-qk .r::-webkit-scrollbar,.pt-rc .r::-webkit-scrollbar{display:none}
@@ -588,6 +588,39 @@ html,body{max-width:100%;overflow-x:hidden}
 .pt-wn{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#FFF4E0;border:1px solid #F2C879;font-size:14px;line-height:1.45;color:#6B4700;font-weight:700}
 .pt-cadd{display:block;width:100%;margin:6px 0 10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--brand2);cursor:pointer}
 .pt-cxs .rec.nw{background:#fff}.pt-cxs .rec .rm button small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+
+.pt-kf{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;line-height:1.45;color:var(--ink)}
+.pt-kf li{padding:0 0 0 18px!important;border:0!important;position:relative}.pt-kf li:before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.pt-fx{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.4}
+@media(max-width:640px){.pt-fx{font-size:12px}}
+
+.pt-cxs{max-height:92vh}
+.pt-cxs .tp b{font-size:13px!important;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)!important}
+.bf{margin:6px 0 4px}.bfw{font-size:12px;font-weight:700;color:var(--muted)}.bfh{font-size:22px;font-weight:900;color:var(--ink);line-height:1.25;margin:4px 0 10px}
+.bfc{border:1px solid #DCE7F6;border-radius:14px;background:#fff;padding:12px 14px;margin-top:8px}.bfc.me{background:#FFF8EC;border-color:#F3D9A8}
+.bfk{font-size:12.5px;font-weight:800;color:var(--brand);letter-spacing:.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bft{font-size:16px;line-height:1.45;color:var(--ink);margin-top:5px;font-weight:600}
+.dpall{margin-top:14px;border-top:1px dashed #C9D8EE;padding-top:10px}.dpall>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ink2);font-size:14px;display:flex;justify-content:space-between;gap:8px}.dpall>summary::-webkit-details-marker{display:none}.dpall>summary small{color:var(--muted);font-weight:700}
+.dph{margin:8px 0 4px}.dpn{font-size:24px;font-weight:900;color:var(--ink);line-height:1.2}
+.dpmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.dpsc{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.dph p{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.dplg{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:2}
+.dpt{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:800;letter-spacing:.03em;line-height:1.6;vertical-align:middle}
+.dpt.t-xm{background:#E4F4EA;color:#14703A}.dpt.t-tk{background:#EEF2F8;color:#44546F}.dpt.t-nd{background:#E8F0FE;color:#1450B8}.dpt.t-gap{background:#FFF1DC;color:#8A5A00}
+.dpg{border:1px solid #DCE7F6;border-radius:14px;margin-top:10px;background:#fff}
+.dpg summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}.dpg summary::-webkit-details-marker{display:none}
+.dpg summary em{flex:none;width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.dpg summary span{flex:1;font-size:15px;font-weight:800;color:var(--ink);line-height:1.3}.dpg summary small{flex:none;font-size:11.5px;color:var(--muted);font-weight:700}
+.dpi{padding:12px 14px;border-top:1px solid #E9F0FA}
+.dpx{margin-top:6px;font-size:14.5px;line-height:1.5;color:var(--ink);font-weight:600}
+.dpy{margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--ink2)}.dpy b{color:var(--ink)}
+.dpl{margin-top:6px;font-size:12.5px;line-height:1.5;color:#8A5A00;background:#FFF8EA;border-radius:8px;padding:7px 9px}
+.dps{margin-top:6px;font-size:12px;color:var(--muted)}
+.dpr{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.5}.dpr a{color:var(--brand2);display:block;word-break:break-word}
+.dpi ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink);display:grid;gap:5px}
+.dpm{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.dpm button{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:10px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left}.dpm small{display:block;font-size:10.5px;font-weight:700;color:#14703A}
+.dpc{margin-top:9px;display:grid;gap:6px}.dpc div{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.dpc i{height:10px;border-radius:5px;background:var(--brand);display:block}.dpc div:nth-child(n+2) i{background:#9DBDF0}.dpc b{font-size:13px;color:var(--ink);text-align:right}.dpc small{font-size:11px;color:var(--muted)}
 </style>
 <script src="/kiemtra/inapp.js?v=3"></script>
 </head>
@@ -849,31 +882,114 @@ function testBox(me){
     sel(['tn','Thâm niên'], me.tenure == null ? '' : me.tenure < 6 ? 'new' : 'old', [['', 'Chưa rõ'], ['new', 'Mới (dưới 6 tháng)'], ['old', 'Lâu năm']]) +
     sel(['au','Đối tượng'], aud, [['PC', 'PC (cả hai ngành)'], ['SR 1', 'SR 1 (máy lọc nước)'], ['SR 2', 'SR 2 (gia dụng)']]) + '</div>';
 }
+/* Nhóm 4: định hướng sản phẩm, chọn từ chính cơ sở dữ liệu sản phẩm theo tiêu chí nêu rõ; không tự tạo mã hay thông số */
+function dpProducts(){
+  var out = [], act = PT.items.filter(function(x){ return x.active && inNg(x); });
+  if (NG === 'loc'){
+    var ms = act.filter(function(x){ return /^(Mỹ|Hàn)\s*100$/.test(String(fre(x, /^mang ro$/)).trim()) && /trung cap/.test(norm(fre(x, /^phan khuc$/))); })
+      .sort(function(a, b){ return (b.certs.length - a.certs.length) || ((b.price.length ? 1 : 0) - (a.price.length ? 1 : 0)); }).slice(0, 3);
+    out.push({ tag:'nd', t:'Khu vực dùng nước máy: nhóm máy RO phân khúc trung cấp, màng RO 100 GPD.', models: ms,
+      y:'Tiêu chí chọn: đang kinh doanh, màng RO 100 GPD, phân khúc trung cấp theo cơ sở dữ liệu sản phẩm; ưu tiên model có phiếu thử nghiệm đính kèm.',
+      lim:'Giới hạn: chưa đối chiếu với kết quả thử nghiệm khả năng xử lý asen, amoni của từng model. Không khẳng định với khách về việc xử lý một chất cụ thể nếu model chưa có phiếu thử nghiệm cho chất đó.' });
+    out.push({ tag:'tk', t:'Khu vực dùng nước giếng khoan: trang bán lẻ của model Karofi KAE-S688 ghi không dùng trực tiếp nước giếng khoan, nước nhiễm mặn hoặc độ cứng cao; nước đầu vào cần TDS 100 đến 300 ppm.', s:['dmx'],
+      y:'Hướng xử lý: tiền xử lý (lọc thô, lọc đầu nguồn) trước máy lọc uống.', lim:'Giới hạn: ghi chú này của một model trên trang bán lẻ, chưa phải tài liệu kỹ thuật chính thức cho mọi model. Xác nhận với bộ phận kỹ thuật trước khi tư vấn.' });
+  } else {
+    var bn = act.filter(function(x){ return /binh nuoc nong/.test(norm(x.catName)); }).sort(function(a, b){ return (b.price.length ? 1 : 0) - (a.price.length ? 1 : 0); }).slice(0, 3);
+    if (bn.length) out.push({ tag:'nd', t:'Bình nước nóng: nhóm có cơ sở nhu cầu theo khí hậu ở miền Bắc và miền Trung.', models: bn, y:'Tiêu chí chọn: đang kinh doanh, có giá niêm yết trong cơ sở dữ liệu.', lim:'Giới hạn: chưa có số bán theo địa bàn để xếp hạng model.' });
+    else out.push({ tag:'gap', t:DiaPhuong.GAP + ' để đề xuất nhóm gia dụng cho địa phương này.', y:'Cần số bán theo địa bàn.' });
+  }
+  var np = act.filter(function(x){ return !x.price.length; }).length;
+  out.push({ tag: np ? 'gap' : 'nd', t: np ? DiaPhuong.GAP + ' để định hướng phân khúc giá: ' + np + '/' + act.length + ' model đang kinh doanh của ngành chưa có giá trong cơ sở dữ liệu.' : 'Mọi model của ngành đã có giá niêm yết; lọc theo mức giá ở Bộ lọc.', y: np ? 'Bổ sung giá để hoàn thiện mục này.' : '' });
+  return out;
+}
+function dpImplic(sr){
+  var q = NG === 'loc' ? (sr ? ['Khách quanh điểm bán dùng nước máy hay nước giếng khoan?', 'Điểm bán đã từng có máy bị trả lại vì nguồn nước chưa?', 'Phân khúc giá nào đang bán ra đều nhất tại điểm bán?'] : ['Nhà dùng nước máy hay nước giếng khoan?', 'Nhà đã từng mang nước đi kiểm nghiệm chưa?', 'Nhà có mấy người dùng nước uống mỗi ngày?'])
+    : (sr ? ['Dung tích, công suất nào bán ra đều nhất tại điểm bán?', 'Khách của điểm bán hỏi nhiều nhất về an toàn, tiết kiệm điện hay giá?', 'Điểm bán còn chỗ trưng bày trước mùa cao điểm không?'] : ['Nhà có mấy người dùng, có người lớn tuổi hoặc trẻ nhỏ không?', 'Nhà ưu tiên an toàn, tiết kiệm điện hay giá?', 'Vị trí lắp đặt có giới hạn gì về kích thước không?']);
+  return [
+    { tag:'nd', t:'Việc cần tìm hiểu tại điểm bán', list:q },
+    { tag:'nd', t:'Lưu ý khi tư vấn', list:['Nguồn nước khác nhau theo từng khu vực trong cùng một tỉnh, thành: luôn hỏi trước, không mặc định.', 'Chỉ nói về khả năng xử lý một chất khi model có phiếu thử nghiệm tương ứng (xem mục Chứng nhận ở trang model).', 'Số liệu ở đây để định hướng; quyết định danh mục cần đối chiếu thêm số bán của địa bàn.'] }
+  ];
+}
+var DP_G = ['', 'Đặc điểm địa lý và nguồn nước', 'Đặc điểm kinh tế - xã hội', 'Thị trường và nhu cầu tiêu dùng', 'Định hướng sản phẩm Karofi & Livotec', 'Hàm ý và cơ hội kinh doanh'];
+var DP_T = { xm:'Đã xác minh', tk:'Tham khảo', nd:'Nhận định', gap:'Thiếu dữ liệu' };
+function dpItem(x){
+  var src = (x.s || []).map(function(k){ var r = DiaPhuong.SRC[k]; return r ? '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(r[0]) + '</a>' : ''; }).join('');
+  return '<div class="dpi"><span class="dpt t-' + x.tag + '">' + DP_T[x.tag] + '</span><div class="dpx">' + esc(x.t) + '</div>' +
+    (x.chart && x._inc ? '<div class="dpc">' + x._inc.map(function(r){ return '<div><span>' + esc(r[0]) + '</span><i style="width:' + Math.round(r[1] / x._inc[0][1] * 100) + '%"></i><b>' + String(r[1]).replace('.', ',') + '</b></div>'; }).join('') + '<small>Triệu đồng/người/tháng, 2025</small></div>' : '') +
+    (x.models && x.models.length ? '<div class="dpm">' + x.models.map(function(m){ return '<button type="button" data-open="' + esc(m.id) + '">' + esc(m.model) + (m.certs.length ? '<small>Có phiếu thử nghiệm</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+    (x.list ? '<ul>' + x.list.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+    (x.y ? '<div class="dpy"><b>Ý nghĩa kinh doanh:</b> ' + esc(x.y) + '</div>' : '') +
+    (x.lim ? '<div class="dpl">' + esc(x.lim) + '</div>' : '') +
+    (x.scope ? '<div class="dps">Phạm vi: ' + esc(x.scope) + '</div>' : '') + (src ? '<div class="dpr">Nguồn: ' + src + '</div>' : '') + '</div>';
+}
+
+/* Lớp đọc nhanh: mỗi người một nội dung ngắn theo ngành, chức danh, thâm niên, tỉnh, điểm yếu kiểm tra. Căn cứ đầy đủ nằm ở mục "Xem căn cứ". */
+function dpBrief(d, me, g4, wk, rg, prov){
+  var sr = isSr(), old = isOld(), mo = new Date().getMonth() + 1, hn = !!(d && d.own && /ha noi/.test(norm(d.name))), cards = [], dbs = DBSCL.test(norm(prov || '')) && rg === 'nam';
+  var mdl = []; (g4 || []).forEach(function(x){ (x.models || []).forEach(function(m){ if (mdl.indexOf(m) < 0) mdl.push(m); }); });
+  function card(k, t, tag, chips){ cards.push({ k:k, t:t, tag:tag, ch:chips || [] }); }
+  var mchips = mdl.slice(0, 3).map(function(m){ return { id:m.id, l:m.model, s:m.certs.length ? 'Có phiếu thử nghiệm' : '' }; });
+  var nchips = old ? whatsNew().slice(0, 3).map(function(o){ return { id:o.x.id, l:o.x.model, s:o.t }; }) : [];
+  var head;
+  if (wk.length) card('Riêng bạn', 'Bài kiểm tra gần nhất, mảng ' + wk[0].category + ': đúng ' + wk[0].pct + '%. Xem lại trước khi tư vấn.', '', []);
+  if (NG === 'loc'){
+    var pre = hn ? 'Hà Nội: ' : '';
+    head = pre + (sr ? (old ? 'mỗi điểm bán một bộ model riêng' : 'hỏi đại lý khách của họ dùng nước gì') : (old ? 'có gì mới và những tình huống khó' : 'hỏi nước nhà khách trước, rồi mới chọn máy'));
+    var noCert = !PT.items.some(function(x){ return x.active && isLoc(x) && x.certs.length; });
+    var gieng = (hn ? 'Có nơi có sắt, mangan, amoni, asen.' : 'Nước giếng đồng bằng hay có asen, amoni.') + ' Chỉ nói "xử lý được" khi model có phiếu thử nghiệm đúng chất đó.' + (noCert ? ' Hiện chưa model nào trong dữ liệu có phiếu: hỏi bộ phận kỹ thuật trước khi hứa.' : '');
+    var man = 'Ven biển miền Tây vào mùa khô: hỏi nguồn nước trước. Nước mặn nặng thì máy RO gia đình thường không phù hợp, nói thật để giữ uy tín.';
+    if (old && nchips.length) card('Có gì mới', nchips.length + ' model mới, đang xả hoặc vừa đổi thông số. Bấm để xem.', '', nchips);
+    if (!old) card(sr ? 'Hỏi đại lý' : 'Câu mở đầu', sr ? '"Khách của anh/chị ở khu nào, dùng nước máy hay nước giếng?"' : '"Nhà anh/chị dùng nước máy hay nước giếng?"', '', []);
+    if (dbs && (mo >= 12 || mo <= 5)) card('Mùa mặn', man, 'tk', []);
+    else if (!old || sr) card(sr ? 'Bộ model gọn' : 'Nước máy', sr ? 'Khu dùng nước máy: nhóm máy RO trung cấp dưới đây. Khu dùng giếng: chỉ đề xuất model có phiếu thử nghiệm, chưa có thì nói chưa cam kết.' : 'Nhà dùng nước máy: gợi ý nhóm máy RO trung cấp (màng RO 100 GPD) dưới đây.', 'nd', mchips);
+    if (!dbs) card('Nước giếng', gieng, d && d.own ? 'xm' : 'xm', []);
+    if (old) card('Khách đưa phiếu nước', 'Mốc: asen 0,01 mg/L, amoni 1 mg/L, pH 6,0 đến 8,5. Mốc áp cho nước đã xử lý, không áp cho nước giếng tự khoan.', 'xm', []);
+    if (old && hn) card(sr ? 'Đại lý so giá kỹ' : 'Khách so giá kỹ', 'Hà Nội có giá sinh hoạt cao nhất cả nước (SCOLI 2025), nên khách có thể so giá kỹ. Chuẩn bị sẵn chi phí thay lõi một năm.', 'nd', []);
+  } else {
+    head = 'Gia dụng: bán theo mùa và theo nhà khách';
+    var rows = cxRows(rg, 'gd', mo, prov); if (d && d.own === false && !rg) rows = [];
+    var pop = $('ptCxP'); if (pop) pop._rows = rows;
+    if (old && nchips.length) card('Có gì mới', nchips.length + ' model mới, đang xả hoặc vừa đổi thông số. Bấm để xem.', '', nchips);
+    rows.slice(0, 2).forEach(function(r, i){ card(r.k, r.t, 'tk', []); cards[cards.length - 1].go = r.go ? { i:i, l:r.gl } : null; });
+    if (!rows.length) card('Theo mùa', DiaPhuong.GAP + ' về nhu cầu gia dụng theo mùa của tỉnh này.', 'gap', []);
+    if (!old) card(sr ? 'Hỏi đại lý' : 'Câu mở đầu', sr ? '"Dung tích, công suất nào đang bán đều nhất ở cửa hàng?"' : '"Nhà mấy người dùng, ưu tiên an toàn, tiết kiệm điện hay giá?"', '', []);
+  }
+  var who = [sr ? (me && /^asm/i.test(me.title || '') ? 'ASM' : 'SR') : 'PC', old ? 'thâm niên từ 6 tháng' : 'mới vào', d ? d.name : ''].filter(Boolean).join(' · ');
+  return '<div class="bf"><div class="bfw">Dành cho: ' + esc(who) + '</div><div class="bfh">' + esc(head) + '</div>' + cards.slice(0, 4).map(function(c){
+    return '<div class="bfc' + (c.k === 'Riêng bạn' ? ' me' : '') + '"><div class="bfk">' + esc(c.k) + (c.tag ? '<span class="dpt t-' + c.tag + '">' + DP_T[c.tag] + '</span>' : '') + '</div><div class="bft">' + esc(c.t) + '</div>' +
+      (c.ch.length ? '<div class="dpm">' + c.ch.map(function(m){ return '<button type="button" data-open="' + esc(m.id) + '">' + esc(m.l) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+      (c.go ? '<div class="dpm"><button type="button" data-cx="' + c.go.i + '">' + esc(c.go.l) + '</button></div>' : '') + '</div>'; }).join('') + '</div>';
+}
 function renderCx(first){
-  var el = $('ptCx'); if (!el) return;
+  var el = $('ptCx'); if (!el || !window.DiaPhuong) return;
+  var me0 = eff(); if (!(me0 && me0.test)){ el.className = 'pt-cx hide'; el.innerHTML = ''; var p0 = $('ptCxP'); if (p0) p0.classList.remove('on'); RECID = []; return; }
   var pop = $('ptCxP'); if (!pop){ pop = document.createElement('div'); pop.id = 'ptCxP'; pop.className = 'pt-cxp'; document.body.appendChild(pop); }
-  var me = eff(), prov = me && me.province || '', rg = (me && me.region) || (me && me.test ? '' : RGN), fixed = !!(me && (me.region || me.test)), mo = new Date().getMonth() + 1;
-  var rows = rg ? cxRows(rg, NG, mo, prov) : [];
-  var sr = !!(me && /^(sr|asm)/i.test(String(me.title || '').trim())), rec = (rg || prov) ? cxRec(rg, NG, prov, sr, mo) : null;
-  RECID = rec ? rec.models.map(function(x){ return x.id; }) : [];
-  var wn = whatsNew(), wnH = wn.length ? '<div class="rec nw"><div class="rl">Mới và thay đổi</div><div class="rm">' + wn.map(function(o){ return '<button type="button" data-open="' + esc(o.x.id) + '">' + esc(o.x.model) + '<small>' + o.t + '</small></button>'; }).join('') + '</div></div>' : '';
-  var hnp = /ha noi/.test(norm(prov)), tst = me && me.test ? testBox(me) : '';
+  var me = eff(), prov = me && me.province || '', rg = (me && me.region) || (me && me.test ? '' : RGN), fixed = !!(me && (me.region || me.test));
+  var sr = isSr(), tst = me && me.test ? testBox(me) : '';
   var pick = fixed ? '' : '<div class="pk">Bạn bán ở khu vực nào? <button type="button" data-rg="bac" class="' + (rg === 'bac' ? 'on' : '') + '">Miền Bắc</button><button type="button" data-rg="nam" class="' + (rg === 'nam' ? 'on' : '') + '">Miền Nam</button></div>';
-  if (!rows.length && !pick && !rec && !tst && !wn.length){ el.className = 'pt-cx hide'; el.innerHTML = ''; pop.classList.remove('on'); return; }
-  var used = {}, src = [];
-  rows.forEach(function(x){ x.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } }); });
-  if (rec) rec.s.forEach(function(k){ if (!used[k]){ used[k] = 1; src.push(k); } });
-  var ttl = (rg || hnp) ? 'Hôm nay ở ' + (hnp ? 'Hà Nội' : rg === 'bac' ? 'miền Bắc' : 'miền Nam') + ', tháng ' + mo : 'Gợi ý theo khu vực';
+  var d = null; pick = '';
+  var wk = (me && !me.test && me.weak) || [];
+  if (!d && !pick && !tst){ el.className = 'pt-cx hide'; el.innerHTML = ''; pop.classList.remove('on'); RECID = []; return; }
+  var g4 = d ? dpProducts() : [], g5 = d ? dpImplic(sr) : [];
+  RECID = []; g4.forEach(function(x){ (x.models || []).forEach(function(m){ RECID.push(m.id); }); });
   el.className = 'pt-cx';
-  el.innerHTML = '<button type="button" class="pt-cxb" id="ptCxO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + esc(rec && rec.models.length ? 'Nên bán: ' + rec.models.map(function(x){ return x.model; }).join(', ') : (rows.length || rec) ? ttl : wn.length ? 'Mới và thay đổi trong ngành hàng' : 'Chọn khu vực để xem gợi ý bán hàng') + '</span>' + ((rows.length || rec) ? '<b>' + (rows.length + (rec ? 1 : 0)) + '</b>' : '') + '</button>';
-  pop.innerHTML = '<div class="pt-cxs" role="dialog" aria-label="' + esc(ttl) + '"><div class="tp"><b>' + esc(ttl) + '</b><button type="button" id="ptCxC">Đóng</button></div>' + tst + pick +
-    (isOld() ? wnH : '') +
-    (rec ? '<div class="rec"><div class="rl">' + esc(rec.lab) + '</div><div class="rh">' + esc(rec.head) + '</div>' + (rec.models.length ? '<div class="rm">' + rec.models.map(function(x){ return '<button type="button" data-open="' + esc(x.id) + '">' + esc(x.model) + '</button>'; }).join('') + '</div>' : '') + '<ul>' + rec.pts.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul><div class="rc">' + esc(rec.conf) + '</div></div>' + (rows.length ? '<div class="bs">Căn cứ thị trường</div>' : '') : '') +
-    (isOld() ? '' : wnH) +
-    rows.map(function(x, i){ return '<div class="rw"><div class="rk">' + esc(x.k) + '</div><div><div class="rt">' + esc(x.t) + '</div>' + (x.a ? '<div class="ra">' + esc(x.a) + '</div>' : '') + (x.go ? '<button type="button" class="rg" data-cx="' + i + '">' + esc(x.gl) + '</button>' : '') + '</div></div>'; }).join('') +
-    (src.length ? '<details><summary>Nguồn tham khảo</summary>' + src.map(function(k){ return '<a href="' + esc(CX_SRC[k][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(CX_SRC[k][0]) + '</a>'; }).join('') + '<p class="nt">Tổng hợp từ báo cáo và báo chí công khai để tham khảo, chưa phải chính sách của công ty.</p></details>' : '') + '</div>';
-  pop._rows = rows;
-  if (first && (rows.length || rec || tst || wn.length)){ var td = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('pt_cxd') || ''; } catch(e){} if (seen !== td){ try { localStorage.setItem('pt_cxd', td); } catch(e){} pop.classList.add('on'); } }
+  el.innerHTML = '<button type="button" class="pt-cxb" id="ptCxO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + 'Xem thử giao diện (tài khoản thử nghiệm)' + '</span></button>';
+  var body = '';
+  if (d){
+    var nsrc = {}; d.items.forEach(function(x){ (x.s || []).forEach(function(k){ nsrc[k] = 1; }); });
+    body = dpBrief(d, me, g4, wk, rg, prov) + '<details class="dpall"><summary>Xem căn cứ đầy đủ<small>5 nhóm · ' + Object.keys(nsrc).length + ' nguồn</small></summary>' + '<div class="dph"><div class="dpn">' + esc(d.name) + '</div><div class="dpmeta"><span>Cập nhật ' + d.updated + '</span><span>' + Object.keys(nsrc).length + ' nguồn tham chiếu</span></div><div class="dpsc">Phạm vi: ' + esc(d.scope) + '</div>' +
+      '<p>Tổng hợp và phân tích các đặc điểm địa lý, điều kiện nguồn nước, kinh tế - xã hội và nhu cầu tiêu dùng tại địa phương. Qua đó, nhận diện những yếu tố ảnh hưởng đến nhu cầu sử dụng sản phẩm lọc nước và thiết bị gia dụng, làm cơ sở định hướng danh mục sản phẩm và hoạt động kinh doanh phù hợp.</p>' +
+      '<div class="dplg"><span class="dpt t-xm">Đã xác minh</span> văn bản chính thức, công trình khoa học <span class="dpt t-tk">Tham khảo</span> báo chí, báo cáo doanh nghiệp <span class="dpt t-nd">Nhận định</span> phân tích từ dữ liệu</div></div>';
+    for (var g = 1; g <= 5; g++){
+      var its = g === 4 ? g4 : g === 5 ? g5 : d.items.filter(function(x){ return x.g === g; });
+      its.forEach(function(x){ if (x.chart) x._inc = d.inc; });
+      var nx = its.filter(function(x){ return x.tag === 'xm'; }).length, ng = its.filter(function(x){ return x.tag === 'gap'; }).length;
+      body += '<details class="dpg"' + (g === 1 ? ' open' : '') + '><summary><em>' + g + '</em><span>' + DP_G[g] + '</span><small>' + (g <= 3 ? nx + ' đã xác minh' + (ng ? ' · ' + ng + ' thiếu' : '') : 'Nhận định') + '</small></summary>' + its.map(dpItem).join('') + '</details>';
+    }
+    body += '</details>';
+  }
+  pop.innerHTML = '<div class="pt-cxs" role="dialog" aria-label="Phân tích đặc điểm địa phương"><div class="tp"><b>Xem thử giao diện</b><button type="button" id="ptCxC">Đóng</button></div>' + tst + pick + body + '</div>';
+  if (first && d){ var td = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('pt_cxd') || ''; } catch(e){} if (seen !== td){ try { localStorage.setItem('pt_cxd', td); } catch(e){} pop.classList.add('on'); } }
 }
 function renderTop(){
   renderCx();
@@ -898,7 +1014,7 @@ function render(){
     var on = PT.sel.indexOf(x.id) >= 0;
     return '<div class="pt-card" data-id="' + esc(x.id) + '">' + (x.imgs.length ? '<div class="pt-th"><img src="' + esc(x.imgs[0]) + '" alt="' + esc(x.model) + '" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="cat">' + catHtml(x) + '</div><h3>' + nameHtml(x) + '</h3>' +
       (x.name && x.name !== x.model ? '<div class="nm">' + esc(x.name) + '</div>' : '') + priceHtml(x) +
-      (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + '<ul>' + facts(x).map(function(f){ return '<li><b>' + esc(f.k) + ':</b> ' + esc(f.v.length > 90 ? f.v.slice(0, 88) + '…' : f.v) + '</li>'; }).join('') + '</ul>' +
+      (x.certs.length ? '<div class="pt-ct">Có chứng nhận</div>' : '') + (function(){ var t = keyFacts(x).map(function(f){ return f.s; }).filter(Boolean).slice(0, 3).join(' · '); return t ? '<div class="pt-fx">' + esc(t) + '</div>' : ''; })() +
       (on ? '<span class="pt-cmp">Đã chọn so sánh</span>' : '') + '</div>';
   }).join('') : '<div class="pt-empty">Không tìm thấy sản phẩm phù hợp. Thử từ khoá khác hoặc bật "Hiện cả sản phẩm ngừng kinh doanh".</div>';
   $('ptMore').classList.toggle('hide', l.length <= n);
@@ -1009,6 +1125,24 @@ function askDealer(x){
   if (/dieu hoa/.test(t)) return ['Mỗi tháng bán được mấy máy, công suất nào chạy nhất?', 'Khách hỏi nhiều về tiết kiệm điện, lắp đặt hay giá?', 'Cửa hàng có đội lắp đặt không, đang tồn mấy máy?'];
   return ['Mỗi tháng cửa hàng bán được mấy sản phẩm này?', 'Khách của cửa hàng hay hỏi gì khi mua?', 'Đang tồn mấy sản phẩm, còn chỗ trưng bày không?'];
 }
+/* Điểm chính rút thẳng từ thông số, chỉ lấy điều chắc chắn, không diễn giải mã nội bộ */
+function keyFacts(x){
+  var o = [], add = function(sh, lg){ if (sh || lg) o.push({ s:sh, l:lg || sh }); };
+  var has = function(re){ var v = fre(x, re); return v && !/^(khong|0)$/.test(norm(v)) ? v : ''; };
+  var n = has(/^so loi loc$|^so luong loi$/), nm = /^\d+/.exec(n || '');
+  if (nm) add(nm[0] + ' lõi', nm[0] + ' lõi lọc');
+  var ro = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(has(/^mang ro$/)).trim());
+  if (ro) add('', 'Màng RO sản xuất tại ' + (ro[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', khoảng ' + Math.round(ro[2] * 3.785) + ' lít nước tinh khiết mỗi ngày');
+  var hot = has(/^nong$|^binh nong$/), cold = has(/^lanh$|^binh lanh$/);
+  if (isLoc(x) && (hot || cold)) add(hot && cold ? 'Nóng, lạnh' : hot ? 'Có nóng' : 'Có lạnh', hot && cold ? 'Có nước nóng và nước lạnh' : hot ? 'Có nước nóng' : 'Có nước lạnh');
+  var adv = norm(has(/^tinh nang nang cao$/) + ' ' + has(/^loi them$|^loi bo sung/));
+  if (/hydrogen/.test(adv)) add('Hydrogen', 'Tạo nước Hydrogen' + (/alkaline|kiem/.test(adv) ? ', ion kiềm' : ''));
+  var dt = has(/^dung tich$/); if (dt) add(dt.split('(')[0].trim(), 'Dung tích ' + dt);
+  var cs = has(/^cong suat( \(w\))?$|^cong suat \(btu\)$/); if (cs) add(cs.split(/[,(]/)[0].trim(), 'Công suất ' + cs);
+  var at = has(/^an toan$/); if (at) add('', 'An toàn: ' + at);
+  var bh = has(/^bao hanh$|^thoi gian bao hanh$/); if (bh) add('', 'Bảo hành ' + bh);
+  return o;
+}
 function faqOf(x){
   var q = [], w = fre(x, /^bao hanh$|^thoi gian bao hanh$/), pw = fre(x, /^cong suat( \(w\))?$|^cong suat tieu thu/);
   if (x.certs.length) q.push(['Máy có chứng nhận không?', 'Có ' + x.certs.length + ' tài liệu chứng nhận và phiếu thử nghiệm. Mở tab này, bấm vào để cho khách xem trực tiếp.']);
@@ -1054,7 +1188,7 @@ function openDetail(id){
   var ch = (x.certs.length ? '<div class="pt-cert"><h4>Chứng nhận và phiếu thử nghiệm</h4><p>Bấm để xem tài liệu ngay trên trang. Có nút tải về trong khung xem.</p>' + x.certs.map(function(c){ return '<button type="button" class="pt-cb1" data-c="' + esc(c.id) + '" data-l="' + esc(c.title) + '" data-k="' + esc(c.kind || '') + '"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>' + esc(c.title) + '<small>' + esc(c.note) + ' · ' + c.pages + ' trang</small></span></button>'; }).join('') + '</div>' : '');
   $('ptDp').innerHTML = '<div class="pt-top"><div class="cat" style="font-size:12px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em">' + (x.catInfo && norm(x.model).indexOf(norm(x.catInfo.brand || '~')) >= 0 ? esc(x.catInfo.type) : catHtml(x)) + '</div>' + (PT.canEdit ? '<button type="button" class="x" id="ptEd" style="color:#fff;background:var(--brand);border-color:var(--brand)">Chỉnh sửa</button>' : '') + '<button type="button" class="x" id="ptX">Đóng</button></div><h2>' + nameHtml(x) + '</h2>' + (x.name !== x.model && norm(x.name).indexOf(norm(x.model)) < 0 ? '<div style="color:var(--muted);margin-top:4px">' + esc(x.name) + '</div>' : '') +
     gal(x) + (x.price.length ? '<div class="bigp">' + x.price.map(function(p){ return '<div>' + esc(p.value) + '</div><small>' + esc(p.label) + '</small>' ; }).join('') + (x.dataDate ? '<small style="margin-top:6px">Dữ liệu ' + esc(x.dataDate) + '</small>' : '') + '</div>' : '') +
-    advHtml(x) + '<div class="pt-pn" id="ptPnS"' + ' hidden' + '>' + ch + '<dl>' + (function(){ var cb = coreBlock(x), done = !cb; return x.fields.filter(function(f){ return f.k !== SRC_K; }).map(function(f){ if (!done && f.k === 'Số lõi lọc'){ done = true; return '<dt>' + GL.label(f.k, f.v) + '</dt><dd><span class="pt-corebtn" role="button" tabindex="0" aria-expanded="false">' + fmtVal(f.v) + '<i></i></span></dd>' + cb; } var ex = ''; if (f.k === 'Màng RO'){ var mm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(f.v).trim()); if (mm) ex = '<small class="pt-ex">Màng lọc RO sản xuất tại ' + (mm[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', công suất ' + mm[2] + ' GPD (gallon mỗi ngày, khoảng ' + Math.round(mm[2] * 3.785) + ' lít nước tinh khiết mỗi ngày).</small>'; } return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + fmtVal(f.v) + ex + '</dd>'; }).join('') + (done || !cb ? '' : ''); })() + '</dl>' + srcFoot(x) + fbBtn() + '</div><div class="pt-sbar"><button type="button" id="ptSend"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' + (isSr() ? 'Gửi cho đại lý' : 'Gửi cho khách') + '</button></div>';  $('ptDp').onclick = function(e){ var tb = e.target.closest('.pt-tb button'); if (tb){ var pa = tb.getAttribute('data-pn') === 'A'; Array.prototype.forEach.call(tb.parentNode.children, function(k){ k.classList.toggle('on', k === tb); }); if ($('ptPnA')) $('ptPnA').hidden = !pa; $('ptPnS').hidden = pa; return; } var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var cbn = e.target.closest('.pt-corebtn'); if (cbn){ var pn = cbn.closest('dd').nextElementSibling; if (pn){ var op = pn.hidden; pn.hidden = !op; cbn.setAttribute('aria-expanded', op ? 'true' : 'false'); cbn.classList.toggle('on', op); } return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
+    advHtml(x) + '<div class="pt-pn" id="ptPnS"' + ' hidden' + '>' + ch + '<dl>' + (function(){ var cb = coreBlock(x), done = !cb; return x.fields.filter(function(f){ return f.k !== SRC_K && f.k !== 'Kênh bán' && !/^(khong|0)$/.test(norm(f.v)); }).map(function(f){ if (!done && f.k === 'Số lõi lọc'){ done = true; return '<dt>' + GL.label(f.k, f.v) + '</dt><dd><span class="pt-corebtn" role="button" tabindex="0" aria-expanded="false">' + fmtVal(f.v) + '<i></i></span></dd>' + cb; } var ex = ''; if (f.k === 'Màng RO'){ var mm = /^(Mỹ|Hàn)\s*(\d+)$/.exec(String(f.v).trim()); if (mm) ex = '<small class="pt-ex">Màng lọc RO sản xuất tại ' + (mm[1] === 'Mỹ' ? 'Mỹ' : 'Hàn Quốc') + ', công suất ' + mm[2] + ' GPD (gallon mỗi ngày, khoảng ' + Math.round(mm[2] * 3.785) + ' lít nước tinh khiết mỗi ngày).</small>'; } return '<dt>' + GL.label(f.k, f.v) + '</dt><dd>' + fmtVal(f.v) + ex + '</dd>'; }).join('') + (done || !cb ? '' : ''); })() + '</dl>' + srcFoot(x) + fbBtn() + '</div><div class="pt-sbar"><button type="button" id="ptSend"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' + (isSr() ? 'Gửi cho đại lý' : 'Gửi cho khách') + '</button></div>';  $('ptDp').onclick = function(e){ var tb = e.target.closest('.pt-tb button'); if (tb){ var pa = tb.getAttribute('data-pn') === 'A'; Array.prototype.forEach.call(tb.parentNode.children, function(k){ k.classList.toggle('on', k === tb); }); if ($('ptPnA')) $('ptPnA').hidden = !pa; $('ptPnS').hidden = pa; return; } var th = e.target.closest('.pt-gt button'); if (th){ var m = $('ptGm'); if (m) m.src = th.getAttribute('data-u'); Array.prototype.forEach.call(th.parentNode.children, function(k){ k.classList.toggle('on', k === th); }); return; } var g = e.target.closest('button.gl'); if (g) { GL.show(+g.getAttribute('data-g'), g.getAttribute('data-v') || ''); return; } var cbn = e.target.closest('.pt-corebtn'); if (cbn){ var pn = cbn.closest('dd').nextElementSibling; if (pn){ var op = pn.hidden; pn.hidden = !op; cbn.setAttribute('aria-expanded', op ? 'true' : 'false'); cbn.classList.toggle('on', op); } return; } if (e.target.closest('button.pt-fb')) feedbackForm(x); };
   $('ptSend').onclick = function(){ sendCustomer(x); };
   $('ptDr').classList.add('on'); $('ptX').onclick = function(){ $('ptDr').classList.remove('on'); };
   if ($('ptEd')) $('ptEd').onclick = function(){ editItem(x); };
@@ -1357,6 +1491,7 @@ if (LK) { try { history.replaceState(null, '', location.pathname); } catch (e) {
 <script src="/kiemtra/birthask.js?v=7" defer></script>
 <script src="/kiemtra/notifybell.js?v=6"></script>
 <script src="/kiemtra/track.js?v=1"></script>
+<script src="/kiemtra/diaphuong.js?v=1"></script>
 <script>function T(a, t, d){ if (window.KTrack) KTrack.send("sanpham", a, t, d); }</script>
 <script src="/kiemtra/xmasgreet.js?v=9" defer></script>
 <script src="/kiemtra/birthgreet.js?v=2" defer></script>
