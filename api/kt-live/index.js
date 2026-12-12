@@ -11,7 +11,7 @@ module.exports = async function (context, req) {
     const m = live.mode();
     if (m === "off") return _http.reply(context, 200, { ok: true, mode: "off" });
     const c = live.issue();
-    return _http.reply(context, 200, { ok: true, mode: m, token: c.token, seq: c.seq, ttl: 180 });
+    return _http.reply(context, 200, { ok: true, mode: m, token: c.token, seq: c.seq, fseq: c.fseq, ttl: 180 });
   } catch (e) {
     context.log.error("kt-live", e && e.message);
     return _http.reply(context, 500, { ok: false });

@@ -27,8 +27,10 @@ function mode() { const m = String(process.env.FACE_LIVENESS || "on").toLowerCas
 function issue() {
   const seq = ["front", "left", "right"];
   for (let i = seq.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = seq[i]; seq[i] = seq[j]; seq[j] = t; }
+  const fseq = ["r", "g", "b"];
+  for (let i = fseq.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = fseq[i]; fseq[i] = fseq[j]; fseq[j] = t; }
   const n = crypto.randomBytes(9).toString("base64url");
-  return { token: session.sign({ k: "live", n, seq, exp: Date.now() + TTL }), seq };
+  return { token: session.sign({ k: "live", n, seq, fs: fseq, exp: Date.now() + TTL }), seq, fseq };
 }
 
 // Đánh dấu token đã dùng; false nếu đã dùng rồi (phát lại)
@@ -46,6 +48,38 @@ async function useNonce(n) {
 
 const fail = (code, message, extra) => Object.assign({ ok: false, code, message }, extra || {});
 const isJpeg = (s, max) => typeof s === "string" && /^data:image\/jpe?g;base64,/i.test(s) && s.length <= max;
+
+
+// CHỚP SÁNG MÀU: màn hình nháy lần lượt 3 màu (thứ tự ngẫu nhiên trong token), camera ghi 4 ảnh nhỏ: [nền tối, màu 1, màu 2, màu 3].
+// Da người thật phản chiếu đúng màu đang chiếu vào mặt nên kênh màu đó tăng so với nền tối. Ảnh/màn hình phát lại thường không đổi theo thứ tự này.
+// Mặc định "soft": chỉ ghi kết quả để hiệu chỉnh ngưỡng trên nhân viên thật, KHÔNG chặn. FACE_FLASH=on để bắt buộc, off để tắt.
+function flashMode() { const m = String(process.env.FACE_FLASH || "soft").toLowerCase(); return m === "off" || m === "on" ? m : "soft"; }
+const FLASH_MIN = Number(process.env.FACE_FLASH_MIN) || 3;
+function meanRGB(dataUrl) {
+  const m = /^data:image\/jpe?g;base64,(.+)$/i.exec(String(dataUrl || ""));
+  if (!m || dataUrl.length > 20000) return null;
+  const im = require("jpeg-js").decode(Buffer.from(m[1], "base64"), { useTArray: true, maxMemoryUsageInMB: 32 });
+  const x0 = Math.floor(im.width * 0.2), x1 = Math.ceil(im.width * 0.8), y0 = Math.floor(im.height * 0.2), y1 = Math.ceil(im.height * 0.8);
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * im.width + x) * 4; r += im.data[i]; g += im.data[i + 1]; b += im.data[i + 2]; n++; }
+  return n ? [r / n, g / n, b / n] : null;
+}
+function flashCheck(p, flash) {
+  const mode = flashMode();
+  if (mode === "off") return null;
+  const seq = Array.isArray(p.fs) ? p.fs : null, fr = flash && Array.isArray(flash.frames) ? flash.frames : null;
+  if (!seq || !fr || fr.length !== 4) return { ok: false, code: "missing", mode };
+  try {
+    const m = fr.map(meanRGB);
+    if (m.some((x) => !x)) return { ok: false, code: "bad", mode };
+    const idx = { r: 0, g: 1, b: 2 }, sc = [];
+    for (let i = 0; i < 3; i++) {
+      const c = idx[seq[i]], d = [0, 1, 2].map((k) => m[i + 1][k] - m[0][k]);
+      sc.push(Math.round((d[c] - (d.reduce((a, v) => a + v, 0) - d[c]) / 2) * 10) / 10); // tăng ở kênh màu đang chiếu so với hai kênh còn lại
+    }
+    return { ok: sc.every((v) => v >= FLASH_MIN), score: sc, order: seq.join(""), mode };
+  } catch (e) { return { ok: false, code: "error", mode }; }
+}
 
 // live = { token, frames: [{ pose: "left"|"right", img }] }; frontPhoto = ảnh nhìn thẳng (chính là ảnh xác nhận); pre = kết quả describe của ảnh đó nếu đã có
 async function verify(live, frontPhoto, pre) {
@@ -69,6 +103,12 @@ async function verify(live, frontPhoto, pre) {
     const d = { fl: facematch.dist(me.desc, L.desc), fr: facematch.dist(me.desc, R.desc), lr: facematch.dist(L.desc, R.desc) };
     ev.d = { fl: Math.round(d.fl * 1000) / 1000, fr: Math.round(d.fr * 1000) / 1000, lr: Math.round(d.lr * 1000) / 1000 };
     if (d.fl > SAME_FT || d.fr > SAME_FT || d.lr > SAME_LR) return fail("identity", "Các ảnh trong thử thách không phải cùng một người. " + BAD, { evidence: Object.assign({ ok: false, code: "identity" }, ev) });
+    const fx = flashCheck(p, live.flash);
+    if (fx) {
+      ev.flash = fx;
+      try { await require("./auditlog").write({ area: "verify", role: "candidate", by: "", name: "", op: "faceFlash", label: "Chớp sáng màu (" + fx.mode + ")", kind: fx.ok ? "read" : "denied", status: 200, ok: fx.ok, details: { result: fx.ok ? "ok" : (fx.code || "low"), note: JSON.stringify({ s: fx.score || null, o: fx.order || "" }) } }); } catch (e) { /* chỉ ghi nhận */ }
+      if (fx.mode === "on" && !fx.ok) return fail("flash", "Chưa xác minh được ánh sáng trên khuôn mặt. Hãy quét lại ở nơi đủ sáng, nhìn thẳng vào máy ảnh.", { evidence: Object.assign({ ok: false, code: "flash" }, ev) });
+    }
     return { ok: true, evidence: Object.assign({ ok: true }, ev) };
   } catch (e) {
     return fail("error", "Hệ thống chưa kiểm tra được thử thách quay mặt lúc này. Hãy thử lại.", { unavailable: true });

@@ -2638,6 +2638,7 @@ body[data-scr="exam"] .hwr svg{display:block;width:100%;height:auto;overflow:vis
 <body class="introbg" data-scr="check">
 <script src="/kiemtra/topnav.js?v=15" data-hide=".lp-bar" data-guide='[data-lp="guide"]' data-support='[data-lp="support"]'></script>
 <script src="/kiemtra/voice.js?v=3"></script>
+<script src="/kiemtra/faceflash.js?v=1" defer></script>
 <div class="practice-bar hide" id="practiceBar" role="status"><span>ĐỀ THI THỬ</span></div>
 <header class="lp-bar">
   <div class="lp-brand" role="link" tabindex="0" title="Về trang chủ" style="cursor:pointer" onclick="location.href='/kiemtra/'" onkeydown="if(event.key==='Enter')location.href='/kiemtra/'"><span class="lp-mark"><img src="/kiemtra/logo-mark.png?v=3" alt=""></span><span class="lp-name">Hệ thống kiểm tra đánh giá trực tuyến</span><span class="lp-txt" aria-hidden="true"><b>Nền tảng kiểm tra trực tuyến</b><small>Kết quả bài kiểm tra</small></span></div>
@@ -4019,7 +4020,7 @@ async function lvBegin(){
   catch (e) { lvLegacy('Thiết bị chưa hỗ trợ thử thách quay mặt, hệ thống có thể từ chối ảnh. Hãy thử trình duyệt Chrome hoặc Safari.'); return; }
   if (!PH.stream) return;
   aiTrackStop(); // dừng vòng theo dõi thường, vòng thử thách tự theo dõi khuôn mặt
-  LV.on = true; LV.token = j.token; LV.seq = j.seq; LV.i = 0; LV.frames = []; LV.hold = 0; LV.fa = fa; LV.poseT0 = Date.now(); LV.lostAt = 0; LV.lockUntil = Date.now() + 600; LV.frontBox = null;
+  LV.on = true; LV.token = j.token; LV.fseq = j.fseq; LV.seq = j.seq; LV.i = 0; LV.frames = []; LV.hold = 0; LV.fa = fa; LV.poseT0 = Date.now(); LV.lostAt = 0; LV.lockUntil = Date.now() + 600; LV.frontBox = null;
   $('scrPhoto').classList.add('lv'); $('btnCapture').classList.add('hide'); aiScr('live'); lvSay(); LV.run = true; lvTick();
 }
 function lvCapture(p, v){
@@ -4035,9 +4036,10 @@ function lvCapture(p, v){
   if (LV.i >= 3){ lvDone(); return; }
   lvSay();
 }
-function lvDone(){
+async function lvDone(){
   LV.run = false; clearTimeout(LV.loop); $('aiHold').style.width = '100%'; fvPaint(1);
-  PH.live = { token: LV.token, frames: LV.frames.slice() };
+  var fl = null; try { if (LV.fseq && window.FaceFlash) fl = await window.FaceFlash.run($('pvVideo'), LV.fseq); } catch (e) { fl = null; } // chớp sáng màu: kiểm tra người thật
+  PH.live = { token: LV.token, frames: LV.frames.slice(), flash: fl || undefined };
   AI.box = LV.frontBox; $('scrPhoto').classList.remove('lv');
   photoProcess($('pvCanvas')); // phân tích ảnh nhìn thẳng như khi chụp tay
 }

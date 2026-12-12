@@ -599,7 +599,7 @@ async function getLive(){
   var r = await fetch('/api/kt-live', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body:'{}' });
   var j = await r.json();
   if (!j || !j.ok) throw new Error('live');
-  return j.mode === 'off' || !j.token || !j.seq || j.seq.length !== 3 ? null : { token:j.token, seq:j.seq };
+  return j.mode === 'off' || !j.token || !j.seq || j.seq.length !== 3 ? null : { token:j.token, seq:j.seq, fseq:j.fseq };
 }
 async function open(opts){
   build(); FM.opts = opts || {};
@@ -735,14 +735,21 @@ function shoot(){
   FM.photo = snapSquare(v); FM.shot = snapDisplay(v); finish();
 }
 // Đã đủ ảnh: ảnh nhìn thẳng ĐỨNG YÊN kèm nhãn "ĐÃ CHỤP ẢNH", rồi gửi đối chiếu
-function finish(){
-  FM.busy = true; if (FM.timer){ clearTimeout(FM.timer); FM.timer = null; }
+// Chớp sáng màu (kiểm tra người thật): tải tệp dùng chung khi cần, chạy khoảng 2 giây rồi mới gửi đối chiếu. Lỗi ở bước này không làm hỏng lượt quét.
+function loadFlash(){ return new Promise(function(res){ if (window.FaceFlash) return res(true); var e = document.createElement('script'); e.src = '/kiemtra/faceflash.js?v=1'; e.onload = function(){ res(!!window.FaceFlash); }; e.onerror = function(){ res(false); }; document.head.appendChild(e); }); }
+async function flashStep(){
+  if (!FM.live || !FM.live.fseq) return null;
+  try { if (!(await loadFlash())) return null; return await window.FaceFlash.run($('fhVideo'), FM.live.fseq); } catch (e) { return null; }
+}
+async function finish(){
+  FM.busy = true;
+  var fl = await flashStep(); if (!FM.open) return; if (FM.timer){ clearTimeout(FM.timer); FM.timer = null; }
   if (FM.shot) $('fhShot').src = FM.shot;
   flash(); sShutter(); try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
   prog(1); arrow(''); btn('fhManual', false); msgHtml('');
   steps(['ok', 'ok', 'ok', 'ok', 'run']); scr('check'); chip('scan', 'ĐÃ CHỤP · ĐANG ĐỐI CHIẾU'); hint('Đang đối chiếu…', 'chk');
   setTimeout(function(){ if (FM.busy && FM.open) sScan(true); }, 450);
-  verify(FM.photo, FM.live ? { token: FM.live.token, frames: FM.frames.slice() } : null);
+  verify(FM.photo, FM.live ? { token: FM.live.token, frames: FM.frames.slice(), flash: fl || undefined } : null);
 }
 async function verify(photo, live){
   var g = FM.gen, j = null; try { j = await FM.opts.verify(photo, live); } catch (e) { j = null; }
