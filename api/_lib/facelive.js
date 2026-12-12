@@ -24,8 +24,10 @@ const MAX_TURN = 160000, MAX_FRONT = 350000; // ảnh quay đầu nhỏ (~320px)
 
 function mode() { const m = String(process.env.FACE_LIVENESS || "on").toLowerCase(); return m === "off" || m === "soft" ? m : "on"; }
 
+// FACE_TURN=on: quay trái/phải như trước. Mặc định (off): bỏ quay mặt, chỉ nhìn thẳng + chớp sáng màu (bắt buộc).
+function turnOn() { return String(process.env.FACE_TURN || "off").toLowerCase() === "on"; }
 function issue() {
-  const seq = ["front", "left", "right"];
+  const seq = turnOn() ? ["front", "left", "right"] : ["front"];
   for (let i = seq.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = seq[i]; seq[i] = seq[j]; seq[j] = t; }
   const fseq = ["r", "g", "b"];
   for (let i = fseq.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = fseq[i]; fseq[i] = fseq[j]; fseq[j] = t; }
@@ -53,7 +55,7 @@ const isJpeg = (s, max) => typeof s === "string" && /^data:image\/jpe?g;base64,/
 // CHỚP SÁNG MÀU: màn hình nháy lần lượt 3 màu (thứ tự ngẫu nhiên trong token), camera ghi 4 ảnh nhỏ: [nền tối, màu 1, màu 2, màu 3].
 // Da người thật phản chiếu đúng màu đang chiếu vào mặt nên kênh màu đó tăng so với nền tối. Ảnh/màn hình phát lại thường không đổi theo thứ tự này.
 // Mặc định "soft": chỉ ghi kết quả để hiệu chỉnh ngưỡng trên nhân viên thật, KHÔNG chặn. FACE_FLASH=on để bắt buộc, off để tắt.
-function flashMode() { const m = String(process.env.FACE_FLASH || "soft").toLowerCase(); return m === "off" || m === "on" ? m : "soft"; }
+function flashMode() { const m = String(process.env.FACE_FLASH || (turnOn() ? "soft" : "on")).toLowerCase(); return m === "off" || m === "on" ? m : "soft"; }
 const FLASH_MIN = Number(process.env.FACE_FLASH_MIN) || 3;
 function meanRGB(dataUrl) {
   const m = /^data:image\/jpe?g;base64,(.+)$/i.exec(String(dataUrl || ""));
@@ -88,6 +90,21 @@ async function verify(live, frontPhoto, pre) {
     if (!live || typeof live !== "object") return fail("missing", "Cần hoàn thành thử thách nhìn thẳng, quay trái, quay phải trước khi tiếp tục.");
     const p = session.verify(live.token);
     if (!p || p.k !== "live" || !Array.isArray(p.seq)) return fail("token", "Phiên quét đã hết hạn. Hãy quét lại.");
+    if (p.seq.length === 1) { // không quay mặt: ảnh nhìn thẳng + chớp sáng màu
+      if (!isJpeg(frontPhoto, MAX_FRONT)) return fail("frames", "Chưa xác minh được ảnh khuôn mặt. Hãy quét lại, nhìn thẳng vào máy ảnh.");
+      if (!(await useNonce(p.n))) return fail("replay", "Phiên quét này đã được dùng. Hãy quét lại.");
+      const me1 = pre && pre.n != null ? pre : await facematch.describe(frontPhoto);
+      if (me1.n !== 1) return fail("faces", "Ảnh phải có đúng một khuôn mặt rõ nét. Hãy quét lại, nhìn thẳng vào máy ảnh.");
+      const ev1 = { yaw: { front: me1.yaw }, order: "front", at: Date.now() };
+      if (Math.abs(me1.yaw) > FRONT_MAX) return fail("front", "Ảnh nhìn thẳng chưa thẳng. Hãy quét lại, nhìn thẳng vào máy ảnh.", { evidence: Object.assign({ ok: false, code: "front" }, ev1) });
+      const fx1 = flashCheck(p, live.flash);
+      if (fx1) {
+        ev1.flash = fx1;
+        try { await require("./auditlog").write({ area: "verify", role: "candidate", by: "", name: "", op: "faceFlash", label: "Chớp sáng màu (" + fx1.mode + ")", kind: fx1.ok ? "read" : "denied", status: 200, ok: fx1.ok, details: { result: fx1.ok ? "ok" : (fx1.code || "low"), note: JSON.stringify({ s: fx1.score || null, o: fx1.order || "" }) } }); } catch (e) { /* chỉ ghi nhận */ }
+        if (fx1.mode === "on" && !fx1.ok) return fail("flash", "Chưa xác minh được ánh sáng trên khuôn mặt. Hãy quét lại ở nơi đủ sáng, nhìn thẳng vào máy ảnh và giữ yên trong lúc màn hình nháy màu.", { evidence: Object.assign({ ok: false, code: "flash" }, ev1) });
+      }
+      return { ok: true, evidence: Object.assign({ ok: true }, ev1) };
+    }
     const frames = Array.isArray(live.frames) ? live.frames : [];
     const left = frames.find((f) => f && f.pose === "left"), right = frames.find((f) => f && f.pose === "right");
     if (frames.length !== 2 || !left || !right || !isJpeg(left.img, MAX_TURN) || !isJpeg(right.img, MAX_TURN) || !isJpeg(frontPhoto, MAX_FRONT)) return fail("frames", BAD);
@@ -115,4 +132,4 @@ async function verify(live, frontPhoto, pre) {
   }
 }
 
-module.exports = { mode, issue, verify, TURN_MIN, FRONT_MAX, SAME_FT };
+module.exports = { mode, issue, verify, turnOn, TURN_MIN, FRONT_MAX, SAME_FT };

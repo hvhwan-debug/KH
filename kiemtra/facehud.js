@@ -586,7 +586,8 @@ document.addEventListener('visibilitychange', function(){
 
 // Nhãn các bước: có thử thách = [phát hiện, 3 tư thế theo thứ tự máy chủ cấp, AI đối chiếu]; không có = kiểu cũ (chụp 1 ảnh)
 function setLabels(){
-  FM.labels = FM.live ? ['Phát hiện khuôn mặt'].concat(FM.live.seq.map(function(p){ return POSE[p]; }), [FM.opts.target || 'AI đối chiếu khuôn mặt'])
+  FM.labels = FM.live && FM.live.seq.length === 1 ? ['Phát hiện khuôn mặt', 'Căn khuôn mặt vào giữa', 'Nhìn thẳng, màn hình sẽ nháy màu', 'Xác nhận chỉ một người', FM.opts.target || 'AI đối chiếu khuôn mặt']
+            : FM.live ? ['Phát hiện khuôn mặt'].concat(FM.live.seq.map(function(p){ return POSE[p]; }), [FM.opts.target || 'AI đối chiếu khuôn mặt'])
                       : ['Phát hiện khuôn mặt', 'Kiểm tra độ sáng và vị trí', 'Xác nhận chỉ một người', 'Tự động chụp ảnh', FM.opts.target || 'AI đối chiếu khuôn mặt'];
   $('fhSeg').innerHTML = FM.labels.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
 }
@@ -599,7 +600,7 @@ async function getLive(){
   var r = await fetch('/api/kt-live', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body:'{}' });
   var j = await r.json();
   if (!j || !j.ok) throw new Error('live');
-  return j.mode === 'off' || !j.token || !j.seq || j.seq.length !== 3 ? null : { token:j.token, seq:j.seq, fseq:j.fseq };
+  return j.mode === 'off' || !j.token || !j.seq || (j.seq.length !== 3 && j.seq.length !== 1) ? null : { token:j.token, seq:j.seq, fseq:j.fseq };
 }
 async function open(opts){
   build(); FM.opts = opts || {};
@@ -661,7 +662,7 @@ function snapSquare(v){ var vw = v.videoWidth || 480, vh = v.videoHeight || 480,
 function snapTurn(v){ var t = document.createElement('canvas'), k = 320 / v.videoWidth; t.width = 320; t.height = Math.round(v.videoHeight * k); t.getContext('2d').drawImage(v, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.72); }
 function flash(){ var fl = $('fhFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
 function poseSay(){ // hướng dẫn tư thế hiện tại
-  var p = FM.live.seq[FM.i]; arrow(p); chip('', 'THỬ THÁCH ' + (FM.i + 1) + '/3 · ' + POSE_CHIP[p]); hint(POSE_HINT[p]); bell(1319, 0, .5, .05); bell(1760, .13, .6, .05);
+  var p = FM.live.seq[FM.i]; arrow(p); chip('', FM.live.seq.length === 1 ? 'NHÌN THẲNG' : 'THỬ THÁCH ' + (FM.i + 1) + '/3 · ' + POSE_CHIP[p]); hint(POSE_HINT[p]); bell(1319, 0, .5, .05); bell(1760, .13, .6, .05);
 }
 
 async function loop(){
@@ -679,29 +680,29 @@ async function liveTick(v, t, dt){
   var res = await FM.fa.detectAllFaces(v, new FM.fa.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks();
   if (!FM.open || FM.busy) return;
   var vw = v.videoWidth, vh = v.videoHeight, big = res.filter(function(r){ return r.detection.box.width / vw >= .08; }), n = big.length;
-  var stp = ['run', '', '', '', '']; for (var k = 0; k < 3; k++) stp[k + 1] = k < FM.i ? 'ok' : '';
+  var stp = ['run', '', '', '', '']; for (var k = 0; k < FM.live.seq.length; k++) stp[k + 1] = k < FM.i ? 'ok' : '';
   rd(n, n ? big[0].detection.score : null);
   if (n !== 1){
     FM.hold = 0; arrow(n ? '' : (FM.i ? FM.live.seq[FM.i] : ''));
     if (n > 1){ stp[0] = 'bad'; chip('bad', 'PHÁT HIỆN ' + n + ' KHUÔN MẶT'); hint('Chỉ một người trong khung hình', 'bad'); }
-    else { chip('seek', FM.i ? 'THỬ THÁCH ' + (FM.i + 1) + '/3 · ' + POSE_CHIP[FM.live.seq[FM.i]] : 'ĐANG TÌM KHUÔN MẶT'); hint(FM.i ? 'Giữ khuôn mặt trong khung và ' + POSE_HINT[FM.live.seq[FM.i]].toLowerCase() : 'Đưa khuôn mặt vào giữa khung'); }
-    steps(stp); scr('scan'); prog((FM.i) / 3); return;
+    else { chip('seek', FM.i ? 'THỬ THÁCH ' + (FM.i + 1) + '/' + FM.live.seq.length + ' · ' + POSE_CHIP[FM.live.seq[FM.i]] : 'ĐANG TÌM KHUÔN MẶT'); hint(FM.i ? 'Giữ khuôn mặt trong khung và ' + POSE_HINT[FM.live.seq[FM.i]].toLowerCase() : 'Đưa khuôn mặt vào giữa khung'); }
+    steps(stp); scr('scan'); prog(FM.i / FM.live.seq.length); return;
   }
   stp[0] = 'ok'; stp[FM.i + 1] = 'run'; steps(stp);
   if (FM.i === 0 && !FM.said){ FM.said = true; sLock(); poseSay(); }
   var r = big[0], bx = r.detection.box, w = bx.width / vw, off = Math.hypot((bx.x + bx.width / 2) / vw - .5, (bx.y + bx.height / 2) / vh - FACE_CY), y = yawOf(r.landmarks.positions), p = FM.live.seq[FM.i];
-  if (p === 'front'){ var L = lum(v, bx); if (L < 60){ FM.hold = 0; hint('Thiếu sáng, hãy tới nơi sáng hơn'); prog(FM.i / 3); return; } }
-  if (w < .18){ FM.hold = 0; hint('Hãy lại gần máy ảnh hơn một chút'); prog(FM.i / 3); return; }
-  if (w > .78){ FM.hold = 0; hint('Hãy lùi ra xa máy ảnh một chút'); prog(FM.i / 3); return; }
+  if (p === 'front'){ var L = lum(v, bx); if (L < 60){ FM.hold = 0; hint('Thiếu sáng, hãy tới nơi sáng hơn'); prog(FM.i / FM.live.seq.length); return; } }
+  if (w < .18){ FM.hold = 0; hint('Hãy lại gần máy ảnh hơn một chút'); prog(FM.i / FM.live.seq.length); return; }
+  if (w > .78){ FM.hold = 0; hint('Hãy lùi ra xa máy ảnh một chút'); prog(FM.i / FM.live.seq.length); return; }
   var good = t >= FM.lockUntil && y != null && poseOk(p, y, w, off);
   if (good){ FM.hold += dt; scr('hold'); hint(p === 'front' ? 'Giữ yên…' : 'Tốt lắm, giữ yên…', 'ok'); }
   else { FM.hold = Math.max(0, FM.hold - dt * 2); scr('scan'); hint(POSE_HINT[p] + (t - FM.poseT0 > 12000 ? ' — quay chậm, giữ mặt trong khung' : '')); }
-  prog((FM.i + Math.min(1, FM.hold / POSE_HOLD)) / 3);
+  prog((FM.i + Math.min(1, FM.hold / POSE_HOLD)) / FM.live.seq.length);
   if (FM.hold >= POSE_HOLD){ // chụp tư thế này
     if (p === 'front'){ FM.photo = snapSquare(v); FM.shot = snapDisplay(v); } else FM.frames.push({ pose: p, img: snapTurn(v) });
     flash(); click(.07); bell(2093, .03, .4, .04); try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
     FM.i++; FM.hold = 0; FM.lockUntil = t + 700; FM.poseT0 = t;
-    if (FM.i >= 3){ finish(); return; }
+    if (FM.i >= FM.live.seq.length){ finish(); return; }
     poseSay();
   }
 }
