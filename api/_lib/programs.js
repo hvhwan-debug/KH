@@ -745,7 +745,7 @@ async function attendMail(p, cand) {
     '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
-    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + '</td>' + (btn ? '<td valign="middle" align="right" style="padding:0 18px 0 0;white-space:nowrap">' + btn + '</td>' : '') + '</tr></table></td></tr>';
+    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + (btn ? '<div style="margin-top:12px">' + btn + '</div>' : '') + '</td></tr></table></td></tr>';
   const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where, p.gcalMeetLink ? '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#17794A" style="background:#17794A;background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:10px"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:10px 16px;font-size:13.5px;font-weight:800;color:#ffffff;text-decoration:none;white-space:nowrap">Vào Google Meet</a></td></tr></table>' : "") : ""].filter(Boolean);
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
