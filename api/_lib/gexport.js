@@ -110,7 +110,7 @@ async function examTables(onlyId) {
   return out;
 }
 
-// Mỗi chương trình đào tạo có bài kiểm tra = MỘT Google Sheet "Danh sách tham gia" (những người đã nộp bài): STT, MCN, Họ tên, Khu vực, Quản lý, Ghi chú
+// Mỗi chương trình đào tạo có bài kiểm tra = MỘT Google Sheet "Danh sách tham gia" (những người đã nộp bài): STT, Mã nhân viên, Họ tên, Khu vực, Quản lý, Ghi chú
 async function progTables(onlyId) {
   const progs = (await programs.list()).filter((p) => p.examId && (!onlyId || p.id === onlyId));
   if (!progs.length) return [];

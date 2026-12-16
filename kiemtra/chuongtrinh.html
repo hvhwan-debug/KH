@@ -722,7 +722,7 @@ function takenXlsx(p, taken){
   xlsxMake({
     title: 'DANH SÁCH THAM GIA CHƯƠNG TRÌNH ĐÀO TẠO', sheet: 'Điểm danh', name: 'Danh sach tham gia ' + String(p.examId || p.id).replace(/[^A-Za-z0-9_-]/g, '') + '.xlsx',
     info: [['Chương trình', p.title], ['Thời gian', p.when || ''], ['Hình thức / địa điểm', p.where || ''], ['Người chia sẻ', p.speaker || ''], ['Số người tham gia', taken.length]],
-    head: ['STT','MCN','Họ tên','Khu vực','Quản lý','Ghi chú'], widths: [7,13,30,20,26,28], center: { 0:1, 1:1 },
+    head: ['STT','Mã nhân viên','Họ tên','Khu vực','Quản lý','Ghi chú'], widths: [7,13,30,20,26,28], center: { 0:1, 1:1 },
     rows: taken.map(function(t, i){ var c = cb[String(t.code).toUpperCase()] || {}; return [i + 1, t.code, t.name || c.name || '', c.province || '', c.manager || '', '']; })
   });
 }
