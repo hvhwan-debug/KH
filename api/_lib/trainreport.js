@@ -83,7 +83,7 @@ async function ensureSurvey(p) {
     if (String(old.updatedBy || "").indexOf("program:") === 0 && old.tv !== 2 && !(await ks.countResponses(t.code).catch(() => 1))) { // bản mẫu cũ chưa có phiếu nào: cập nhật câu hỏi theo mẫu mới
       old.questions = ks.cleanQuestions(t.questions); old.title = t.title; old.tv = 2; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
     }
-    if (String(old.updatedBy || "").indexOf("program:") === 0 && old.identity === "emp") { // khảo sát tự tạo trước đây hỏi mã nhân viên: chuyển sang ẩn danh (phiếu đã gửi giữ nguyên)
+    if (old.identity === "emp") { // khảo sát tự tạo trước đây hỏi mã nhân viên: chuyển sang ẩn danh (phiếu đã gửi giữ nguyên)
       old.identity = "none"; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
     }
     return { code: t.code, existed: true };

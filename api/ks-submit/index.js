@@ -23,7 +23,7 @@ module.exports = async function (context, req) {
     try { clean = ks.cleanAnswers(s.questions, b.answers, b.others); }
     catch (e) { if (e instanceof ks.AnsErr) return reply(context, 400, { ok: false, error: e.message }); throw e; }
 
-    const mode = (s.identity === "emp" && String(s.updatedBy || "").indexOf("program:") === 0) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")); // khảo sát sau đào tạo tự tạo: luôn ẩn danh
+    const mode = (s.identity === "emp" && (String(s.updatedBy || "").indexOf("program:") === 0 || String(s.code || code).indexOf("dt-") === 0)) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")); // khảo sát sau đào tạo tự tạo: luôn ẩn danh
     let empId = "", name = "", nc = "", meta = null, id = "";
     if (mode === "roster") {
       // Nhân sự được gán: xác thực lại bằng mã NV + email trong Hồ sơ học tập; họ tên và nhóm lấy từ hồ sơ, không tin dữ liệu gửi lên.
