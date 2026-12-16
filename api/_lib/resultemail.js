@@ -186,7 +186,7 @@ function build(attempt, settings, advice, opts) {
     '<div><span style="color:#1E7A4C;font-weight:bold;">&#10003; Đã xác thực</span>' + (oneLine(attempt.code, 40) ? " &nbsp;·&nbsp; Mã NV " + esc(oneLine(attempt.code, 40)) : "") + " &nbsp;·&nbsp; Mã minh chứng " + esc(m.proof) + ' &nbsp;·&nbsp; <a href="' + esc(m.url) + '" target="_blank" style="color:' + BL + ';text-decoration:none;font-weight:600;">Xem bản gốc</a></div>' +
     (cardNote ? '<div>Thẻ kết quả (ảnh PNG) được đính kèm.</div>' : "") +
     '<div style="padding-top:4px;">' + esc(supportLine(attempt.manager)) + "</div>" +
-    '<div style="padding-top:4px;">Email tự động, có thể trả lời trực tiếp nếu cần hỗ trợ; vui lòng không chuyển tiếp.</div></td></tr>' +
+    '<div style="padding-top:4px;">Email tự động, vui lòng không trả lời hoặc chuyển tiếp.</div></td></tr>' +
     (art.deco ? '<tr><td style="padding:0;line-height:0;font-size:0;">' + img("deco", 560, 166, "", "width:100%;height:auto;") + "</td></tr>" : gap(20));
 
   const css =
@@ -235,7 +235,7 @@ function textOf(attempt, settings, m, cardNote) {
   if (m.ps === false) { L.push("", "Kết quả chưa đạt yêu cầu" + (pass ? " (" + pass + "%)" : "") + ". " + m.Me + " nên ôn lại học liệu rồi làm lại."); if ((a.actions || [])[0]) L.push("Nên làm: " + pron(a.actions[0], m)); }
   else if (m.ps === true) L.push("", "Chúc mừng " + m.me + " đã đạt yêu cầu" + (pass ? " (" + pass + "%)" : "") + ". Hãy tiếp tục phát huy!");
   L.push("", m.ps === true ? "Xem kết quả chi tiết: " + m.url : "Học liệu ôn tập: " + base + "/kiemtra/hoclieu.html", m.ps === true ? "" : "Xem kết quả chi tiết: " + m.url);
-  L.push("", "Đã xác thực bởi hệ thống · Mã minh chứng: " + m.proof + (cardNote ? " · Thẻ kết quả (ảnh PNG) được đính kèm." : ""), supportLine(attempt.manager), "", "--", "Email tự động, có thể trả lời trực tiếp nếu cần hỗ trợ. Email chứa thông tin cá nhân, vui lòng không chuyển tiếp.");
+  L.push("", "Đã xác thực bởi hệ thống · Mã minh chứng: " + m.proof + (cardNote ? " · Thẻ kết quả (ảnh PNG) được đính kèm." : ""), supportLine(attempt.manager), "", "--", "Email tự động, vui lòng không trả lời. Email chứa thông tin cá nhân, vui lòng không chuyển tiếp.");
   return L.filter((x, i, arr) => !(x === "" && arr[i - 1] === "")).join("\n");
 }
 
