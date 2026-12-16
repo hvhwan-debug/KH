@@ -117,7 +117,7 @@ $('tpl').addEventListener('change',function(){
 function enter(){
   if(VIEW){
     document.querySelector('h1').textContent='Kết quả khảo sát';var sb=document.querySelector('.sub');if(sb)sb.hidden=true;
-    $('autherr').textContent='';var au=$('auth');au.querySelector('strong').textContent='Cần đăng nhập tài khoản quản lí.';
+    $('autherr').textContent='';var au=$('auth');au.querySelector('strong').textContent='Không mở được kết quả khảo sát.';
     var lc=$('list').closest('.card');if(lc)lc.hidden=true;
     showResultsView(VIEW);return;
   }

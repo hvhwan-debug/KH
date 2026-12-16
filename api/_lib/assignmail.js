@@ -203,7 +203,7 @@ function build(opts) {
       '<td width="62" valign="top" style="width:62px;">' + img("ic-book-w", 44) + "</td>" +
       '<td valign="top" style="' + F + '"><div style="font-size:18px;line-height:24px;font-weight:800;color:#ffffff;">Hệ thống Đào tạo &amp; Đánh giá Trực tuyến</div>' +
       '<div style="font-size:13px;line-height:20px;color:#CFE0FF;padding-top:4px;">Nơi nâng cao kiến thức, rèn luyện năng lực và tuân thủ đào tạo, đồng hành cùng đội ngũ Kinh doanh phát triển bền vững.</div>' +
-      '<div style="font-size:12px;line-height:18px;color:#A9C2EE;padding-top:8px;">Email được gửi tự động, vui lòng không trả lời email này.</div></td></tr>', 'width="100%"') + "</td></tr>";
+      '<div style="font-size:12px;line-height:18px;color:#A9C2EE;padding-top:8px;">Email được gửi tự động, Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.</div></td></tr>', 'width="100%"') + "</td></tr>";
 
   const html =
     '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting">' +
@@ -240,7 +240,7 @@ function build(opts) {
     note, closing, "",
     support, "",
     "Trân trọng,", org, "",
-    "--", "Hệ thống Kiểm tra & Đánh giá Trực tuyến", "Đây là email được gửi tự động. Vui lòng không trả lời email này."
+    "--", "Hệ thống Kiểm tra & Đánh giá Trực tuyến", "Đây là email được gửi tự động. Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ."
   ].filter((x) => x !== undefined).join("\n");
 
   return { subject, html, text };

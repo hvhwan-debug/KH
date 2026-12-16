@@ -225,7 +225,7 @@ const handler = async function (context, req) {
       for (const r of list) {
         const m = TR.render(p, r);
         try {
-          const ok = await mail.send({ fromName: mail.KT_NAME, to: r.email, subject: m.subject, html: m.html, text: m.text, attachments: [TR.xlsx(p, r)] });
+          const ok = await mail.send({ fromName: mail.KT_NAME, to: r.email, cc: String(r.email).toLowerCase() === "hoan.hoang@karofi.vn" ? undefined : "hoan.hoang@karofi.vn", subject: m.subject, html: m.html, text: m.text, attachments: [TR.xlsx(p, r)] });
           if (ok) sent.push(r.email); else failed.push({ code: r.email, reason: "Máy chủ chưa gửi được email" });
         } catch (e) { failed.push({ code: r.email, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
       }

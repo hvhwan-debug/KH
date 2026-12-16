@@ -1,22 +1,13 @@
-// Xem kết quả khảo sát SAU ĐÀO TẠO (mã dt-*) ở chế độ CHỈ ĐỌC cho quản trị viên và tài khoản quản lí.
+// Xem kết quả khảo sát SAU ĐÀO TẠO (mã dt-*) ở chế độ CHỈ ĐỌC, ai có đường dẫn đều xem được (không cần đăng nhập).
 // Không gồm phiếu đã bị ẩn (excluded); không trả họ tên, mã nhân viên hay thông tin nhân sự của người làm khảo sát.
-const { reply, guardConfigured, requireUserActive } = require("../_lib/http");
-const { isAdmin } = require("../_lib/config");
+const { reply, guardConfigured } = require("../_lib/http");
 const store = require("../_lib/store");
-const quiz = require("../_lib/quiz");
 const ks = require("../_lib/survey");
-const perms = require("../_lib/perms");
 
 module.exports = async function (context, req) {
   try {
     if (guardConfigured(context)) return;
     if (req.method !== "GET") return reply(context, 405, { ok: false, error: "Không hỗ trợ." });
-    const u = await requireUserActive(context, req);
-    if (!u) return;
-    if (!isAdmin(u.email)) {
-      const vw = await quiz.findViewer(u.email);
-      if (!vw || !perms.can(vw, "viewSurvey")) return reply(context, 403, { ok: false, error: "Tài khoản này chưa được cấp quyền xem kết quả khảo sát. Hãy liên hệ quản trị viên." });
-    }
     const q = req.query || {}, op = String(q.op || ""), code = String(q.code || "").trim().toLowerCase();
     if (!ks.validCode(code) || code.indexOf("dt-") !== 0) return reply(context, 400, { ok: false, error: "Chỉ xem được khảo sát sau đào tạo." });
     const s = await ks.getSurvey(code);

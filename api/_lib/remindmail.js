@@ -54,10 +54,10 @@ function build(opts) {
     '<tr><td style="padding:16px 28px 0;font-family:' + FONT + ';font-size:15px;line-height:1.75;color:' + C.body + '">' + esc(l3) + '</td></tr>' +
     '<tr><td align="center" style="padding:22px 28px 4px"><a href="' + esc(ctaUrl) + '" target="_blank" style="display:inline-block;padding:14px 40px;background:' + C.brand + ';border-radius:12px;font-family:' + FONT + ';font-size:15px;font-weight:800;color:#fff;text-decoration:none">VÀO LÀM BÀI</a></td></tr>' +
     '<tr><td style="padding:20px 28px 26px;font-family:' + FONT + ';font-size:15px;line-height:1.75;color:' + C.body + '">Trân trọng!</td></tr>' +
-    '<tr><td style="padding:0 28px 22px;font-family:' + FONT + ';font-size:12px;color:#9AA7BD;text-align:center">Đây là email được gửi tự động. Vui lòng không trả lời email này.</td></tr>' +
+    '<tr><td style="padding:0 28px 22px;font-family:' + FONT + ';font-size:12px;color:#9AA7BD;text-align:center">Đây là email được gửi tự động. Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.</td></tr>' +
     '</table></td></tr></table></body></html>';
 
-  const text = ["Thân gửi: " + name + ",", l1, l2, l3, ctaUrl, "", "Trân trọng!", "", "-- Đây là email được gửi tự động. Vui lòng không trả lời email này."].join("\n");
+  const text = ["Thân gửi: " + name + ",", l1, l2, l3, ctaUrl, "", "Trân trọng!", "", "-- Đây là email được gửi tự động. Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ."].join("\n");
   return { subject, html, text };
 }
 module.exports = { build, vnParts, remainText };

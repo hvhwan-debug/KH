@@ -306,7 +306,7 @@ async function act(id, code, op, meta) {
       const person = R.regs[k];
       if (person && person.email) {
         const m = await successMail(p, { name: person.name, email: person.email, code: k }, { regAt: person.at });
-        await require("./mail").send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+        await require("./mail").send({ replyTo: require("./mail").REPLY_TO, to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
       }
     }
   } catch (e) { /* không chặn đăng ký */ }
@@ -660,7 +660,7 @@ async function successMail(p, cand, opts) {
       '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
+      'Email xác nhận này được gửi riêng đến ' + esc(np.call) + ' (Mã nhân viên: ' + esc(cand.code) + '). Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" + org + (already ? " xác nhận: " + honor + " đã có tên trong danh sách chương trình đào tạo " : " xác nhận " + honor + " đã đăng ký thành công chương trình đào tạo ") + "“" + p.title + "”.\n\n" +
@@ -669,7 +669,7 @@ async function successMail(p, cand, opts) {
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + (String(p.zalo || "").trim() || ZALO_DEFAULT)].join("") +
     "\n\nTrân trọng,\n" + org +
-    "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
+    "\n\n---\nEmail xác nhận này được gửi riêng đến " + np.call + " (Mã nhân viên: " + cand.code + "). Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.";
   const subject = (already ? "Xác nhận: " : "Đăng ký thành công: ") + p.title;
   // Đính kèm file .ics: bấm mở là lịch của người nhận (Google/Outlook/Apple) tự thêm sự kiện — không cần quyền Google gì.
   if (p.startAt && cand.email) {
@@ -717,7 +717,7 @@ async function hoursMail(cand, month, items, org0) {
       '<tr><td style="padding:18px 36px 0"><div style="font-size:12.5px;font-weight:800;letter-spacing:.08em;color:' + C.muted + ';text-transform:uppercase;margin:0 0 6px">Chi tiết các buổi</div>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' + C.line + ';border-radius:12px;border-collapse:separate;overflow:hidden">' + rows + '</table></td></tr>') +
     '<tr><td style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
-    '<tr><td style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Số giờ tính theo các buổi đã được điểm danh có mặt. Vui lòng không trả lời email này.</div></td></tr>' +
+    '<tr><td style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Số giờ tính theo các buổi đã được điểm danh có mặt. Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   const subject = "[KAROFILIVOTEC] Số giờ đào tạo " + mLabel + " của " + np.call;
   const text = "Thân gửi " + np.call + ",\n" + (none ? "Trong " + mLabel + " hệ thống chưa ghi nhận buổi đào tạo nào bạn có mặt." : "Tổng số giờ đào tạo " + mLabel + ": " + fmtH(total) + " giờ (" + items.length + " buổi)\n" + items.map((x) => "- " + d2(x.date) + ": " + x.title + " – " + fmtH(x.hours) + " giờ").join("\n")) + "\n\nTrân trọng,\n" + org;
@@ -799,7 +799,7 @@ async function attendMail(p, cand) {
       '</td></tr></table></td></tr></table></td></tr>') +
     '<tr><td class="pad" style="padding:22px 36px 8px;font-size:15px;line-height:1.6;color:' + C.ink + '">Trân trọng,<br><b style="color:' + C.navy + '">' + esc(org) + '</b></td></tr>' +
     '<tr><td class="pad" style="padding:14px 36px 26px"><div style="border-top:1px solid ' + C.line + ';padding-top:14px;font-size:12px;line-height:1.7;color:#7C8AA5">' +
-      'Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Vui lòng không trả lời email này.</div></td></tr>' +
+      'Thư gửi từ hệ thống tự động đến ' + esc(np.pron) + ' (Mã nhân viên: ' + esc(cand.code) + '). Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.</div></td></tr>' +
     '</table></td></tr></table></body></html>';
   if (I) Object.keys(used).filter((k) => html.indexOf("cid:pg-" + k + '"') >= 0).forEach((k) => atts.push({ filename: k + ".png", content: I[k], contentType: "image/png", cid: "pg-" + k }));
   const text = "Thân gửi " + np.call + ",\n" +
@@ -813,7 +813,7 @@ async function attendMail(p, cand) {
     "\n\nMọi thắc mắc về chương trình, vui lòng liên hệ: " + contactName +
       [p.phone ? " · ĐT " + p.phone : "", " · " + (p.email || EMAIL_DEFAULT), " · Zalo " + zaloNum].join("") +
     "\n\nTrân trọng,\n" + org +
-    "\n\n---\nThư gửi từ hệ thống tự động đến " + np.pron + " (Mã nhân viên: " + cand.code + "). Vui lòng không trả lời email này.";
+    "\n\n---\nThư gửi từ hệ thống tự động đến " + np.pron + " (Mã nhân viên: " + cand.code + "). Anh/Chị có thể trả lời trực tiếp email này nếu cần hỗ trợ.";
   const subject = "Thư mời tham gia đào tạo: " + p.title;
   if (p.startAt && cand.email) {
     try {
