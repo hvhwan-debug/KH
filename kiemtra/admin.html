@@ -7547,7 +7547,7 @@ async function exportAllXlsx(){
 
 /* ---------- Tài khoản quản lí ---------- */
 let VIEWERS = [], VW_KEYS = [], VW_LABELS = {}, VW_PRESETS = {};
-const VW_FALLBACK = { viewResults:'Xem nhân viên & kết quả', viewPaper:'Xem bài làm chi tiết', viewAi:'Xem cảnh báo AI & lịch sử làm bài', editEmployees:'Thêm / sửa / xác nhận nhân viên', deleteEmployees:'Xoá nhân viên', manageExams:'Tạo & quản lí đề của nhóm mình', notify:'Gửi thông báo cho nhân viên' };
+const VW_FALLBACK = { viewResults:'Xem nhân viên & kết quả', viewPaper:'Xem bài làm chi tiết', viewSurvey:'Xem kết quả khảo sát đào tạo', viewAi:'Xem cảnh báo AI & lịch sử làm bài', editEmployees:'Thêm / sửa / xác nhận nhân viên', deleteEmployees:'Xoá nhân viên', manageExams:'Tạo & quản lí đề của nhóm mình', notify:'Gửi thông báo cho nhân viên' };
 function vwRenderPerms(cur){
   const keys = VW_KEYS.length ? VW_KEYS : Object.keys(VW_FALLBACK), lab = Object.keys(VW_LABELS).length ? VW_LABELS : VW_FALLBACK;
   $('vwPerms').innerHTML = keys.map(k => '<label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500"><input type="checkbox" data-perm="'+k+'" '+((cur||{})[k]?'checked':'')+' style="width:auto;margin:0"> '+esc(lab[k]||k)+'</label>').join('');

@@ -56,6 +56,7 @@ async function recipients(data) {
 const surveyCode = (p) => "dt-" + String(p.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
 function surveyTemplate(p) {
   const q = (id, type, text, extra) => Object.assign({ id, type, text, required: true }, extra || {});
+  const reason = (id, of, label) => q(id, "text", "Lý do Anh/Chị chấm dưới 3 điểm cho mục “" + label + "” là gì?", { multiline: true, maxLen: 500, minWords: 10, placeholder: "Nhập ít nhất 10 từ", showIf: { mode: "all", rules: [{ q: of, op: "lt", v: 3 }] } }); // chấm dưới 3 điểm: bắt buộc nhập lý do
   const sp = String(p.speaker || "").split(/[,;\n]| và /).map((x) => x.trim()).filter(Boolean).slice(0, 8);
   // Cùng bộ câu hỏi với phiếu "[KDGT] KHẢO SÁT SAU ĐÀO TẠO" đang dùng
   return {
@@ -67,8 +68,11 @@ function surveyTemplate(p) {
       q("q2", "single", "Tên chương trình:", { options: [p.title || "Chương trình đào tạo", "Chương trình khác"], allowOther: false }),
       q("q3", "date", "Ngày tổ chức chương trình:"),
       q("q4", "rating", "Anh/Chị đánh giá công tác tổ chức khóa học (thời gian, tài liệu, hậu cần…) như thế nào?", { max: 5, low: "Chưa tốt", high: "Rất tốt" }),
+      reason("q4r", "q4", "Công tác tổ chức"),
       q("q5", "rating", "Anh/Chị đánh giá giảng viên về khả năng truyền đạt, tính thực tế và mức độ tương tác như thế nào?", { max: 5, low: "Chưa tốt", high: "Rất tốt" }),
+      reason("q5r", "q5", "Giảng viên"),
       q("q6", "rating", "Anh/Chị đánh giá mức độ hữu ích của nội dung đào tạo đối với công việc như thế nào?", { max: 5, low: "Ít hữu ích", high: "Rất hữu ích" }),
+      reason("q6r", "q6", "Nội dung đào tạo"),
       q("q7", "text", "Nội dung nào anh/chị thấy áp dụng được vào công việc?", { multiline: true, maxLen: 800 }),
       q("q8", "text", "Một điểm Anh/chị cảm thấy cần cải thiện nhất trong chương trình:", { multiline: true, maxLen: 800 }),
       q("q9", "text", "Chủ đề đào tạo anh/chị mong muốn tiếp theo?", { maxLen: 200 })
@@ -85,6 +89,12 @@ async function ensureSurvey(p) {
     if (old.identity === "emp") { // khảo sát tự tạo trước đây hỏi mã nhân viên: chuyển sang ẩn danh (phiếu đã gửi giữ nguyên)
       old.identity = "none"; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
     }
+    const have = new Set((old.questions || []).map((x) => x.id)), miss = t.questions.filter((x) => /^q[456]r$/.test(x.id) && !have.has(x.id));
+    if (miss.length && String(old.updatedBy || "").indexOf("program:") === 0) { // khảo sát đã tạo từ trước: chèn câu lý do ngay sau câu chấm điểm, không đụng phiếu đã nộp
+      const qs = (old.questions || []).slice();
+      miss.forEach((m) => { const at = qs.findIndex((x) => x.id === m.id.replace("r", "")); qs.splice(at < 0 ? qs.length : at + 1, 0, m); });
+      old.questions = ks.cleanQuestions(qs); old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
+    }
     return { code: t.code, existed: true };
   }
   const questions = ks.cleanQuestions(t.questions);
@@ -93,7 +103,7 @@ async function ensureSurvey(p) {
 }
 async function surveyRows(p) {
   const ks = require("./survey"), code = surveyCode(p), pre = ks.respPrefix(code), names = await store.list(pre).catch(() => []), rows = [];
-  for (let i = 0; i < names.length; i += 25) (await Promise.all(names.slice(i, i + 25).map((n) => store.get(n).catch(() => null)))).forEach((x) => x && rows.push(x));
+  for (let i = 0; i < names.length; i += 25) (await Promise.all(names.slice(i, i + 25).map((n) => store.get(n).catch(() => null)))).forEach((x) => x && !x.excluded && rows.push(x)); // phiếu bị ẩn (thiếu dữ liệu) không tính vào điểm báo cáo
   return rows;
 }
 // Tổng hợp theo tập mã nhân viên (quản lí chỉ thấy phản hồi của nhân viên mình)
@@ -102,7 +112,7 @@ function surveyStats(resp, codeSet) {
   const avg = (id) => { const v = rs.map((r) => A(r, id)).filter((x) => Number.isFinite(x)); return v.length ? Math.round((100 * v.reduce((a, b) => a + b, 0)) / v.length) / 100 : null; };
   const txt = (id) => rs.map((r) => String(A(r, id) || "").replace(/\s+/g, " ").trim()).filter((x) => x.length > 1);
   const tally = (arr) => { const t = {}, nm = {}; arr.forEach((x) => { const k = x.toLowerCase().replace(/[.,;!]+$/g, ""); t[k] = (t[k] || 0) + 1; nm[k] = nm[k] || x; }); return Object.keys(t).map((k) => [nm[k], t[k]]).sort((a, b) => b[1] - a[1]); };
-  return { n: rs.length, org: avg("q4"), ins: avg("q5"), use: avg("q6"), apply: tally(txt("q7")).slice(0, 6), improve: tally(txt("q8")).slice(0, 6), next: tally(txt("q9")).slice(0, 8), raw: { apply: txt("q7").slice(0, 60), improve: txt("q8").slice(0, 60), next: txt("q9").slice(0, 60) } };
+  return { n: rs.length, org: avg("q4"), ins: avg("q5"), use: avg("q6"), apply: tally(txt("q7")).slice(0, 6), improve: tally(txt("q8").concat(txt("q4r"), txt("q5r"), txt("q6r"))).slice(0, 6), next: tally(txt("q9")).slice(0, 8), raw: { apply: txt("q7").slice(0, 60), improve: txt("q8").concat(txt("q4r"), txt("q5r"), txt("q6r")).slice(0, 60), next: txt("q9").slice(0, 60) } };
 }
 
 // Gom phản hồi tự do thành nhóm chủ đề (tiêu đề + mô tả + biểu tượng) để thư đúng mẫu. AI chỉ GOM và VIẾT LẠI ý đã có, số người tính từ chỉ số phiếu (không để AI tự đếm); lỗi AI thì dùng bản đếm chữ.
@@ -159,9 +169,9 @@ function render(p, rcp) {
   const stat = (label, valHtml, sub, color, last) => '<td class="ks" width="25%" valign="top" align="center" style="padding:16px 8px 14px;' + (last ? "" : "border-right:1px solid " + BR.line + ";") + '"><div style="font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:' + BR.muted + ';line-height:1.35;height:32px">' + label + '</div><div style="margin-top:4px;font-size:32px;font-weight:800;color:' + (color || BR.brand) + ';line-height:1.05">' + valHtml + '</div><div style="margin-top:6px;font-size:12px;color:' + BR.muted + ';line-height:1.4;min-height:34px">' + sub + "</div></td>";
   const kpis = secHead("Kết quả chương trình", "Tổng quan số lượng tham gia và bài kiểm tra") +
     '<style>@media(max-width:600px){.ks{display:inline-block!important;vertical-align:top!important;width:50%!important;box-sizing:border-box!important;border-right:0!important;border-bottom:1px solid ' + BR.line + '!important}}</style><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff;border:1px solid ' + BR.line + ';border-radius:14px"><tr>' +
-    stat("Số đăng ký", esc(String(s.invited)) + unit("người"), "tổng số nhân sự thuộc đối tượng") +
-    stat("Số tham gia thực tế", esc(String(s.registered)) + unit("người"), s.regRate != null ? s.regRate + "% số đăng ký" : "") +
-    stat("Đã làm bài kiểm tra", esc(String(s.taken)) + unit("người"), s.takeRate != null ? s.takeRate + "% số tham gia" : "") +
+    stat("Nhân sự thuộc đối tượng", esc(String(s.invited)) + unit("người"), "được mời tham gia", BR.muted) +
+    stat("Số đăng ký", esc(String(s.registered)) + unit("người"), s.regRate != null ? s.regRate + "% số thuộc đối tượng" : "") +
+    stat("Số tham gia thực tế", esc(String(s.taken)) + unit("người"), s.takeRate != null ? s.takeRate + "% số đăng ký (đã làm bài kiểm tra)" : "") +
     stat("Điểm trung bình bài kiểm tra", avg10 + unit("/ 10"), s.passRate != null ? s.passRate + "% đạt yêu cầu (" + s.pass + "/" + s.graded + " người)" : "bài không đặt điểm đạt", s.passRate != null && s.passRate < 60 ? BR.bad : BR.brand, true) + "</tr></table>";
   let byMgr = "";
   if (rcp.admin) {
@@ -199,15 +209,17 @@ function render(p, rcp) {
   const info = infoRows ? '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fff;border:1px solid ' + BR.line + ';border-radius:14px;margin:0 0 18px;overflow:hidden">' + infoRows + "</table>" : "";
   const followUp = !internal && speaker ? '<p style="margin:22px 0 0;font-size:14.5px;line-height:1.65;color:' + BR.ink + '">Để hỗ trợ đội ngũ nhân sự có thêm tài liệu học tập và chủ động tra cứu sau đào tạo, rất mong <b>' + esc(speaker) + "</b> hỗ trợ đóng gói và chia sẻ bộ tài liệu chương trình để mọi người thuận tiện tham khảo và áp dụng trong công việc.</p>" : "";
   const closing = internal ? "" : "Chân thành cảm ơn và mong tiếp tục nhận được đồng hành của anh chị trong những chương trình tiếp theo!";
+  const viewUrl = ((require("./config").cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "")) + "/kiemtra/ks-admin?xem=" + surveyCode(p);
+  const viewLine = hasSv ? '<p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:' + BR.muted + ';text-align:center">Xem kết quả khảo sát chi tiết trên hệ thống (cần đăng nhập tài khoản quản lí, không gồm các phiếu đã ẩn): <a href="' + esc(viewUrl) + '" style="color:' + BR.brand + ';font-weight:700;text-decoration:underline">Mở kết quả khảo sát</a></p>' : "";
   const html = '<!doctype html><html><body style="margin:0;background:#E6F0FC;font-family:' + FONT + ';color:' + BR.ink + '"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:22px 10px"><table role="presentation" width="760" cellspacing="0" cellpadding="0" style="max-width:760px;width:100%;background:linear-gradient(180deg,#F4F9FF,#DCEBFB);border:2px solid #9CC4F2;border-radius:22px"><tr><td style="padding:26px 28px 28px">' +
     (rcp.demo ? '<div style="margin:0 0 12px;padding:8px 12px;border:1px dashed #E08A00;border-radius:10px;background:#FFF6E6;color:#8A5A00;font-size:12.5px;text-align:center">BẢN DỰNG MẪU: phần đánh giá khảo sát đang dùng số liệu minh hoạ vì chương trình chưa có phiếu nào. Thư gửi thật dùng số liệu thật.</div>' : "") + head +
     '<p style="margin:0 0 12px;font-size:15px;font-weight:700;font-style:italic;color:' + BR.navy + '">' + esc(gr) + '</p><p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:' + BR.ink + '">' + intro + "</p>" + info +
     kpis +
-    evalBlock + svPanels + '<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:' + BR.ink + ';text-align:center;font-weight:700;font-style:italic">Thông tin chi tiết về kết quả chương trình, Anh/Chị vui lòng tham khảo tại file báo cáo đính kèm.</p>' + topics +
+    evalBlock + svPanels + '<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:' + BR.ink + ';text-align:center;font-weight:700;font-style:italic">Thông tin chi tiết về kết quả chương trình, Anh/Chị vui lòng tham khảo tại file báo cáo đính kèm.</p>' + viewLine + topics +
     (rcp.admin ? "" : '<p style="margin:16px 0 0;font-size:12px;color:' + BR.muted + '">Số liệu đăng ký, làm bài tính cho ' + esc(scope) + ". Khảo sát sau đào tạo là ẩn danh nên điểm đánh giá tính chung cho cả chương trình.</p>") + followUp + (closing ? '<p style="margin:22px 0 0;font-size:14.5px;line-height:1.65;font-weight:700;font-style:italic;color:' + BR.navy + '">' + closing + '</p>' : "") + '<p style="margin:14px 0 0;font-size:13.5px;font-weight:700;color:' + BR.ink + '">Trân trọng,<br>ĐÀO TẠO KINH DOANH – KÊNH GT</p>' + '<p style="margin:22px 0 0;padding-top:12px;border-top:1px solid ' + BR.line + ';font-size:11.5px;line-height:1.5;color:' + BR.muted + ';text-align:center">Email được gửi tự động từ hệ thống đào tạo. Anh/Chị vui lòng không phản hồi (Reply) email này.</p>' +
     "</td></tr></table></td></tr></table></body></html>";
   const L = (t, arr) => (arr.length ? "\n" + t + " (" + arr.length + "): " + arr.slice(0, 40).map((r) => r.name + " (" + r.code + ")").join(", ") : "");
-  const text = gr + "\n" + (internal ? "Báo cáo chương trình \"" + title + "\"" : "Cảm ơn Anh/Chị đã đồng hành chương trình \"" + title + "\"") + ", tính cho " + scope + ":\n- Số đăng ký: " + s.invited + "\n- Số tham gia thực tế: " + s.registered + "\n- Đã làm bài: " + s.taken + "\n- Điểm trung bình: " + (s.avg != null ? avg10 + "/10" : "chưa có") + (s.passRate != null ? " (" + s.passRate + "% đạt)" : "") + "\nThông tin chi tiết về kết quả chương trình, Anh/Chị vui lòng tham khảo tại file báo cáo đính kèm.\n\nTrân trọng,\nĐÀO TẠO KINH DOANH – KÊNH GT\n\nEmail được gửi tự động từ hệ thống đào tạo. Anh/Chị vui lòng không phản hồi (Reply) email này.";
+  const text = gr + "\n" + (internal ? "Báo cáo chương trình \"" + title + "\"" : "Cảm ơn Anh/Chị đã đồng hành chương trình \"" + title + "\"") + ", tính cho " + scope + ":\n- Nhân sự thuộc đối tượng: " + s.invited + "\n- Số đăng ký: " + s.registered + "\n- Số tham gia thực tế (đã làm bài): " + s.taken + "\n- Điểm trung bình: " + (s.avg != null ? avg10 + "/10" : "chưa có") + (s.passRate != null ? " (" + s.passRate + "% đạt)" : "") + "\nThông tin chi tiết về kết quả chương trình, Anh/Chị vui lòng tham khảo tại file báo cáo đính kèm.\n\nTrân trọng,\nĐÀO TẠO KINH DOANH – KÊNH GT\n\nEmail được gửi tự động từ hệ thống đào tạo. Anh/Chị vui lòng không phản hồi (Reply) email này.";
   return { subject, html, text, internal, stats: { invited: s.invited, registered: s.registered, taken: s.taken, avg: s.avg } };
 }
 
@@ -228,7 +240,7 @@ function xlsx(p, rcp) {
   const sheets = [detail];
   if (rcp.admin) {
     const g = {}; rcp.rows.forEach((r) => { const m = r.manager || "(chưa có quản lí)"; (g[m] = g[m] || []).push(r); });
-    sheets.unshift(table("Số lượng tham gia theo quản lí: " + (p.title || ""), "Theo quản lí", ["Quản lí", "Số đăng ký", "Số tham gia thực tế", "Tham gia (làm bài)"], Object.keys(g).sort((a, b) => a.localeCompare(b, "vi")).map((m) => { const x = stats(g[m]); return [m, x.invited, x.registered, x.taken]; }).concat([["Tổng", st.invited, st.registered, st.taken]]), 1));
+    sheets.unshift(table("Số lượng tham gia theo quản lí: " + (p.title || ""), "Theo quản lí", ["Quản lí", "Thuộc đối tượng", "Số đăng ký", "Số tham gia thực tế"], Object.keys(g).sort((a, b) => a.localeCompare(b, "vi")).map((m) => { const x = stats(g[m]); return [m, x.invited, x.registered, x.taken]; }).concat([["Tổng", st.invited, st.registered, st.taken]]), 1));
   }
   const safe = String(p.title || "chuong-trinh").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   return { filename: "Bao-cao-" + safe + ".xlsx", content: xm.build(sheets), contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };

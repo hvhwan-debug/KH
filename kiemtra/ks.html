@@ -529,7 +529,7 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
       if(a.indexOf(q.options.length)>=0&&!other.trim())return 'Hãy ghi rõ lựa chọn "Khác".';break;
     case 'matrix':if(q.required&&a.some(function(x){return x===null}))return 'Hãy chọn đủ cho tất cả các dòng.';break;
     case 'ranking':break;
-    case 'text':if(q.validate==='email'&&!EMAIL.test(a))return 'Email chưa đúng định dạng.';if(q.validate==='phone'&&!PHONE.test(a))return 'Số điện thoại chưa đúng định dạng.';break;
+    case 'text':if(q.minWords&&String(a).trim().split(/\s+/).filter(Boolean).length<q.minWords)return 'Hãy nhập ít nhất '+q.minWords+' từ.';if(q.validate==='email'&&!EMAIL.test(a))return 'Email chưa đúng định dạng.';if(q.validate==='phone'&&!PHONE.test(a))return 'Số điện thoại chưa đúng định dạng.';break;
     case 'number':if(!isFinite(a))return 'Hãy nhập một số.';if(q.integer&&Math.floor(a)!==a)return 'Hãy nhập số nguyên.';
       if(q.min!==null&&a<q.min)return 'Giá trị nhỏ nhất là '+q.min+'.';if(q.max!==null&&a>q.max)return 'Giá trị lớn nhất là '+q.max+'.';break;
     case 'date':if(q.min&&a<q.min)return 'Ngày sớm nhất là '+q.min+'.';if(q.max&&a>q.max)return 'Ngày muộn nhất là '+q.max+'.';break;

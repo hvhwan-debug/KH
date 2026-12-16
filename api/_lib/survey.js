@@ -157,6 +157,7 @@ function cleanQuestions(list) {
       o.multiline = !!q.multiline; o.validate = ["email", "phone"].includes(q.validate) ? q.validate : "";
       const m = optNum(q.maxLen); o.maxLen = m && m >= 10 && m <= 2000 ? Math.floor(m) : (o.multiline ? 1000 : 200);
       o.placeholder = str(q.placeholder, 100);
+      { const mw = optNum(q.minWords); if (mw && mw >= 1 && mw <= 100) o.minWords = Math.floor(mw); } // số từ tối thiểu (vd. lý do chấm điểm thấp: 10 từ)
     } else if (type === "number") {
       o.min = optNum(q.min); o.max = optNum(q.max); o.integer = !!q.integer;
       if (o.min !== null && o.max !== null && o.min > o.max) throw new Error(label + ": giá trị nhỏ nhất lớn hơn lớn nhất.");
@@ -220,6 +221,7 @@ function cleanOne(q, a, other, i) {
     case "text": {
       const t = str(a, q.maxLen);
       if (!t) { if (q.required) fail(i, "đây là câu bắt buộc."); return { v: null }; }
+      if (q.minWords && t.split(/\s+/).filter(Boolean).length < q.minWords) fail(i, "hãy nhập ít nhất " + q.minWords + " từ.");
       if (q.validate === "email" && !EMAIL_RE.test(t)) fail(i, "email chưa đúng định dạng.");
       if (q.validate === "phone" && !PHONE_RE.test(t)) fail(i, "số điện thoại chưa đúng định dạng.");
       res.v = t; break;

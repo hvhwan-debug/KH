@@ -89,7 +89,7 @@ module.exports = async function (context, req) {
       if (!ks.validCode(code)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
       const sv = await ks.getSurvey(code);
       if (!sv) return reply(context, 404, { ok: false, error: "Không có khảo sát này." });
-      const r = await ksai.analyze(sv, await loadRows(code));
+      const r = await ksai.analyze(sv, (await loadRows(code)).filter((x) => !x.excluded));
       if (r.error) return reply(context, 422, { ok: false, error: r.error });
       const ai = { at: Date.now(), n: r.n, by: u.email, result: r.result };
       await store.put("ks/ai/" + code + ".json", ai);
@@ -137,6 +137,17 @@ module.exports = async function (context, req) {
     if (op === "delete" && post) {
       if (!ks.validCode(code)) return reply(context, 400, { ok: false, error: "Mã không hợp lệ." });
       await store.del(ks.surveyKey(code)); // kết quả đã thu giữ nguyên trong kho, chỉ link ngừng hoạt động
+      return reply(context, 200, { ok: true });
+    }
+
+    if (op === "exclresp" && post) { // ẩn phiếu khỏi mọi phép tính điểm (thiếu dữ liệu) nhưng KHÔNG xoá
+      const id = String(q.id || "").replace(/[^a-z0-9._-]/gi, "");
+      if (!ks.validCode(code) || !id) return reply(context, 400, { ok: false, error: "Thiếu mã khảo sát hoặc mã phiếu." });
+      const key = ks.respPrefix(code) + id + ".json";
+      if (!(await store.get(key).catch(() => null))) return reply(context, 404, { ok: false, error: "Không tìm thấy phiếu." });
+      let found = false;
+      await store.update(key, (cur) => { if (!cur) return cur; found = true; const n = Object.assign({}, cur); if (q.on === false || q.on === "false") { delete n.excluded; delete n.excludedAt; } else { n.excluded = true; n.excludedAt = Date.now(); } return n; });
+      if (!found) return reply(context, 404, { ok: false, error: "Không tìm thấy phiếu." });
       return reply(context, 200, { ok: true });
     }
 
