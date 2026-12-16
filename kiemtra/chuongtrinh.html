@@ -759,7 +759,7 @@ function mountTaken(p, taken){
   $('tkSv').onclick = async function(){
     var r = await api('GET', '/api/kt-program?op=surveyInfo&id=' + encodeURIComponent(S.cur.id)); if (!r.j.ok) return toast(r.j.error || 'Lỗi.');
     var url = location.origin + r.j.link;
-    if (!r.j.exists){ if (!(await askC('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; người làm khảo sát nhập mã nhân viên.)'))) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
+    if (!r.j.exists){ if (!(await askC('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; khảo sát ẩn danh, không hỏi mã nhân viên.)'))) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
     try { await navigator.clipboard.writeText(url); toast('Đã chép link khảo sát: ' + url + (r.j.responses ? ' (đã có ' + r.j.responses + ' phiếu)' : '')); } catch(e){ prompt('Link khảo sát (chép gửi học viên):', url); }
   };
   $('tkTh').onclick = async function(){

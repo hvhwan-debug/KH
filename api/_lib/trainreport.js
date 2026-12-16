@@ -60,7 +60,7 @@ function surveyTemplate(p) {
   const sp = String(p.speaker || "").split(/[,;\n]| và /).map((x) => x.trim()).filter(Boolean).slice(0, 8);
   // Cùng bộ câu hỏi với phiếu "[KDGT] KHẢO SÁT SAU ĐÀO TẠO" đang dùng
   return {
-    code: surveyCode(p), title: "[KDGT] Khảo sát sau đào tạo: " + (p.title || ""), identity: "emp", showProgress: true, flow: "auto", open: true,
+    code: surveyCode(p), title: "[KDGT] Khảo sát sau đào tạo: " + (p.title || ""), identity: "none", showProgress: true, flow: "auto", open: true,
     description: "Cảm ơn Anh/Chị đã tham gia chương trình. Khảo sát chỉ mất khoảng 2 phút; ý kiến của Anh/Chị giúp Phòng Đào tạo cải thiện các chương trình tiếp theo.",
     thanks: "Cảm ơn Anh/Chị đã dành thời gian đánh giá chương trình!",
     questions: [
@@ -83,10 +83,13 @@ async function ensureSurvey(p) {
     if (String(old.updatedBy || "").indexOf("program:") === 0 && old.tv !== 2 && !(await ks.countResponses(t.code).catch(() => 1))) { // bản mẫu cũ chưa có phiếu nào: cập nhật câu hỏi theo mẫu mới
       old.questions = ks.cleanQuestions(t.questions); old.title = t.title; old.tv = 2; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
     }
+    if (String(old.updatedBy || "").indexOf("program:") === 0 && old.identity === "emp") { // khảo sát tự tạo trước đây hỏi mã nhân viên: chuyển sang ẩn danh (phiếu đã gửi giữ nguyên)
+      old.identity = "none"; old.updatedAt = Date.now(); await store.put(ks.surveyKey(t.code), old);
+    }
     return { code: t.code, existed: true };
   }
   const questions = ks.cleanQuestions(t.questions);
-  await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "emp", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id, tv: 2 });
+  await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "none", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id, tv: 2 });
   return { code: t.code, existed: false };
 }
 async function surveyRows(p) {
@@ -96,7 +99,7 @@ async function surveyRows(p) {
 }
 // Tổng hợp theo tập mã nhân viên (quản lí chỉ thấy phản hồi của nhân viên mình)
 function surveyStats(resp, codeSet) {
-  const rs = resp.filter((r) => !codeSet || codeSet.has(up(r.empId))), A = (r, id) => (r.answers || {})[id];
+  const rs = resp.filter((r) => !codeSet || !r.empId || codeSet.has(up(r.empId))), A = (r, id) => (r.answers || {})[id];
   const avg = (id) => { const v = rs.map((r) => A(r, id)).filter((x) => Number.isFinite(x)); return v.length ? Math.round((100 * v.reduce((a, b) => a + b, 0)) / v.length) / 100 : null; };
   const txt = (id) => rs.map((r) => String(A(r, id) || "").replace(/\s+/g, " ").trim()).filter((x) => x.length > 1);
   const tally = (arr) => { const t = {}, nm = {}; arr.forEach((x) => { const k = x.toLowerCase().replace(/[.,;!]+$/g, ""); t[k] = (t[k] || 0) + 1; nm[k] = nm[k] || x; }); return Object.keys(t).map((k) => [nm[k], t[k]]).sort((a, b) => b[1] - a[1]); };

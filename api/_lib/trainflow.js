@@ -67,7 +67,7 @@ async function ensureSurvey(code, title, by) {
   if (!ks.validCode(code)) return null;
   const old = await ks.getSurvey(code).catch(() => null); if (old) return code; // không ghi đè khảo sát đã có (giữ nội dung và kết quả)
   await store.put(ks.surveyKey(code), { code, title: s("Khảo sát sau đào tạo: " + title, 200), questions: ks.cleanQuestions(SURVEY_Q), description: "Cảm ơn bạn đã tham gia. Ý kiến của bạn giúp chúng tôi cải thiện chương trình đào tạo.", thanks: "Cảm ơn bạn đã góp ý!",
-    identity: "emp", audience: null, showProgress: true, flow: "auto", open: false, openAt: 0, closeAt: 0, maxResponses: 0, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: by });
+    identity: "none", audience: null, showProgress: true, flow: "auto", open: false, openAt: 0, closeAt: 0, maxResponses: 0, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: by });
   return code;
 }
 
