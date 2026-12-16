@@ -47,7 +47,7 @@ const handler = async function (context, req) {
         try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { /* không chặn */ }
         if (p.startAt && (!p.gcalEventId || !p.gcalMeetLink)) { try { await P.ensureCalendarEvent(p); } catch (e) { /* không chặn việc xem chi tiết */ } }
         const R = await P.regs(p.id);
-        const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
+        const cands = (await quiz.getCandidates()).filter((c) => !c.left).map((c) => ({ code: P.up(c.code), name: c.name || "", email: c.email || "", phone: require("../_lib/phone").normPhone(c.phone), title: quiz.titleOf(c), manager: c.manager || "", segment: c.segment || "", province: c.province || "" }));
         const photos = await P.photoCodes(p.id);
         // Điểm danh theo bài kiểm tra: những người đã NỘP bài của đề gắn với chương trình (mỗi người một dòng, lấy lần điểm cao nhất)
         let taken = []; const subs = {};
