@@ -221,14 +221,13 @@ const handler = async function (context, req) {
       const list = want.length ? rcps.filter((x) => want.indexOf(x.email) >= 0) : rcps;
       if (!list.length) return reply(context, 400, { ok: false, error: "Chưa có người nhận." });
       if (list.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
-      const sent = [], failed = [];
-      for (const r of list) {
-        const m = TR.render(p, r);
-        try {
-          const ok = await mail.send({ fromName: mail.KT_NAME, to: r.email, cc: String(r.email).toLowerCase() === "hoan.hoang@karofi.vn" ? undefined : "hoan.hoang@karofi.vn", subject: m.subject, html: m.html, text: m.text, attachments: [TR.xlsx(p, r)] });
-          if (ok) sent.push(r.email); else failed.push({ code: r.email, reason: "Máy chủ chưa gửi được email" });
-        } catch (e) { failed.push({ code: r.email, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) }); }
-      }
+      // Báo cáo giống nhau cho mọi quản lí: gửi MỘT thư duy nhất, tất cả người nhận cùng nằm ở ô "Đến"
+      const sent = [], failed = [], emails = list.map((x) => x.email), cc = emails.indexOf("hoan.hoang@karofi.vn") >= 0 ? undefined : "hoan.hoang@karofi.vn";
+      const r0 = list[0], m = TR.render(p, r0);
+      try {
+        const ok = await mail.send({ fromName: mail.KT_NAME, to: emails, cc, subject: m.subject, html: m.html, text: m.text, attachments: [TR.attendXlsx(p, r0)] });
+        if (ok) emails.forEach((e) => sent.push(e)); else emails.forEach((e) => failed.push({ code: e, reason: "Máy chủ chưa gửi được email" }));
+      } catch (e) { emails.forEach((x) => failed.push({ code: x, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) })); }
       if (sent.length) await TR.markSent(p.id, sent, String((typeof user !== "undefined" && user && user.email) || "admin"));
       return reply(context, 200, { ok: true, sent: sent.length, failed });
     }

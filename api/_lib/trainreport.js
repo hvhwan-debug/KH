@@ -12,8 +12,9 @@ const pct = (a, b) => (b > 0 ? Math.round((100 * a) / b) : null);
 const SENT_KEY = (id) => "kt/report-sent-" + String(id).replace(/[^\w-]/g, "") + ".json";
 
 // Dữ liệu buổi đào tạo: mỗi dòng là một người được mời hoặc đã đăng ký
-async function collect(p) {
+async function collect(p, opt) {
   const R = await P.regs(p.id), cands = await quiz.getCandidates(), settings = await quiz.getSettings();
+  const testCodes = new Set((await quiz.getTestAccounts().catch(() => [])).map((t) => up(t.code)).filter(Boolean)), TEST_NAME = /^\s*test\s+h(ệ|e)\s+th(ố|o)ng/i; // tài khoản thử nghiệm không tính vào báo cáo
   const cmap = new Map(cands.filter((c) => !quiz.isLeft(c)).map((c) => [up(c.code), c]));
   const taken = {};
   if (p.examId) (await quiz.getIndex()).filter((r) => r.status === "submitted" && String(r.period || "") === String(p.examId)).forEach((r) => { const k = up(r.code), o = taken[k]; if (!o || quiz.betterResult(r, o)) taken[k] = r; });
@@ -21,7 +22,7 @@ async function collect(p) {
   const rows = codes.map((k) => {
     const c = cmap.get(k) || {}, inv = R.invited[k] || R.invited[k.toLowerCase()] || {}, reg = R.regs[k] || R.regs[k.toLowerCase()], t = taken[k], cancelled = !!(R.cancels[k] || R.cancels[k.toLowerCase()]) && !reg;
     return { code: k, name: c.name || inv.name || (reg && reg.name) || k, manager: c.manager || "", province: c.province || "", title: c.title ? quiz.titleOf(c) : "", registered: !!reg, cancelled, taken: !!t, pct: t && t.pct != null ? Math.round(t.pct) : null, passed: t ? (typeof t.passed === "boolean" || t.passed === null ? t.passed : quiz.passState(t.pct, settings)) : null }; // dùng kết quả đạt/chưa đạt đã chấm theo ngưỡng của chính đề thi, không tính lại bằng cài đặt chung
-  }).filter((r) => cmap.has(r.code) && !(p.excluded && p.excluded[r.code]));
+  }).filter((r) => cmap.has(r.code) && !(p.excluded && p.excluded[r.code]) && (opt && opt.keepTest ? true : !testCodes.has(r.code) && !TEST_NAME.test(r.name)));
   const topics = {}; Object.keys(R.answers || {}).forEach((k) => { if (R.regs[k] || R.regs[k.toLowerCase()]) ((R.answers[k] || {}).opts || []).forEach((o) => { topics[o] = (topics[o] || 0) + 1; }); });
   const inCodes = new Set(rows.map((r) => r.code)); // chỉ tính kỳ vọng của người trong báo cáo
   const tmap = {}; Object.keys(R.answers || {}).forEach((k) => { if (inCodes.has(up(k))) ((R.answers[k] || {}).opts || []).forEach((o) => { tmap[o] = (tmap[o] || 0) + 1; }); });
@@ -244,6 +245,23 @@ function xlsx(p, rcp) {
   const safe = String(p.title || "chuong-trinh").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   return { filename: "Bao-cao-" + safe + ".xlsx", content: xm.build(sheets), contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 }
+// File đính kèm thư báo cáo: "Danh sách tham gia" (những người đã làm bài), giống file xuất ở trang chương trình
+function attendXlsx(p, rcp) {
+  const xm = require("./xlsxmini"), pad = (n) => String(n).padStart(2, "0"), d = new Date(Date.now() + 7 * 3600e3);
+  const stamp = pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear() + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+  const taken = rcp.rows.filter((r) => r.taken), N = 6;
+  const info = [["Chương trình", p.title || ""], ["Thời gian", p.when || ""], ["Hình thức / địa điểm", p.where || ""], ["Người chia sẻ", p.speaker || ""], ["Số người tham gia", taken.length]];
+  const blank = () => ({ cells: [] }), fill = (n, s) => Array.from({ length: n }, () => ({ s }));
+  const rows = [{ h: 34, cells: [{ v: "DANH SÁCH THAM GIA CHƯƠNG TRÌNH ĐÀO TẠO", s: 1 }].concat(fill(N - 1, 1)) }, { cells: [{ v: "Ngày xuất: " + stamp, s: 9 }] }, blank()];
+  const merges = ["A1:F1"];
+  info.forEach((x, i) => { rows.push({ h: 22, cells: [{ v: x[0], s: 3 }, { s: 3 }, { v: String(x[1]), s: 4 }].concat(fill(N - 3, 4)) }); merges.push("A" + (4 + i) + ":B" + (4 + i), "C" + (4 + i) + ":F" + (4 + i)); });
+  rows.push(blank());
+  rows.push({ h: 26, cells: ["STT", "Mã nhân viên", "Họ tên", "Khu vực", "Quản lý", "Ghi chú"].map((v) => ({ v, s: 6 })) });
+  taken.forEach((r, i) => { const z = i % 2, L = z ? 7 : 4, C = z ? 8 : 5; rows.push({ cells: [{ v: String(i + 1), s: C }, { v: r.code, s: C }, { v: r.name, s: L }, { v: r.province || "", s: L }, { v: r.manager || "", s: L }, { v: "", s: L }] }); });
+  const hr = 4 + info.length + 1;
+  const key = String(p.examId || p.id || "").replace(/[^A-Za-z0-9_-]/g, "");
+  return { filename: "Danh sach tham gia " + key + ".xlsx", content: xm.build([{ name: "Điểm danh", widths: [7, 16, 30, 20, 26, 28], rows, merges, freeze: hr, filter: "A" + hr + ":F" + (hr + Math.max(taken.length, 1)) }]), contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+}
 async function sentLog(id) { return (await store.get(SENT_KEY(id)).catch(() => null)) || { sent: {} }; }
 async function markSent(id, emails, by) { await store.update(SENT_KEY(id), (cur) => { const c = cur && cur.sent ? cur : { sent: {} }; emails.forEach((e) => { c.sent[e] = { at: Date.now(), by }; }); return c; }); }
 // Số liệu khảo sát MẪU, chỉ dùng cho bản xem trước khi chưa có phiếu thật
@@ -253,4 +271,4 @@ function sampleSurvey() {
     apply: [{ t: "Kiến thức sản phẩm chuyên sâu", d: "Hiểu chi tiết về tính năng, công nghệ và hệ lõi lọc.", n: 8, ic: "cap" }, { t: "Hỗ trợ bán hàng thực tế", d: "Biết cách tư vấn cho khách, thêm kiến thức để bán hàng tốt hơn.", n: 6, ic: "users" }, { t: "Giảng viên tận tâm, nhiệt tình", d: "Truyền đạt dễ hiểu, chuyên sâu, giải thích rõ ràng, dễ áp dụng.", n: 5, ic: "board" }, { t: "Nội dung dễ hiểu, dễ áp dụng", d: "Ngắn gọn, dễ hiểu, nhiều kiến thức mới, tiếp thu khá tốt.", n: 4, ic: "star" }],
     next: [{ l: "Máy lọc nước / Hydro-ion kiềm", n: 21, ic: "drop" }, { l: "Sản phẩm mới / Model mới", n: 12, ic: "box" }, { l: "Gia dụng", n: 9, ic: "home" }, { l: "Điều hòa", n: 7, ic: "snow" }, { l: "Kỹ năng bán hàng", n: 7, ic: "chart" }, { l: "Bảo hành & kiến thức kỹ thuật", n: 6, ic: "shield" }] } };
 }
-module.exports = { sampleSurvey, enrich, xlsx, ensureSurvey, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
+module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };

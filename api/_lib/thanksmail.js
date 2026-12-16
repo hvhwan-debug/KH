@@ -20,7 +20,7 @@ async function markSent(id, codes, by) { await store.update(KEY(id), (cur) => { 
 // Người nhận: người đã THAM GIA. Buổi học online nên "tham gia" = đã đăng ký VÀ đã làm bài kiểm tra của buổi
 // (chương trình không có bài kiểm tra thì lấy người đã đăng ký). Còn làm việc, có email thì mới gửi được.
 async function recipients(p) {
-  const data = await TR.collect(p), log = await sentLog(p.id);
+  const data = await TR.collect(p, { keepTest: true }), log = await sentLog(p.id);
   const out = data.rows.filter((r) => r.registered && (p.examId ? r.taken : true)).map((r) => ({ code: r.code, name: r.name, email: r.email || "", sentAt: (log.sent[r.code] || {}).at || 0 }));
   const cands = await quiz.getCandidates(), mail = new Map(cands.map((c) => [up(c.code), c.email || ""]));
   out.forEach((x) => { x.email = mail.get(x.code) || x.email; });
