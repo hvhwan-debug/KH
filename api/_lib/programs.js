@@ -742,11 +742,11 @@ async function attendMail(p, cand) {
   const img = (k, w, extra) => { if (!I || !I[k]) return ""; used[k] = 1; return '<img src="' + cid(k) + '" width="' + w + '" height="' + w + '" alt="" style="display:block;width:' + w + 'px;height:' + w + 'px;border:0' + (extra || "") + '">'; };
   const when = splitPipe(p.when), where = splitPipe(p.where);
   const tile = (ic, label, v, btn) => '<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.tile + ';border-radius:14px"><tr>' +
-    '<td width="64" valign="middle" style="padding:18px 0 16px 20px">' + img(ic, 44) + '</td><td valign="middle" style="padding:18px 20px 16px 14px">' +
+    '<td width="64" valign="top" style="padding:20px 0 16px 20px">' + img(ic, 44) + '</td><td valign="top" style="padding:19px 20px 18px 14px">' +
     '<div style="font-size:13px;letter-spacing:.06em;color:' + C.muted + ';text-transform:uppercase">' + label + '</div>' +
     '<div style="margin-top:4px;font-size:17px;font-weight:800;color:' + C.navy + ';line-height:1.35">' + esc(v.main) + '</div>' +
-    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + (btn ? '<div style="margin-top:12px">' + btn + '</div>' : '') + '</td></tr></table></td></tr>';
-  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where, p.gcalMeetLink ? '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#17794A" style="background:#17794A;background:linear-gradient(135deg,#1B8E57,#17794A);border-radius:10px"><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="display:block;padding:10px 16px;font-size:13.5px;font-weight:800;color:#ffffff;text-decoration:none;white-space:nowrap">Vào Google Meet</a></td></tr></table>' : "") : ""].filter(Boolean);
+    (v.sub ? '<div style="margin-top:3px;font-size:14px;color:' + C.body + ';line-height:1.45">' + esc(v.sub) + '</div>' : '') + (btn ? '<div style="margin-top:8px">' + btn + '</div>' : '') + '</td></tr></table></td></tr>';
+  const tiles = [when.main ? tile("calendar", "Thời gian", when) : "", where.main ? tile("pin", "Hình thức / địa điểm", where, p.gcalMeetLink ? '<div style="font-size:14px;line-height:1.5;color:' + C.body + '">Link tham gia:<br><a href="' + esc(p.gcalMeetLink) + '" target="_blank" style="color:#1553C7;font-weight:700;text-decoration:underline;word-break:break-all">' + esc(String(p.gcalMeetLink).replace(/^https?:\/\//, "")) + "</a></div>" : "") : ""].filter(Boolean);
   // Không nhắc "đăng ký" ở đây — chỉ mời tham gia buổi học sắp diễn ra, vì người nhận đã đăng ký từ trước rồi.
   // Câu giới thiệu mục đích + lưu ý đều có thể tự khai báo riêng theo chương trình (p.attendIntro / p.attendNotes trong form "Sửa");
   // để trống thì dùng nội dung mặc định bên dưới.

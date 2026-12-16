@@ -111,6 +111,12 @@ function icon(name, size) {
       c.beginPath(); c.moveTo(14, 37); c.quadraticCurveTo(14, 22, 24, 22); c.quadraticCurveTo(34, 22, 34, 37); c.closePath(); c.stroke();
       c.beginPath(); c.moveTo(3, 34); c.quadraticCurveTo(3, 24, 11, 24); c.moveTo(45, 34); c.quadraticCurveTo(45, 24, 37, 24); c.stroke();
       c.beginPath(); c.moveTo(3, 34); c.lineTo(10, 34); c.moveTo(45, 34); c.lineTo(38, 34); c.stroke(); break;
+    case "videow": // nút Google Meet: vòng tròn mờ + máy quay trắng
+      c.fillStyle = "rgba(255,255,255,0.22)"; circle(24, 24, 23, true); c.fillStyle = "#fff";
+      rr(c, 10, 16, 18.5, 16, 4.5); c.fill();
+      c.beginPath(); c.moveTo(31, 22.5); c.lineTo(38, 17.2); c.quadraticCurveTo(39.6, 16.2, 39.6, 18); c.lineTo(39.6, 30); c.quadraticCurveTo(39.6, 31.8, 38, 30.8); c.lineTo(31, 25.5); c.closePath(); c.fill(); break;
+    case "arroww":
+      c.strokeStyle = "#fff"; c.lineWidth = 5; c.beginPath(); c.moveTo(18, 11); c.lineTo(31, 24); c.lineTo(18, 37); c.stroke(); break;
     case "target":
       circle(22, 26, 18); circle(22, 26, 11); circle(22, 26, 4, true);
       c.beginPath(); c.moveTo(22, 26); c.lineTo(40, 8); c.stroke(); c.beginPath(); c.moveTo(35, 7); c.lineTo(41, 2); c.lineTo(42, 7); c.lineTo(47, 8); c.lineTo(41, 13); c.lineTo(36, 12); c.closePath(); c.fill(); break;
