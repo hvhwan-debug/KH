@@ -92,7 +92,7 @@ const handler = async function (context, req) {
         const demo = !(r0.survey && r0.survey.n), m = TR.render(p, demo ? Object.assign({}, r0, { survey: TR.sampleSurvey(), demo: true }) : r0);
         const sentN = rcps.filter((x) => log.sent[x.email]).length;
         return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
-          note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản tổng hợp, " + rcps.filter((x) => !x.admin).length + " bản theo phạm vi riêng)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
+          note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản toàn chương trình)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
       if (op === "previewExclude") { // xem trước thư THÔNG BÁO LOẠI KHỎI chương trình
         const p = await P.get(String(q.id || ""));

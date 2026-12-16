@@ -288,7 +288,7 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
     var d=S.identity==='roster'?null:(preview?null:loadDraft());
     var h=head()+(S.description?'<p class="lead2">'+esc(S.description)+'</p>':'')
       +'<ul class="chips3"><li>'+ic(I.clock,16)+'Khoảng '+estMinutes()+' phút</li><li>'+ic(I.list,16)+countQ()+' câu hỏi</li>'
-      +'<li>'+ic(S.identity==='none'?I.lock:I.user,16)+(S.identity==='none'?'Ẩn danh':'Ghi kèm tên bạn')+'</li></ul>';
+      +(S.identity==='none'?'':'<li>'+ic(I.user,16)+'Ghi kèm tên bạn</li>')+'</ul>';
     h+='<div class="sheet">';
     if(preview)h+='<div class="prev">'+(S.draft?'<strong>Xem thử bản đang soạn</strong> (gồm cả phần chưa lưu). Phiếu sẽ không được gửi.':'<strong>Xem thử bản đã lưu.</strong> Chỉ quản trị viên thấy chế độ này, phiếu sẽ không được gửi.')+'</div>';
     h+='<form id="w" class="card" novalidate autocomplete="off">';
