@@ -27,7 +27,7 @@
   function colIdx(ref) { var s = /^([A-Z]+)/.exec(ref)[1], n = 0; for (var i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n - 1; }
 
   // ---------- xlsx -> lưới giá trị (mảng các dòng) ----------
-  async function readXlsx(JSZip, data) {
+  async function readXlsx(JSZip, data, sheetName) {
     var zip = await JSZip.loadAsync(data);
     var f = function (p) { var e = zip.file(p); return e ? e.async("string") : Promise.resolve(""); };
     var wb = await f("xl/workbook.xml"), rels = await f("xl/_rels/workbook.xml.rels");
@@ -37,7 +37,7 @@
       if (nm && rid) sheets.push({ name: decode(nm[1]), rid: rid[1] });
     }
     if (!sheets.length) throw new Error("Không đọc được danh sách sheet trong file.");
-    var pick = sheets.find(function (s) { return fold(s.name) === "kq sm"; }) || sheets[0];
+    var want = fold(sheetName || "kq sm"), pick = sheets.find(function (s) { return fold(s.name) === want; }) || sheets[0];
     var rm = new RegExp('<Relationship\\b[^>]*Id="' + pick.rid + '"[^>]*>').exec(rels), target = rm && /Target="([^"]*)"/.exec(rm[0]);
     var path = target ? target[1].replace(/^\/?xl\//, "").replace(/^\//, "") : "worksheets/sheet1.xml";
     var sheet = await f("xl/" + path);
@@ -165,5 +165,52 @@
     };
   }
 
-  return { readXlsx: readXlsx, parseGrid: parseGrid, fold: fold };
+  // ---------- file "KPI PGGT" (PCs GT) -> số bán theo tháng của PCs ----------
+  function parsePcs(grid, opts) {
+    opts = opts || {};
+    var month = "", title = "", i, j, row, warn = [];
+    for (i = 0; i < Math.min(grid.length, 10); i++) {
+      row = grid[i] || [];
+      for (j = 0; j < row.length; j++) {
+        var cell = str(row[j]), m = /TH[AÁ]NG\s*(\d{1,2})\s*[.\/-]\s*(\d{4})/i.exec(cell);
+        if (m && /kpi/i.test(cell)) { month = m[2] + "-" + pad(+m[1]); title = cell; }
+      }
+    }
+    if (!month && opts.fileName) {
+      var fm = /T\s*(\d{1,2})[_.\s-]+(\d{4})/i.exec(opts.fileName.normalize("NFC"));
+      if (fm) { month = fm[2] + "-" + pad(+fm[1]); warn.push("Không thấy tháng trong tiêu đề, lấy theo tên file: " + month + "."); }
+    }
+    if (!month) throw new Error("Không xác định được tháng (cần dòng tiêu đề dạng \"THỰC HIỆN KPI - PCs GT - THÁNG 11.2026\").");
+    var h = -1;
+    for (i = 0; i < Math.min(grid.length, 30); i++) {
+      var f = (grid[i] || []).map(fold);
+      if (f.indexOf("ma pg") >= 0 && f.indexOf("ten pg") >= 0) { h = i; break; }
+    }
+    if (h < 0) throw new Error("Không tìm thấy dòng tiêu đề có cột \"Mã PG\" và \"Tên PG\" (sheet KPI PGGT).");
+    var col = {};
+    (grid[h] || []).forEach(function (c, idx) {
+      var k = fold(c);
+      if (k === "khu vuc") col.kv = idx; else if (k === "qlpg") col.qlpg = idx; else if (k === "ma pg") col.code = idx; else if (k === "ten pg") col.name = idx;
+      else if (k === "ngay bat dau lam viec") col.joinDate = idx; else if (k === "ma diem ban") col.shopCode = idx; else if (k === "diem ban") col.shop = idx;
+      else if (k === "dia ban") col.area = idx; else if (k === "phan loai diem ban") col.cls = idx;
+      else if (/^chi tieu t\d/.test(k) && col.target == null) col.target = idx; else if (k === "thuc dat" && col.actual == null) col.actual = idx;
+    });
+    if (col.code == null || col.target == null || col.actual == null) throw new Error("Thiếu cột bắt buộc (Mã PG, Chỉ tiêu, Thực đạt).");
+    var rows = [], seen = {};
+    for (i = h + 1; i < grid.length; i++) {
+      row = grid[i] || [];
+      var g = function (k) { return col[k] == null ? null : row[col[k]]; }, code = str(g("code")).toUpperCase();
+      if (!/^T\d/.test(code)) continue;
+      if (seen[code]) { warn.push("Mã " + code + " xuất hiện nhiều lần (dòng " + seen[code] + " và " + (i + 1) + "), lấy dòng đầu."); continue; }
+      seen[code] = i + 1;
+      rows.push({ code: code, name: str(g("name")), kv: str(g("kv")), qlpg: str(g("qlpg")), shopCode: str(g("shopCode")), shop: str(g("shop")), area: str(g("area")),
+        cls: str(g("cls")), joinDate: date(g("joinDate")), target: num(g("target")), actual: num(g("actual")) || 0 });
+    }
+    if (!rows.length) throw new Error("File không có dòng PCs nào.");
+    var noT = rows.filter(function (r) { return !r.target; }).length;
+    if (noT) warn.push(noT + " PCs chưa có chỉ tiêu (không tính vào %HT).");
+    return { month: month, title: title, rows: rows, warnings: warn };
+  }
+
+  return { readXlsx: readXlsx, parseGrid: parseGrid, parsePcs: parsePcs, fold: fold };
 });

@@ -731,6 +731,13 @@ async function loadSales(){
   if (!r || !r.j || !r.j.ok) return;
   S.SBm = r.j.months || [];
   Object.keys(r.j.emp || {}).forEach(function(k){ S.SB[norm(k)] = r.j.emp[k]; });
+  /* Số bán PCs (file KPI PGGT): ghép thêm theo Mã NV, cùng dạng với số bán Salerep */
+  var p; try { p = await api('GET', '/api/kt-sales-pcs?op=byEmp'); } catch (e) { p = null; }
+  if (p && p.j && p.j.ok) {
+    (p.j.months || []).forEach(function(m){ if (S.SBm.indexOf(m) < 0) S.SBm.push(m); });
+    S.SBm.sort();
+    Object.keys(p.j.emp || {}).forEach(function(k){ var key = norm(k); S.SB[key] = (S.SB[key] || []).concat(p.j.emp[k]).sort(function(x, y){ return x.month < y.month ? -1 : x.month > y.month ? 1 : 0; }); });
+  }
 }
 function kdList(c){ return (c && S.SB[c._k || norm(c.code)]) || []; }
 function kdLast(c){ var l = kdList(c); return l.length ? l[l.length - 1] : null; }
@@ -848,7 +855,7 @@ function planCard(span){
 }
 // Bảng đối chiếu cho trang tổng quan
 function quadBox(){
-  if (!S.SBm.length) return '<div class="empty">Chưa có dữ liệu kinh doanh. Tải file Salerep ở <a href="/kiemtra/soban.html">Kết quả số bán</a> để đối chiếu.</div>';
+  if (!S.SBm.length) return '<div class="empty">Chưa có dữ liệu kinh doanh. Tải file Salerep ở <a href="/kiemtra/soban.html">Kết quả số bán</a> hoặc file KPI PGGT ở <a href="/kiemtra/soban-pcs.html">Số bán PCs</a> để đối chiếu.</div>';
   var g = { A:[], B:[], C:[], D:[], x:[] };
   M.base.forEach(function(r){ if (r.c.left) return; g[quadOf(r, kdLast(r.c)).q].push(r); });
   var cell = function(k){ var l = g[k].slice().sort(function(p, q){ return (kdHt(kdLast(p.c)) || 0) - (kdHt(kdLast(q.c)) || 0); }), q = QD[k];

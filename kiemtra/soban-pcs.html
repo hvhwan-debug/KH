@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B2A5B">
+<link rel="icon" href="/kiemtra/favicon.ico?v=4" sizes="any">
+<title>Số bán PCs · Quản trị</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2A5B;--brand:#1F5FBF;--line:#DCE4F0;--muted:#667085;--ok:#12805C;--bad:#C2410C;--bg:#F5F8FC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1B2638;font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+a{color:var(--brand)}h1{margin:6px 0 2px;font-size:24px;color:var(--navy)}.sub{color:var(--muted);margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.dng{color:var(--bad)}.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+select,input[type=search]{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.kp div{background:#F3F7FD;border-radius:12px;padding:10px 12px}.kp span{display:block;font-size:12px;color:var(--muted);font-weight:600}.kp b{font-size:22px;color:var(--navy)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);background:#F7F9FC;position:sticky;top:0}.r{text-align:right}.nw{white-space:nowrap}
+.tw{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:12px}
+.bar{height:8px;background:#E7EDF7;border-radius:6px;min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.bar.ok i{background:var(--ok)}.bar.w i{background:#E39A1B}.bar.r i{background:#D9534F}
+.chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.chip.g{background:#E3F5EC;color:var(--ok)}.chip.o{background:#FFF1DA;color:#9A5B00}.chip.rr{background:#FDE8E3;color:var(--bad)}.chip.n{background:#EEF1F6;color:var(--muted)}
+.note{border-radius:10px;padding:10px 12px;margin:10px 0;background:#FFF8E6;color:#7A5200}.note.e{background:#FDE8E3;color:var(--bad)}.hide{display:none}
+@media(max-width:720px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/kiemtra/admin#exams">&larr; Quay lại trang quản trị</a>
+  <h1>Số bán PCs</h1>
+  <p class="sub">Tải file KPI PGGT hằng tháng (sheet KPI PGGT) để đưa chỉ tiêu, thực đạt và %HT của từng PCs vào hệ thống. Kết quả hiện trong Hồ sơ nhân viên theo Mã NV. Dữ liệu này tách riêng với Số bán Salerep GT.</p>
+  <div id="denied" class="card hide"><b>Cần đăng nhập bằng tài khoản quản trị viên.</b><div style="margin-top:10px"><a class="btn pri" href="/kiemtra/admin">Đến trang đăng nhập quản trị</a></div></div>
+  <div id="main" class="hide">
+    <div class="card row">
+      <label for="mSel">Tháng</label><select id="mSel"></select><span class="sp"></span>
+      <button class="btn pri" id="upBtn" type="button">Tải file KPI PGGT lên</button><input type="file" id="upFile" accept=".xlsx" class="hide">
+    </div>
+    <div id="msg"></div>
+    <div id="empty" class="card hide">Chưa có dữ liệu Số bán PCs. Bấm "Tải file KPI PGGT lên" để bắt đầu.</div>
+    <div id="view" class="hide">
+      <div class="card"><div class="row"><b id="vt" style="color:var(--navy)"></b><span class="sp"></span><span id="vs" style="color:var(--muted);font-size:12.5px"></span><button class="btn dng" id="delBtn" type="button">Xoá dữ liệu tháng này</button></div>
+        <div class="kp" id="kp"></div>
+        <div class="tw"><table id="qt"></table></div></div>
+      <div class="card"><div class="row"><b style="color:var(--navy)">Từng PCs</b><span class="sp"></span><input type="search" id="q" placeholder="Tìm tên, mã, điểm bán…"><select id="fq"><option value="">Mọi quản lí</option></select></div>
+        <div class="tw" style="margin-top:10px"><table id="pt"></table></div></div>
+    </div>
+  </div>
+</div>
+<div id="dlg" class="hide" style="position:fixed;inset:0;background:rgba(11,42,91,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:9"><div class="card" style="max-width:560px;width:100%;margin:0"><div id="dlgB"></div></div></div>
+<script src="/kiemtra/vendor/export/zip-make.js"></script>
+<script src="/kiemtra/salesparse.js?v=2"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function money(n){ return n == null ? '–' : Math.round(n).toLocaleString('vi-VN'); }
+function short(n){ if (n == null) return '–'; var a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ'; if (a >= 1e6) return (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tr'; return money(n); }
+function pct(x){ return x == null || !isFinite(x) ? '–' : (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'; }
+function mLabel(m){ return 'Tháng ' + (+m.slice(5)) + '/' + m.slice(0, 4); }
+function vnDT(ms){ if (!ms) return '–'; var d = new Date(ms + 7 * 3600e3), p = function(n){ return n < 10 ? '0' + n : '' + n; }; return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' ' + p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+async function api(method, path, body){
+  var r = await fetch(path, { method:method, headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: body ? JSON.stringify(body) : undefined });
+  var j = null; try { j = await r.json(); } catch (e) {}
+  return { s:r.status, j:j || {} };
+}
+var S = { months: [], cur: '', data: null };
+function note(t, err){ $('msg').innerHTML = t ? '<div class="note' + (err ? ' e' : '') + '">' + t + '</div>' : ''; }
+function ht(r){ return r.target ? (r.actual || 0) / r.target : null; }
+function agg(rows){ var t = 0, a = 0, done = 0, withT = 0; rows.forEach(function(r){ a += r.actual || 0; if (r.target){ t += r.target; withT++; if ((r.actual || 0) >= r.target) done++; } }); return { n: rows.length, target: t, actual: a, ht: t ? a / t : null, done: done, withT: withT }; }
+function bar(h){ var c = h == null ? '' : h >= 1 ? 'ok' : h >= .8 ? 'w' : 'r'; return '<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar ' + c + '" style="flex:1"><i style="width:' + (h == null ? 0 : Math.min(100, h * 100)) + '%"></i></div><b class="nw">' + pct(h) + '</b></div>'; }
+function chip(h, tg){ if (!tg) return '<span class="chip n">Chưa có chỉ tiêu</span>'; return h >= 1 ? '<span class="chip g">Đạt</span>' : h >= .8 ? '<span class="chip o">Gần đạt</span>' : '<span class="chip rr">Chưa đạt</span>'; }
+async function load(m){
+  var r = await api('GET', '/api/kt-sales-pcs?op=list');
+  if (r.s === 401 || r.s === 403) { $('denied').classList.remove('hide'); return; }
+  if (!r.j.ok) { $('main').classList.remove('hide'); note(esc(r.j.error || 'Không tải được dữ liệu.'), true); return; }
+  S.months = r.j.months || []; $('main').classList.remove('hide');
+  S.cur = m && S.months.some(function(x){ return x.month === m; }) ? m : (S.months[0] && S.months[0].month) || '';
+  $('mSel').innerHTML = S.months.map(function(x){ return '<option value="' + x.month + '"' + (x.month === S.cur ? ' selected' : '') + '>' + mLabel(x.month) + '</option>'; }).join('');
+  $('mSel').classList.toggle('hide', !S.months.length);
+  if (!S.cur) { $('view').classList.add('hide'); $('empty').classList.remove('hide'); return; }
+  $('empty').classList.add('hide');
+  var d = await api('GET', '/api/kt-sales-pcs?op=month&m=' + S.cur);
+  if (!d.j.ok) { note(esc(d.j.error || 'Không tải được tháng này.'), true); return; }
+  S.data = d.j.data; render();
+}
+function render(){
+  var d = S.data, A = agg(d.rows), by = {};
+  d.rows.forEach(function(r){ (by[r.qlpg || '(chưa rõ)'] = by[r.qlpg || '(chưa rõ)'] || []).push(r); });
+  $('view').classList.remove('hide');
+  $('vt').textContent = mLabel(d.month) + ' · ' + A.n + ' PCs';
+  $('vs').textContent = 'Cập nhật ' + vnDT(d.updatedAt) + (d.by ? ' bởi ' + d.by : '') + (d.source && d.source.file ? ' · ' + d.source.file : '');
+  $('kp').innerHTML = [['%HT chung', pct(A.ht)], ['Thực đạt', short(A.actual)], ['Chỉ tiêu', short(A.target)], ['PCs đạt chỉ tiêu', A.done + '/' + A.withT]].map(function(x){ return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+  $('qt').innerHTML = '<thead><tr><th>Quản lí (QLPG)</th><th class="r">Số PCs</th><th class="r">Chỉ tiêu</th><th class="r">Thực đạt</th><th style="min-width:160px">%HT</th><th class="r">Đạt chỉ tiêu</th></tr></thead><tbody>' + Object.keys(by).sort().map(function(k){ var a = agg(by[k]); return '<tr><td><b>' + esc(k) + '</b></td><td class="r">' + a.n + '</td><td class="r nw">' + money(a.target) + '</td><td class="r nw">' + money(a.actual) + '</td><td>' + bar(a.ht) + '</td><td class="r">' + a.done + '/' + a.withT + '</td></tr>'; }).join('') + '</tbody>';
+  var cur = $('fq').value; $('fq').innerHTML = '<option value="">Mọi quản lí</option>' + Object.keys(by).sort().map(function(k){ return '<option' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  rows();
+}
+function fold(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+function rows(){
+  var q = fold($('q').value), mg = $('fq').value;
+  var l = S.data.rows.filter(function(r){ return (!mg || r.qlpg === mg) && (!q || fold([r.code, r.name, r.shop, r.shopCode, r.area].join(' ')).indexOf(q) >= 0); });
+  l.sort(function(a, b){ var x = ht(a), y = ht(b); return (y == null ? -1 : y) - (x == null ? -1 : x); });
+  $('pt').innerHTML = '<thead><tr><th>Mã PCs</th><th>Họ tên</th><th>Quản lí</th><th>Điểm bán</th><th class="r">Chỉ tiêu</th><th class="r">Thực đạt</th><th style="min-width:160px">%HT</th><th>Kết quả</th></tr></thead><tbody>' + (l.length ? l.map(function(r){ var h = ht(r); return '<tr><td class="nw">' + esc(r.code) + '</td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.qlpg) + '</td><td>' + esc(r.shop) + (r.area ? '<br><small style="color:var(--muted)">' + esc(r.area) + '</small>' : '') + '</td><td class="r nw">' + money(r.target) + '</td><td class="r nw">' + money(r.actual) + '</td><td>' + bar(h) + '</td><td>' + chip(h, r.target) + '</td></tr>'; }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">Không có PCs nào khớp.</td></tr>') + '</tbody>';
+}
+function dlg(html){ $('dlgB').innerHTML = html; $('dlg').style.display = 'flex'; }
+function closeDlg(){ $('dlg').style.display = 'none'; }
+$('upBtn').addEventListener('click', function(){ $('upFile').value = ''; $('upFile').click(); });
+$('upFile').addEventListener('change', async function(){
+  var f = this.files[0]; if (!f) return; note('');
+  var p;
+  try { var g = await SalesParse.readXlsx(JSZip, await f.arrayBuffer(), 'KPI PGGT'); p = SalesParse.parsePcs(g.grid, { fileName: f.name }); }
+  catch (e) { dlg('<b>Không đọc được file</b><div class="note e">' + esc(e.message || e) + '</div><p style="color:var(--muted)">Cần file KPI PGGT có sheet <b>KPI PGGT</b>.</p><div class="row"><span class="sp"></span><button class="btn" id="dOk" type="button">Đóng</button></div>'); $('dOk').onclick = closeDlg; return; }
+  var A = agg(p.rows), exist = S.months.some(function(x){ return x.month === p.month; });
+  dlg('<b style="color:var(--navy);font-size:16px">Xác nhận cập nhật ' + esc(mLabel(p.month)) + '</b><div class="kp"><div><span>Số PCs</span><b>' + A.n + '</b></div><div><span>%HT chung</span><b>' + pct(A.ht) + '</b></div><div><span>Thực đạt</span><b>' + short(A.actual) + '</b></div><div><span>Chỉ tiêu</span><b>' + short(A.target) + '</b></div></div>' +
+    (exist ? '<div class="note">Đã có dữ liệu ' + esc(mLabel(p.month).toLowerCase()) + '. Bấm Lưu sẽ thay thế dữ liệu cũ của tháng này.</div>' : '') +
+    (p.warnings.length ? '<div class="note">' + p.warnings.map(esc).join('<br>') + '</div>' : '') +
+    '<div class="row"><span class="sp"></span><button class="btn" id="dNo" type="button">Huỷ</button><button class="btn pri" id="dYes" type="button">Lưu vào hệ thống</button></div>');
+  $('dNo').onclick = closeDlg;
+  $('dYes').onclick = async function(){
+    this.disabled = true; this.textContent = 'Đang lưu…';
+    var r = await api('POST', '/api/kt-sales-pcs', { op: 'saveMonth', data: { month: p.month, title: p.title, rows: p.rows, fileName: f.name } });
+    closeDlg();
+    if (r.j.ok) { note('Đã lưu ' + r.j.count + ' PCs của ' + esc(mLabel(r.j.month).toLowerCase()) + '.'); load(r.j.month); }
+    else note(esc(r.j.error || 'Không lưu được, vui lòng thử lại.'), true);
+  };
+});
+$('mSel').addEventListener('change', function(){ load(this.value); });
+$('q').addEventListener('input', rows); $('fq').addEventListener('change', rows);
+$('delBtn').addEventListener('click', function(){
+  dlg('<b>Xoá dữ liệu ' + esc(mLabel(S.cur).toLowerCase()) + '?</b><p style="color:var(--muted)">Số liệu tháng này sẽ biến mất khỏi Hồ sơ nhân viên. Có thể tải lại file để khôi phục.</p><div class="row"><span class="sp"></span><button class="btn" id="dNo" type="button">Huỷ</button><button class="btn dng" id="dYes" type="button">Xoá</button></div>');
+  $('dNo').onclick = closeDlg;
+  $('dYes').onclick = async function(){ var r = await api('POST', '/api/kt-sales-pcs', { op: 'deleteMonth', month: S.cur }); closeDlg(); if (r.j.ok) { note('Đã xoá dữ liệu.'); load(''); } else note(esc(r.j.error || 'Không xoá được.'), true); };
+});
+load('');
+})();
+</script>
+</body>
+</html>

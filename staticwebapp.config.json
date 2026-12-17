@@ -108,6 +108,19 @@
       }
     },
     {
+      "route": "/kiemtra/soban-pcs",
+      "rewrite": "/kiemtra/soban-pcs.html",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "route": "/kiemtra/soban-pcs.html",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
       "route": "/kiemtra/soban.html",
       "headers": {
         "cache-control": "no-cache"
