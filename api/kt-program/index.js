@@ -91,8 +91,8 @@ const handler = async function (context, req) {
         // Chưa có phiếu khảo sát: dựng bản MẪU với số liệu khảo sát minh hoạ (chỉ để xem; thư thật gửi đi vẫn dùng số liệu thật)
         const demo = !(r0.survey && r0.survey.n), m = TR.render(p, demo ? Object.assign({}, r0, { survey: TR.sampleSurvey(), demo: true }) : r0);
         const sentN = rcps.filter((x) => log.sent[x.email]).length;
-        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })),
-          note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản toàn chương trình)." + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
+        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, internal: m.internal, recipients: rcps.map((x) => ({ email: x.email, name: x.name, title: x.title || "", admin: x.admin, n: x.n, sentAt: (log.sent[x.email] || {}).at || 0 })), cc: TR.REPORT_CC.join(", "), nganh: TR.reportNganh(p),
+          note: (demo ? "Chưa có phiếu khảo sát nên phần ĐÁNH GIÁ CHUNG và 3 khung bên dưới đang dùng số liệu MẪU để bạn xem thiết kế (thư thật sẽ dùng số liệu khảo sát thật). " : "") + (TR.reportNganh(p).length ? "Gửi toàn bộ ASM ngành " + TR.reportNganh(p).join(", ") + ": " + rcps.length + " người." : rcps.length + " quản lí sẽ nhận báo cáo (" + rcps.filter((x) => x.admin).length + " bản toàn chương trình).") + (sentN ? " Đã gửi trước đó cho " + sentN + " người." : "") + (p.examId ? "" : " Chương trình chưa có bài kiểm tra nên chưa có điểm.") });
       }
       if (op === "previewExclude") { // xem trước thư THÔNG BÁO LOẠI KHỎI chương trình
         const p = await P.get(String(q.id || ""));
@@ -218,11 +218,18 @@ const handler = async function (context, req) {
       if (!mailConfigured()) return reply(context, 400, { ok: false, error: "Máy chủ chưa cấu hình gửi email (SMTP)." });
       const TR = require("../_lib/trainreport"), data = await TR.collect(p), rcps = await TR.recipients(data);
       const want = (Array.isArray(b.emails) ? b.emails : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
-      const list = want.length ? rcps.filter((x) => want.indexOf(x.email) >= 0) : rcps;
+      // Có gửi danh sách "emails" (kể cả rỗng) thì chỉ gửi người đã chọn; không gửi thì như cũ: mọi quản lí
+      const list = Array.isArray(b.emails) ? rcps.filter((x) => want.indexOf(x.email) >= 0) : rcps.slice();
+      // Email thêm tay ở cửa sổ xem trước (người ngoài danh sách quản lí): tối đa 10, nhận cùng bản báo cáo toàn chương trình
+      const extra = Array.from(new Set((Array.isArray(b.extra) ? b.extra : []).map((x) => String(x).trim().toLowerCase())));
+      if (extra.some((e) => !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e) || e.length > 120)) return reply(context, 400, { ok: false, error: "Có email thêm không hợp lệ." });
+      if (extra.length > 10) return reply(context, 400, { ok: false, error: "Thêm tối đa 10 email mỗi lần." });
+      if (extra.length && !rcps.length) rcps.push({ email: "", name: "", admin: true, rows: data.rows, n: data.rows.length, survey: await TR.enrich(TR.surveyStats(data.survey || [], null)) }); // chưa có quản lí nào: dựng dữ liệu báo cáo cho người nhận thêm
+      extra.forEach((e) => { if (!list.some((x) => x.email === e)) list.push(Object.assign({}, rcps.find((x) => x.rows) || {}, { email: e, name: "" })); });
       if (!list.length) return reply(context, 400, { ok: false, error: "Chưa có người nhận." });
       if (list.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
       // Báo cáo giống nhau cho mọi quản lí: gửi MỘT thư duy nhất, tất cả người nhận cùng nằm ở ô "Đến"
-      const sent = [], failed = [], emails = list.map((x) => x.email), cc = emails.indexOf("hoan.hoang@karofi.vn") >= 0 ? undefined : "hoan.hoang@karofi.vn";
+      const sent = [], failed = [], emails = list.map((x) => x.email), cc = TR.REPORT_CC.filter((e) => emails.indexOf(e) < 0); // luôn CC cố định (bỏ người đã nằm ở ô Đến)
       const r0 = list[0], m = TR.render(p, r0);
       try {
         const ok = await mail.send({ fromName: mail.KT_NAME, to: emails, cc, subject: m.subject, html: m.html, text: m.text, attachments: [TR.attendXlsx(p, r0)] });
