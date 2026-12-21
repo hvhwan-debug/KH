@@ -242,7 +242,8 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
       if(v&&q.type!=='section'){if(ans[q.id]!==undefined)eff[q.id]=ans[q.id];if(q.endIf&&evalCond(q.endIf,eff))ended=true}});return vis}
 
   /* ---------- xem thử bản đang soạn (từ trang quản trị, chưa cần lưu) ---------- */
-  var QP=new URLSearchParams(location.search);
+  var QP=new URLSearchParams(location.search),W=QP.get('w')||''; // W: mã nhận diện người làm (link riêng từ bài kiểm tra / thư cảm ơn)
+  function hints(){try{return{screen:screen.width+'x'+screen.height,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'',lang:navigator.language||'',touch:navigator.maxTouchPoints>0}}catch(e){return{}}}
   function startDraft(){
     var dr=null;try{dr=JSON.parse(localStorage.getItem(QP.get('k')||'')||'null')}catch(e){}
     if(!dr||!dr.S){msg('Không tìm thấy bản xem thử (có thể đã hết hạn). Hãy bấm "Xem thử" lại từ trang quản trị.','Không có bản xem thử');return}
@@ -252,7 +253,7 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
 
   /* ---------- tải phiếu ---------- */
   function load(){
-  fetch('/api/ks-info?code='+encodeURIComponent(C)+(preview?'&preview=1':''),{headers:HDR,credentials:'same-origin'})
+  fetch('/api/ks-info?code='+encodeURIComponent(C)+(preview?'&preview=1':'')+(W?'&w='+encodeURIComponent(W):''),{headers:HDR,credentials:'same-origin'})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
   .then(function(x){
     var j=x.j;
@@ -288,7 +289,8 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
     var d=S.identity==='roster'?null:(preview?null:loadDraft());
     var h=head()+(S.description?'<p class="lead2">'+esc(S.description)+'</p>':'')
       +'<ul class="chips3"><li>'+ic(I.clock,16)+'Khoảng '+estMinutes()+' phút</li><li>'+ic(I.list,16)+countQ()+' câu hỏi</li>'
-      +(S.identity==='none'?'':'<li>'+ic(I.user,16)+'Ghi kèm tên bạn</li>')+'</ul>';
+      +(S.identity==='none'&&!S.who?'':'<li>'+ic(I.user,16)+'Ghi kèm tên bạn</li>')+'</ul>'
+      +(S.who&&!preview?'<p class="help" style="margin:6px 0 0">Phiếu được ghi nhận cho <b>'+esc(S.who.name||S.who.code)+'</b>'+(S.who.code?' ('+esc(S.who.code)+')':'')+'. Hệ thống ghi kèm thời điểm, IP và thiết bị gửi phiếu.</p>':'');
     h+='<div class="sheet">';
     if(preview)h+='<div class="prev">'+(S.draft?'<strong>Xem thử bản đang soạn</strong> (gồm cả phần chưa lưu). Phiếu sẽ không được gửi.':'<strong>Xem thử bản đã lưu.</strong> Chỉ quản trị viên thấy chế độ này, phiếu sẽ không được gửi.')+'</div>';
     h+='<form id="w" class="card" novalidate autocomplete="off">';
@@ -569,7 +571,7 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
     qs.forEach(function(q,i){if(A[q.id]===undefined)return;var o=box(i).querySelector('.other');if(o&&!o.hidden&&o.value.trim())O[q.id]=o.value.trim()});
     btn.disabled=true;btn.textContent='Đang gửi…';
     fetch('/api/ks-submit',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'livotec'},credentials:'same-origin',
-      body:JSON.stringify({code:C,answers:A,others:O,empId:idInfo?idInfo.id:'',email:gateInfo?gateInfo.email:'',name:idInfo&&!gateInfo?idInfo.name:'',ms:Date.now()-started,website:val('website')})})
+      body:JSON.stringify({code:C,answers:A,others:O,empId:idInfo?idInfo.id:'',email:gateInfo?gateInfo.email:'',name:idInfo&&!gateInfo?idInfo.name:'',ms:Date.now()-started,website:val('website'),w:W,hints:hints()})})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
     .then(function(x){
       if(x.ok){clearDraft();done()}

@@ -28,7 +28,8 @@ function properName(name) {
 function build(opts) {
   opts = opts || {};
   const name = properName(opts.name) || "Anh/Chị";
-  const title = String(opts.title || "Bài kiểm tra").trim();
+  const raw = String(opts.title || "Bài kiểm tra").trim(), t0 = raw.replace(/^(?:bài\s+)?kiểm\s+tra\s*[:\-–]?\s*/i, "").trim() || raw;
+  const title = t0.charAt(0).toUpperCase() + t0.slice(1); // bỏ "Kiểm tra:" ở đầu tên đề để không lặp "bài kiểm tra “Kiểm tra: ...”"
   const hon = ["Anh", "Chị", "Anh/Chị"].indexOf(opts.honorific) >= 0 ? opts.honorific : honorific(opts.name);
   const p = vnParts(opts.closeAtMs);
   const when = p.time + " ngày " + p.date;

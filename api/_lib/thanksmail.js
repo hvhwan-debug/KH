@@ -27,14 +27,14 @@ async function recipients(p) {
   return out.sort((a, b) => String(a.name).localeCompare(String(b.name), "vi"));
 }
 
-function link(p) { return (cfg().appUrl || "") + "/kiemtra/ks=" + TR.surveyCode(p); }
+function link(p, cand) { const code = TR.surveyCode(p), w = cand && cand.code ? require("./survey").whoToken(code, cand.code) : ""; return (cfg().appUrl || "") + "/kiemtra/ks=" + code + (w ? "?w=" + w : ""); } // link riêng từng người: nhận diện người làm khảo sát
 
 const ICB = "https://kh.io.vn/kiemtra/th-ic";
 const ico = (tag, n, sz) => '<img src="' + ICB + tag + n + '.png" width="' + sz + '" height="' + sz + '" alt="" style="display:block;border:0;margin:0 auto">';
 function render(p, cand) {
   const title = p.title || "Chương trình đào tạo", date = p.startAt ? dateVN(p.startAt) : "", org = String(p.org || "").trim();
   const np = P.nameParts(cand.name), pr = np.pron || "bạn", Pr = pr.charAt(0).toUpperCase() + pr.slice(1), given = String(cand.name || "").trim().split(/\s+/).pop() || "";
-  const url = link(p), orgPlain = org && !/đ(à|a)o\s*t(ạ|a)o\s*kinh\s*doanh|ddtkd|đtkd/i.test(org) ? org : "Đào tạo Kinh doanh – Kênh GT";
+  const url = link(p, cand), orgPlain = org && !/đ(à|a)o\s*t(ạ|a)o\s*kinh\s*doanh|ddtkd|đtkd/i.test(org) ? org : "Đào tạo Kinh doanh – Kênh GT";
   const gr = "Chào " + pr + (given ? " " + given : "") + ",";
   const subject = "Cảm ơn " + pr + " đã tham gia: " + title;
   const info = (n, label, val) => '<tr><td width="46" valign="top" style="padding:9px 0">' + ico("b", n, 34) + '</td><td valign="middle" style="padding:9px 0 9px 10px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;color:' + BR.muted + '">' + label + '</div><div style="font-size:14.5px;font-weight:700;color:' + BR.ink + ';line-height:1.45;margin-top:2px">' + val + "</div></td></tr>";

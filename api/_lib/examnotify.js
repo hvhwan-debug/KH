@@ -122,6 +122,56 @@ async function resend(examId, opts) {
   return { ok: true, sent: done.length, remaining: pending.length - done.length, stats, title };
 }
 
+// MỜI LÀM BÀI (thủ công, nút "Mời làm bài" ở Cài đặt đề → Đối tượng): gửi thư mời THƯỜNG (không có nhãn [Cập nhật]) cho người
+// thuộc đối tượng, có email, CHƯA nộp bài và CHƯA từng nhận thư mời của đề này (exam.invitedCodes / resentCodes).
+// fresh = true: gửi cả người đã nhận thư mời trước đó (vẫn bỏ người đã nộp). dry = true: chỉ đếm + trả bản xem thử email.
+async function invite(examId, opts) {
+  opts = opts || {};
+  const t0 = Date.now();
+  const exams = await quiz.getExams();
+  const exam = exams.find((e) => e.id === examId);
+  if (!exam) return { ok: false, error: "Không tìm thấy đề thi. Hãy lưu đề trước khi mời." };
+  if (exam.practice) return { ok: false, error: "Đề thi thử không gửi thư mời." };
+  const settings = await quiz.getExamSettings(exam.id);
+  const cands = await quiz.getCandidates();
+  const doneSet = new Set((await quiz.getIndex()).filter((a) => a.status === "submitted" && (a.period || "") === settings.examPeriod).map((a) => quiz.normCode(a.code)));
+  const got = new Set(opts.fresh ? [] : [...(exam.invitedCodes || []), ...(exam.resentCodes || [])].map(quiz.normCode));
+  const inAud = cands.filter((c) => !quiz.isLeft(c) && quiz.inAudience(settings, c));
+  const notDone = inAud.filter((c) => !doneSet.has(quiz.normCode(c.code)));
+  const pending = notDone.filter((c) => c.email && !got.has(quiz.normCode(c.code)));
+  const stats = { audience: inAud.length, done: inAud.length - notDone.length, noEmail: notDone.filter((c) => !c.email).length,
+    alreadyInvited: notDone.filter((c) => c.email && got.has(quiz.normCode(c.code))).length, pending: pending.length };
+  const title = exam.examTitle || exam.title || exam.id;
+  const link = cfg().appUrl + "/kiemtra/?exam=" + encodeURIComponent(exam.id);
+  if (opts.dry) {
+    const sample = pending[0] || inAud.find((c) => c.email) || { name: "Nguyễn Văn An", segment: "both", manager: "" };
+    const msg = await inviteMsg(exam, settings, sample, link, false);
+    return { ok: true, dry: true, stats, title, mail: { subject: msg.subject, html: msg.html, sampleName: sample.name || "" } };
+  }
+  if (!opts.confirm) return { ok: false, error: "Cần xác nhận trước khi gửi." };
+  if (!pending.length) return { ok: true, sent: 0, remaining: 0, stats, title };
+  const list = pending.slice(0, MAX_PER_RUN), done = [];
+  let idx = 0, stopped = false, noSmtp = false;
+  async function worker() {
+    while (idx < list.length && !stopped) {
+      if (Date.now() - t0 > TIME_BUDGET) return;
+      const c = list[idx++];
+      try {
+        const msg = await inviteMsg(exam, settings, c, link, false);
+        const ok = await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: msg.subject, html: msg.html, text: msg.text });
+        if (ok === false) { stopped = true; noSmtp = true; return; }
+        done.push(quiz.normCode(c.code));
+      } catch (e) { /* lỗi riêng người này: bấm gửi tiếp sẽ thử lại */ }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONC, list.length) }, worker));
+  if (noSmtp && !done.length) return { ok: false, error: "Chưa cấu hình gửi email (SMTP), chưa gửi được thư nào." };
+  exam.invitedCodes = Array.from(new Set([...(exam.invitedCodes || []), ...done]));
+  exam.invitedAt = Date.now();
+  await quiz.saveExams(exams);
+  return { ok: true, sent: done.length, remaining: pending.length - done.length, stats, title };
+}
+
 // NHẮC LÀM BÀI (thủ công, do quản trị viên bấm): gửi cho người thuộc đối tượng, có email và CHƯA nộp bài của đề này.
 // - Giờ đóng bài lấy từ closeAt THỰC TẾ của đề (cài đặt đề). Đề chưa đặt giờ đóng, đã đóng, hoặc là đề thi thử: không cho gửi.
 // - Không gửi trùng: mã NV đã nhắc lưu ở exam.remindedCodes, gắn với đúng giờ đóng hiện tại (exam.remindedFor);
@@ -142,7 +192,7 @@ async function remind(examId, opts) {
   const doneSet = new Set((await quiz.getIndex()).filter((a) => a.status === "submitted" && (a.period || "") === settings.examPeriod).map((a) => quiz.normCode(a.code)));
   const sameDeadline = Number(exam.remindedFor || 0) === closeAt;
   const reminded = new Set(opts.fresh || !sameDeadline ? [] : (exam.remindedCodes || []).map(quiz.normCode));
-  const inAud = cands.filter((c) => quiz.inAudience(settings, c));
+  const inAud = cands.filter((c) => !quiz.isLeft(c) && quiz.inAudience(settings, c)); // người đã nghỉ việc: không nhắc
   const notDone = inAud.filter((c) => !doneSet.has(quiz.normCode(c.code)));
   const pending = notDone.filter((c) => c.email && !reminded.has(quiz.normCode(c.code)));
   const stats = {
@@ -153,10 +203,13 @@ async function remind(examId, opts) {
   };
   const title = exam.examTitle || exam.title || exam.id;
   const info = { title, closeAt, msLeft: closeAt - Date.now(), lastRemindAt: exam.remindedAt || 0 };
-  if (opts.dry) return Object.assign({ ok: true, dry: true, stats }, info);
+  const link = cfg().appUrl + "/kiemtra/?exam=" + encodeURIComponent(exam.id);
+  if (opts.dry) { // kèm bản xem thử đúng thư nhắc sẽ gửi (dựng cho người đầu tiên sẽ nhận, hoặc người mẫu)
+    const sample = pending[0] || { name: "Nguyễn Văn An" }, msg = require("./remindmail").build({ name: sample.name, title, closeAtMs: closeAt, ctaUrl: link });
+    return Object.assign({ ok: true, dry: true, stats, mail: { subject: msg.subject, html: msg.html, sampleName: sample.name || "" } }, info);
+  }
   if (!opts.confirm) return { ok: false, error: "Cần xác nhận trước khi gửi." };
   if (!pending.length) return Object.assign({ ok: true, sent: 0, remaining: 0, stats }, info);
-  const link = cfg().appUrl + "/kiemtra/?exam=" + encodeURIComponent(exam.id);
   const list = pending.slice(0, MAX_PER_RUN);
   const done = [];
   let idx = 0, stopped = false, noSmtp = false;
@@ -190,4 +243,4 @@ async function preview(examId, draft) {
   return { ok: true, subject: msg.subject, html: msg.html, text: msg.text, sampleName: c.name || "" };
 }
 
-module.exports = { run, resend, remind, preview, inviteMsg };
+module.exports = { run, resend, invite, remind, preview, inviteMsg };

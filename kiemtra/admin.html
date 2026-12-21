@@ -2293,9 +2293,9 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 <div class="exstep" data-step="4">
 <div class="asg" id="asg">
 <h2 class="exsec">Gán nhân viên làm đề này</h2>
-          <label style="display:flex;align-items:flex-start;gap:8px;margin:6px 0 10px;font-size:14px"><input type="checkbox" id="exInviteOff" style="width:18px;height:18px;margin-top:2px"> <span>Không tự động gửi email mời làm bài <span class="small">(mặc định: ai mới được gán vào đề này sẽ tự nhận email mời, không cần quản trị viên gửi tay)</span></span></label>
+          <label style="display:none;align-items:flex-start;gap:8px;margin:6px 0 10px;font-size:14px"><input type="checkbox" id="exInviteOff" style="width:18px;height:18px;margin-top:2px"> <span>Không tự động gửi email mời làm bài <span class="small">(mặc định: ai mới được gán vào đề này sẽ tự nhận email mời, không cần quản trị viên gửi tay)</span></span></label>
           <div id="exInviteStat" class="small" style="margin-bottom:10px"></div>
-          <details class="exinv" id="exInvBox">
+          <details class="exinv" id="exInvBox" style="display:none">
             <summary>Nội dung email mời làm bài <span class="small" id="exInvSum">(đang dùng lời nhắn mặc định)</span></summary>
             <p class="small" style="margin:8px 0 6px">Email tự điền đúng cho từng người: tên đề, mô tả đề, số câu người đó nhận, thời gian làm bài, số lượt, giờ mở đề (nếu chưa mở) và hạn chót. Ở đây chỉ cần soạn <b>lời nhắn</b> phù hợp với đề này. Để trống thì dùng lời nhắn chung. Gõ <code>{xung_ho}</code> để tự thay bằng Anh / Chị.</p>
             <label for="exInvNote">Lời nhắn về mục đích bài kiểm tra</label>
@@ -4731,9 +4731,40 @@ function exRefresh(){ cancelAnimationFrame(exRaf); exRaf = requestAnimationFrame
 (function(){ const card = $('examFormCard'); if (card) ['input', 'change', 'click'].forEach(ev => card.addEventListener(ev, exRefresh)); })();
 /* ---------- Gửi lại thư mời cho người chưa làm bài (xem trước <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg> xác nhận <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg> gửi) ---------- */
 function exResendReset(show){
-  exRemindReset(show);
-  $('exResend').innerHTML = show ? '<button type="button" class="btn ghost sm" onclick="resendPreview(false)">Gửi lại thư mời cho người chưa làm bài…</button> <span class="small">Chỉ gửi cho người thuộc đối tượng, có email và chưa nộp bài. Sẽ xem trước số người trước khi gửi.</span>' : '';
+  exRemindReset(false);
+  // Gọn: chỉ 2 việc gửi email — Mời làm bài, Nhắc làm bài. Bấm nút nào cũng mở xem thử (số người + nội dung thư thật) rồi mới gửi.
+  $('exResend').innerHTML = show ? '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" onclick="exMailOpen(\'invite\', false)">Mời làm bài</button><button type="button" class="btn ghost sm" onclick="exMailOpen(\'remind\', false)">Nhắc làm bài</button><span class="small">Mỗi nút đều mở xem thử trước khi gửi. Chỉ gửi cho người thuộc đối tượng, có email và chưa nộp bài.</span></div>' : '';
 }
+// Cửa sổ xem thử trước khi gửi: số người sẽ nhận + đúng nội dung email (dựng cho người đầu tiên sẽ nhận).
+async function exMailOpen(kind, fresh){
+  const id = $('exEditingId').value;
+  if (!id){ alert('Lưu đề trước rồi mới gửi email.'); return; }
+  const op = kind === 'invite' ? 'inviteExam' : 'remindExam', name = kind === 'invite' ? 'Mời làm bài' : 'Nhắc làm bài';
+  let ov = $('exMailOv');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'exMailOv'; ov.className = 'modal-bg'; ov.onclick = (e) => { if (e.target === ov) exMailClose(); }; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="card modal-box" style="max-width:720px;width:100%;padding:18px"><div class="small">Đang chuẩn bị bản xem thử…</div></div>';
+  const { j } = await api('POST', '/api/kt-admin', { op, examId:id, dry:true, fresh:!!fresh });
+  const box = ov.querySelector('.modal-box');
+  const head = '<button class="xclose modal-x" type="button" onclick="exMailClose()" aria-label="Đóng">×</button><h3 style="margin:0 0 6px">Xem thử: ' + name + '</h3>';
+  if (!j || !j.ok){ box.innerHTML = head + '<div class="msg err">' + esc((j && j.error) || 'Không xem thử được.') + '</div><div style="margin-top:10px"><button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button></div>'; return; }
+  const t = j.stats, old = kind === 'invite' ? t.alreadyInvited : t.alreadyReminded;
+  const cd = kind === 'remind' && j.closeAt ? ' · Đề đóng lúc <b>' + esc(new Date(j.closeAt).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' })) + '</b>' : '';
+  box.innerHTML = head +
+    '<div style="border:1.5px solid #F0D58A;background:#FFF9E8;border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>Sẽ gửi cho ' + t.pending + ' người</b> (đề “' + esc(j.title) + '”)' + cd +
+    '<div class="small" style="margin-top:4px">Trong đối tượng: ' + t.audience + ' · đã nộp bài (không gửi): ' + t.done + ' · thiếu email (không gửi): ' + t.noEmail + (old ? ' · đã ' + (kind === 'invite' ? 'nhận thư mời' : 'được nhắc') + ' trước đó (không gửi trùng): ' + old : '') + '.</div></div>' +
+    (j.mail ? '<div class="small" style="margin:0 0 4px">Tiêu đề: <b>' + esc(j.mail.subject) + '</b></div><div class="small" style="margin:0 0 8px">Mẫu dựng cho: ' + esc(j.mail.sampleName || '') + ' (mỗi người nhận đúng tên và thông tin của mình)</div><iframe title="Xem thử email" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:12px;background:#fff" sandbox=""></iframe>' : '') +
+    '<div id="exMailRes" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end">' +
+    (old && !fresh ? '<button type="button" class="btn ghost sm" onclick="exMailOpen(\'' + kind + '\', true)">Gửi cả người đã ' + (kind === 'invite' ? 'nhận thư' : 'được nhắc') + '</button>' : '') +
+    '<button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button><button type="button" class="btn sm" id="exMailGo" ' + (t.pending ? '' : 'disabled') + '>Gửi cho ' + t.pending + ' người</button></div>';
+  if (j.mail) box.querySelector('iframe').srcdoc = j.mail.html;
+  $('exMailGo').onclick = async function(){
+    if (!confirm(name + ': gửi email cho ' + t.pending + ' người?\n\nEmail đã gửi đi không thu hồi được.')) return;
+    this.disabled = true; $('exMailRes').innerHTML = '<span class="small">Đang gửi, vui lòng không đóng trang…</span>';
+    const r = (await api('POST', '/api/kt-admin', { op, examId:id, confirm:true, fresh:!!fresh })).j;
+    $('exMailRes').innerHTML = r && r.ok ? '<div class="msg ok">Đã gửi ' + r.sent + ' thư.' + (r.remaining ? ' Còn ' + r.remaining + ' người chưa gửi (giới hạn mỗi lượt), bấm "' + name + '" lần nữa để gửi tiếp.' : '') + '</div>' : '<div class="msg err">' + esc((r && r.error) || 'Không gửi được.') + '</div>';
+  };
+}
+function exMailClose(){ const ov = $('exMailOv'); if (ov) ov.remove(); }
 async function resendPreview(fresh){
   const id = $('exEditingId').value, box = $('exResend');
   if (!id){ return; }

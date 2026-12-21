@@ -314,6 +314,18 @@ function respId(code) {
   const nc = quiz.normCode(code), safe = nc.replace(/[^a-z0-9._-]/g, "_").slice(0, 40);
   return safe === nc ? safe : safe + "-" + crypto.createHash("sha1").update(nc).digest("hex").slice(0, 6);
 }
+// Nhận diện người làm khảo sát qua link: ?w=<mã NV mã hoá>.<chữ ký>. Chữ ký gắn với đúng mã khảo sát + mã NV
+// (khoá bí mật của máy chủ) nên không sửa tay link để giả người khác được. Dùng cho link mời từ màn kết quả bài kiểm tra
+// và thư cảm ơn + khảo sát gửi từng người.
+function whoSig(code, nc) { return crypto.createHmac("sha256", require("./config").cfg().secret || "x").update("ksw:" + String(code || "").toLowerCase() + ":" + nc).digest("base64url").slice(0, 16); }
+function whoToken(code, empCode) { const nc = quiz.normCode(empCode); return nc ? Buffer.from(nc).toString("base64url") + "." + whoSig(code, nc) : ""; }
+async function whoFrom(code, tok) {
+  const m = /^([A-Za-z0-9_-]{1,80})\.([A-Za-z0-9_-]{16})$/.exec(String(tok || "").trim()); if (!m) return null;
+  let nc = ""; try { nc = Buffer.from(m[1], "base64url").toString("utf8"); } catch (e) { return null; }
+  const want = whoSig(code, nc);
+  if (!nc || want.length !== m[2].length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[2]))) return null;
+  return (await quiz.getCandidates()).find((c) => quiz.normCode(c.code) === nc) || null;
+}
 function metaOf(c) {
   const k = candKeys(c);
   return { manager: str(c.manager, 100), title: str(quiz.titleOf(c), 50), segment: k.seg, region: k.rg, province: str(c.province, 60) };
@@ -325,5 +337,5 @@ async function countResponses(code) { return (await store.list(respPrefix(code))
 module.exports = {
   validCode, surveyKey, respPrefix, state, cleanQuestions, cleanAnswers, getSurvey, countResponses,
   visibility, evalCond, AnsErr, str, TYPES,
-  cleanAudience, inAudience, candKeys, identify, respId, metaOf
+  cleanAudience, inAudience, candKeys, identify, respId, metaOf, whoToken, whoFrom
 };

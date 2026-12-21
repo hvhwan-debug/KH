@@ -24,8 +24,9 @@ module.exports = async function (context, req) {
       if (s.maxResponses && (await ks.countResponses(code)) >= s.maxResponses)
         return reply(context, 200, { ok: true, state: "full", title: s.title });
     }
+    const who = q.w ? await ks.whoFrom(code, q.w).catch(() => null) : null; // link có mã nhận diện: báo cho người làm biết phiếu ghi tên họ
     return reply(context, 200, {
-      ok: true, state: "open", preview, code, title: s.title, description: s.description || "", thanks: s.thanks || "",
+      ok: true, state: "open", preview, code, who: who && !require("../_lib/quiz").isLeft(who) ? { name: who.name || "", code: String(who.code || "").toUpperCase() } : null, title: s.title, description: s.description || "", thanks: s.thanks || "",
       identity: (s.identity === "emp" && (String(s.updatedBy || "").indexOf("program:") === 0 || String(s.code || code).indexOf("dt-") === 0)) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")), showProgress: s.showProgress !== false, flow: s.flow || "auto",
       questions: s.questions
     });

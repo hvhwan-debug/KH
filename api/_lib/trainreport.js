@@ -113,14 +113,15 @@ async function ensureSurvey(p) {
 // Link khảo sát sau đào tạo để MỜI thí sinh ngay sau khi nộp bài kiểm tra của chương trình (màn kết quả /kiemtra/).
 // Đề thuộc chương trình nào thì mời khảo sát của chính chương trình đó (p.examId === examId; mã khảo sát dt-<id chương trình>).
 // Khảo sát chưa có thì tạo theo mẫu; khảo sát đang đóng / chưa mở thì không mời (trả ""). Đề không gắn chương trình: "".
-async function surveyUrlForExam(examId) {
+async function surveyUrlForExam(examId, empCode) { // empCode: mã NV người vừa làm bài -> link mang mã nhận diện (ks.whoToken)
   const id = String(examId || "").trim(); if (!id) return "";
   const p = (await P.list()).find((x) => String(x.examId || "") === id);
   if (!p) return "";
   await ensureSurvey(p);
   const ks = require("./survey"), code = surveyCode(p), s = await ks.getSurvey(code);
   if (!s || ks.state(s) !== "open") return "";
-  return (require("./config").cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/ks=" + code;
+  const w = empCode ? ks.whoToken(code, empCode) : "";
+  return (require("./config").cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/ks=" + code + (w ? "?w=" + w : "");
 }
 async function surveyRows(p) {
   const ks = require("./survey"), code = surveyCode(p), pre = ks.respPrefix(code), names = await store.list(pre).catch(() => []), rows = [];

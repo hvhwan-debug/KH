@@ -24,8 +24,12 @@ module.exports = async function (context, req) {
     catch (e) { if (e instanceof ks.AnsErr) return reply(context, 400, { ok: false, error: e.message }); throw e; }
 
     const mode = (s.identity === "emp" && (String(s.updatedBy || "").indexOf("program:") === 0 || String(s.code || code).indexOf("dt-") === 0)) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")); // khảo sát sau đào tạo tự tạo: luôn ẩn danh
-    let empId = "", name = "", nc = "", meta = null, id = "";
-    if (mode === "roster") {
+    let empId = "", name = "", nc = "", meta = null, id = "", via = "";
+    const who = b.w && mode !== "roster" ? await ks.whoFrom(code, b.w).catch(() => null) : null;
+    if (who && !quiz.isLeft(who)) {
+      // Mở từ link riêng (màn kết quả bài kiểm tra / thư cảm ơn): ghi nhận đúng người, mỗi người một phiếu
+      empId = ks.respId(who.code); id = empId; nc = quiz.normCode(who.code); name = ks.str(who.name, 100); meta = ks.metaOf(who); via = "link";
+    } else if (mode === "roster") {
       // Nhân sự được gán: xác thực lại bằng mã NV + email trong Hồ sơ học tập; họ tên và nhóm lấy từ hồ sơ, không tin dữ liệu gửi lên.
       if (quiz.tooManyFails(req, 8, 10 * 60 * 1000)) return reply(context, 429, { ok: false, error: "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại." });
       const found = await ks.identify(b.empId, b.email);
@@ -49,7 +53,8 @@ module.exports = async function (context, req) {
 
     const ms = Number(b.ms);
     const rec = {
-      empId, name, nc, meta, answers: clean.answers, others: clean.others, submittedAt: Date.now(),
+      empId, name, nc, meta, via, answers: clean.answers, others: clean.others, submittedAt: Date.now(),
+      dev: (() => { try { const d = require("../_lib/device").capture(req, b.hints, "survey"); return { ip: d.ip, type: d.type, os: d.os, browser: d.browser, model: d.model, screen: d.screen, tz: d.tz, ua: d.ua }; } catch (e) { return null; } })(), // IP + thiết bị người gửi phiếu
       ms: Number.isFinite(ms) && ms >= 0 && ms < 86400000 ? Math.round(ms) : 0
     };
     let dup = false;

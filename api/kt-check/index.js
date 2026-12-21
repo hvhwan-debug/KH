@@ -174,7 +174,7 @@ async function handler(context, req) {
     // Link khảo sát mời làm sau khi nộp bài: link nhập tay ở đề (nếu có) được ưu tiên; không có thì tự lấy khảo sát
     // sau đào tạo của chương trình gắn với đề này. Đề thi thử không mời. Lỗi tra cứu không được chặn việc vào thi.
     let surveyUrl = settings.surveyUrl || "";
-    if (!surveyUrl && !settings.practice) { try { surveyUrl = await require("../_lib/trainreport").surveyUrlForExam(examId); } catch (e) { context.log.error("surveyUrlForExam", e && e.message); surveyUrl = ""; } }
+    if (!surveyUrl && !settings.practice) { try { surveyUrl = await require("../_lib/trainreport").surveyUrlForExam(examId, found.code); } catch (e) { context.log.error("surveyUrlForExam", e && e.message); surveyUrl = ""; } }
     const exam = {
       id: examId,
       title: settings.examTitle,
