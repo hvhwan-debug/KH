@@ -171,6 +171,10 @@ async function handler(context, req) {
     // Khung thời gian mở/đóng + đối tượng được thi (chỉ áp dụng cho đề thi có cấu hình các mục này)
     const denied = found.test ? null : quiz.examAccessError(settings, found, Date.now());
     if (denied) return reply(context, 403, { ok: false, error: denied });
+    // Link khảo sát mời làm sau khi nộp bài: link nhập tay ở đề (nếu có) được ưu tiên; không có thì tự lấy khảo sát
+    // sau đào tạo của chương trình gắn với đề này. Đề thi thử không mời. Lỗi tra cứu không được chặn việc vào thi.
+    let surveyUrl = settings.surveyUrl || "";
+    if (!surveyUrl && !settings.practice) { try { surveyUrl = await require("../_lib/trainreport").surveyUrlForExam(examId); } catch (e) { context.log.error("surveyUrlForExam", e && e.message); surveyUrl = ""; } }
     const exam = {
       id: examId,
       title: settings.examTitle,
@@ -182,7 +186,7 @@ async function handler(context, req) {
       passScore: quiz.passScoreOf(settings),
       practice: !!settings.practice,
       faceLoginSkip: !!settings.faceLoginSkip && require("../_lib/facepass").enabled(), // đã đăng nhập bằng khuôn mặt -> bỏ bước quét mặt lần hai
-      surveyUrl: settings.surveyUrl || "",
+      surveyUrl,
       maxAttempts: found.test || quiz.attemptLimit(settings) === Infinity ? 0 : quiz.attemptLimit(settings), // 0 = không giới hạn
       hideResultScore: !!settings.hideResultScore // chỉ hiện "đã hoàn thành", ẩn điểm/chi tiết bài làm ở màn kết quả (chống chụp màn hình chia sẻ)
     };
