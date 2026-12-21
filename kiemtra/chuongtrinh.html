@@ -776,10 +776,11 @@ function mountTaken(p, taken){
   };
   $('tkRp').onclick = function(){ previewBeforeSend('previewReport', 'Xem trước báo cáo gửi quản lí', '', 2, async function(){
     if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
-    var r0 = await api('GET', '/api/kt-program?op=previewReport&id=' + encodeURIComponent(S.cur.id)); if (!r0.j.ok) return toast(r0.j.error || 'Lỗi.');
-    var em = r0.j.recipients.map(function(x){ return x.email; }), ok = 0, fail = 0;
-    for (var i = 0; i < em.length; i += 20){ var r = await api('POST', '/api/kt-program', { op:'reportSend', id:S.cur.id, emails:em.slice(i, i + 20) }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += Math.min(20, em.length - i); } }
-    toast('Đã gửi báo cáo cho ' + ok + ' quản lí.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
+    var rp = S.rp || { pick:{}, extra:[] }, em = Object.keys(rp.pick).filter(function(e){ return rp.pick[e]; }), ex = rp.extra.slice(), ok = 0, fail = 0;
+    if (!em.length && !ex.length) return toast('Chưa chọn người nhận nào.');
+    // Gửi chung một thư (tối đa 25 người mỗi lần); email thêm tay đi cùng đợt đầu
+    for (var i = 0; i < Math.max(em.length, 1); i += 20){ var part = em.slice(i, i + 20), add = i === 0 ? ex : []; if (!part.length && !add.length) continue; var r = await api('POST', '/api/kt-program', { op:'reportSend', id:S.cur.id, emails:part, extra:add }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += part.length + add.length; toast(r.j.error || 'Lỗi.'); } }
+    toast('Đã gửi báo cáo cho ' + ok + ' người.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
   }); };
 }
 function mountDeck(p){
@@ -1482,8 +1483,39 @@ function previewBeforeSend(op, title, firstCode, allCount, onSend){
     $('pvT').textContent = title; $('pvF').srcdoc = r.j.html;
     $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>' +
       (r.j.note ? '<br>' + esc(r.j.note) : '') + (allCount > 1 && firstCode ? '<br>Xem trước nội dung sẽ gửi cho <b style="color:var(--ink)">' + esc(firstCode) + '</b> (đại diện) — bấm "Gửi" để gửi cho toàn bộ <b style="color:var(--ink)">' + allCount + '</b> người đã chọn.' : '');
+    if (op === 'previewReport') rpRcpBox(r.j.recipients || [], r.j.cc || '');
     $('pvSend').classList.remove('hide'); S.pvOnSend = onSend; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame;
   })();
+}
+// Báo cáo cho quản lí: hiện danh sách người nhận (tên, email, đã gửi lúc nào), bỏ tick để không gửi, thêm email ngoài danh sách.
+// Lựa chọn nằm trong S.rp = { pick:{email:true/false}, extra:[email] } và được đọc khi bấm "Gửi".
+function rpRcpBox(rc, cc){
+  S.rp = { pick:{}, extra:[] }; rc.forEach(function(x){ S.rp.pick[x.email] = true; });
+  var fmt = function(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); };
+  var box = document.createElement('div'); box.id = 'rpRc';
+  box.style.cssText = 'margin-top:8px;padding:10px 12px;border:1px solid var(--line,#dde5f0);border-radius:10px;background:#f7faff;color:var(--ink)';
+  var draw = function(){
+    var n = rc.filter(function(x){ return S.rp.pick[x.email]; }).length + S.rp.extra.length;
+    box.innerHTML = '<div style="font-weight:700;margin-bottom:6px">Người nhận (' + n + ')</div>' +
+      (rc.length ? rc.map(function(x){ return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" data-rp="' + esc(x.email) + '"' + (S.rp.pick[x.email] ? ' checked' : '') + '><span><b>' + esc(x.name || x.email) + '</b>' + (x.title ? ' <span style="font-size:11px;font-weight:700;color:#0a64d8;background:#e3edfb;border-radius:6px;padding:1px 6px">' + esc(x.title) + '</span>' : '') + (x.name ? ' · ' + esc(x.email) : '') + '</span>' + (x.sentAt ? '<span style="margin-left:auto;font-size:12px;color:#0e8a4f;white-space:nowrap">Đã gửi ' + fmt(x.sentAt) + '</span>' : '') + '</label>'; }).join('') : '<div style="color:var(--muted)">Chưa có ASM/quản lí nào có email để nhận. Kiểm tra chức danh và email trong Hồ sơ nhân viên, hoặc thêm email bên dưới.</div>') +
+      S.rp.extra.map(function(e, i){ return '<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span style="font-size:11px;font-weight:700;color:#0a64d8;background:#e3edfb;border-radius:6px;padding:1px 6px">Thêm</span><span>' + esc(e) + '</span><button type="button" class="btn sm" data-rx="' + i + '" style="margin-left:auto">Bỏ</button></div>'; }).join('') +
+      '<div style="display:flex;gap:8px;margin-top:8px"><input type="email" id="rpAdd" placeholder="Thêm email người nhận khác (vd: giamdoc@karofi.vn)" style="flex:1;padding:6px 10px;border:1px solid var(--line,#ccd6e4);border-radius:8px;font:inherit;font-size:13px"><button type="button" class="btn sm pri" id="rpAddB">Thêm</button></div>' +
+      (cc ? '<div style="margin-top:6px;font-size:12px;color:var(--muted)">Luôn gửi kèm (CC): ' + esc(cc) + '</div>' : '') +
+      '<div style="margin-top:4px;font-size:12px;color:var(--muted)">Mọi người nhận cùng nằm trong một thư.</div>';
+    var inp = box.querySelector('#rpAdd'), add = function(){
+      var v = inp.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toast('Email không hợp lệ.');
+      if (S.rp.pick[v] !== undefined){ S.rp.pick[v] = true; draw(); return; }
+      if (S.rp.extra.indexOf(v) >= 0) return toast('Email này đã có trong danh sách.');
+      if (S.rp.extra.length >= 10) return toast('Thêm tối đa 10 email.');
+      S.rp.extra.push(v); draw(); box.querySelector('#rpAdd').focus();
+    };
+    box.querySelector('#rpAddB').onclick = add;
+    inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); add(); } };
+  };
+  box.addEventListener('change', function(e){ var c = e.target.closest('input[data-rp]'); if (c){ S.rp.pick[c.dataset.rp] = c.checked; draw(); } });
+  box.addEventListener('click', function(e){ var b = e.target.closest('button[data-rx]'); if (b){ S.rp.extra.splice(+b.dataset.rx, 1); draw(); } });
+  $('pvS').appendChild(box); draw();
 }
 $('pvSend').addEventListener('click', async function(){
   var fn = S.pvOnSend; if (!fn) return;
