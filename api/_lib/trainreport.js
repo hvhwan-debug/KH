@@ -102,6 +102,18 @@ async function ensureSurvey(p) {
   await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "none", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id, tv: 2 });
   return { code: t.code, existed: false };
 }
+// Link khảo sát sau đào tạo để MỜI thí sinh ngay sau khi nộp bài kiểm tra của chương trình (màn kết quả /kiemtra/).
+// Đề thuộc chương trình nào thì mời khảo sát của chính chương trình đó (p.examId === examId; mã khảo sát dt-<id chương trình>).
+// Khảo sát chưa có thì tạo theo mẫu; khảo sát đang đóng / chưa mở thì không mời (trả ""). Đề không gắn chương trình: "".
+async function surveyUrlForExam(examId) {
+  const id = String(examId || "").trim(); if (!id) return "";
+  const p = (await P.list()).find((x) => String(x.examId || "") === id);
+  if (!p) return "";
+  await ensureSurvey(p);
+  const ks = require("./survey"), code = surveyCode(p), s = await ks.getSurvey(code);
+  if (!s || ks.state(s) !== "open") return "";
+  return (require("./config").cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/ks=" + code;
+}
 async function surveyRows(p) {
   const ks = require("./survey"), code = surveyCode(p), pre = ks.respPrefix(code), names = await store.list(pre).catch(() => []), rows = [];
   for (let i = 0; i < names.length; i += 25) (await Promise.all(names.slice(i, i + 25).map((n) => store.get(n).catch(() => null)))).forEach((x) => x && !x.excluded && rows.push(x)); // phiếu bị ẩn (thiếu dữ liệu) không tính vào điểm báo cáo
@@ -271,4 +283,4 @@ function sampleSurvey() {
     apply: [{ t: "Kiến thức sản phẩm chuyên sâu", d: "Hiểu chi tiết về tính năng, công nghệ và hệ lõi lọc.", n: 8, ic: "cap" }, { t: "Hỗ trợ bán hàng thực tế", d: "Biết cách tư vấn cho khách, thêm kiến thức để bán hàng tốt hơn.", n: 6, ic: "users" }, { t: "Giảng viên tận tâm, nhiệt tình", d: "Truyền đạt dễ hiểu, chuyên sâu, giải thích rõ ràng, dễ áp dụng.", n: 5, ic: "board" }, { t: "Nội dung dễ hiểu, dễ áp dụng", d: "Ngắn gọn, dễ hiểu, nhiều kiến thức mới, tiếp thu khá tốt.", n: 4, ic: "star" }],
     next: [{ l: "Máy lọc nước / Hydro-ion kiềm", n: 21, ic: "drop" }, { l: "Sản phẩm mới / Model mới", n: 12, ic: "box" }, { l: "Gia dụng", n: 9, ic: "home" }, { l: "Điều hòa", n: 7, ic: "snow" }, { l: "Kỹ năng bán hàng", n: 7, ic: "chart" }, { l: "Bảo hành & kiến thức kỹ thuật", n: 6, ic: "shield" }] } };
 }
-module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
+module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyUrlForExam, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
