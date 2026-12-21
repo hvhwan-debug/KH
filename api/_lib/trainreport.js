@@ -115,7 +115,11 @@ async function ensureSurvey(p) {
 // Khảo sát chưa có thì tạo theo mẫu; khảo sát đang đóng / chưa mở thì không mời (trả ""). Đề không gắn chương trình: "".
 async function surveyUrlForExam(examId, empCode) { // empCode: mã NV người vừa làm bài -> link mang mã nhận diện (ks.whoToken)
   const id = String(examId || "").trim(); if (!id) return "";
-  const p = (await P.list()).find((x) => String(x.examId || "") === id);
+  let p = (await P.list()).find((x) => String(x.examId || "") === id);
+  if (!p) { // đề tạo từ luồng kế hoạch tháng (dt-YYYY-MM-n): tìm chương trình qua luồng
+    const m = /^dt-(\d{4}-\d{2})-(\d+)$/.exec(id);
+    if (m) { try { const fl = await require("./trainflow").load(m[1]), it = fl && (fl.items || []).find((x) => x && x.examId === id); if (it && it.programId) p = await P.get(it.programId); } catch (e) { /* bỏ qua */ } }
+  }
   if (!p) return "";
   await ensureSurvey(p);
   const ks = require("./survey"), code = surveyCode(p), s = await ks.getSurvey(code);

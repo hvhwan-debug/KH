@@ -85,12 +85,13 @@ async function createFlow(month, by) {
     if (pr.error && prev.programId) pr = await P.save(programFrom(row, null), by); // chương trình cũ đã bị xoá: tạo lại
     if (pr.error) { problems.push({ index: i, title: row.tenChuongTrinh, error: pr.error }); items.push({ index: i, title: row.tenChuongTrinh, error: pr.error }); continue; }
     const code = "dt-" + month + "-" + (i + 1), st = startMs(row), end = st ? st + TP.durMin(row.thoiLuong) * 60000 : 0;
-    await ensureSurvey(code, row.tenChuongTrinh, by);
-    const surveyUrl = cfg().appUrl + "/kiemtra/ks.html?ks=" + code;
+    // Khảo sát mời sau khi nộp bài = khảo sát sau đào tạo CHÍNH của chương trình (đang mở), cùng bộ câu hỏi báo cáo quản lí đang dùng
+    const TR = require("./trainreport"); await TR.ensureSurvey(pr.program);
+    const svCode = TR.surveyCode(pr.program), surveyUrl = (cfg().appUrl || "").replace(/\/+$/, "") + "/kiemtra/ks=" + svCode;
     const ex = await quiz.upsertExam({ id: code, title: s("Kiểm tra: " + row.tenChuongTrinh, 150), description: s(row.mucTieu, 500), asgMode: "pick", codes: rc.codes, inviteOff: true, sharedUniform: true, practice: false,
       openAt: end || 0, closeAt: end ? end + 7 * 864e5 : 0, surveyUrl });
     if (!ex.ok) { problems.push({ index: i, title: row.tenChuongTrinh, error: ex.error }); items.push({ index: i, title: row.tenChuongTrinh, programId: pr.program.id, error: ex.error }); continue; }
-    items.push({ index: i, title: row.tenChuongTrinh, audience: row.doiTuong, programId: pr.program.id, examId: code, surveyCode: code, surveyUrl, createdAt: prev.createdAt || Date.now() });
+    items.push({ index: i, title: row.tenChuongTrinh, audience: row.doiTuong, programId: pr.program.id, examId: code, surveyCode: svCode, surveyUrl, createdAt: prev.createdAt || Date.now() });
   }
   const doc = { v: 1, month, items, createdAt: old.createdAt || Date.now(), updatedAt: Date.now(), by: String(by || "").toLowerCase() };
   await store.put(fkey(month), doc);

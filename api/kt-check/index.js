@@ -174,6 +174,9 @@ async function handler(context, req) {
     // Link khảo sát mời làm sau khi nộp bài: link nhập tay ở đề (nếu có) được ưu tiên; không có thì tự lấy khảo sát
     // sau đào tạo của chương trình gắn với đề này. Đề thi thử không mời. Lỗi tra cứu không được chặn việc vào thi.
     let surveyUrl = settings.surveyUrl || "";
+    // Link nhập tay trỏ tới khảo sát của hệ thống mà khảo sát đó đang đóng/chưa mở: bỏ, dùng khảo sát đang mở của chương trình (không mời vào phiếu đóng)
+    const ksm = /\/kiemtra\/(?:ks=|ks\.html\?ks=)([A-Za-z0-9_-]+)/.exec(surveyUrl);
+    if (ksm && !settings.practice) { try { const ksl = require("../_lib/survey"), sv = await ksl.getSurvey(ksm[1]); if (!sv || ksl.state(sv) !== "open") surveyUrl = ""; else if (!/[?&]w=/.test(surveyUrl)) { const w = ksl.whoToken(ksm[1], found.code); if (w) surveyUrl += (surveyUrl.indexOf("?") < 0 ? "?" : "&") + "w=" + w; } } catch (e) { /* giữ link */ } } // link riêng: ghi nhận đúng người làm
     if (!surveyUrl && !settings.practice) { try { surveyUrl = await require("../_lib/trainreport").surveyUrlForExam(examId, found.code); } catch (e) { context.log.error("surveyUrlForExam", e && e.message); surveyUrl = ""; } }
     const exam = {
       id: examId,

@@ -35,8 +35,9 @@ const mails = () => (global.__mailbox || []).length;
   ok(st.gate && st.gate.code === "not_approved", "bảng theo dõi báo chưa được gửi thư vì chưa duyệt");
   const pr = await P.get(it0.program.id), ex0 = (await quiz.getExams()).find((e) => e.id === "dt-" + month + "-1");
   ok(pr && /^Sản phẩm trọng tâm tháng: M25, kiềm/.test(pr.title) && /08:00–09:30 ngày \d\d\/\d\d\/\d{4}/.test(pr.when) && /\n- Lợi ích M25/.test(pr.desc) && pr.deadline === TF.startMs(rows[0]) && pr.status === "open", "chương trình: tên, giờ 08:00–09:30, các ý nội dung dạng gạch đầu dòng, hạn đăng ký = giờ bắt đầu");
-  ok(ex0 && ex0.asgMode === "pick" && ex0.inviteOff === true && ex0.codes.slice().sort().join() === "a1,a2,a3,a4,a5,a6" && ex0.openAt === TF.startMs(rows[0]) + 90 * 60000 && ex0.closeAt === ex0.openAt + 7 * 864e5 && /ks\.html\?ks=dt-/.test(ex0.surveyUrl), "đề kiểm tra: chỉ đúng người SR 1, tắt tự mời, mở sau buổi học 7 ngày, gắn link khảo sát");
-  const sv = await require("../api/_lib/survey").getSurvey("dt-" + month + "-1"); ok(sv && sv.open === false && sv.questions.length === 4 && sv.identity === "emp", "khảo sát sau đào tạo: tạo ở dạng nháp (chưa mở), 4 câu");
+  ok(ex0 && ex0.asgMode === "pick" && ex0.inviteOff === true && ex0.codes.slice().sort().join() === "a1,a2,a3,a4,a5,a6" && ex0.openAt === TF.startMs(rows[0]) + 90 * 60000 && ex0.closeAt === ex0.openAt + 7 * 864e5 && /\/kiemtra\/ks=dt-/.test(ex0.surveyUrl), "đề kiểm tra: chỉ đúng người SR 1, tắt tự mời, mở sau buổi học 7 ngày, gắn link khảo sát");
+  const svc = ex0.surveyUrl.split("ks=")[1], sv = await require("../api/_lib/survey").getSurvey(svc); ok(sv && sv.open === true && require("../api/_lib/survey").state(sv) === "open", "khảo sát sau đào tạo của chương trình: đang MỞ để mời ngay sau khi nộp bài");
+  ok((await require("../api/_lib/trainreport").surveyUrlForExam("dt-" + month + "-1")).endsWith("ks=" + svc), "đề của luồng tháng: tra ra đúng khảo sát của chương trình tương ứng");
   const progs0 = (await P.list()).length, exams0 = (await quiz.getExams()).length;
   r = await call("POST", {}, { op: "trainFlowCreate", month }); ok(r.j.ok && (await P.list()).length === progs0 && (await quiz.getExams()).length === exams0, "tạo luồng lần nữa: cập nhật, không tạo trùng chương trình / đề");
 
