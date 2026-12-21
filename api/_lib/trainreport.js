@@ -39,15 +39,23 @@ function stats(rows) {
     notReg: rows.filter((r) => !r.registered && !r.cancelled), notTaken: reg.filter((r) => !r.taken), failed: tk.filter((r) => r.passed === false), cancelled: rows.filter((r) => r.cancelled)
   };
 }
-// Người nhận: mọi quản lí có email trong danh sách người xem. Mọi người nhận đều nhận bản tổng hợp toàn chương trình.
+// Người nhận: TOÀN BỘ ASM của ngành mà chương trình nhắm tới (đối tượng SR1/ASM1 -> ASM 1; SR2/ASM2 -> ASM 2), lấy từ Hồ sơ
+// nhân viên (còn làm việc, có email). Chương trình không gắn ngành (vd PC, tất cả nhân viên): như cũ, mọi quản lí trong danh sách người xem.
+// Mọi người nhận đều nhận bản tổng hợp toàn chương trình.
+const REPORT_CC = ["hoan.hoang@karofi.vn", "tuan.pham@karofi.com"]; // luôn CC khi gửi báo cáo cho quản lí
+const RP_MAIL = /^\S+@\S+\.\S+$/;
+function reportNganh(p) { return Array.from(new Set(((p && p.target) || []).map((t) => (/^(?:SR|ASM)([12])$/.exec(String(t)) || [])[1]).filter(Boolean))).sort(); }
 async function recipients(data) {
-  const viewers = (await quiz.getViewers()).filter((v) => v && /^\S+@\S+\.\S+$/.test(String(v.email || "").trim()));
+  const ng = reportNganh(data && data.program), want = new Set(ng.map((n) => "ASM" + n));
+  const viewers = ng.length
+    ? (await quiz.getCandidates()).filter((c) => c && !quiz.isLeft(c) && want.has(P.titleKey(c.title)) && RP_MAIL.test(String(c.email || "").trim())).map((c) => ({ email: c.email, name: c.name || "", title: quiz.titleOf(c) }))
+    : (await quiz.getViewers()).filter((v) => v && RP_MAIL.test(String(v.email || "").trim()));
   const cands = new Map((await quiz.getCandidates()).map((c) => [up(c.code), c]));
   const out = [];
   for (const v of viewers) {
     const admin = true; // mọi quản lí nhận bản toàn chương trình (có bảng theo từng quản lí)
     const rows = data.rows;
-    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", admin, rows, n: rows.length, survey: await enrich(surveyStats(data.survey || [], admin ? null : new Set(rows.map((r) => r.code)))) });
+    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", title: v.title || "", admin, rows, n: rows.length, survey: await enrich(surveyStats(data.survey || [], admin ? null : new Set(rows.map((r) => r.code)))) });
   }
   const seen = new Set(); return out.filter((r) => (seen.has(r.email) ? false : (seen.add(r.email), true)));
 }
@@ -283,4 +291,4 @@ function sampleSurvey() {
     apply: [{ t: "Kiến thức sản phẩm chuyên sâu", d: "Hiểu chi tiết về tính năng, công nghệ và hệ lõi lọc.", n: 8, ic: "cap" }, { t: "Hỗ trợ bán hàng thực tế", d: "Biết cách tư vấn cho khách, thêm kiến thức để bán hàng tốt hơn.", n: 6, ic: "users" }, { t: "Giảng viên tận tâm, nhiệt tình", d: "Truyền đạt dễ hiểu, chuyên sâu, giải thích rõ ràng, dễ áp dụng.", n: 5, ic: "board" }, { t: "Nội dung dễ hiểu, dễ áp dụng", d: "Ngắn gọn, dễ hiểu, nhiều kiến thức mới, tiếp thu khá tốt.", n: 4, ic: "star" }],
     next: [{ l: "Máy lọc nước / Hydro-ion kiềm", n: 21, ic: "drop" }, { l: "Sản phẩm mới / Model mới", n: 12, ic: "box" }, { l: "Gia dụng", n: 9, ic: "home" }, { l: "Điều hòa", n: 7, ic: "snow" }, { l: "Kỹ năng bán hàng", n: 7, ic: "chart" }, { l: "Bảo hành & kiến thức kỹ thuật", n: 6, ic: "shield" }] } };
 }
-module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyUrlForExam, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
+module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyUrlForExam, reportNganh, REPORT_CC, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
