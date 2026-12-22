@@ -19,9 +19,14 @@ async function markSent(id, codes, by) { await store.update(KEY(id), (cur) => { 
 
 // Người nhận: người đã THAM GIA. Buổi học online nên "tham gia" = đã đăng ký VÀ đã làm bài kiểm tra của buổi
 // (chương trình không có bài kiểm tra thì lấy người đã đăng ký). Còn làm việc, có email thì mới gửi được.
-async function recipients(p) {
+// scope: "taken" (mặc định) = đã đăng ký VÀ đã làm bài kiểm tra (chương trình không có bài kiểm tra: đã đăng ký);
+//        "registered" = toàn bộ người đã đăng ký; "all" = toàn bộ người trong danh sách của chương trình (được mời + đã đăng ký).
+const SCOPES = ["taken", "registered", "all"];
+function inScope(p, r, scope) { return scope === "all" ? true : scope === "registered" ? r.registered : r.registered && (p.examId ? r.taken : true); }
+async function recipients(p, scope) {
+  scope = SCOPES.indexOf(scope) >= 0 ? scope : "taken";
   const data = await TR.collect(p, { keepTest: true }), log = await sentLog(p.id);
-  const out = data.rows.filter((r) => r.registered && (p.examId ? r.taken : true)).map((r) => ({ code: r.code, name: r.name, email: r.email || "", sentAt: (log.sent[r.code] || {}).at || 0 }));
+  const out = data.rows.filter((r) => inScope(p, r, scope)).map((r) => ({ code: r.code, name: r.name, email: r.email || "", sentAt: (log.sent[r.code] || {}).at || 0, registered: !!r.registered, taken: !!r.taken }));
   const cands = await quiz.getCandidates(), mail = new Map(cands.map((c) => [up(c.code), c.email || ""]));
   out.forEach((x) => { x.email = mail.get(x.code) || x.email; });
   return out.sort((a, b) => String(a.name).localeCompare(String(b.name), "vi"));
@@ -67,4 +72,4 @@ function render(p, cand) {
   return { subject, html, text };
 }
 
-module.exports = { recipients, render, sentLog, markSent, link };
+module.exports = { recipients, render, sentLog, markSent, link, SCOPES };
