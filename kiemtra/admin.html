@@ -1197,6 +1197,15 @@ button.rd-st:disabled{opacity:.55;cursor:default}
 .exstep{display:none}
 .exstep.on{display:block;animation:exin .18s ease-out}
 @keyframes exin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Khối "Thời gian làm bài" gọn: nhãn + nút chọn nhanh cùng một hàng */
+.tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px;align-items:start}
+.tgrid>*{min-width:0}.tgrid .c3{grid-column:span 3}.tgrid .c2{grid-column:span 2}
+.tgrid .tl{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:30px;margin-bottom:4px}
+.tgrid .tl label{margin:0}.tgrid .tl .hint{font-weight:400;font-size:12px;color:var(--muted)}
+.tgrid .quickpick{gap:4px;margin:0}.tgrid .quickpick .btn{padding:3px 9px;min-height:26px;font-size:12px}
+.tgrid input:not([type=checkbox]),.tgrid select{margin-bottom:0}
+@media(max-width:900px){.tgrid .c2,.tgrid .c3{grid-column:1/-1}}
+#exBar .exsum{gap:4px}#exBar .exsum>*{font-size:12px;padding:3px 9px}
 .exstep>.exsec:first-child{border-top:0;margin-top:14px;padding-top:0}
 .exstep .exsec{display:flex;align-items:center;gap:8px}
 .exstep .exsec::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--brand);flex:0 0 auto}
@@ -2213,47 +2222,22 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
         <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFF6E0;border:1.5px solid #F0D58A;color:#6B4A00"><input type="checkbox" id="exPractice" style="width:18px;height:18px;margin-top:2px"> <span><b>Đề thi thử (không phải thi chính thức)</b><br><span class="small" style="color:#6B4A00">Thí sinh thấy dải chữ "THI THỬ" ở mọi màn hình; phiếu kết quả, ảnh chia sẻ và email đều ghi rõ "Thi thử, không phải thi chính thức". Điểm tuân thủ học tập <b>vẫn được quy đổi bình thường</b> (ghi là "nếu thi thật") để thí sinh hình dung điểm của mình.</span></span></label>
 
         <h2 class="exsec">Thời gian làm bài</h2>
-        <div class="grid2">
-          <div><label>Mở đề lúc (trống = mở ngay)</label><input type="datetime-local" id="exOpen"></div>
-          <div><label>Đóng đề lúc (trống = không đóng)</label><input type="datetime-local" id="exClose">
-            <div class="quickpick" style="margin-top:6px">
-              <button type="button" class="btn ghost sm" onclick="exCloseQuick(1)">+1 ngày</button>
-              <button type="button" class="btn ghost sm" onclick="exCloseQuick(3)">+3 ngày</button>
-              <button type="button" class="btn ghost sm" onclick="exCloseQuick(7)">+1 tuần</button>
-            </div>
-          </div>
-          <div><label>Cách tính giờ</label>
+        <div class="tgrid">
+          <div class="c3"><div class="tl"><label>Mở đề <span class="hint">trống = mở ngay</span></label></div><input type="datetime-local" id="exOpen"></div>
+          <div class="c3"><div class="tl"><label>Đóng đề <span class="hint">trống = không đóng</span></label><span class="quickpick"><button type="button" class="btn ghost sm" onclick="exCloseQuick(1)">+1 ngày</button><button type="button" class="btn ghost sm" onclick="exCloseQuick(3)">+3 ngày</button><button type="button" class="btn ghost sm" onclick="exCloseQuick(7)">+1 tuần</button></span></div><input type="datetime-local" id="exClose"></div>
+          <div class="c2"><div class="tl"><label>Cách tính giờ</label></div>
             <select id="exTimeMode" onchange="timeUi('ex')">
               <option value="">Lấy theo mặc định khi lưu</option>
               <option value="perQuestion">Theo thời gian từng câu</option>
               <option value="total">Theo thời gian toàn bài</option>
             </select>
           </div>
-          <div id="exTotalWrap" style="display:none"><label>Thời gian cả bài (phút)</label><input type="text" inputmode="numeric" id="exTotalMin" placeholder="trống = lấy giá trị mặc định khi lưu">
-            <div class="quickpick" style="margin-top:6px">
-              <button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=15">15 phút</button>
-              <button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=30">30 phút</button>
-              <button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=45">45 phút</button>
-              <button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=60">60 phút</button>
-            </div>
-          </div>
-          <div id="exSecWrap"><label>Thời gian tối đa mỗi câu (giây)</label><input type="text" inputmode="numeric" id="exSeconds" placeholder="trống = lấy giá trị mặc định khi lưu">
-            <div class="quickpick" style="margin-top:6px">
-              <button type="button" class="btn ghost sm" onclick="$('exSeconds').value=30">30s</button>
-              <button type="button" class="btn ghost sm" onclick="$('exSeconds').value=45">45s</button>
-              <button type="button" class="btn ghost sm" onclick="$('exSeconds').value=60">60s</button>
-              <button type="button" class="btn ghost sm" onclick="$('exSeconds').value=90">90s</button>
-            </div>
-          </div>
-          <div><label>Số lượt làm mỗi người</label><input type="text" inputmode="numeric" id="exAttempts" maxlength="2" placeholder="trống = 1 lượt">
-            <div class="quickpick" style="margin-top:6px">
-              <button type="button" class="btn ghost sm" onclick="$('exAttempts').value=1">1 lượt</button>
-              <button type="button" class="btn ghost sm" onclick="$('exAttempts').value=2">2 lượt</button>
-              <button type="button" class="btn ghost sm" onclick="$('exAttempts').value=3">3 lượt</button>
-            </div>
-            <p class="small" style="margin:4px 0 0">Muốn cho thêm 1 lượt thì đặt 2. Người đã làm sẽ được làm tiếp đến hết lượt. Kết quả chính thức (tổng quan, xuất Excel) lấy <b>lần điểm cao nhất</b>.</p></div>
-          <div><label>&nbsp;</label><label class="chk"><input type="checkbox" id="exRetake" onchange="$('exAttempts').disabled=this.checked"> Cho phép thí sinh làm lại không giới hạn</label></div>
+          <div class="c2" id="exTotalWrap" style="display:none"><div class="tl"><label>Phút cả bài</label><span class="quickpick"><button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=15">15</button><button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=30">30</button><button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=45">45</button><button type="button" class="btn ghost sm" onclick="$('exTotalMin').value=60">60</button></span></div><input type="text" inputmode="numeric" id="exTotalMin" placeholder="trống = lấy giá trị mặc định khi lưu"></div>
+          <div class="c2" id="exSecWrap"><div class="tl"><label>Giây mỗi câu</label><span class="quickpick"><button type="button" class="btn ghost sm" onclick="$('exSeconds').value=30">30</button><button type="button" class="btn ghost sm" onclick="$('exSeconds').value=45">45</button><button type="button" class="btn ghost sm" onclick="$('exSeconds').value=60">60</button><button type="button" class="btn ghost sm" onclick="$('exSeconds').value=90">90</button></span></div><input type="text" inputmode="numeric" id="exSeconds" placeholder="trống = lấy giá trị mặc định khi lưu"></div>
+          <div class="c2"><div class="tl"><label>Số lượt mỗi người</label><span class="quickpick"><button type="button" class="btn ghost sm" onclick="$('exAttempts').value=1">1</button><button type="button" class="btn ghost sm" onclick="$('exAttempts').value=2">2</button><button type="button" class="btn ghost sm" onclick="$('exAttempts').value=3">3</button></span></div><input type="text" inputmode="numeric" id="exAttempts" maxlength="2" placeholder="trống = 1 lượt">
+            <label class="chk" style="margin-top:6px"><input type="checkbox" id="exRetake" onchange="$('exAttempts').disabled=this.checked"> Làm lại không giới hạn</label></div>
         </div>
+        <p class="small" style="margin:6px 0 0">Làm nhiều lượt: kết quả chính thức (tổng quan, xuất Excel) lấy <b>lần điểm cao nhất</b>.</p>
 
         </div>
 <div class="exstep" data-step="2">
