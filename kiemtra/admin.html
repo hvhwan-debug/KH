@@ -3997,7 +3997,8 @@ function renderExHead(){
     '<span class="exh-br"></span><div class="exh-link">' + exIc('link') + '<a href="' + esc(link) + '" target="_blank" rel="noopener" title="Mở trang thí sinh">' + esc(link.replace(/^https?:\/\//, '')) + '</a><button class="btn ghost sm" type="button" onclick="copyText(\'' + esc(link) + '\', this)">Sao chép</button></div>';
   $('ehQ').textContent = qCountOf(e);
   renderExSum(e);
-  $('ehAct').innerHTML = '<button class="btn ghost sm exh-b" onclick="editExam(\'' + esc(e.id) + '\')" title="Chỉnh sửa thông tin đề">' + EXH_IC.edit + 'Chỉnh sửa</button><button class="btn ghost sm exh-b" onclick="switchTab(\'examset\')" title="Mở cài đặt của đề">' + exIc('set') + 'Cài đặt đề</button>' + (e.id !== EX_DEFAULT ? '<button class="btn ghost sm exh-b" onclick="setDefaultExamUI(\'' + esc(e.id) + '\')" title="Đề mặc định chỉ dùng trong trang quản trị; thí sinh vào bằng link hoặc mã đề">' + exIc('star') + 'Đặt làm đề mặc định</button>' : '') +
+  $('ehAct').innerHTML = '<button type="button" class="btn sm exh-b" onclick="exMailOpen(\'invite\', false, \'' + esc(e.id) + '\')" title="Xem thử rồi gửi email mời làm bài kiểm tra">Mời làm bài</button><button type="button" class="btn ghost sm exh-b" onclick="exMailOpen(\'remind\', false, \'' + esc(e.id) + '\')" title="Xem thử rồi gửi email nhắc người chưa nộp">Nhắc làm bài</button>' +
+    '<button class="btn ghost sm exh-b" onclick="editExam(\'' + esc(e.id) + '\')" title="Chỉnh sửa thông tin đề">' + EXH_IC.edit + 'Chỉnh sửa</button><button class="btn ghost sm exh-b" onclick="switchTab(\'examset\')" title="Mở cài đặt của đề">' + exIc('set') + 'Cài đặt đề</button>' + (e.id !== EX_DEFAULT ? '<button class="btn ghost sm exh-b" onclick="setDefaultExamUI(\'' + esc(e.id) + '\')" title="Đề mặc định chỉ dùng trong trang quản trị; thí sinh vào bằng link hoặc mã đề">' + exIc('star') + 'Đặt làm đề mặc định</button>' : '') +
     (e.id !== EX_DEFAULT ? '<button class="btn dghost sm exh-b" onclick="deleteExamUI(\'' + esc(e.id) + '\')">' + exIc('trash') + 'Xoá đề</button>' : '');
 }
 // Tóm tắt toàn bộ cài đặt cơ bản của đề, ngay ở đầu trang đề (bấm "Xem cài đặt đề" để mở / đóng)
@@ -4736,8 +4737,8 @@ function exResendReset(show){
   $('exResend').innerHTML = show ? '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" onclick="exMailOpen(\'invite\', false)">Mời làm bài</button><button type="button" class="btn ghost sm" onclick="exMailOpen(\'remind\', false)">Nhắc làm bài</button><span class="small">Mỗi nút đều mở xem thử trước khi gửi. Chỉ gửi cho người thuộc đối tượng, có email và chưa nộp bài.</span></div>' : '';
 }
 // Cửa sổ xem thử trước khi gửi: số người sẽ nhận + đúng nội dung email (dựng cho người đầu tiên sẽ nhận).
-async function exMailOpen(kind, fresh){
-  const id = $('exEditingId').value;
+async function exMailOpen(kind, fresh, examId){
+  const id = examId || $('exEditingId').value;
   if (!id){ alert('Lưu đề trước rồi mới gửi email.'); return; }
   const op = kind === 'invite' ? 'inviteExam' : 'remindExam', name = kind === 'invite' ? 'Mời làm bài' : 'Nhắc làm bài';
   let ov = $('exMailOv');
@@ -4754,7 +4755,7 @@ async function exMailOpen(kind, fresh){
     '<div class="small" style="margin-top:4px">Trong đối tượng: ' + t.audience + ' · đã nộp bài (không gửi): ' + t.done + ' · thiếu email (không gửi): ' + t.noEmail + (old ? ' · đã ' + (kind === 'invite' ? 'nhận thư mời' : 'được nhắc') + ' trước đó (không gửi trùng): ' + old : '') + '.</div></div>' +
     (j.mail ? '<div class="small" style="margin:0 0 4px">Tiêu đề: <b>' + esc(j.mail.subject) + '</b></div><div class="small" style="margin:0 0 8px">Mẫu dựng cho: ' + esc(j.mail.sampleName || '') + ' (mỗi người nhận đúng tên và thông tin của mình)</div><iframe title="Xem thử email" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:12px;background:#fff" sandbox=""></iframe>' : '') +
     '<div id="exMailRes" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end">' +
-    (old && !fresh ? '<button type="button" class="btn ghost sm" onclick="exMailOpen(\'' + kind + '\', true)">Gửi cả người đã ' + (kind === 'invite' ? 'nhận thư' : 'được nhắc') + '</button>' : '') +
+    (old && !fresh ? '<button type="button" class="btn ghost sm" onclick="exMailOpen(\'' + kind + '\', true, \'' + esc(id) + '\')">Gửi cả người đã ' + (kind === 'invite' ? 'nhận thư' : 'được nhắc') + '</button>' : '') +
     '<button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button><button type="button" class="btn sm" id="exMailGo" ' + (t.pending ? '' : 'disabled') + '>Gửi cho ' + t.pending + ' người</button></div>';
   if (j.mail) box.querySelector('iframe').srcdoc = j.mail.html;
   $('exMailGo').onclick = async function(){
