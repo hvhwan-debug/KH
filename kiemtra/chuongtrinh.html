@@ -762,18 +762,7 @@ function mountTaken(p, taken){
     if (!r.j.exists){ if (!(await askC('Tạo khảo sát sau đào tạo cho chương trình này?\n(9 câu như phiếu [KDGT] Khảo sát sau đào tạo; khảo sát ẩn danh, không hỏi mã nhân viên.)'))) return; var c = await api('POST', '/api/kt-program', { op:'surveyCreate', id:S.cur.id }); if (!c.j.ok) return toast(c.j.error || 'Lỗi.'); }
     try { await navigator.clipboard.writeText(url); toast('Đã chép link khảo sát: ' + url + (r.j.responses ? ' (đã có ' + r.j.responses + ' phiếu)' : '')); } catch(e){ prompt('Link khảo sát (chép gửi học viên):', url); }
   };
-  $('tkTh').onclick = async function(){
-    if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
-    var r0 = await api('GET', '/api/kt-program?op=previewThanks&id=' + encodeURIComponent(S.cur.id)); if (!r0.j.ok) return toast(r0.j.error || 'Lỗi.');
-    var rc = r0.j.recipients || [];
-    // Luôn mở bản xem trước (thư mẫu nếu chưa có người nhận); chưa có ai thì bấm Gửi chỉ báo lý do
-    previewBeforeSend('previewThanks', 'Xem trước thư cảm ơn và mời khảo sát', rc.length ? rc[0].code : '', rc.length, async function(){
-      if (!rc.length) return toast('Chưa có ai để gửi: cần người đã đăng ký, đã làm bài kiểm tra và có email (hoặc đã gửi hết).');
-      var ok = 0, fail = 0;
-      for (var i = 0; i < rc.length; i += 20){ var r = await api('POST', '/api/kt-program', { op:'thanksSend', id:S.cur.id, codes:rc.slice(i, i + 20).map(function(x){ return x.code; }) }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += Math.min(20, rc.length - i); } }
-      toast('Đã gửi thư cảm ơn và mời khảo sát cho ' + ok + ' người.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
-    });
-  };
+  $('tkTh').onclick = function(){ thOpen('taken'); };
   $('tkRp').onclick = function(){ previewBeforeSend('previewReport', 'Xem trước báo cáo gửi quản lí', '', 2, async function(){
     if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
     var rp = S.rp || { pick:{}, extra:[] }, em = Object.keys(rp.pick).filter(function(e){ return rp.pick[e]; }), ex = rp.extra.slice(), ok = 0, fail = 0;
@@ -1484,8 +1473,34 @@ function previewBeforeSend(op, title, firstCode, allCount, onSend){
     $('pvS').innerHTML = 'Tiêu đề thư: <b style="color:var(--ink)">' + esc(r.j.subject || '') + '</b>' +
       (r.j.note ? '<br>' + esc(r.j.note) : '') + (allCount > 1 && firstCode ? '<br>Xem trước nội dung sẽ gửi cho <b style="color:var(--ink)">' + esc(firstCode) + '</b> (đại diện) — bấm "Gửi" để gửi cho toàn bộ <b style="color:var(--ink)">' + allCount + '</b> người đã chọn.' : '');
     if (op === 'previewReport') rpRcpBox(r.j.recipients || [], r.j.cc || '');
+    if (op === 'previewThanks') thScopeBox();
     $('pvSend').classList.remove('hide'); S.pvOnSend = onSend; $('pv').classList.remove('hide'); $('pvF').onload = fitPvFrame;
   })();
+}
+// Thư cảm ơn + mời khảo sát: chọn nhóm người nhận (đã tham gia / toàn bộ người đăng ký / toàn bộ danh sách), xem trước rồi gửi.
+async function thOpen(scope){
+  if (!S.mail) return toast('Máy chủ chưa cấu hình gửi email.');
+  var r0 = await api('GET', '/api/kt-program?op=previewThanks&id=' + encodeURIComponent(S.cur.id) + '&scope=' + scope); if (!r0.j.ok) return toast(r0.j.error || 'Lỗi.');
+  var rc = r0.j.recipients || [];
+  S.th = { scope: scope, counts: r0.j.counts || {}, hasExam: r0.j.hasExam }; S.pvQ = '&scope=' + scope;
+  // Luôn mở bản xem trước (thư mẫu nếu chưa có người nhận); chưa có ai thì bấm Gửi chỉ báo lý do
+  previewBeforeSend('previewThanks', 'Xem trước thư cảm ơn và mời khảo sát', rc.length ? rc[0].code : '', rc.length, async function(){
+    if (!rc.length) return toast('Nhóm đã chọn không còn ai để gửi (chưa có email hoặc đã nhận thư trước đó).');
+    var ok = 0, fail = 0;
+    for (var i = 0; i < rc.length; i += 20){ var r = await api('POST', '/api/kt-program', { op:'thanksSend', id:S.cur.id, scope:scope, codes:rc.slice(i, i + 20).map(function(x){ return x.code; }) }); if (r.j.ok){ ok += r.j.sent; fail += (r.j.failed || []).length; } else { fail += Math.min(20, rc.length - i); } }
+    toast('Đã gửi thư cảm ơn và mời khảo sát cho ' + ok + ' người.' + (fail ? ' ' + fail + ' người gửi lỗi.' : ''));
+  });
+}
+function thScopeBox(){
+  var t = S.th || {}, c = t.counts || {}, box = document.createElement('div');
+  box.style.cssText = 'margin-top:8px;padding:10px 12px;border:1px solid var(--line,#dde5f0);border-radius:10px;background:#f7faff;color:var(--ink)';
+  var opt = function(v, label){ return '<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="radio" name="thSc" value="' + v + '"' + (t.scope === v ? ' checked' : '') + '><span>' + label + ' <b>(' + (c[v] || 0) + ' người)</b></span></label>'; };
+  box.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Gửi cho</div>' +
+    opt('taken', t.hasExam ? 'Người đã tham gia (đã đăng ký và làm bài kiểm tra)' : 'Người đã tham gia (đã đăng ký)') +
+    opt('registered', 'Toàn bộ người đã đăng ký') + opt('all', 'Toàn bộ người trong danh sách chương trình (gồm cả người chưa đăng ký)') +
+    '<div style="margin-top:4px;font-size:12px;color:var(--muted)">Số người là số còn gửi được (có email, chưa nhận thư này). Người đã nhận trước đó không nhận lại.</div>';
+  box.addEventListener('change', function(e){ if (e.target.name === 'thSc' && e.target.value !== t.scope) thOpen(e.target.value); });
+  $('pvS').appendChild(box);
 }
 // Báo cáo cho quản lí: hiện danh sách người nhận (tên, email, đã gửi lúc nào), bỏ tick để không gửi, thêm email ngoài danh sách.
 // Lựa chọn nằm trong S.rp = { pick:{email:true/false}, extra:[email] } và được đọc khi bấm "Gửi".
