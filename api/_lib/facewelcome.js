@@ -5,7 +5,18 @@ const BR = { navy: "#0056C3", soft: "#EAF5FF", line: "#BFE0FB", ink: "#17325E", 
 const FONT = "'Be Vietnam Pro','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Đơn gửi từ màn đăng nhập (không quét khuôn mặt): thư báo ngắn, hướng dẫn đăng nhập bằng mã NV + email.
+function renderLogin(c) {
+  const name = String(c.name || "").trim();
+  const url = (cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "") + "/kiemtra/";
+  const subject = "Thông tin đăng ký của bạn đã được phê duyệt";
+  const lines = ["Kính gửi Anh/Chị " + name + ",", "Quản trị viên đã duyệt thông tin đăng ký của Anh/Chị.", "Anh/Chị đăng nhập bằng mã nhân viên " + c.code + " và email nhận thư này."];
+  const html = '<div style="font-family:' + FONT + ';color:' + BR.ink + ';font-size:15px;line-height:1.7">' + lines.map((l) => "<p>" + esc(l) + "</p>").join("") + '<p><a href="' + esc(url) + '" style="display:inline-block;background:' + BR.navy + ';color:#fff;text-decoration:none;font-weight:800;padding:11px 24px;border-radius:999px">Đăng nhập</a></p><p>Trân trọng,<br>Đào tạo Kinh doanh – Kênh GT</p></div>';
+  return { subject, html, text: lines.join("\n") + "\n\nĐăng nhập: " + url + "\n\nTrân trọng,\nĐào tạo Kinh doanh – Kênh GT" };
+}
+
 function render(c) {
+  if (c.source === "login") return renderLogin(c);
   const name = String(c.name || "").trim();
   let H0 = ""; try { H0 = require("./honorific").honorific(name, true) || ""; } catch (e) { H0 = ""; }
   const AC = H0 || "Anh/Chị"; // xưng hô theo giới tính suy ra từ tên; không đoán được thì giữ Anh/Chị
