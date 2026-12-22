@@ -106,10 +106,15 @@ const handler = async function (context, req) {
         if (!p) return reply(context, 404, { ok: false, error: "Không tìm thấy chương trình." });
         const TM = require("../_lib/thanksmail");
         try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { /* khảo sát chưa tạo được thì vẫn cho xem thư */ }
-        const rc = await TM.recipients(p), code = P.up(q.code || ""), one = rc.find((x) => x.code === code), m = TM.render(p, one || { code: "T000000000", name: "Nguyễn Văn An" });
+        // scope: taken = đã đăng ký + làm bài (mặc định) · registered = toàn bộ người đăng ký · all = toàn bộ danh sách chương trình
+        const scope = TM.SCOPES.indexOf(q.scope) >= 0 ? q.scope : "taken", all = await TM.recipients(p, "all");
+        const pend = (sc) => all.filter((x) => x.email && !x.sentAt && (sc === "all" || (sc === "registered" ? x.registered : x.registered && (p.examId ? x.taken : true)))).length;
+        const counts = { taken: pend("taken"), registered: pend("registered"), all: pend("all") };
+        const rc = await TM.recipients(p, scope), code = P.up(q.code || ""), one = rc.find((x) => x.code === code), m = TM.render(p, one || { code: "T000000000", name: "Nguyễn Văn An" });
         const ok = rc.filter((x) => x.email && !x.sentAt), sent = rc.filter((x) => x.sentAt).length, noMail = rc.filter((x) => !x.email).length;
-        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, recipients: ok.map((x) => ({ code: x.code, name: x.name, email: x.email })),
-          note: ok.length + " người đã tham gia (đăng ký và làm bài kiểm tra) sẽ nhận thư" + (sent ? " (bỏ qua " + sent + " người đã nhận trước đó)" : "") + (noMail ? ", " + noMail + " người chưa có email nên không gửi được" : "") + ". Thư kèm đường dẫn khảo sát: " + TM.link(p) });
+        const label = { taken: "người đã tham gia (đăng ký" + (p.examId ? " và làm bài kiểm tra)" : ")"), registered: "người đã đăng ký", all: "người trong danh sách chương trình" }[scope];
+        return reply(context, 200, { ok: true, html: m.html, subject: m.subject, scope, counts, hasExam: !!p.examId, recipients: ok.map((x) => ({ code: x.code, name: x.name, email: x.email })),
+          note: ok.length + " " + label + " sẽ nhận thư" + (sent ? " (bỏ qua " + sent + " người đã nhận trước đó)" : "") + (noMail ? ", " + noMail + " người chưa có email nên không gửi được" : "") + ". Thư kèm đường dẫn khảo sát riêng cho từng người." });
       }
       if (op === "previewRemind") { // xem trước thư NHẮC NHỞ HOÀN TẤT ĐĂNG KÝ (remindMail) — dùng trước khi "Gửi nhắc nhở"
         const p = await P.get(String(q.id || ""));
@@ -274,11 +279,11 @@ const handler = async function (context, req) {
       if (!codes.length) return reply(context, 400, { ok: false, error: "Chưa chọn người nhận." });
       if (codes.length > BATCH) return reply(context, 400, { ok: false, error: "Mỗi lần gửi tối đa " + BATCH + " người." });
       try { await require("../_lib/trainreport").ensureSurvey(p); } catch (e) { return reply(context, 400, { ok: false, error: "Chưa tạo được khảo sát: " + e.message }); }
-      const rc = await TM.recipients(p), byCode = {}; rc.forEach((x) => { byCode[x.code] = x; });
+      const scope = TM.SCOPES.indexOf(b.scope) >= 0 ? b.scope : "taken", rc = await TM.recipients(p, scope), byCode = {}; rc.forEach((x) => { byCode[x.code] = x; });
       const sent = [], failed = [];
       for (const code of codes) {
         const x = byCode[code];
-        if (!x) { failed.push({ code, reason: "Chưa tham gia (chưa đăng ký hoặc chưa làm bài)" }); continue; }
+        if (!x) { failed.push({ code, reason: scope === "all" ? "Không thuộc danh sách chương trình" : scope === "registered" ? "Chưa đăng ký" : "Chưa tham gia (chưa đăng ký hoặc chưa làm bài)" }); continue; }
         if (!x.email) { failed.push({ code, reason: "Chưa có email" }); continue; }
         if (x.sentAt) { failed.push({ code, reason: "Đã gửi trước đó" }); continue; }
         const m = TM.render(p, x);
