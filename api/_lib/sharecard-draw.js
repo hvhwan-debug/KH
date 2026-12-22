@@ -205,21 +205,23 @@ function drawShareCard(ctx, W, H, d){
     var cI = d.compImg, cH = 2 * L.ringO + 36, cW = cH * cI.width / cI.height; if (cW > 2 * L.ringO + 40){ cW = 2 * L.ringO + 40; cH = cW * cI.height / cI.width; }
     ctx.save(); ctx.shadowColor = 'rgba(0,20,80,.45)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12; ctx.drawImage(cI, rx - cW / 2, ry - cH / 2, cW, cH); ctx.restore();
   } else {
-    // vòng tỉ lệ đúng: màu theo mốc điểm. Từ 90% trở lên: vòng phát sáng xanh ngọc + bụi sáng + tia lấp lánh (thành tích nổi bật)
+    // vòng tỉ lệ đúng: màu theo mốc điểm, phát sáng + bụi sáng + đốm lấp lánh (đúng 100% rực rỡ nhất, 70-99% dịu hơn; dưới 70% vòng trơn, không lấp lánh)
     var rcol = tier === 'sc-red' ? ['#FF9C8E', '#F0594F'] : tier === 'sc-yellow' ? ['#FFD98A', '#F0A93A'] : tier === 'sc-blue' ? ['#A8D2FF', '#3B82F6'] : ['#7AE8B4', '#14A558'], rw = 20;
-    var shine = pct >= 90;
+    var shine = pct >= 70, hi = pct >= 90;
+    var gc = hi ? '40,230,200' : tier === 'sc-red' ? '255,130,110' : tier === 'sc-yellow' ? '255,200,90' : '110,185,255';
     if (shine){
-      // Từ 90%: vòng mảnh chuyển màu xanh lá -> xanh ngọc theo chiều kim đồng hồ, phát sáng nhẹ, một chớp sáng ở đầu vòng, bụi sáng thưa
+      // Vòng mảnh phát sáng; từ 90% chuyển màu xanh lá -> xanh ngọc theo chiều kim đồng hồ, dưới 90% dùng màu của mốc điểm
       var srw = 16, a1s = -Math.PI/2 + Math.PI*2*Math.max(pct, 2)/100, full = pct >= 100;
-      ctx.fillStyle = rg(rx, ry, Rr - 20, Rr + 46, [[0, 'rgba(40,230,200,0)'], [.45, 'rgba(40,230,200,' + (full ? .16 : .11) + ')'], [1, 'rgba(40,200,255,0)']]);
+      ctx.fillStyle = rg(rx, ry, Rr - 20, Rr + 46, [[0, 'rgba(' + gc + ',0)'], [.45, 'rgba(' + gc + ',' + (full ? .16 : .11) + ')'], [1, 'rgba(' + gc + ',0)']]);
       ctx.beginPath(); ctx.arc(rx, ry, Rr + 46, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = 'rgba(4,28,86,.55)'; ctx.beginPath(); ctx.arc(rx, ry, Rr - srw / 2, 0, Math.PI*2); ctx.fill();
       ctx.lineWidth = srw; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.beginPath(); ctx.arc(rx, ry, Rr, 0, Math.PI*2); ctx.stroke();
       var ringGrad;
-      if (ctx.createConicGradient){ ringGrad = ctx.createConicGradient(-Math.PI/2, rx, ry);
+      if (!hi) ringGrad = lg(rx - Rr, ry - Rr, rx + Rr, ry + Rr, [[0, rcol[0]], [1, rcol[1]]]);
+      else if (ctx.createConicGradient){ ringGrad = ctx.createConicGradient(-Math.PI/2, rx, ry);
         [[0, '#C8FAD0'], [.1, '#A6F27A'], [.24, '#C2F23C'], [.34, '#9BEF3E'], [.46, '#4EE68E'], [.58, '#24DCC4'], [.72, '#18D0EC'], [.86, '#2EE3D6'], [1, '#C8FAD0']].forEach(function(c){ ringGrad.addColorStop(c[0], c[1]); }); }
       else ringGrad = lg(rx + Rr, ry - Rr, rx - Rr, ry + Rr, [[0, '#8EF27A'], [.5, '#43E6A4'], [1, '#1FCFE8']]);
-      ctx.save(); ctx.shadowColor = 'rgba(70,240,190,.95)'; ctx.shadowBlur = full ? 30 : 21; ctx.strokeStyle = ringGrad; ctx.lineCap = full ? 'butt' : 'round';
+      ctx.save(); ctx.shadowColor = hi ? 'rgba(70,240,190,.95)' : 'rgba(' + gc + ',.95)'; ctx.shadowBlur = full ? 30 : 21; ctx.strokeStyle = ringGrad; ctx.lineCap = full ? 'butt' : 'round';
       ctx.beginPath(); ctx.arc(rx, ry, Rr, -Math.PI/2, full ? Math.PI * 1.5 : a1s); ctx.stroke(); ctx.shadowBlur = 0;
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.arc(rx, ry, Rr + 1, -Math.PI/2, full ? Math.PI * 1.5 : a1s); ctx.stroke(); ctx.restore(); // lõi sáng giữa vòng (hiệu ứng ống phát sáng)
       ctx.save(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.38)'; ctx.beginPath(); ctx.arc(rx, ry, Rr + srw / 2 - 2.5, -Math.PI/2, full ? Math.PI * 1.5 : a1s); ctx.stroke();
@@ -235,7 +237,7 @@ function drawShareCard(ctx, W, H, d){
       var glint = function(ang, s, rays){
         var x = rx + Math.cos(ang) * Rr, y = ry + Math.sin(ang) * Rr;
         ctx.save(); ctx.translate(x, y);
-        ctx.fillStyle = rg(0, 0, 0, s * 1.7, [[0, 'rgba(255,255,255,1)'], [.22, 'rgba(250,255,230,.85)'], [.5, 'rgba(200,255,150,.32)'], [1, 'rgba(150,255,170,0)']]);
+        ctx.fillStyle = rg(0, 0, 0, s * 1.7, [[0, 'rgba(255,255,255,1)'], [.22, 'rgba(250,255,230,.85)'], [.5, hi ? 'rgba(200,255,150,.32)' : 'rgba(' + gc + ',.32)'], [1, hi ? 'rgba(150,255,170,0)' : 'rgba(' + gc + ',0)']]);
         ctx.beginPath(); ctx.arc(0, 0, s * 1.7, 0, Math.PI*2); ctx.fill();
         rays.forEach(function(r){
           ctx.save(); ctx.rotate(r[0] * Math.PI / 180); var L = s * r[1], w = s * r[2];
@@ -245,8 +247,8 @@ function drawShareCard(ctx, W, H, d){
         ctx.fillStyle = 'rgba(255,255,255,1)'; ctx.beginPath(); ctx.arc(0, 0, s * .28, 0, Math.PI*2); ctx.fill();
         ctx.restore();
       };
-      // Đúng 100% mới có chớp sáng lớn; 90-99% hai chớp nhỏ hơn
-      if (!full){ glint(-Math.PI * .26, 22, [[-42, 2, .065, .8], [48, 1.35, .05, .65], [0, 1, .035, .4], [90, 1, .035, .4]]); glint(Math.PI * .73, 12, [[-42, 1.6, .045, .5], [48, 1, .035, .35]]); }
+      // Đúng 100% mới có chớp sáng lớn; dưới 100% hai chớp nhỏ hơn, chỉ đặt trên phần vòng đã tô
+      if (!full){ if (pct >= 14) glint(-Math.PI * .26, 22, [[-42, 2, .065, .8], [48, 1.35, .05, .65], [0, 1, .035, .4], [90, 1, .035, .4]]); if (pct >= 63) glint(Math.PI * .73, 12, [[-42, 1.6, .045, .5], [48, 1, .035, .35]]); }
       else {
       glint(-Math.PI * .26, 30, [[-42, 2.3, .08, .95], [48, 1.6, .065, .85], [0, 1.3, .04, .6], [90, 1.3, .04, .6], [-18, .95, .03, .45], [-66, .95, .03, .45], [22, .75, .025, .35], [70, .75, .025, .35]]);
       glint(Math.PI * .73, 18, [[-42, 1.8, .05, .65], [48, 1.1, .04, .45]]);
