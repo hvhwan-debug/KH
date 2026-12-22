@@ -12,7 +12,7 @@ const ic = (n, w) => '<img src="' + BASE + n + '.png" width="' + w + '" height="
 // o: { hon, name, org, title, description, duration, deadlineMs, openMs, ctaUrl, note, closing, materials, support, compliance:{hi,mid,low}|null, replaces }
 function build(o) {
   const hon = o.hon || "Anh/Chị", title = String(o.title || "Bài kiểm tra").trim(), org = o.org && !/^đ(à|a)o t(ạ|a)o kinh doanh$/i.test(o.org) ? o.org : "Đào tạo Kinh doanh – Kênh GT";
-  const url = /^https?:\/\//i.test(o.ctaUrl || "") ? o.ctaUrl : "#", shortUrl = url.replace(/^https?:\/\//, "");
+  const url = /^https?:\/\//i.test(o.ctaUrl || "") ? o.ctaUrl : "#";
   // Tên bài bỏ chữ "Kiểm tra:" / "Bài kiểm tra" ở đầu (đề tự sinh từ chương trình có tên "Kiểm tra: <chương trình>") để tiêu đề không lặp
   // "THAM GIA BÀI KIỂM TRA / KIỂM TRA: ..." và tiêu đề email không thành "tham gia: Kiểm tra: ...".
   const name0 = title.replace(/^(?:bài\s+)?kiểm\s+tra\s*[:\-–]?\s*/i, "").trim() || title, name = name0.charAt(0).toUpperCase() + name0.slice(1);
@@ -28,7 +28,7 @@ function build(o) {
   const from = op ? "Từ " + op.time + ",<br>ngày " + op.date : "Từ nay";
   const dlHtml = dl ? from + "<br>đến " + dl.time + ",<br>" + dl.wd + ", ngày<br>" + hl(dl.date) : from + (op ? "" : ",<br>không giới hạn");
   const span = (op ? "từ " + op.time + " ngày " + op.date : "từ nay") + (dl ? " đến " + dl.time + ", " + dl.wd + ", ngày " + dl.date : op ? "" : ", không giới hạn");
-  const linkHtml = '<a href="' + esc(url) + '" target="_blank" style="display:inline-block;background-color:#2A74E0;background-image:linear-gradient(90deg,#1F66D8,#3C8BF2);color:#fff;text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.45;padding:12px 10px;border-radius:12px;word-break:break-word;' + F + '">' + esc(shortUrl).replace(/^([^\/]+\/)/, "$1<br>").replace(/(\/)(\?)/, "$1<br>$2") + "</a>";
+  const linkHtml = '<a href="' + esc(url) + '" target="_blank" style="display:inline-block;background-color:#2A74E0;color:#fff;text-decoration:none;font-weight:800;font-size:13px;line-height:1.3;padding:8px 14px;border-radius:18px;white-space:nowrap;' + F + '">Vào làm bài</a>';
   const info = sect("THÔNG TIN BÀI KIỂM TRA", '<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>' + col("iv-monitor", "Hình thức", "Trực tuyến", true) + col("iv-clock", "Thời gian làm bài", esc(o.duration || "Theo hướng dẫn trên hệ thống")) + col("iv-cal", "Thời gian mở đề", dlHtml) + col("iv-link", "Link bài kiểm tra", linkHtml) + "</tr></table>");
   const cp = o.compliance, pct = (n) => Math.round(n * 10) + "%";
   const rows = cp ? [["Đạt từ " + pct(cp.hi) + " trở lên", "20 điểm"], ["Từ " + pct(cp.mid) + " đến dưới " + pct(cp.hi), "15 điểm"], ["Từ " + pct(cp.low) + " đến dưới " + pct(cp.mid), "10 điểm"], ["Dưới " + pct(cp.low) + " hoặc không tham gia", "0 điểm"]] : [];
