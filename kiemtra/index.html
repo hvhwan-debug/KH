@@ -3336,9 +3336,10 @@ function checkDone(j, code, email){
       '<div class="fs ok"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M20 6 9 17l-5-5"/></svg></b><span><strong>Khuôn mặt: đã xác thực</strong>Ảnh có đúng một người, chụp trực tiếp qua máy ảnh.</span></div>' +
       '<div class="fs bad"><b><svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg></b><span><strong>Thông tin đăng nhập: chưa khớp</strong>' + esc(j.error || 'Không tìm thấy thông tin khớp với mã nhân viên và email đã nhập.') + '</span></div>' +
       '<p>Kiểm tra lại mã nhân viên và email rồi bấm Tiếp tục. Mỗi lần thử sau vẫn cần chụp lại khuôn mặt cho tới khi nhập đúng.</p></div>';
+    if (j.notFound) regOffer(code, email);
     return;
   }
-  if (!j.ok){ msg('checkMsg', j.error || 'Có lỗi xảy ra, thử lại sau.'); return; }
+  if (!j.ok){ msg('checkMsg', j.error || 'Có lỗi xảy ra, thử lại sau.'); if (j.notFound) regOffer(code, email); return; }
   ST.cand = { birth:j.candidate.birth, code:j.candidate.code, name:j.candidate.name, email:j.candidate.email, manager:j.candidate.manager, phone:j.candidate.phone || '', segment:j.candidate.segment || 'both', title:j.candidate.title || 'PC', province:j.candidate.province || '', region:j.candidate.region || '', needRegion:!!j.candidate.needRegion, test:!!j.candidate.test, testChoice:!!j.candidate.testChoice, inCode:code, inEmail:email };
   ST.phoneNew = ''; ST.rgNew = null; ST.pending = !!j.pendingRequest;
   ST.exam = j.exam || {};
@@ -3348,6 +3349,53 @@ function checkDone(j, code, email){
   ST.inProgress = j.inProgress || null;
   ST.attempts = j.attempts || null;
   vgWait(12000).then(renderConfirm); // đọc hết câu đang đọc rồi mới sang màn Xác nhận thông tin
+}
+
+/* ---------- Chưa có thông tin trong hệ thống: gửi đủ thông tin chờ quản trị viên duyệt ---------- */
+function regOffer(code, email){
+  var box = $('checkMsg'), b = document.createElement('button');
+  b.type = 'button'; b.id = 'regOpen'; b.style.cssText = 'display:block;margin:8px auto 0;padding:6px 8px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#0056C3;text-decoration:underline;cursor:pointer';
+  b.textContent = 'Chưa có thông tin? Gửi duyệt';
+  b.onclick = function(){ regForm(code, email); };
+  box.appendChild(b);
+}
+function regForm(code, email){
+  var st = 'width:100%;box-sizing:border-box;height:46px;padding:0 12px;font:inherit;font-size:16px;border:1px solid #CFE0F5;border-radius:12px;background:#F8FBFF;color:#0B2559';
+  function fld(id, label, html){ return '<div class="field"><label for="' + id + '">' + label + '</label>' + html + '</div>'; }
+  function inp(id, type, val, extra){ return '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '" maxlength="120" required style="' + st + '" ' + (extra || '') + '>'; }
+  function sel(id, opts){ return '<select id="' + id + '" required style="' + st + '"><option value="">-- Chọn --</option>' + opts.map(function(o){ return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+  var ov = document.createElement('div'); ov.id = 'regOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(8,28,70,.6);overflow:auto;padding:16px 10px';
+  ov.innerHTML = '<form style="max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;text-align:left" novalidate>' +
+    '<h2 style="margin:0 0 4px;font-size:19px">Tạo thông tin gửi duyệt</h2><p style="margin:0 0 12px;font-size:13.5px;color:#56688A">Điền đủ các ô. Quản trị viên duyệt xong, bạn nhận email và đăng nhập được.</p>' +
+    fld('rgCode', 'Mã nhân viên', inp('rgCode', 'text', code)) + fld('rgName', 'Họ và tên', inp('rgName', 'text', '')) +
+    fld('rgEmail', 'Email', inp('rgEmail', 'email', email)) + fld('rgPhone', 'Số điện thoại', inp('rgPhone', 'tel', '', 'inputmode="tel"')) +
+    fld('rgTitle', 'Chức danh', sel('rgTitle', [['PC','PC'],['SR','SR'],['ASM','ASM'],['RSM','RSM']])) +
+    fld('rgMgr', 'Quản lí trực tiếp', inp('rgMgr', 'text', '')) +
+    fld('rgSeg', 'Ngành hàng', sel('rgSeg', [['may_loc','Máy lọc nước'],['gia_dung','Gia dụng'],['both','Cả hai ngành']])) +
+    fld('rgProv', 'Tỉnh / thành đang làm việc', sel('rgProv', PROVINCES.map(function(p){ return [p, p]; }))) +
+    fld('rgRegion', 'Miền bán hàng', sel('rgRegion', [['bac','Miền Bắc'],['nam','Miền Nam']])) +
+    fld('rgBirth', 'Ngày sinh', inp('rgBirth', 'date', '')) +
+    '<div id="rgMsg" role="alert" style="margin:6px 0;font-size:14px;color:#B3261E"></div>' +
+    '<button class="btn go" type="submit" id="rgSend" style="width:100%">Gửi duyệt</button>' +
+    '<button class="btn ghost" type="button" id="rgClose" style="width:100%;margin-top:8px">Đóng</button></form>';
+  document.body.appendChild(ov);
+  $('rgClose').onclick = function(){ ov.remove(); };
+  ov.querySelector('form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var body = { code:$('rgCode').value, name:$('rgName').value, email:$('rgEmail').value, phone:$('rgPhone').value, title:$('rgTitle').value, manager:$('rgMgr').value, segment:$('rgSeg').value, province:$('rgProv').value, region:$('rgRegion').value, birthDate:$('rgBirth').value };
+    var miss = Object.keys(body).some(function(k){ return !String(body[k]).trim(); });
+    if (miss){ $('rgMsg').textContent = 'Vui lòng điền đủ tất cả các ô.'; return; }
+    var btn = $('rgSend'); btn.disabled = true; btn.textContent = 'Đang gửi…'; $('rgMsg').textContent = '';
+    var r; try { r = await api('/api/dang-ky-thong-tin', body); } catch(err){ r = null; }
+    if (r && r.j && r.j.ok){
+      ov.remove();
+      msg('checkMsg', r.j.already ? 'Thông tin của bạn đã gửi trước đó và đang chờ duyệt.' : 'Đã gửi thông tin. Quản trị viên duyệt xong, bạn sẽ nhận email.', 'ok');
+      return;
+    }
+    btn.disabled = false; btn.textContent = 'Gửi duyệt';
+    $('rgMsg').textContent = (r && r.j && r.j.error) || 'Không gửi được, vui lòng thử lại.';
+  });
 }
 
 /* ---------- Bước 2: xác nhận + thể lệ ---------- */

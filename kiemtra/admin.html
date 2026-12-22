@@ -2608,8 +2608,8 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
     <div id="tab-candidates" class="tabpane hide">
       <div class="cand-views" role="tablist" aria-label="Chế độ xem hồ sơ học tập"><button type="button" id="cvList" class="on" role="tab" onclick="candView('list')">Danh sách</button><button type="button" id="cvStats" role="tab" onclick="candView('stats')">Thống kê hồ sơ</button><button type="button" id="cvLogins" role="tab" onclick="candView('logins')">Lịch sử đăng nhập</button></div>
       <div class="card hide" id="faceAppCard" style="border-color:#7BB6F0">
-        <h1>Đăng ký khuôn mặt chờ duyệt (<span id="faceAppCount">0</span>)</h1>
-        <p class="small" style="margin-top:-4px">Nhân viên chưa có trong hệ thống tự đăng ký và quét khuôn mặt. Kiểm tra ảnh, sửa thông tin nếu cần rồi bấm <b>Duyệt</b>: hệ thống tạo hồ sơ và lưu khuôn mặt để lần sau vào được bằng khuôn mặt. Mã nhân viên bắt buộc và không được trùng.</p>
+        <h1>Đăng ký chờ duyệt (<span id="faceAppCount">0</span>)</h1>
+        <p class="small" style="margin-top:-4px">Nhân viên chưa có trong hệ thống tự đăng ký (quét khuôn mặt, hoặc gửi thông tin từ màn đăng nhập). Kiểm tra ảnh, sửa thông tin nếu cần rồi bấm <b>Duyệt</b>: hệ thống tạo hồ sơ và lưu khuôn mặt để lần sau vào được bằng khuôn mặt. Mã nhân viên bắt buộc và không được trùng.</p>
         <div id="faceAppList"></div>
       </div>
       <div class="card hide" id="candReqCard" style="border-color:#F0C36A">
@@ -5966,9 +5966,17 @@ function renderFaceApps(list){
     '<div><label>Chức danh</label><select data-f="title" ' + ia + '>' + faTitleOpts(r.title) + '</select></div>' +
     '<div><label>Số điện thoại</label><input type="text" data-f="phone" ' + ia + ' value="' + esc(r.phone || '') + '"></div>' +
     '<div><label>Quản lí (không bắt buộc)</label><select id="faMs' + esc(r.id) + '" onchange="mgrPick(\'faMs' + esc(r.id) + '\',\'faMi' + esc(r.id) + '\')" ' + ia + '></select><input type="text" data-f="manager" id="faMi' + esc(r.id) + '" class="hide" maxlength="100" placeholder="Gõ tên quản lí" ' + ia + '></div></div>' +
+    faLoginExtra(r) +
     '<div class="msg err hide" data-m style="margin-top:8px"></div>' +
     '<div class="ac" style="margin-top:10px"><button class="btn sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',true)">Duyệt, tạo hồ sơ</button><button class="btn ghost sm" type="button" onclick="faceAppDo(\'' + esc(r.id) + '\',false)">Từ chối</button></div></div></div>').join('');
-  list.forEach(r => { try { mgrFill('faMs' + r.id, 'faMi' + r.id, ''); } catch (e) { /* chưa có danh sách quản lí */ } });
+  list.forEach(r => { try { mgrFill('faMs' + r.id, 'faMi' + r.id, r.manager || ''); } catch (e) { /* chưa có danh sách quản lí */ } });
+}
+// Đơn gửi từ màn đăng nhập: hiện thêm ngành, tỉnh, miền, ngày sinh, quản lí đã khai và cảnh báo nếu mã đã có hồ sơ
+function faLoginExtra(r){
+  const ex = r.existing ? '<div class="msg err" style="margin-top:8px">Mã này đã có hồ sơ: ' + esc(r.existing.name || '(chưa có tên)') + ' · ' + esc(r.existing.email || 'chưa có email') + '. Chỉ duyệt khi đúng là cùng một người: email hồ sơ sẽ đổi thành email trong đơn.</div>' : '';
+  if (r.source !== 'login') return ex;
+  const seg = { may_loc:'Máy lọc nước', gia_dung:'Gia dụng', both:'Cả hai ngành' }[r.segment] || '';
+  return '<div class="small" style="margin-top:8px"><b>Gửi từ màn đăng nhập (chưa quét khuôn mặt).</b> Quản lí khai: ' + esc(r.manager || '') + ' · Ngành: ' + esc(seg) + ' · ' + esc(r.province || '') + ' · ' + (r.region === 'bac' ? 'Miền Bắc' : r.region === 'nam' ? 'Miền Nam' : '') + ' · Ngày sinh: ' + esc(String(r.birthDate || '').split('-').reverse().join('/')) + '</div>' + ex;
 }
 function faTitleOpts(cur){
   const seen = {}, out = [];
@@ -5994,11 +6002,11 @@ async function faceAppDo(id, ok){
   let { j } = await api('POST','/api/kt-admin', body);
   if (!j.ok && j.exists && ok){
     const x = j.existing || {};
-    if (!confirm('Mã ' + x.code + ' đã có hồ sơ: ' + (x.name || '(chưa có tên)') + (x.email ? ' · ' + x.email : '') + (x.title ? ' · ' + x.title : '') + '.\n\nGắn khuôn mặt vừa quét vào hồ sơ này? (Chỉ bấm OK khi đúng là cùng một người.)')) return;
+    if (!confirm('Mã ' + x.code + ' đã có hồ sơ: ' + (x.name || '(chưa có tên)') + (x.email ? ' · ' + x.email : '') + (x.title ? ' · ' + x.title : '') + '.\n\nCập nhật đơn này vào hồ sơ đó (gắn khuôn mặt nếu có, hoặc đổi email theo đơn)? Chỉ bấm OK khi đúng là cùng một người.')) return;
     body.link = true; ({ j } = await api('POST','/api/kt-admin', body));
   }
   if (!j.ok){ m.textContent = j.error || 'Có lỗi xảy ra.'; m.classList.remove('hide'); return; }
-  renderFaceApps(j.applications || []); if (ok){ loadCandidates(); alert((j.linked ? 'Đã gắn khuôn mặt vào hồ sơ. ' : 'Đã tạo hồ sơ. ') + (j.mailed ? 'Đã gửi email báo cho ' + j.mailTo + '.' : 'Chưa gửi được email báo (kiểm tra cấu hình email hoặc địa chỉ ' + (j.mailTo || 'trống') + ').')); }
+  renderFaceApps(j.applications || []); if (ok){ loadCandidates(); alert((j.linked ? 'Đã cập nhật hồ sơ. ' : 'Đã tạo hồ sơ. ') + (j.mailed ? 'Đã gửi email báo cho ' + j.mailTo + '.' : 'Chưa gửi được email báo (kiểm tra cấu hình email hoặc địa chỉ ' + (j.mailTo || 'trống') + ').')); }
 }
 async function loadChangeRequests(){
   const { j } = await api('GET','/api/kt-admin?op=changeRequests');
