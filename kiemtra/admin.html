@@ -140,7 +140,7 @@ html{overflow-x:hidden}
 .hrs-ul{margin:4px 14px 10px;padding-left:18px;font-size:13.5px}
 .hrs-sec>p:not(.hrs-hint){margin:6px 14px}
 .hrs-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;position:sticky;bottom:0;background:linear-gradient(to top,#fff 70%,rgba(255,255,255,0));padding:10px 0 2px}
-@media(max-width:760px){.hrs-act{bottom:calc(72px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;gap:8px}.hrs-act #hrsApply{flex:1 1 auto;min-height:46px;padding:0 12px}.hrs-act .btn.ghost{flex:0 0 auto;min-height:46px;padding:0 12px}#hrsSel{display:none}}
+@media(max-width:760px){.hrs-act{bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;gap:8px}.hrs-act #hrsApply{flex:1 1 auto;min-height:46px;padding:0 12px}.hrs-act .btn.ghost{flex:0 0 auto;min-height:46px;padding:0 12px}#hrsSel{display:none}}
 @media(max-width:600px){.hrs-row{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.modal-box{animation:none}}
 
@@ -701,14 +701,14 @@ html{-webkit-text-size-adjust:100%}
   .topbar .dot{width:34px;height:34px;border-radius:10px;font-size:13px;background:linear-gradient(135deg,#2AB5D7,#07428F)}
   .topbar b{flex:1;min-width:0;font-size:16px}
   .ibtn{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--brand-deep);cursor:pointer}
-  .bottombar{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.94);backdrop-filter:saturate(1.5) blur(16px);border-top:1px solid var(--line);box-shadow:0 -12px 32px -20px rgba(10,37,82,.45)}
-  .bb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;white-space:nowrap;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .bb .icw{display:grid;place-items:center;width:min(52px,100%);height:30px;border-radius:15px;transition:background .2s,transform .15s}
-  .bb .ic{width:22px;height:22px}
-  .bb:active .icw{transform:scale(.94)}
-  .bb.on{color:var(--brand-deep)}
-  .bb.on .icw{background:#D5ECF2}
+  /* Điện thoại: menu 3 gạch mở ngăn kéo bên trái (giống các trang quản trị khác), không còn thanh nút dưới đáy */
+  :root{--bar-h:0px}
+  body.menu-open .side{display:flex!important;width:min(300px,86vw);z-index:60;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  body.menu-open #mScrim{display:block;position:fixed;inset:0;background:rgba(8,28,70,.5);z-index:55}
+  body.menu-open{overflow:hidden}
+  /* Menu con của Cài đặt nằm luôn trong menu 3 gạch, không chiếm chỗ ở đầu trang nữa */
+  .side .sysnav-side,.side .sysnav-side.hide{display:flex!important;flex-shrink:0}
+  #sysNav{display:none!important}
   .wrap{padding:12px 10px calc(var(--bar-h) + 30px + env(safe-area-inset-bottom))}
   .mvframe{height:calc(100vh - 190px - env(safe-area-inset-bottom));height:calc(100dvh - 190px - env(safe-area-inset-bottom));min-height:440px}
   #exNav{margin-left:-14px;margin-right:-14px}
@@ -2093,7 +2093,9 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
   <button type="button" class="side-toggle" id="sideToggle" aria-label="Thu gọn menu" aria-pressed="false" title="Thu gọn menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
 
   <div class="main">
+  <div id="mScrim"></div>
   <div class="topbar">
+    <button type="button" class="ibtn" id="mBurger" aria-label="Mở menu" aria-expanded="false" onclick="mMenu()"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="dot"><img src="/kiemtra/logo-mark.png?v=3" alt="" width="40" height="40"></div>
     <b id="tbTitle">Quản trị bài kiểm tra</b>
     <button type="button" class="ibtn" onclick="doLogout()" title="Đăng xuất" aria-label="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></button>
@@ -3309,6 +3311,12 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 
   </div>
   </div>
+  <script>
+  // Menu 3 gạch trên điện thoại: mở/đóng ngăn kéo; chọn mục, bấm ra ngoài hoặc phím Esc thì đóng.
+  function mMenu(open){ const o = open === undefined ? !document.body.classList.contains('menu-open') : open; document.body.classList.toggle('menu-open', o); document.getElementById('mBurger').setAttribute('aria-expanded', String(o)); }
+  document.addEventListener('click', (e) => { if (e.target.id === 'mScrim' || (e.target.closest && e.target.closest('.side .nv, .side .sysnav-side button'))) mMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) mMenu(false); });
+  </script>
   <nav class="bottombar" aria-label="Mục chính">
     <button type="button" class="bb" data-nav="exams" onclick="switchTab('exams')"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="bl">Đề thi</span></button>
     <a class="bb" data-nav="candidates" href="/kiemtra/hoso.html"><span class="icw"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="bl">Hồ sơ</span></a>

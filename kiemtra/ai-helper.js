@@ -13,6 +13,7 @@
   '.aia-tw{overflow-x:auto;margin:6px 0 10px;border:1px solid #dce9fb;border-radius:12px}.aia-tw table{border-collapse:collapse;width:100%;min-width:100%;table-layout:auto;font-size:12.5px;background:#fff}.aia-tw th,.aia-tw td{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;text-transform:none!important;letter-spacing:0!important}.aia-tw th:first-child,.aia-tw td:first-child{min-width:150px;max-width:230px;white-space:normal}.aia-tw td{min-width:48px}.aia-tw th{background:#eaf3ff;color:#10265f;font-weight:800;text-align:left;padding:8px 8px;white-space:normal;vertical-align:bottom;line-height:1.25}.aia-tw td{padding:7px 8px;border-top:1px solid #e8f0fb;color:#263e6e;vertical-align:top}.aia-tw tr:nth-child(even) td{background:#f8fbff}' + '@media print{.aia-fab,.aia-box{display:none!important}}';
   css += '@media(max-width:700px){.aia-box{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;height:calc(100vh - 110px)!important;height:calc(100dvh - 110px)!important;bottom:80px!important}.aia-box *{min-width:0}.aia-m{max-width:94%!important}.aia-f{gap:6px}.aia-f textarea{min-width:0;width:100%;font-size:16px}.aia-f button{flex:0 0 auto}.aia-bar{padding:8px}}';
   css += '@media(max-width:700px){.aia-fab{font-size:0!important;gap:0!important;padding:13px!important;right:14px!important;bottom:16px!important}.aia-fab svg{width:24px!important;height:24px!important}}';
+  css += '.aia-fab.aia-inbar{position:static!important;flex:0 0 auto;width:40px;height:40px;padding:0!important;margin:0 0 0 auto;justify-content:center;font-size:0!important;gap:0!important;border-radius:12px;box-shadow:none}.aia-fab.aia-inbar svg{width:20px!important;height:20px!important}.aia-inbar~.kt-burger{margin-left:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'aia-fab';
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Hỏi trợ lý';
@@ -63,6 +64,18 @@
     } catch(e){ w.remove(); add('a e', 'Không kết nối được máy chủ.'); }
     busy = false; btn.disabled = false;
   }
+  // Điện thoại: đưa nút "Hỏi AI" lên thanh đầu trang (biểu tượng nhỏ), không để nổi che nội dung.
+  var mq = window.matchMedia('(max-width:860px)');
+  function placeFab(){
+    var host = mq.matches && [].filter.call(document.querySelectorAll('.topbar,.as-mbar,.top-in,#ktBar'), function(h){ return getComputedStyle(h).display !== 'none'; })[0];
+    var before = null;
+    if (host) before = host.querySelector(':scope > .kt-burger') || (host.classList.contains('topbar') ? host.querySelector(':scope > .ibtn:last-of-type') : null);
+    fab.classList.toggle('aia-inbar', !!host);
+    var to = host || document.body;
+    if (fab.parentNode !== to) to.insertBefore(fab, before);
+  }
+  if (document.readyState === 'complete') placeFab(); else window.addEventListener('load', placeFab);
+  if (mq.addEventListener) mq.addEventListener('change', placeFab);
   fab.addEventListener('click', function(){ box.classList.toggle('on'); if (box.classList.contains('on')) ta.focus(); });
   box.querySelector('.aia-x').addEventListener('click', function(){ box.classList.remove('on'); });
   box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; ask({ question: q }, q); });
