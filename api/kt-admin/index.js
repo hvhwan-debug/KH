@@ -347,7 +347,7 @@ const handler = async function (context, req) {
           detail: Object.keys(r.changes || {}).map((k) => FL[k] || k).join(", ") + (r.note ? (Object.keys(r.changes || {}).length ? " · " : "") + String(r.note).slice(0, 160) : "") }));
         let faceApps = []; try { faceApps = (await require("../_lib/faceapply").getAll()).filter((r) => r.status === "pending"); } catch (e) { faceApps = []; }
         faceApps.forEach((r) => items.push({ kind: "faceApply", act: true, id: "fa:" + r.id, at: r.at || 0, code: r.code,
-          title: (r.name || r.email) + " đăng ký bằng khuôn mặt (nhân viên mới, chờ duyệt)",
+          title: (r.name || r.email) + (r.source === "login" ? " gửi thông tin đăng ký (không đăng nhập được, chờ duyệt)" : " đăng ký bằng khuôn mặt (nhân viên mới, chờ duyệt)"),
           detail: [r.title, r.phone, r.email, "chương trình: " + r.programTitle].filter(Boolean).join(" · ") }));
         // Đăng ký / huỷ đăng ký chương trình (nhân viên tự làm bên ngoài, không cần duyệt nhưng vẫn nên hiện để quản trị viên biết)
         try { items = items.concat(await require("../_lib/programs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
@@ -358,8 +358,14 @@ const handler = async function (context, req) {
       }
       if (op === "changeRequests") return reply(context, 200, { ok: true, requests: (await require("../_lib/changereq").getAll()).filter((r) => r.status === "pending") });
       // Đơn đăng ký chương trình bằng khuôn mặt của nhân viên MỚI (chưa có trong hệ thống), chờ duyệt — xem api/program-facejoin op "applyNew"
-      if (op === "faceApplications") return reply(context, 200, { ok: true, applications: (await require("../_lib/faceapply").getAll()).filter((r) => r.status === "pending")
-        .map((r) => ({ id: r.id, at: r.at, programId: r.programId, programTitle: r.programTitle, name: r.name, email: r.email, phone: r.phone, title: r.title, code: r.code, photo: r.photo })) });
+      if (op === "faceApplications") {
+      const existing = {}; (await quiz.getCandidates()).forEach((c) => { existing[quiz.normCode(c.code)] = { name: c.name || "", email: c.email || "" }; });
+      return reply(context, 200, { ok: true, applications: (await require("../_lib/faceapply").getAll()).filter((r) => r.status === "pending")
+        .map((r) => ({ id: r.id, at: r.at, programId: r.programId, programTitle: r.programTitle, name: r.name, email: r.email, phone: r.phone, title: r.title, code: r.code, photo: r.photo,
+        source: r.source, manager: r.manager, segment: r.segment, province: r.province, region: r.region, birthDate: r.birthDate,
+        // Mã đã có hồ sơ: cho quản trị viên thấy để đối chiếu trước khi duyệt
+        existing: existing[quiz.normCode(r.code || "")] || null })) });
+      }
       if (op === "notifyData") {
         // Dữ liệu cho màn Gửi thông báo: thí sinh thuộc đối tượng của đề, đã làm / chưa làm, số điện thoại, liên kết kết quả
         const id = String((req.query && req.query.exam) || "").trim();
@@ -1490,7 +1496,7 @@ const handler = async function (context, req) {
       const title = quiz.normTitle(b.title || app.title) || quiz.DEFAULT_TITLE;
       const { normPhone: np } = require("../_lib/phone");
       const phone = np(b.phone || app.phone || "");
-      const manager = String(b.manager || "").trim().slice(0, 100);
+      const manager = String(b.manager || app.manager || "").trim().slice(0, 100);
       const list = await quiz.getCandidates();
       const exist = list.find((c) => quiz.normCode(c.code) === code);
       if (exist) {
@@ -1499,17 +1505,28 @@ const handler = async function (context, req) {
         const rc = app.desc ? await require("../_lib/facegallery").identify(app.desc) : { ok: false };
         if (rc.ok && quiz.normCode(rc.code || "") !== code) return reply(context, 409, { ok: false, error: "Khuôn mặt này đã được lưu dưới một mã khác. Vui lòng kiểm tra lại trước khi gắn." });
         if (app.desc) { try { await require("../_lib/facegallery").enrol(code, app.desc, "face-apply"); } catch (e) { return reply(context, 500, { ok: false, error: "Chưa lưu được khuôn mặt, vui lòng thử lại." }); } }
+        // Đơn từ màn đăng nhập: cập nhật email (cái người đó đang dùng) để đăng nhập được, bổ sung các ô còn trống
+        if (app.source === "login") {
+          const changes = {};
+          if (quiz.normEmail(exist.email) !== email) { changes.email = { from: exist.email || "", to: email }; exist.email = email; }
+          [["phone", phone], ["manager", manager], ["province", app.province], ["region", app.region], ["birthDate", app.birthDate]].forEach(([k, v]) => { if (v && !exist[k]) { changes[k] = { from: "", to: v }; exist[k] = v; } });
+          exist.audit = (exist.audit || []).concat([{ at: Date.now(), kind: "edit", by: u.email, byName: "Quản trị viên (duyệt đăng ký từ màn đăng nhập)", changes }]).slice(-30);
+          await quiz.saveCandidates(list);
+        }
         app.status = "approved"; app.doneAt = Date.now(); app.by = u.email; app.linked = code;
         await FA.saveAll(all);
-        const mailed1 = await require("../_lib/facewelcome").notify({ name: exist.name || app.name, email: exist.email || app.email, code: exist.code, title: exist.title });
+        const mailed1 = await require("../_lib/facewelcome").notify({ name: exist.name || app.name, email: exist.email || app.email, code: exist.code, title: exist.title, source: app.source });
         return reply(context, 200, { ok: true, linked: true, mailed: mailed1, mailTo: exist.email || app.email || "", candidate: exist, applications: all.filter((r) => r.status === "pending") });
       }
       // Khuôn mặt đã dùng cho mã khác trong lúc chờ duyệt (hiếm, nhưng kiểm tra lại cho chắc trước khi tạo hồ sơ)
       const recheck = app.desc ? await require("../_lib/facegallery").identify(app.desc) : { ok: false };
       if (recheck.ok) return reply(context, 409, { ok: false, error: "Khuôn mặt trong đơn này đã được lưu dưới một mã khác trong lúc chờ duyệt. Vui lòng kiểm tra lại trước khi duyệt." });
-      const entry = { code, name, email, manager, segment: quiz.normSegment(""), title,
-        audit: [{ at: Date.now(), kind: "create", by: u.email, byName: "Quản trị viên (duyệt đăng ký bằng khuôn mặt)", changes: { admin: { from: "", to: "tạo từ đơn đăng ký bằng khuôn mặt" } } }] };
+      const entry = { code, name, email, manager, segment: quiz.normSegment(app.segment), title,
+        audit: [{ at: Date.now(), kind: "create", by: u.email, byName: app.source === "login" ? "Quản trị viên (duyệt đăng ký từ màn đăng nhập)" : "Quản trị viên (duyệt đăng ký bằng khuôn mặt)", changes: { admin: { from: "", to: app.source === "login" ? "tạo từ đơn gửi ở màn đăng nhập" : "tạo từ đơn đăng ký bằng khuôn mặt" } } }] };
       if (phone) entry.phone = phone;
+      if (app.province) entry.province = app.province;
+      if (app.region) entry.region = app.region;
+      if (app.birthDate) entry.birthDate = app.birthDate;
       list.push(entry);
       await quiz.saveCandidates(list);
       if (app.desc) { try { await require("../_lib/facegallery").enrol(code, app.desc, "prog-" + app.programId); } catch (e) { /* hồ sơ đã tạo; không chặn, admin có thể nhờ nhân viên quét lại sau */ } }
@@ -1518,7 +1535,7 @@ const handler = async function (context, req) {
       if (prog) { try { await Prog.act(prog.id, code, "join", { ua: "", via: "face-apply-approved", name, email }); } catch (e) { /* không chặn việc duyệt hồ sơ */ } }
       app.status = "approved"; app.doneAt = Date.now(); app.by = u.email;
       await FA.saveAll(all);
-      const mailed2 = await require("../_lib/facewelcome").notify({ name: entry.name, email: entry.email, code: entry.code, title: entry.title });
+      const mailed2 = await require("../_lib/facewelcome").notify({ name: entry.name, email: entry.email, code: entry.code, title: entry.title, source: app.source });
       return reply(context, 200, { ok: true, mailed: mailed2, mailTo: entry.email, candidate: entry, applications: all.filter((r) => r.status === "pending") });
     }
 
