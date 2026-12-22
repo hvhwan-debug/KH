@@ -116,7 +116,7 @@ async function handler(context, req) {
       if (near) return reply(context, 404, { ok: false, faceNext: needFaceFor(req), error: near.by === "code"
         ? "[Chỉ quản trị viên thấy] Mã này thuộc một tài khoản thử nghiệm nhưng email chưa khớp. Xem lại ở Cài đặt → Tài khoản thử nghiệm."
         : "[Chỉ quản trị viên thấy] Email này thuộc một tài khoản thử nghiệm nhưng mã chưa khớp. Xem lại ở Cài đặt → Tài khoản thử nghiệm." });
-      return reply(context, 404, { ok: false, face, faceNext: needFaceFor(req), error: "Không tìm thấy thông tin khớp với mã nhân viên và email đã nhập. Kiểm tra lại hoặc liên hệ quản trị viên." + (needFaceFor(req) && !needFace ? " Lần thử tiếp theo cần xác thực khuôn mặt." : "") });
+      return reply(context, 404, { ok: false, notFound: true, face, faceNext: needFaceFor(req), error: "Không tìm thấy thông tin khớp với mã nhân viên và email đã nhập. Kiểm tra lại hoặc liên hệ quản trị viên." + (needFaceFor(req) && !needFace ? " Lần thử tiếp theo cần xác thực khuôn mặt." : "") });
     }
 
     // Lịch sử đăng nhập: nhập mã NV + email (lần ngay sau đăng nhập bằng khuôn mặt đã ghi ở kt-facelogin; kiểm tra lại / lưu tỉnh thì không ghi)
