@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var KIND = { dispute: ['#B45309', '#FFF1D6', 'Thắc mắc điểm'], request: ['#1559C4', '#E4EEFC', 'Yêu cầu điều chỉnh'], faceApply: ['#1559C4', '#E4EEFC', 'Đăng ký khuôn mặt'], confirm: ['#17794A', '#E3F5EA', 'Xác nhận điểm'], other: ['#5B6B86', '#EDF1F7', 'Thông báo'],
-    pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'], pgAttend: ['#17794A', '#E3F5EA', 'Xác nhận tham gia'], job: ['#6B3FC4', '#EFE8FB', 'Việc AI'] };
+    pgReg: ['#17794A', '#E3F5EA', 'Đăng ký chương trình'], pgCancel: ['#B45309', '#FFF1D6', 'Huỷ đăng ký chương trình'], pgAttend: ['#17794A', '#E3F5EA', 'Xác nhận tham gia'], job: ['#6B3FC4', '#EFE8FB', 'Việc AI'],
+    exNew: ['#1559C4', '#E4EEFC', 'Bài kiểm tra'], exDone: ['#17794A', '#E3F5EA', 'Đã nộp bài'] };
   var N = { items: [], shown: false, open: false, busy: false };
   // Chuông dùng chung cho mọi trang quản trị: trang nào chưa có sẵn api()/esc()/switchTab() thì dùng bản dự phòng ở đây.
   var esc = typeof window.esc === 'function' ? window.esc : function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -74,10 +75,11 @@
   function render() {
     var p = document.getElementById('ntfPn'), s = N.panelSeen != null ? N.panelSeen : seenGet();
     var head = '<div class="ntf-h"><b>Thông báo hệ thống</b><button type="button" data-ntf="seen">Đánh dấu đã xem</button></div>' + permBar();
-    if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi nhân viên gửi thắc mắc, yêu cầu, xác nhận điểm, đăng ký hoặc huỷ đăng ký chương trình, bạn sẽ thấy ở đây.</div>'; return; }
+    if (!N.items.length) { p.innerHTML = head + '<div class="ntf-e">Chưa có thông báo nào.<br>Khi có bài kiểm tra mới, người nộp bài, thắc mắc, yêu cầu, xác nhận điểm, đăng ký hoặc huỷ đăng ký chương trình, bạn sẽ thấy ở đây.</div>'; return; }
     p.innerHTML = head + N.items.map(function (it) {
       var k = KIND[it.kind] || KIND.other, un = unread(it, s);
-      var acts = it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
+      var acts = (it.kind === 'exNew' || it.kind === 'exDone') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem kết quả</button>'
+        : it.kind === 'dispute' ? '<button type="button" class="pri" data-ntf="handle" data-id="' + attr(it.id) + '">Xử lý…</button><button type="button" data-ntf="view" data-id="' + attr(it.id) + '">Xem bảng theo dõi</button>'
         : it.kind === 'request' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem yêu cầu</button>'
         : it.kind === 'faceApply' ? '<button type="button" class="pri" data-ntf="view" data-id="' + attr(it.id) + '">Xem và duyệt</button>'
         : (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'pgAttend' || it.kind === 'job') ? '<button type="button" data-ntf="view" data-id="' + attr(it.id) + '">' + (it.kind === 'job' ? jobLabel(it) : 'Xem chương trình') + '</button>'
@@ -119,6 +121,10 @@
     if (!it) return;
     if (act === 'view') {
       close();
+      if (it.kind === 'exNew' || it.kind === 'exDone') {
+        if (typeof window.openExam === 'function') window.openExam(it.examId, 'results'); else location.href = '/kiemtra/admin.html#results/' + encodeURIComponent(it.examId);
+        return;
+      }
       if (it.kind === 'job' && it.jobStatus === 'done' && it.jobKind === 'slides') { window.open('/kiemtra/slides.html?id=' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'job') { window.open('/kiemtra/chuongtrinh.html?open=' + (it.jobStatus === 'done' ? 'outline' : 'jobs') + '#p/' + encodeURIComponent(it.programId), '_blank'); return; }
       if (it.kind === 'pgReg' || it.kind === 'pgCancel' || it.kind === 'pgAttend') { window.open('/kiemtra/chuongtrinh.html#p/' + encodeURIComponent(it.programId), '_blank'); return; }
