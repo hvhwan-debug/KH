@@ -13,7 +13,8 @@
   };
   var OVERALL = { risk: 'Cần hành động', watch: 'Cần theo dõi', ok: 'Ổn định', good: 'Điểm sáng', na: 'Chưa đủ dữ liệu' };
   var KIND = { personal: ['Lỗ hổng riêng', '#C0332B', '#FDE8E7', '#E2574C'], shared: ['Yếu cả nhóm', '#9A5B00', '#FFF1D6', '#E0A030'], edge: ['Nổi trội', '#16794A', '#DDF3E8', '#22A35E'], par: ['Ngang ĐN', '#0B3F94', '#E8F0FB', '#7FA7DD'], unknown: ['Chưa có mốc', '#5B6B86', '#EEF2F7', '#B8C4D6'] };
-  var SHORT = { position: 'Vị thế', areas: 'Mảng kiến thức', trend: 'Xu hướng', behavior: 'Hành vi làm bài', sales: 'Kinh doanh', team: 'Đội & quản lí', engage: 'Chủ động học' };
+  var SHORT = { position: 'Tương quan năng lực', areas: 'Bản đồ năng lực', trend: 'Biến động điểm', behavior: 'Toàn vẹn bài kiểm tra', sales: 'Kinh doanh', team: 'Tương quan đội nhóm', engage: 'Chủ động học' };
+  var CAP_OK = 80, SALE_OK = 100, DROP = 5;   // ngưỡng ĐỀ XUẤT của ma trận năng lực – kinh doanh, và mức giảm điểm cần chú ý
   var ORDER = ['position', 'areas', 'trend', 'behavior', 'sales', 'team', 'engage'];
   var ICON = {
     position: '<path d="M3 21h18M7 21V10M12 21V4M17 21v-7"/>', areas: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', trend: '<path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h6v6"/>',
@@ -79,19 +80,17 @@
       '.p5-ct{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#E8F0FB;color:#0B3F94;font-size:12px;font-weight:800}' +
       '.p5-hy{border-top:1px dashed #E1E8F2;padding:8px 0}.p5-hy:first-child{border-top:0}.p5-hy .top{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;color:#0B2A5B;line-height:1.4}.p5-mt{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#EEF2F8;margin:6px 0 2px}.p5-mt .f{background:#22A35E}.p5-mt .a{background:#E2574C}.p5-hy small{font-size:11.5px;color:#5B6B86}' +
       '.p5-q{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px;color:#1B2F52;line-height:1.5}.p5-q i{flex:none;width:20px;height:20px;border-radius:50%;background:#0A63C4;color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;margin-top:2px}.p5-ct2{border-left:3px solid #E0A030;background:#FFF9EE;border-radius:0 10px 10px 0;padding:6px 10px;font-size:12.5px;color:#5A3E00;margin:6px 0}' +
+      '.p5-cv{margin-top:6px;font-size:12px;color:#7C8AA5}' +
+      '.p5-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.p5-k{border:1px solid #E3EBF2;border-radius:12px;padding:14px;background:#fff;box-shadow:0 2px 7px #143a6510;display:flex;flex-direction:column;gap:4px}.p5-k small{font-size:11.5px;font-weight:800;color:#566F82}.p5-k b{font-size:28px;line-height:1.25}.p5-k span{font-size:11.5px;color:#6E8191}' +
+      '.p5-sm{border:1px solid #E3EBF2;border-left:4px solid var(--c);border-radius:12px;padding:14px 18px;margin:12px 0}.p5-sm h3{margin:8px 0 2px;font-size:17px;color:#102B45}.p5-sm p{margin:0;font-size:13.5px;color:#536C7E}' +
+      '.p5-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.p5-c{border:1px solid #E3EBF2;border-radius:12px;padding:16px;background:#fff;box-shadow:0 2px 7px #143a6510;min-width:0}.p5-c h3{margin:0;font-size:16px;color:#102B45}.p5-c>small{display:block;font-size:12px;color:#687D90;margin-bottom:12px}.p5-c>p{font-size:13px;color:#395976;margin:12px 0 0}' +
+      '.p5-kn{margin:12px 0}.p5-kn>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}.p5-kn em{font-style:normal;font-size:11.5px;color:#8A97AE}.p5-bar{height:8px;border-radius:8px;background:#EFF3F7;position:relative}.p5-bar i{display:block;height:100%;border-radius:8px}.p5-bar u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid #294C68}' +
+      '.p5-mx{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100px 100px;border-radius:8px;overflow:hidden;border:1px solid #D8E3EB}.p5-mx>div{padding:10px 12px;font-size:12px}.p5-mx>div:nth-child(n+3){display:flex;flex-direction:column;justify-content:flex-end}.p5-mx>div span{display:block;font-size:11px;opacity:.85}.p5-mx>i{position:absolute;width:16px;height:16px;margin:0 0 -8px -8px;background:#096BC6;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px #096bc633}' +
+      '.p5-dg{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid #E3EBF2}.p5-dg>i{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:#E7F1FA;color:#1B67A9;font-style:normal;font-size:12px;font-weight:800}.p5-dg b{font-size:13.5px}.p5-dg p{margin:2px 0 0;font-size:13px;color:#637987}' +
+      '@media(max-width:900px){.p5-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.p5-2{grid-template-columns:1fr}}@media(max-width:420px){.p5-k b{font-size:23px}}' +
       '.p5-note{margin-top:12px;font-size:12px;color:#7C8AA5}' +
       '@media(max-width:900px){.p5-g{grid-template-columns:repeat(2,minmax(0,1fr))}.p5-ar .r{grid-template-columns:1fr}.p5-ar .nv{text-align:left}}@media(max-width:420px){.p5-g{grid-template-columns:1fr}}';
     document.head.appendChild(st);
-  }
-
-  // ---------- Kết luận (1 dòng) ----------
-  function verdict(r) {
-    var ls = r.lenses || [], o = overall(ls), L = lv(o.level), h = r.headline || {}, conf = h.confidence === 'cao' ? 3 : h.confidence === 'vừa' ? 2 : 1, cnt = '';
-    [['risk', 'Rủi ro'], ['watch', 'Cần chú ý'], ['ok', 'Ổn'], ['good', 'Điểm sáng'], ['na', 'Thiếu dữ liệu']].forEach(function (k) { if (o.n[k[0]]) cnt += '<span style="--c:' + lv(k[0]).bar + '" title="' + ea(k[1]) + '">' + o.n[k[0]] + '</span>'; });
-    return '<div class="p5-vd" style="--c:' + L.bar + ';--b:' + L.bg + ';--t:' + L.c + '"><span class="p5-pill"><i></i>' + OVERALL[o.level] + '</span><span class="p5-cnt" role="img" aria-label="Số góc nhìn theo mức">' + cnt + '</span>' +
-      '<span class="p5-ti">' + e(short(h.title || 'Chưa có kết luận nổi bật', 90)) + '</span>' +
-      '<span class="p5-cf">Tin cậy <span class="p5-cm" role="img" aria-label="Độ tin cậy ' + ea(h.confidence || 'thấp') + '"><i class="' + (conf >= 1 ? 'on' : '') + '"></i><i class="' + (conf >= 2 ? 'on' : '') + '"></i><i class="' + (conf >= 3 ? 'on' : '') + '"></i></span> <b>' + e(h.confidence || 'thấp') + '</b></span></div>' +
-      (h.text ? '<details class="p5-lp"><summary>Xem lập luận</summary><p>' + e(h.text) + '</p></details>' : '');
   }
 
   // ---------- hình nhỏ ----------
@@ -119,16 +118,16 @@
       var A = (l && l.areas) || F.areas || [];
       if (A.length) { var wk = A.filter(function (a) { return a.pct < WEAK; }).length;
         v = wk + '<small>/ ' + A.length + ' mảng yếu</small>';
-        viz = '<div class="p5-mb">' + A.slice().sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3).map(function (a) { var k = KIND[a.kind] || KIND.unknown; return '<div><span title="' + ea(a.name) + '">' + e(a.name) + '</span>' + meter(a.pct, null, k[3], 100, a.name + ' ' + n1(a.pct) + ' phần trăm') + '<b>' + n1(a.pct) + '</b></div>'; }).join('') + '</div>'; }
+        viz = '<div class="p5-mb">' + A.slice().sort(function (a, b) { return a.pct - b.pct; }).slice(0, 5).map(function (a) { var k = KIND[a.kind] || KIND.unknown; return '<div><span title="' + ea(a.name) + '">' + e(a.name) + '</span>' + meter(a.pct, null, k[3], 100, a.name + ' ' + n1(a.pct) + ' phần trăm') + '<b>' + n1(a.pct) + '</b></div>'; }).join('') + '</div>'; }
     } else if (id === 'trend') {
       var T = F.trend || {}, ser = (T.series || []).map(function (s) { return s.best; }).filter(num);
       if (!ser.length && l && l.spark) ser = l.spark;
-      if (ser.length >= 2) { var d = ser[ser.length - 1] - ser[ser.length - 2]; v = delta(d) + '<small>điểm</small>'; viz = spark(ser, x.bar); cap = 'so với kỳ trước · <b>' + ser.length + '</b> kỳ'; }
+      if (ser.length >= 2) { var d = ser[ser.length - 1] - ser[ser.length - 2]; v = delta(d) + '<small>điểm</small>'; viz = spark(ser, x.bar); var all = ser[ser.length - 1] - ser[0]; cap = 'so với kỳ trước<br>Cả ' + ser.length + ' kỳ: <b>' + (delta(all) || '0') + ' điểm</b>'; }
       else { viz = spark(null); cap = 'Mới có ' + (T.periods || ser.length || 0) + ' kỳ, cần ≥ 2'; }
     } else if (id === 'behavior') {
       var fl = F.behavior || [];
-      if (l && l.level !== 'na') { v = fl.length ? fl.length + '<small>cảnh báo</small>' : 'Tốt';
-        viz = fl.length ? '<div class="p5-fl">' + fl.slice(0, 3).map(function (f) { var c = f.level === 'bad' ? LV.risk : LV.watch; return '<span style="--bg:' + c.bg + ';--t:' + c.c + '" title="' + ea(f.title) + '">' + e(short(f.title, 22)) + '</span>'; }).join('') + '</div>' : '<div class="p5-fl"><span style="--bg:#DDF3E8;--t:#16794A">Không bất thường</span></div>'; }
+      if (l && l.level !== 'na') { v = fl.length ? fl.length + '<small>cảnh báo</small>' : '0<small>cảnh báo</small>';
+        viz = fl.length ? '<div class="p5-fl">' + fl.slice(0, 3).map(function (f) { var c = f.level === 'bad' ? LV.risk : LV.watch; return '<span style="--bg:' + c.bg + ';--t:' + c.c + '" title="' + ea(f.title) + '">' + e(short(f.title, 22)) + '</span>'; }).join('') + '</div>' : '<div class="p5-fl"><span style="--bg:#DDF3E8;--t:#16794A">Chưa phát hiện bất thường</span></div>'; cap = 'Không đồng nghĩa chắc chắn trung thực'; }
     } else if (id === 'sales') {
       var S = F.sales;
       if (S && num(S.avg3)) { v = n1(S.avg3) + '<small>% chỉ tiêu</small>'; viz = meter(S.avg3, 100, S.avg3 >= 100 ? '#22A35E' : S.avg3 >= 85 ? '#E0A030' : '#E2574C', 130, 'Bán ' + n1(S.avg3) + ' phần trăm chỉ tiêu'); cap = (num(S.latest) ? 'Tháng gần nhất <b>' + n1(S.latest) + '%</b>' : '') + (S.months ? ' · TB ' + S.months + ' tháng' : ''); }
@@ -141,16 +140,14 @@
     } else if (id === 'engage') {
       var E = F.engagement;
       if (E && num(E.kai90)) { v = E.kai90 + '<small>lượt hỏi KAI / 90 ngày</small>'; var mxk = Math.max(E.kai90, E.kaiPeerMedian || 0, 10) * 1.15; viz = meter(E.kai90, E.kaiPeerMedian, x.bar, mxk, 'Hỏi KAI ' + E.kai90 + ' lần, đồng nghiệp trung vị ' + (E.kaiPeerMedian || 0));
-        cap = 'ĐN trung vị <b>' + (E.kaiPeerMedian || 0) + '</b> · ' + (E.programs || 0) + ' chương trình'; }
+        cap = 'ĐN trung vị <b>' + (E.kaiPeerMedian || 0) + '</b> · ' + (E.programs || 0) + ' chương trình' + (E.kai90 ? '' : '<br>Chưa đủ căn cứ đánh giá'); }
     } else { cap = l ? e(short(l.insight, 50)) : ''; }
     return '<button type="button" class="p5-t' + (na ? ' na' : '') + '" data-p5="' + ea(id) + '" aria-pressed="false" style="--c:' + x.bar + ';--bg:' + x.bg + ';--t:' + x.c + '" title="Bấm để xem chi tiết: ' + ea(SHORT[id] || id) + '">' +
       '<span class="hd"><span class="ic">' + ico(id, 15) + '</span><span class="nm">' + e(SHORT[id] || (l && l.name) || id) + '</span><span class="st" title="' + ea(x.t) + '"></span></span><span class="v">' + v + '</span>' + viz + '<span class="cap">' + cap + '</span></button>';
   }
-  function coverTile(ls) {
+  function coverLine(ls) {
     var used = ls.filter(function (l) { return l.level !== 'na'; }).length, miss = ls.filter(function (l) { return l.level === 'na'; }).map(function (l) { return (SHORT[l.id] || l.name).toLowerCase(); });
-    return '<div class="p5-t" style="--c:#7FA7DD;--bg:#E8F0FB;--t:#0B3F94;cursor:default"><span class="hd"><span class="ic">' + ico('cover', 15) + '</span><span class="nm">Độ đủ dữ liệu</span></span><span class="v">' + used + '<small>/ ' + ls.length + ' góc nhìn</small></span>' +
-      '<div class="p5-dots" role="img" aria-label="' + used + ' trên ' + ls.length + ' góc nhìn có dữ liệu">' + ls.map(function (l) { return '<i style="--c:' + lv(l.level).bar + '" title="' + ea(SHORT[l.id] || l.name) + '"></i>'; }).join('') + '</div>' +
-      '<span class="cap">' + (miss.length ? 'Thiếu: ' + e(miss.join(', ')) : 'Đủ dữ liệu') + '</span></div>';
+    return '<div class="p5-cv">Độ đủ dữ liệu: ' + used + '/' + ls.length + ' góc nhìn' + (miss.length ? ' · Thiếu: ' + e(miss.join(', ')) : '') + '</div>';
   }
   function detail(l) {
     var x = lv(l.level);
@@ -160,20 +157,7 @@
   function board(r) {
     var ls = ORDER.map(function (id) { return lens(r, id); }).filter(Boolean).concat((r.lenses || []).filter(function (l) { return ORDER.indexOf(l.id) < 0; })), F = r.facts || {};
     var rank = { risk: 3, watch: 2, ok: 1, good: 0, na: -1 }, def = ls.slice().sort(function (a, b) { return (rank[b.level] == null ? -1 : rank[b.level]) - (rank[a.level] == null ? -1 : rank[a.level]); })[0];
-    return '<div class="p5-g" data-def="' + ea(def ? def.id : '') + '">' + ls.map(function (l) { return tile(r, l.id, l, F); }).join('') + coverTile(ls) + '</div><div class="p5-dp" id="p5dp">' + ls.map(detail).join('') + '</div>';
-  }
-
-  // ---------- mảng kiến thức ----------
-  function areasChart(l) {
-    if (!l || !l.areas || !l.areas.length) return '';
-    var A = l.areas.slice().sort(function (a, b) { return (a.gap == null ? 1e3 + a.pct : a.gap) - (b.gap == null ? 1e3 + b.pct : b.gap); });
-    return '<div class="p5-h"><b>Điểm từng mảng kiến thức</b><small>so với đồng nghiệp cùng vị trí</small></div><div class="p5-ar"><div class="p5-lg"><span><i style="background:#E2574C"></i>Người này</span><span><i class="pk"></i>Đồng nghiệp</span><span><i style="background:repeating-linear-gradient(135deg,#F3C9C5,#F3C9C5 3px,#FDF3F2 3px,#FDF3F2 6px)"></i>Dưới ' + WEAK + '%</span></div>' +
-      A.map(function (a) {
-        var k = KIND[a.kind] || KIND.unknown;
-        return '<div class="r"><div class="nm">' + e(a.name) + '<span class="kd" style="--bg:' + k[2] + ';--t:' + k[1] + '">' + k[0] + '</span></div>' +
-          '<div class="p5-tr" style="--c:' + k[3] + '" role="img" aria-label="' + ea(a.name) + ': ' + n1(a.pct) + ' phần trăm' + (a.peer != null ? ', đồng nghiệp ' + n1(a.peer) + ' phần trăm' : '') + '"><i class="zone"></i><i class="me" style="width:' + pct(a.pct) + '%"></i>' + (a.peer != null ? '<i class="pe" style="left:' + pct(a.peer) + '%"></i>' : '') + '</div>' +
-          '<div class="nv"><b>' + n1(a.pct) + '%</b>' + (a.gap != null ? (a.gap > 0 ? '+' : '−') + n1(Math.abs(a.gap)) : '') + '</div></div>';
-      }).join('') + '</div>';
+    return '<div class="p5-g" data-def="' + ea(def ? def.id : '') + '">' + ls.map(function (l) { return tile(r, l.id, l, F); }).join('') + '</div>' + coverLine(ls) + '<div class="p5-dp" id="p5dp">' + ls.map(detail).join('') + '</div>';
   }
 
   // ---------- việc nên làm (3 việc) ----------
@@ -207,11 +191,91 @@
       q.map(function (t, i) { return '<div class="p5-q"><i>' + (i + 1) + '</i><span>“' + e(t) + '”</span></div>'; }).join('') + '</div></details>';
   }
 
+  // ---------- chỉnh mức hiển thị (không đổi cách máy chủ chẩn đoán) ----------
+  function series(r) {
+    var T = (r.facts || {}).trend || {}, s = (T.series || []).map(function (x) { return x.best; }).filter(num), l = lens(r, 'trend');
+    return s.length ? s : ((l && l.spark) || []);
+  }
+  function fixLevels(r) {
+    var s = series(r), d = s.length >= 2 ? s[s.length - 1] - s[s.length - 2] : null, E = (r.facts || {}).engagement;
+    return Object.assign({}, r, { lenses: (r.lenses || []).map(function (l) {
+      if (l.id === 'trend' && d != null && d <= -DROP && (l.level === 'good' || l.level === 'ok')) return Object.assign({}, l, { level: 'watch' });
+      if (l.id === 'engage' && E && E.kai90 === 0 && l.level === 'good') return Object.assign({}, l, { level: 'ok' });
+      return l;
+    }) });
+  }
+
+  // ---------- bố cục theo bản mẫu "Hồ sơ năng lực": 4 số → ưu tiên → bản đồ + ma trận → diễn biến + chẩn đoán → kế hoạch ----------
+  function facts(r) {
+    var F = r.facts || {}, P = F.position || {}, S = F.sales || {}, s = series(r);
+    var A = ((lens(r, 'areas') || {}).areas || F.areas || []).slice().sort(function (a, b) { return a.pct - b.pct; });
+    return { P: P, s: s, A: A, cap: num(P.index) ? P.index : null, sale: num(S.latest) ? S.latest : num(S.avg3) ? S.avg3 : null, d: s.length >= 2 ? s[s.length - 1] - s[s.length - 2] : null };
+  }
+  function kpi(label, value, note, color) { return '<div class="p5-k"><small>' + label + '</small><b style="color:' + (color || '#102B45') + '">' + value + '</b><span>' + note + '</span></div>'; }
+  function kpis(d) {
+    var P = d.P, gap = d.cap != null && num(P.refMean) ? d.cap - P.refMean : null;
+    return '<div class="p5-ks">' +
+      kpi('NĂNG LỰC QUA KIỂM TRA', d.cap == null ? '—' : n1(d.cap) + '%', gap == null ? 'Chưa có mốc so sánh' : (delta(gap) || '0') + ' điểm so với đồng nghiệp (' + n1(P.refMean) + '%)', '#096BC6') +
+      kpi('HOÀN THÀNH KINH DOANH', d.sale == null ? '—' : n1(d.sale) + '%', d.sale == null ? 'Chưa có số bán' : (d.sale >= SALE_OK ? 'Đạt' : 'Chưa đạt') + ' chỉ tiêu · tháng gần nhất', d.sale == null ? '' : d.sale >= SALE_OK ? '#168660' : '#B77615') +
+      kpi('BIẾN ĐỘNG NĂNG LỰC', d.d == null ? '—' : (delta(d.d) || '0') + ' điểm', d.d == null ? 'Cần ≥ 2 kỳ' : 'So với kỳ trước · ' + d.s.length + ' kỳ', d.d == null || d.d === 0 ? '' : d.d < 0 ? '#CD5553' : '#168660') +
+      kpi('TƯƠNG QUAN ĐỒNG NGHIỆP', num(P.pctile) ? n1(P.pctile) + '%' : '—', num(P.pctile) ? 'Cao hơn ' + n1(P.pctile) + '% trong ' + (P.refN || '') + ' người cùng nhóm' : 'Chưa có mốc') + '</div>';
+  }
+  function evidence(d) {
+    var t = [], w = d.A[0];
+    if (w) t.push('Mảng thấp nhất: ' + w.name + ' ' + n1(w.pct) + '%.');
+    if (d.cap != null && num(d.P.refMean)) t.push('Chỉ số năng lực ' + (d.cap < d.P.refMean ? 'thấp hơn' : 'cao hơn hoặc bằng') + ' đồng nghiệp ' + n1(Math.abs(d.cap - d.P.refMean)) + ' điểm.');
+    if (d.d) t.push((d.d < 0 ? 'Giảm ' : 'Tăng ') + n1(Math.abs(d.d)) + ' điểm so với kỳ trước.');
+    return t.join(' ') || 'Chưa đủ dữ liệu.';
+  }
+  function summary(r, d) {
+    var h = r.headline || {}, w = d.A[0], o = overall(r.lenses || []), L = lv(o.level);
+    return '<div class="p5-sm" style="--c:' + L.bar + '"><div><span class="p5-pill" style="--b:' + L.bg + ';--t:' + L.c + ';--c:' + L.bar + '"><i></i>' + OVERALL[o.level] + '</span>' + (w && w.pct < CAP_OK ? ' <span class="p5-pc">Ưu tiên: ' + e(w.name) + '</span>' : '') +
+      '<h3>' + e(h.title || 'Chưa có kết luận nổi bật') + '</h3><p>' + e(evidence(d)) + ' <span class="p5-pc">Tin cậy: ' + e(h.confidence || 'thấp') + '</span></p>' +
+      (h.text ? '<details class="p5-lp"><summary>Xem lập luận</summary><p>' + e(h.text) + '</p></details>' : '') + '</div></div>';
+  }
+  function card(title, sub, body) { return '<div class="p5-c"><h3>' + title + '</h3><small>' + sub + '</small>' + body + '</div>'; }
+  function areaColor(v) { return v < WEAK ? '#DF655D' : v < CAP_OK ? '#E0A542' : '#20976E'; }
+  function knowledge(d) {
+    var body = d.A.length ? d.A.map(function (a) {
+      return '<div class="p5-kn"><div><span>' + e(a.name) + (num(a.peer) ? ' <em>ĐN ' + n1(a.peer) + '</em>' : '') + '</span><b>' + n1(a.pct) + '</b></div><div class="p5-bar" role="img" aria-label="' + ea(a.name) + ' ' + n1(a.pct) + ' phần trăm"><i style="width:' + pct(a.pct) + '%;background:' + areaColor(a.pct) + '"></i><u style="left:' + CAP_OK + '%"></u></div></div>';
+    }).join('') + '<div class="p5-lg"><span><i style="background:#DF655D"></i>Dưới ' + WEAK + '</span><span><i style="background:#E0A542"></i>Dưới ' + CAP_OK + '</span><span><i style="background:#20976E"></i>Đạt chuẩn</span></div>' : '<p>Chưa có dữ liệu theo mảng.</p>';
+    return card('Bản đồ năng lực', 'Điểm từng mảng · vạch chuẩn đề xuất ' + CAP_OK, body);
+  }
+  function matrix(d) {
+    if (d.cap == null || d.sale == null) return card('Ma trận năng lực – kinh doanh', 'Cần cả điểm kiểm tra và số bán', '<p>Chưa đủ dữ liệu.</p>');
+    var hi = d.cap >= CAP_OK, ok = d.sale >= SALE_OK;
+    var x = pct(hi ? 50 + (d.cap - CAP_OK) / (100 - CAP_OK) * 50 : d.cap / CAP_OK * 50), y = pct(ok ? 50 + (d.sale - SALE_OK) / 50 * 50 : d.sale / SALE_OK * 50);
+    var Q = [[false, true, 'Củng cố kiến thức', 'Kinh doanh đạt · năng lực dưới chuẩn', '#E7F1FB', '#376C9D'], [true, true, 'Phát triển nòng cốt', 'Đạt cả hai tiêu chí', '#E4F5ED', '#22724F'],
+      [false, false, 'Ưu tiên kèm cặp', 'Cả hai dưới chuẩn', '#FCEBEC', '#A74A4E'], [true, false, 'Hỗ trợ vận dụng', 'Năng lực đạt · kinh doanh chưa đạt', '#FFF3DB', '#916316']];
+    var here = Q.filter(function (q) { return q[0] === hi && q[1] === ok; })[0];
+    return card('Ma trận năng lực – kinh doanh', 'Ngưỡng đề xuất: năng lực ' + CAP_OK + ', kinh doanh ' + SALE_OK + '%',
+      '<div class="p5-mx">' + Q.map(function (q) { return '<div style="background:' + q[4] + ';color:' + q[5] + '"><b>' + q[2] + '</b><span>' + q[3] + '</span></div>'; }).join('') +
+      '<i style="left:' + Math.max(3, Math.min(97, x)) + '%;bottom:' + Math.max(4, Math.min(96, y)) + '%" role="img" aria-label="Năng lực ' + n1(d.cap) + ', kinh doanh ' + n1(d.sale) + ' phần trăm"></i></div>' +
+      '<p><b>Nhóm hiện tại: ' + here[2] + '</b> · năng lực ' + n1(d.cap) + ', kinh doanh ' + n1(d.sale) + '%</p>');
+  }
+  function trendChart(r, d) {
+    var T = (r.facts || {}).trend || {}, S = (T.series || []).filter(function (x) { return num(x.best); });
+    if (S.length < 2) return card('Diễn biến năng lực', 'Theo kỳ kiểm tra', '<p>Cần ít nhất 2 kỳ.</p>');
+    var W = 400, H = 210, L = 28, R = 16, mn = Math.min(40, Math.floor(Math.min.apply(null, d.s) / 10) * 10);
+    var X = function (i) { return L + i * (W - L - R) / (S.length - 1); }, Y = function (v) { return 14 + (100 - v) / (100 - mn) * (H - 44); };
+    var g = [mn, Math.round((mn + 100) / 2), 100].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#E6EDF3"/><text x="2" y="' + (Y(v) + 4) + '" font-size="10" fill="#708797">' + v + '</text>'; }).join('');
+    var pts = S.map(function (x, i) { var m = /(\d{4})-(\d{2})|(\d{1,2})\/(\d{4})/.exec(String(x.period || '')), lb = m ? 'T' + Number(m[2] || m[3]) : 'Kỳ ' + (i + 1);
+      return '<circle cx="' + X(i) + '" cy="' + Y(x.best) + '" r="4" fill="#0873CE"/><text x="' + X(i) + '" y="' + (Y(x.best) - 9) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#244C71">' + n1(x.best) + '</text><text x="' + X(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="#708797"><title>' + e(x.period || '') + '</title>' + lb + '</text>'; }).join('');
+    return card('Diễn biến năng lực', S.length + ' kỳ gần nhất · so với chuẩn đề xuất ' + CAP_OK,
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Điểm qua ' + S.length + ' kỳ">' + g + '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(CAP_OK) + '" y2="' + Y(CAP_OK) + '" stroke="#20A277" stroke-dasharray="5 5"/><polyline fill="none" stroke="#0873CE" stroke-width="3" points="' + S.map(function (x, i) { return X(i) + ',' + Y(x.best); }).join(' ') + '"/>' + pts + '</svg>');
+  }
+  function diagnosis(r, d) {
+    var p = (r.plan || [])[0], rows = [['Vấn đề trọng tâm', (r.headline || {}).title || 'Chưa có kết luận nổi bật'], ['Bằng chứng', evidence(d)], ['Hành động ưu tiên', p ? p.t : 'Chưa cần hành động ngay']];
+    return card('Chẩn đoán & hướng can thiệp', 'Theo quy tắc của hệ thống, cần quản lí kiểm chứng', rows.map(function (x, i) { return '<div class="p5-dg"><i>' + (i + 1) + '</i><div><b>' + x[0] + '</b><p>' + e(x[1]) + '</p></div></div>'; }).join(''));
+  }
+
   // Trả về HTML phần thân của thẻ "Nhận định đa chiều".
   window.p360Body = function (r) {
     cssOnce();
-    var A = lens(r, 'areas'), ind = typeof p3Industry === 'function' ? p3Industry(r.industry) : '', ai = typeof p3AiHtml === 'function' ? p3AiHtml() : '';
-    return verdict(r) + '<div class="p5-h"><b>Tín hiệu</b><small>bấm một ô để xem chi tiết</small></div>' + board(r) + areasChart(A) + actions(r) + causes(r) + talk(r) + ind + ai +
+    r = fixLevels(r);
+    var d = facts(r), ind = typeof p3Industry === 'function' ? p3Industry(r.industry) : '', ai = typeof p3AiHtml === 'function' ? p3AiHtml() : '';
+    return kpis(d) + summary(r, d) + '<div class="p5-2">' + knowledge(d) + matrix(d) + '</div><div class="p5-2">' + trendChart(r, d) + diagnosis(r, d) + '</div>' + actions(r) + ai +
+      '<details class="p5-fold"><summary>Tín hiệu chi tiết</summary><div class="in">' + board(r) + '</div></details>' + causes(r) + talk(r) + ind +
       '<div class="p5-note">Gợi ý để quản lí kiểm chứng, không dùng để quyết định nhân sự.</div>';
   };
   // bấm ô tín hiệu: hiện chi tiết đúng góc nhìn đó (mặc định: góc nhìn nặng nhất)
