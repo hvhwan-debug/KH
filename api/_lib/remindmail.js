@@ -3,7 +3,7 @@
 const { honorific } = require("./honorific");
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const FONT = "'Be Vietnam Pro','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
-const C = { navy: "#0A1F44", brand: "#1559C4", ink: "#101B33", body: "#3B465C", muted: "#6B7690", line: "#E3E8F1", soft: "#F2F5FA", page: "#EEF2F8", warnBg: "#FFF6E0", warnLine: "#F0D58A", warnInk: "#7A4B00" };
+const C = { brand: "#1E6FE0", ink: "#17325E", body: "#33476B", muted: "#5B7597", line: "#CFE4F8", soft: "#EAF5FF", page: "#EEF6FF", warnBg: "#FFF6E0", warnLine: "#F0D58A", warnInk: "#7A4B00" };
 
 // "HH:mm" và "dd/mm/yyyy" theo giờ Việt Nam (UTC+7), không phụ thuộc múi giờ máy chủ
 function vnParts(ms) {
@@ -36,6 +36,7 @@ function build(opts) {
   const left = remainText(opts.closeAtMs - (opts.now || Date.now()));
   const ctaUrl = /^https?:\/\//i.test(opts.ctaUrl || "") ? opts.ctaUrl : "#";
   const subject = "Nhắc làm bài kiểm tra: " + title;
+  const base = String(require("./config").cfg().appUrl || "https://kh.io.vn").replace(/\/+$/, "");
 
   const l1 = hon + " hiện có bài kiểm tra “" + title + "” chưa hoàn thành.";
   const l2 = "Bài kiểm tra sẽ kết thúc vào lúc " + when + " (" + left + ").";
@@ -46,7 +47,7 @@ function build(opts) {
     '<body style="margin:0;padding:0;background:' + C.page + '">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C.page + '"><tr><td align="center" style="padding:28px 14px">' +
     '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border:1px solid ' + C.line + ';border-radius:16px;border-collapse:separate;overflow:hidden">' +
-    '<tr><td style="background:' + C.navy + ';padding:22px 28px;font-family:' + FONT + ';font-size:18px;font-weight:800;color:#fff">Nhắc làm bài kiểm tra</td></tr>' +
+    '<tr><td style="padding:0;font-size:0;line-height:0"><img src="' + esc(base) + '/mail-assets/exam-remind.jpg" width="560" alt="Nhắc làm bài: bài kiểm tra sắp hết hạn" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:' + FONT + ';font-size:18px;font-weight:800;line-height:1.6;color:' + C.ink + '"></td></tr>' +
     '<tr><td style="padding:24px 28px 0;font-family:' + FONT + ';font-size:15px;line-height:1.75;color:' + C.body + '">' +
     '<div>Thân gửi: <b style="color:' + C.ink + '">' + esc(name) + '</b>,</div>' +
     '<div style="margin-top:8px">' + esc(hon) + ' hiện có bài kiểm tra <b style="color:' + C.ink + '">“' + esc(title) + '”</b> chưa hoàn thành.</div></td></tr>' +
