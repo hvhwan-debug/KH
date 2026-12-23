@@ -1993,6 +1993,23 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 <script src="/kiemtra/dangbai.js?v=27"></script>
 <script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
 <link rel="stylesheet" href="/kiemtra/sidebar.css?v=2">
+<style>
+body:has(#exMailOv) .aia-fab{display:none !important}
+.modal-box.xm{max-width:1000px !important;padding:0 !important;display:flex;flex-direction:column;height:min(760px,92vh);overflow:hidden}
+.xm-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--line)}
+.xm-head h3{margin:0;font-size:18px}.xm-exam{font-size:13px;color:#56688A;margin-top:2px}
+.xm-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#56688A;padding:0 4px}
+.xm-body{flex:1;min-height:0;display:flex}
+.xm-side{width:270px;flex:none;display:flex;flex-direction:column;gap:14px;padding:18px 20px;border-right:1px solid var(--line);overflow:auto}
+.xm-num b{display:block;font-size:44px;line-height:1.1;color:#0B55BE}.xm-num span{font-size:13.5px;color:#56688A}
+.xm-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#56688A;padding:7px 0;border-bottom:1px dashed var(--line)}.xm-row b{color:#0B2559}
+.xm-close{font-size:13px;background:#FFF6DF;color:#7A4E00;border-radius:10px;padding:9px 11px}
+.xm-act{display:flex;flex-direction:column;gap:8px;margin-top:auto}.xm-act .btn{width:100%;justify-content:center}
+.xm-mail{flex:1;min-width:0;display:flex;flex-direction:column;background:#EEF2FA}
+.xm-sub{padding:10px 16px;font-size:13.5px}.xm-sub span{display:block;font-size:12px;color:#56688A}
+.xm-mail iframe{flex:1;width:100%;border:0;background:#EEF2FA}
+@media (max-width:760px){.modal-box.xm{height:92vh;overflow:auto;display:block}.xm-body{display:block}.xm-side{width:auto;border-right:0;border-bottom:1px solid var(--line)}.xm-mail{height:70vh}}
+</style>
 </head>
 <body>
 <header class="au-bar"><a class="au-brand" href="/kiemtra/"><span class="au-mark"><img src="/kiemtra/logo-mark.png?v=3" alt=""></span><span class="au-name">Hệ thống kiểm tra đánh giá trực tuyến</span></a><a class="au-back" href="/kiemtra/">Trang làm bài <svg class="icon-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em"><path d="M9 18l6-6-6-6"/></svg></a></header>
@@ -4741,14 +4758,19 @@ async function exMailOpen(kind, fresh, examId){
   const head = '<button class="xclose modal-x" type="button" onclick="exMailClose()" aria-label="Đóng">×</button><h3 style="margin:0 0 6px">Xem thử: ' + name + '</h3>';
   if (!j || !j.ok){ box.innerHTML = head + '<div class="msg err">' + esc((j && j.error) || 'Không xem thử được.') + '</div><div style="margin-top:10px"><button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button></div>'; return; }
   const t = j.stats, old = kind === 'invite' ? t.alreadyInvited : t.alreadyReminded;
-  const cd = kind === 'remind' && j.closeAt ? ' · Đề đóng lúc <b>' + esc(new Date(j.closeAt).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' })) + '</b>' : '';
-  box.innerHTML = head +
-    '<div style="border:1.5px solid #F0D58A;background:#FFF9E8;border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>Sẽ gửi cho ' + t.pending + ' người</b> (đề “' + esc(j.title) + '”)' + cd +
-    '<div class="small" style="margin-top:4px">Trong đối tượng: ' + t.audience + ' · đã nộp bài (không gửi): ' + t.done + ' · thiếu email (không gửi): ' + t.noEmail + (old ? ' · đã ' + (kind === 'invite' ? 'nhận thư mời' : 'được nhắc') + ' trước đó (không gửi trùng): ' + old : '') + '.</div></div>' +
-    (j.mail ? '<div class="small" style="margin:0 0 4px">Tiêu đề: <b>' + esc(j.mail.subject) + '</b></div><div class="small" style="margin:0 0 8px">Mẫu dựng cho: ' + esc(j.mail.sampleName || '') + ' (mỗi người nhận đúng tên và thông tin của mình)</div><iframe title="Xem thử email" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:12px;background:#fff" sandbox=""></iframe>' : '') +
-    '<div id="exMailRes" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end">' +
+  // Hai cột: trái là số người nhận + nút gửi, phải là thư xem thử cao hết hộp (điện thoại: xếp dọc)
+  const verb = kind === 'invite' ? 'nhận thư mời' : 'được nhắc';
+  const close = kind === 'remind' && j.closeAt ? '<div class="xm-close">Đề đóng lúc <b>' + esc(new Date(j.closeAt).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' })) + '</b></div>' : '';
+  const row = (label, n) => '<div class="xm-row"><span>' + label + '</span><b>' + n + '</b></div>';
+  box.classList.add('xm');
+  box.innerHTML = '<div class="xm-head"><div><h3>' + name + '</h3><div class="xm-exam">' + esc(j.title) + '</div></div><button class="xm-x" type="button" onclick="exMailClose()" aria-label="Đóng">×</button></div>' +
+    '<div class="xm-body"><div class="xm-side"><div class="xm-num"><b>' + t.pending + '</b><span>người sẽ nhận</span></div>' +
+    '<div>' + row('Trong đối tượng', t.audience) + row('Đã nộp bài (không gửi)', t.done) + (t.noEmail ? row('Thiếu email (không gửi)', t.noEmail) : '') + (old ? row('Đã ' + verb + ' (không gửi trùng)', old) : '') + '</div>' + close +
+    '<div id="exMailRes"></div><div class="xm-act"><button type="button" class="btn" id="exMailGo" ' + (t.pending ? '' : 'disabled') + '>Gửi cho ' + t.pending + ' người</button>' +
     (old && !fresh ? '<button type="button" class="btn ghost sm" onclick="exMailOpen(\'' + kind + '\', true, \'' + esc(id) + '\')">Gửi cả người đã ' + (kind === 'invite' ? 'nhận thư' : 'được nhắc') + '</button>' : '') +
-    '<button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button><button type="button" class="btn sm" id="exMailGo" ' + (t.pending ? '' : 'disabled') + '>Gửi cho ' + t.pending + ' người</button></div>';
+    '<button type="button" class="btn ghost sm" onclick="exMailClose()">Đóng</button></div></div>' +
+    (j.mail ? '<div class="xm-mail"><div class="xm-sub"><b>' + esc(j.mail.subject) + '</b><span>Xem thử với tên ' + esc(j.mail.sampleName || '') + ' · mỗi người nhận đúng tên của mình</span></div><iframe title="Xem thử email" sandbox=""></iframe></div>' : '') +
+    '</div>';
   if (j.mail) box.querySelector('iframe').srcdoc = j.mail.html;
   $('exMailGo').onclick = async function(){
     if (!confirm(name + ': gửi email cho ' + t.pending + ' người?\n\nEmail đã gửi đi không thu hồi được.')) return;
