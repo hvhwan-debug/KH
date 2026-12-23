@@ -353,6 +353,14 @@ const handler = async function (context, req) {
         try { items = items.concat(await require("../_lib/programs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
         // Việc AI chạy ngầm (soạn outline, thiết kế slide): đang chạy, xong, thất bại
         try { items = items.concat(await require("../_lib/aijobs").notifications()); } catch (e) { /* bỏ qua nếu lỗi */ }
+        // Bài kiểm tra mới tạo (7 ngày) và người vừa nộp bài (3 ngày, 30 lượt mới nhất): chỉ để biết
+        try {
+          const exams = await quiz.getExams(), names = {}, now = Date.now();
+          exams.forEach((e) => { names[e.id] = String(e.title || e.id); if ((e.createdAt || 0) > now - 7 * 864e5) items.push({ kind: "exNew", act: false, id: "exnew:" + e.id, at: e.createdAt, title: "Bài kiểm tra mới: " + names[e.id], examId: e.id }); });
+          (await quiz.getIndex()).filter((r) => (r.submittedAt || 0) > now - 3 * 864e5).sort((a, b) => b.submittedAt - a.submittedAt).slice(0, 30)
+            .forEach((r) => items.push({ kind: "exDone", act: false, id: "exdone:" + r.id, at: r.submittedAt, code: r.code, examId: r.period || "",
+              title: (r.name || r.code) + " đã hoàn thành bài kiểm tra", detail: r.score != null && r.total ? r.score + "/" + r.total + " câu · " + r.pct + "%" : "", sub: names[r.period] || r.period || "" }));
+        } catch (e) { /* bỏ qua nếu lỗi */ }
         items.sort((a, b) => (b.act - a.act) || (b.at - a.at));
         return reply(context, 200, { ok: true, items: items.slice(0, 60), actionable: items.filter((i) => i.act).length });
       }
