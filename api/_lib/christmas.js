@@ -49,27 +49,33 @@ function cardText(name) {
 }
 
 const subject = (name) => "🎄 Chúc mừng Giáng sinh " + String(name || "").trim() + "!";
-// Gửi tự động: từ 07:00 sáng 24/12/2026 đến hết 25/12/2026 (giờ Việt Nam). Mỗi nhân viên đang làm có email chỉ nhận 1 lần
-// (đánh dấu xmasWishedYear). Mỗi lượt cron tối đa MAX thư, phần còn lại gửi ở lượt sau. Tắt khẩn: đặt XMAS_MAIL=off.
-const MAX = 40;
-async function run() {
+// Gửi tự động: từ 07:00 sáng 24/12/2026 đến hết 25/12/2026 (giờ Việt Nam). Mỗi nhân viên đang làm có email chỉ nhận 1 lần.
+// Sổ gửi riêng (LEDGER): GIỮ CHỖ trước khi gửi, gửi xong ghi "sent", lỗi thì bỏ giữ chỗ để lượt sau thử lại. Lượt bị ngắt giữa chừng
+// cũng không gửi trùng; không ghi đè danh sách nhân sự trong lúc mọi người đang làm bài. Tắt khẩn: đặt XMAS_MAIL=off.
+const LEDGER = "kt/xmas-2026.json", BATCH = 8;
+async function run(opts) {
   if (String(process.env.XMAS_MAIL || "").toLowerCase() === "off") return { skipped: "off" };
-  const v = new Date(Date.now() + 7 * 3600000), ymd = v.toISOString().slice(0, 10), hr = v.getUTCHours();
+  const t0 = Date.now(), budget = (opts && opts.ms) || 12000;
+  const v = new Date(((opts && opts.now) || t0) + 7 * 3600000), ymd = v.toISOString().slice(0, 10), hr = v.getUTCHours();
   if (!(ymd === "2026-12-24" ? hr >= 7 : ymd === "2026-12-25")) return { skipped: "outside-window", date: ymd };
-  const quiz = require("./quiz"), mail = require("./mail");
-  const list = await quiz.getCandidates();
-  let sent = 0, left = 0, touched = false;
-  for (const c of list) {
-    if (quiz.isLeft(c) || !c.email || c.xmasWishedYear === 2026) continue;
-    if (sent >= MAX) { left++; continue; }
-    try {
+  const quiz = require("./quiz"), mail = require("./mail"), store = require("./store");
+  const key = (c) => quiz.normCode(c.code), book = (await store.get(LEDGER)) || {};
+  const todo = (await quiz.getCandidates()).filter((c) => !quiz.isLeft(c) && c.email && c.xmasWishedYear !== 2026);
+  const wait = todo.filter((c) => !book[key(c)]);
+  let sent = 0, failed = 0, i = 0, stop = "";
+  while (i < wait.length && !stop && Date.now() - t0 < budget) {
+    const part = wait.slice(i, i + BATCH), mine = new Set(), res = {}; i += part.length;
+    await store.update(LEDGER, (cur) => { const d = cur || {}; mine.clear(); part.forEach((c) => { const k = key(c); if (!d[k]) { d[k] = { at: Date.now(), st: "claim" }; mine.add(k); } }); return d; });
+    await Promise.all(part.filter((c) => mine.has(key(c))).map(async (c) => {
       const name = c.name || c.code;
-      await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: subject(name), html: cardHtml(name), text: cardText(name) });
-      c.xmasWishedYear = 2026; touched = true; sent++;
-    } catch (e) { left++; }
+      try { res[key(c)] = (await mail.send({ fromName: mail.KT_NAME, to: c.email, subject: subject(name), html: cardHtml(name), text: cardText(name) })) !== false; } catch (e) { res[key(c)] = false; }
+    }));
+    await store.update(LEDGER, (cur) => { const d = cur || {}; Object.keys(res).forEach((k) => { if (res[k]) d[k] = { at: Date.now(), st: "sent" }; else delete d[k]; }); return d; });
+    const ok = Object.keys(res).filter((k) => res[k]).length, bad = Object.keys(res).length - ok;
+    sent += ok; failed += bad; if (bad && !ok) stop = "mail-error"; // cả nhóm đều lỗi: máy chủ thư có vấn đề, dừng lại
   }
-  if (touched) await quiz.saveCandidates(list);
-  return { sent, remaining: left, date: ymd };
+  const end = (await store.get(LEDGER)) || {}, st = (s) => todo.filter((c) => (end[key(c)] || {}).st === s).length;
+  return { sent, failed, total: todo.length, done: st("sent"), unsure: st("claim"), remaining: todo.filter((c) => !end[key(c)]).length, stop, date: ymd };
 }
 
 module.exports = { cardHtml, cardText, subject, run };
