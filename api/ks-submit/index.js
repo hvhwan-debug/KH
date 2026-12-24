@@ -19,8 +19,9 @@ module.exports = async function (context, req) {
     if (st === "notyet") return reply(context, 400, { ok: false, error: "Khảo sát chưa mở." });
     if (st === "closed") return reply(context, 400, { ok: false, error: "Khảo sát đã đóng." });
 
+    const auto = await require("../_lib/trainreport").surveyAuto(s).catch(() => null); // khảo sát sau đào tạo: giảng viên, chương trình, ngày do máy chủ tự điền
     let clean;
-    try { clean = ks.cleanAnswers(s.questions, b.answers, b.others); }
+    try { clean = ks.cleanAnswers(auto ? s.questions.filter((x) => !auto.hide.includes(x.id)) : s.questions, b.answers, b.others); if (auto) { Object.assign(clean.answers, auto.answers); Object.assign(clean.others, auto.others); } }
     catch (e) { if (e instanceof ks.AnsErr) return reply(context, 400, { ok: false, error: e.message }); throw e; }
 
     const mode = (s.identity === "emp" && (String(s.updatedBy || "").indexOf("program:") === 0 || String(s.code || code).indexOf("dt-") === 0)) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")); // khảo sát sau đào tạo tự tạo: luôn ẩn danh
