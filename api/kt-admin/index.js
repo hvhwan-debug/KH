@@ -1562,6 +1562,10 @@ const handler = async function (context, req) {
       return reply(context, r.ok ? 200 : 400, r);
     }
 
+    if (op === "xmasSend") { // gửi thư chúc Giáng sinh ngay (không chờ lịch tự động); mỗi người 1 thư, gọi lặp tới khi remaining = 0
+      if (b.confirm !== true) return reply(context, 400, { ok: false, error: "Cần xác nhận trước khi gửi." });
+      return reply(context, 200, { ok: true, christmas: await require("../_lib/christmas").run({ ms: 20000 }) });
+    }
     if (op === "remindExam") { // nhắc làm bài cho người chưa nộp (xem trước bằng dry, gửi thật cần confirm) — chỉ thủ công
       const r = await require("../_lib/examnotify").remind(String(b.examId || "").trim(), { dry: b.dry === true, confirm: b.confirm === true, fresh: b.fresh === true });
       return reply(context, r.ok ? 200 : 400, r);
