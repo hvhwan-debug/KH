@@ -25,10 +25,11 @@ module.exports = async function (context, req) {
         return reply(context, 200, { ok: true, state: "full", title: s.title });
     }
     const who = q.w ? await ks.whoFrom(code, q.w).catch(() => null) : null; // link có mã nhận diện: báo cho người làm biết phiếu ghi tên họ
+    const auto = await require("../_lib/trainreport").surveyAuto(s).catch(() => null); // giảng viên, chương trình, ngày: lấy từ chương trình, không hỏi
     return reply(context, 200, {
       ok: true, state: "open", preview, code, who: who && !require("../_lib/quiz").isLeft(who) ? { name: who.name || "", code: String(who.code || "").toUpperCase() } : null, title: s.title, description: s.description || "", thanks: s.thanks || "",
       identity: (s.identity === "emp" && (String(s.updatedBy || "").indexOf("program:") === 0 || String(s.code || code).indexOf("dt-") === 0)) ? "none" : (s.identity || (s.askIdentity ? "emp" : "none")), showProgress: s.showProgress !== false, flow: s.flow || "auto",
-      questions: s.questions
+      facts: auto ? auto.facts : [], questions: auto ? s.questions.filter((x) => !auto.hide.includes(x.id)) : s.questions
     });
   } catch (e) {
     context.log.error(e);
