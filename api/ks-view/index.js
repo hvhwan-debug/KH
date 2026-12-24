@@ -12,7 +12,7 @@ module.exports = async function (context, req) {
     if (!ks.validCode(code) || code.indexOf("dt-") !== 0) return reply(context, 400, { ok: false, error: "Chỉ xem được khảo sát sau đào tạo." });
     const s = await ks.getSurvey(code);
     if (!s) return reply(context, 404, { ok: false, error: "Không có khảo sát này." });
-    if (op === "get") return reply(context, 200, { ok: true, survey: { code: s.code, title: s.title, questions: s.questions, identity: "none", maxResponses: 0 } });
+    if (op === "get") { const auto = await require("../_lib/trainreport").surveyAuto(s).catch(() => null); return reply(context, 200, { ok: true, survey: { auto: auto && { hide: auto.hide, facts: auto.facts }, code: s.code, title: s.title, questions: s.questions, identity: "none", maxResponses: 0 } }); }
     if (op === "results") {
       const prefix = ks.respPrefix(code), names = await store.list(prefix), rows = [];
       for (let i = 0; i < names.length; i += 25) {
