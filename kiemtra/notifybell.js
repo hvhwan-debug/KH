@@ -47,7 +47,8 @@
       '.ntf-a button.pri{background:#1559C4;border-color:#1559C4;color:#fff}.ntf-a button:disabled{opacity:.55;cursor:default}' +
       '.ntf-pm{padding:10px 16px;background:#F2F7FF;border-bottom:1px solid #E6EDF7;font-size:13px;line-height:1.45;color:#34507D}.ntf-pm button{margin-left:6px;height:30px;padding:0 12px;border-radius:9px;border:0;background:#1559C4;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.ntf-pm.off{background:#FFF4E5;color:#9A5B00}' +
       '.ntf-e{padding:30px 16px;text-align:center;color:#7C8AA5}' +
-      '@media(max-width:760px){.ntf-bell{top:max(10px,env(safe-area-inset-top));right:60px;width:40px;height:40px;border-radius:12px}.ntf-pn{top:calc(max(10px,env(safe-area-inset-top)) + 50px);right:10px}}';
+      // Điện thoại: chuông cuộn theo trang (không nổi cố định) để không che số liệu bên dưới
+      '@media(max-width:760px){.ntf-bell{position:absolute;top:max(10px,env(safe-area-inset-top));right:60px;width:40px;height:40px;border-radius:12px}.ntf-pn{top:calc(max(10px,env(safe-area-inset-top)) + 50px);right:10px}}';
     document.head.appendChild(st);
   }
   function build() {

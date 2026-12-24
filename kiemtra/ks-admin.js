@@ -132,19 +132,23 @@ function renderList(items){
   if(!items.length){box.appendChild(h('p',{class:'note'},'Chưa có khảo sát nào. Bấm "Tạo khảo sát trống" hoặc chọn một mẫu có sẵn để bắt đầu.'));return}
   items.forEach(function(s){
     var link=origin()+'/kiemtra/ks='+s.code;
-    var cp=h('button',{class:'sm',onclick:function(){navigator.clipboard.writeText(link).then(function(){cp.textContent='Đã sao chép';setTimeout(function(){cp.textContent='Sao chép link'},1500)})}},'Sao chép link');
+    var cp=h('button',{onclick:function(){navigator.clipboard.writeText(link).then(function(){cp.textContent='Đã chép ✓';setTimeout(function(){cp.textContent='Chép link'},1500)}).catch(function(){prompt('Sao chép link:',link)})}},'Chép link');
+    // Hai việc hay dùng để ngoài; việc ít dùng (và Xoá) gom trong nút ⋯
+    var item=function(label,fn,cls){return h('button',{class:cls||'',onclick:function(){more.open=false;fn()}},label)};
+    var more=h('details',{class:'more'},h('summary',{'aria-label':'Thao tác khác: '+s.title,title:'Thao tác khác'},'⋯'),h('div',{class:'mn'},
+      item('Xem thử',function(){openLink(s.code,true)}),
+      item('Sửa',function(){loadSurvey(s.code,function(sv){openEditor(sv,false,s.count)})}),
+      item('Nhân bản',function(){loadSurvey(s.code,function(sv){sv.code=trunc(s.code,33)+'-copy';sv.title=sv.title+' (bản sao)';openEditor(sv,true,0)})}),
+      item('Xoá',function(){if(confirm('Xoá khảo sát "'+s.title+'"?\nLink sẽ ngừng hoạt động. Kết quả đã thu vẫn nằm trong kho dữ liệu.'))api('delete',null,{code:s.code}).then(refresh).catch(function(e){alert(e.message)})},'d')));
+    var m=/^\s*(?:\[[^\]]*\]\s*)?(khảo sát sau đào tạo)\s*:\s*(.+)$/i.exec(s.title); // tiền tố lặp lại ở mọi dòng: đưa thành nhãn nhỏ để tên chương trình nổi lên
     box.appendChild(h('div',{class:'li'},
-      h('div',{class:'meta'},h('strong',null,s.title),stateBadge(s.state),
-        h('div',{class:'note'},s.count+' phiếu'+(s.max?' / tối đa '+s.max:'')),
-        h('div',{class:'link'},link)),
-      h('div',{class:'acts'},cp,
-        h('button',{class:'sm',onclick:function(){openLink(s.code,true)}},'Xem thử'),
-        h('button',{class:'sm',onclick:function(){showResults(s.code)}},'Kết quả'),
-        h('button',{class:'sm',onclick:function(){loadSurvey(s.code,function(sv){openEditor(sv,false,s.count)})}},'Sửa'),
-        h('button',{class:'sm',onclick:function(){loadSurvey(s.code,function(sv){sv.code=trunc(s.code,33)+'-copy';sv.title=sv.title+' (bản sao)';openEditor(sv,true,0)})}},'Nhân bản'),
-        h('button',{class:'sm d',onclick:function(){if(confirm('Xoá khảo sát "'+s.title+'"?\nLink sẽ ngừng hoạt động. Kết quả đã thu vẫn nằm trong kho dữ liệu.'))api('delete',null,{code:s.code}).then(refresh).catch(function(e){alert(e.message)})}},'Xoá'))));
+      h('div',{class:'meta'},h('strong',{title:s.title},m?m[2]:s.title),
+        h('div',{class:'note'},stateBadge(s.state),s.count+' phiếu'+(s.max&&s.max<1000000?' / tối đa '+s.max:'')+(m?' · Sau đào tạo':''))),
+      h('div',{class:'acts'},h('button',{class:'p',onclick:function(){showResults(s.code)}},'Kết quả'),cp,more)));
   });
 }
+document.addEventListener('click',function(e){document.querySelectorAll('.more[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.more[open]').forEach(function(d){d.open=false;d.querySelector('summary').focus()})});
 function openLink(code,preview){window.open('/kiemtra/ks='+code+(preview?'?preview=1':''),'_blank','noopener')}
 function loadSurvey(code,cb){api('get','code='+encodeURIComponent(code)).then(function(j){cb(j.survey)}).catch(function(e){alert(e.message)})}
 $('new').onclick=function(){
@@ -630,7 +634,7 @@ function showResultsView(code){
 function showResults(code){
   $('editor').hidden=true;var box=clear($('results'));$('results').hidden=false;box.appendChild(h('p',{class:'note'},'Đang tải kết quả…'));
   Promise.all([api('get','code='+encodeURIComponent(code)),api('results','code='+encodeURIComponent(code))]).then(function(r){
-    R={S:r[0].survey,all:r[1].rows,rows:r[1].rows.filter(function(x){return !x.excluded}),staff:r[1].staff||null,tab:'sum',open:{},filter:'',pf:'',ai:undefined,aiBusy:false,aiMsg:'',aiErr:false};drawResults();$('results').scrollIntoView({behavior:'smooth'});
+    R={S:r[0].survey,auto:r[0].auto||r[0].survey.auto||null,all:r[1].rows,rows:r[1].rows.filter(function(x){return !x.excluded}),staff:r[1].staff||null,tab:'sum',open:{},filter:'',pf:'',ai:undefined,aiBusy:false,aiMsg:'',aiErr:false};drawResults();$('results').scrollIntoView({behavior:'smooth'});
   }).catch(function(e){if(VIEW&&e.auth){$('panel').hidden=true;$('auth').hidden=false;$('autherr').textContent=e.message;return}clear(box).appendChild(h('p',{class:'bad'},e.message))});
 }
 function ansText(q,a,other){
@@ -673,11 +677,14 @@ function drawResults(){
 function kpi(v,l){return h('div',{class:'kpi'},h('b',null,v),h('span',null,l))}
 
 function summary(){
-  var S=R.S,wrap=h('div'),total=R.rows.length;
-  S.questions.forEach(function(q,i){
+  var S=R.S,wrap=h('div'),total=R.rows.length,hide=(R.auto&&R.auto.hide)||[],no=0;
+  // Giảng viên, chương trình, ngày do hệ thống tự ghi: gộp một dòng thông tin, không tổng hợp như câu hỏi
+  if(hide.length&&R.auto.facts.length)wrap.appendChild(h('p',{class:'note'},R.auto.facts.map(function(x){return x[0]+': '+x[1]}).join(' · ')));
+  S.questions.forEach(function(q){
+    if(hide.indexOf(q.id)>=0)return;no++;
     if(q.type==='section'){wrap.appendChild(h('h3',null,q.text));return}
     var v=vals(q.id),blk=h('div',{class:'rq'});
-    blk.appendChild(h('h4',null,(i+1)+'. '+q.text));
+    blk.appendChild(h('h4',null,no+'. '+q.text));
     blk.appendChild(h('div',{class:'note'},v.length+'/'+total+' người trả lời · '+TNAME[q.type]));
     if(!v.length){blk.appendChild(h('p',{class:'note'},'Chưa có câu trả lời.'));wrap.appendChild(blk);return}
     var k;

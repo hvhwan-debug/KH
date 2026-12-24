@@ -1975,9 +1975,18 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 @media(max-width:600px){
   #dashKpis{gap:10px}#dashKpis .kpi{padding:12px 14px}#dashKpis .k-ring .ring{width:76px;height:76px}#dashKpis .k-ring .v{font-size:28px}
   #pgCard .pg-top .pg-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
-  #pgCard .pg-tab{justify-content:space-between;padding-left:12px}
-  #pgCard .pg-acts .btn.ghost{flex:1 1 auto;justify-content:center}
+  /* Bộ kiểu cũ (≤600px) xếp dọc số/chữ trong khung cao cố định nên chữ tràn viền: trả về một hàng [chấm] chữ … số */
+  #pgCard .pg-tab{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:46px;min-height:0;padding:0 8px 0 14px;border-radius:999px;font-size:14px;line-height:1.2;text-align:left}
+  #pgCard .pg-tab b{order:0;margin-left:auto;font-size:13px;line-height:1.35}
+  #pgCard .pg-tab i,#pgCard .pg-tab.done i{position:static;flex:none}
+  #pgCard .pg-tab i{width:9px;height:9px}#pgCard .pg-tab.done i{width:16px;height:16px}
+  #pgCard .pg-acts{flex-wrap:wrap}
+  #pgCard .pg-acts #pgUpd{flex:1 0 100%;min-width:0;margin:0;text-align:left;line-height:1.4}
+  #pgCard .pg-acts .btn.ghost{flex:1 1 40%;justify-content:center;height:42px}
+  #pgCard .pg-acts .btn.ghost.pg-rf{flex:0 0 42px;width:42px;padding:0}
+  #pgCard .pg-acts .pg-rf .pg-rtxt{display:none}
 }
+@media(max-width:360px){#pgCard .pg-tab{padding:0 5px 0 9px;gap:5px;font-size:13px}#pgCard .pg-tab b{padding-left:6px;padding-right:6px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.sk::after{animation:none}}
 </style>
 <link rel="stylesheet" href="/kiemtra/auth.css?v=1">
@@ -1988,7 +1997,7 @@ body[data-tab="results"] .main,body[data-tab="analysis"] .main,body[data-tab="qu
 <script src="/kiemtra/docread.js?v=1"></script>
 <script src="/kiemtra/notify.js?v=14"></script>
 <script src="/kiemtra/scoreconfirm.js?v=3"></script>
-<script src="/kiemtra/notifybell.js?v=8"></script>
+<script src="/kiemtra/notifybell.js?v=9"></script>
 <script src="/kiemtra/trainplan.js?v=1"></script>
 <script src="/kiemtra/dangbai.js?v=27"></script>
 <script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
@@ -7762,7 +7771,7 @@ let PG = null, PG_F = 'doing', PG_P = '', PG_T = null, PG_INIT = null;
 const PG_LBL = { all:'Tất cả', doing:'Đang làm', done:'Hoàn thành', none:'Chưa làm' };
 const TOUCH = !!(window.matchMedia && matchMedia('(hover:none)').matches);
 let PG_SHOW = 10, PG_KEY = '';
-let PG_SEQ = 0;
+let PG_SEQ = 0, PG_SIG = '';
 async function loadProgress(sel){
   if (sel !== undefined) PG_P = /^[a-z0-9][a-z0-9-]{0,39}$/i.test(sel || '') ? sel : '';
   const mySeq = ++PG_SEQ, wantP = PG_P;
@@ -7782,6 +7791,9 @@ async function loadProgress(sel){
   $('pgMgr').innerHTML = '<option value="*">Mọi quản lí</option>' + mgrs.map(m => '<option value="' + esc(mgrVal(m)) + '">' + esc(m || '(chưa có quản lí)') + '</option>').join('');
   $('pgMgr').value = (mv === '*' || mgrs.some(m => mgrVal(m) === mv)) ? mv : '*';
   renderProgress();
+  // Có bài mới nộp (hoặc bị xoá) so với lần trước: cập nhật luôn danh sách kết quả và thẻ tổng quan, tránh "Hoàn thành 9" mà danh sách ghi 6
+  const sig = j.period + '|' + j.list.map(x => x.done ? x.done.id + ':' + x.done.tries : '').join(','), old = PG_SIG; PG_SIG = sig;
+  if (old && old !== sig && old.split('|')[0] === j.period) resRefreshQuiet();
   clearTimeout(PG_T);
   // Có người đang làm: tự làm mới khi khung còn hiển thị
   if (j.count.doing) PG_T = setTimeout(() => { if ($('pgCard').offsetParent) loadProgress(); }, 30000);
@@ -8416,6 +8428,14 @@ async function loadResults(){
   RESULTS = j.results || [];
   renderResults();
   faceScanAuto(selBefore);
+}
+// Có người vừa nộp bài: tải lại danh sách và thẻ tổng quan ở nền, giữ nguyên trang, bộ lọc và dòng đang mở
+async function resRefreshQuiet(){
+  const p = $('resPeriod').value, s = ++RES_SEQ;
+  loadDashboard(p);
+  const { j } = await api('GET','/api/kt-admin?op=results'+(p?'&period='+encodeURIComponent(p):''));
+  if (s !== RES_SEQ || !j || !j.ok) return;
+  RESULTS = j.results || []; renderResults();
 }
 // Tự động đối chiếu khuôn mặt ở nền mỗi khi mở/tải lại trang Kết quả, không cần bấm nút thủ công.
 // Gọi từng đợt tới khi hết bài cần đối chiếu, rồi âm thầm làm mới danh sách để cập nhật nhãn cảnh báo.

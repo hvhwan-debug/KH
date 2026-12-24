@@ -207,6 +207,11 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
 .top{background:rgba(255,255,255,.8)}
 .thanks h1{color:#0B2D78}
 @media(max-width:480px){.rh{gap:14px}.rh .clip{width:92px;height:104px}}
+.fx{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:0;border-radius:22px;padding:24px 20px 20px;color:#16305F;background:#fff;box-shadow:0 30px 70px -20px rgba(10,37,82,.55)}
+.fx::backdrop{background:rgba(8,28,66,.5)}
+.fx h2{margin:0 0 6px;font-size:1.3rem;color:#0B2D78}.fx p{margin:0 0 12px;color:#4A6088}
+.fx dl{margin:0 0 18px;padding:14px 16px;background:#F1F7FF;border-radius:16px}.fx dt{font-size:.85rem;color:#4A6088}.fx dd{margin:2px 0 12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.fx dd:last-child{margin-bottom:0}
+.fx .btn{width:100%}.fx #fxN{margin-top:10px}
 </style>
 </head>
 <body>
@@ -307,6 +312,20 @@ fieldset.q:focus-within{box-shadow:0 22px 46px -22px rgba(15,70,150,.6),0 0 0 2p
     app.innerHTML=h;stop();
     if(d){var e1=$('empId'),e2=$('empName');if(e1)e1.value=d.id||'';if(e2)e2.value=d.nm||''}
     $('w').addEventListener('submit',function(ev){ev.preventDefault();onStart()});
+    if(S.facts&&S.facts.length)askFacts();
+  }
+  /* Khảo sát sau đào tạo: thay cho việc tích chọn giảng viên / chương trình / ngày, chỉ cần xem và bấm xác nhận */
+  function askFacts(){
+    var d=document.createElement('dialog');d.className='fx';d.setAttribute('aria-labelledby','fxT');
+    d.innerHTML='<h2 id="fxT">Kiểm tra thông tin</h2><p>Anh/Chị đang đánh giá chương trình:</p><dl>'+S.facts.map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>'
+      +'<button type="button" class="btn primary big" id="fxY">Đúng, vào đánh giá</button><button type="button" class="btn big" id="fxN">Không đúng</button>';
+    document.body.appendChild(d);
+    function shut(){if(d.close&&d.open)d.close();d.remove()}
+    d.addEventListener('cancel',function(e){e.preventDefault()});
+    d.querySelector('#fxY').onclick=function(){shut();if(preview||S.identity==='none')onStart()};
+    d.querySelector('#fxN').onclick=function(){shut();msg('Có thể Anh/Chị đã mở nhầm link của chương trình khác. Hãy mở lại đúng link trong thư mời, hoặc báo Đào tạo Kinh doanh để được hỗ trợ. Chưa có phiếu nào được gửi.','Thông tin chưa đúng')};
+    if(d.showModal)d.showModal();else d.setAttribute('open','');
+    d.querySelector('#fxY').focus();
   }
   function onStart(){
     var er=$('sErr'),btn=$('start');er.textContent='';

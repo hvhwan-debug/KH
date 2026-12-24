@@ -34,6 +34,12 @@ button.sm{padding:3px 9px;font-size:13px}
 .li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.li:first-child{border-top:0}
 .li .meta{flex:1 1 280px;min-width:0}
 .acts{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}.li .link{font-size:13px;color:var(--mute);word-break:break-all}
+.li{padding:14px 0}.li .meta strong{line-height:1.4}.li .meta .note{margin-top:4px}.li .meta .badge{margin:0 8px 0 0}
+.li .acts{flex-wrap:nowrap}.li .acts>button{min-height:40px;white-space:nowrap}
+.more{position:relative}.more summary{list-style:none;display:grid;place-items:center;width:44px;height:40px;border:1px solid var(--line);border-radius:8px;font-size:20px;line-height:1;cursor:pointer}.more summary::-webkit-details-marker{display:none}.more summary:hover,.more[open] summary{background:var(--soft)}
+.more .mn{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:168px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px rgba(0,0,0,.4)}
+.more .mn button{display:block;width:100%;min-height:42px;text-align:left;border:0}.more .mn .d{border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+@media(max-width:620px){.li .meta,.li .acts{flex:1 1 100%}.li .acts>button{flex:1 1 0}}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--ok);margin-left:6px}
 .badge.off{background:var(--line);color:var(--mute)}.badge.wait{background:var(--warn);color:var(--ink)}
 .qcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--card)}
@@ -96,7 +102,7 @@ td.c,th.c{text-align:center}
   </div>
 </main>
 <script src="/kiemtra/docread.js?v=1"></script>
-<script src="/kiemtra/ks-admin.js?v=202612161700"></script>
+<script src="/kiemtra/ks-admin.js?v=202612241835"></script>
 <script>if(!new URLSearchParams(location.search).get("xem")){var _w=document.createElement("script");_w.src="/kiemtra/snow.js?v=6";document.body.appendChild(_w)}</script>
 <script src="/kiemtra/ai-analyst.js?v=5" defer></script>
 <script>if(!new URLSearchParams(location.search).get("xem")){var _s=document.createElement("script");_s.src="/kiemtra/adminshell.js?v=1";document.body.appendChild(_s)}</script> <!-- chế độ ?xem= (chia sẻ kết quả): không dựng menu quản trị -->
