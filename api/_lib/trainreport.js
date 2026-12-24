@@ -65,7 +65,7 @@ async function recipients(data) {
 const surveyCode = (p) => "dt-" + String(p.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
 function surveyTemplate(p) {
   const q = (id, type, text, extra) => Object.assign({ id, type, text, required: true }, extra || {});
-  const reason = (id, of, label) => q(id, "text", "Lý do Anh/Chị chấm dưới 3 điểm cho mục “" + label + "” là gì?", { multiline: true, maxLen: 500, minWords: 10, placeholder: "Nhập ít nhất 10 từ", showIf: { mode: "all", rules: [{ q: of, op: "lt", v: 3 }] } }); // chấm dưới 3 điểm: bắt buộc nhập lý do
+  const reason = (id, of, label) => q(id, "text", "Lý do Anh/Chị chấm từ 3 điểm trở xuống cho mục “" + label + "” là gì?", { multiline: true, maxLen: 500, minWords: 10, placeholder: "Nhập ít nhất 10 từ", showIf: { mode: "all", rules: [{ q: of, op: "lte", v: 3 }] } }); // chấm từ 3 điểm trở xuống: bắt buộc nhập lý do
   const sp = String(p.speaker || "").split(/[,;\n]| và /).map((x) => x.trim()).filter(Boolean).slice(0, 8);
   // Cùng bộ câu hỏi với phiếu "[KDGT] KHẢO SÁT SAU ĐÀO TẠO" đang dùng
   return {
@@ -109,6 +109,37 @@ async function ensureSurvey(p) {
   const questions = ks.cleanQuestions(t.questions);
   await store.put(ks.surveyKey(t.code), { code: t.code, title: t.title, questions, description: t.description, thanks: t.thanks, identity: "none", audience: null, showProgress: true, flow: "auto", open: true, openAt: 0, closeAt: 0, maxResponses: 1000000, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: "program:" + p.id, tv: 2 });
   return { code: t.code, existed: false };
+}
+// Khảo sát sau đào tạo KHÔNG hỏi lại tên giảng viên, tên chương trình, ngày tổ chức: hệ thống lấy từ chính chương trình và tự ghi vào phiếu.
+// Câu hỏi vẫn nằm trong cấu hình (kết quả và phiếu cũ giữ nguyên), chỉ không hiện cho người làm.
+// Trả về { hide: [id câu ẩn], answers, others, facts: [[nhãn, giá trị]] } hoặc null nếu khảo sát không thuộc chương trình nào.
+async function surveyAuto(s) {
+  const code = String((s && s.code) || ""); if (code.indexOf("dt-") !== 0) return null;
+  const p = (await P.list()).find((x) => surveyCode(x) === code); if (!p) return null;
+  const qs = s.questions || [], used = new Set(), out = { hide: [], answers: {}, others: {}, facts: [] }, lc = (v) => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+  qs.forEach((q) => ["showIf", "endIf"].forEach((k) => ((q[k] && q[k].rules) || []).forEach((r) => used.add(r.q)))); // câu đang làm điều kiện cho câu khác thì vẫn phải hỏi
+  const speakers = String(p.speaker || "").split(/[,;\n]| và /).map((x) => x.trim()).filter(Boolean).slice(0, 8), names = speakers.length ? speakers : ["Đào tạo Kinh doanh"];
+  const date = p.startAt ? new Date(p.startAt + 7 * 3600e3).toISOString().slice(0, 10) : ""; // ngày theo giờ Việt Nam
+  qs.forEach((q) => {
+    if (used.has(q.id)) return;
+    const text = lc(q.text), choice = q.type === "single" || q.type === "multi", at = (n) => (q.options || []).findIndex((o) => lc(o) === lc(n));
+    if ((choice || q.type === "text") && /^(họ )?tên (giảng viên|người hướng dẫn)/.test(text)) {
+      out.hide.push(q.id);
+      if (q.type === "text") { out.answers[q.id] = names.join(", "); return; }
+      const hit = names.map(at).filter((i) => i >= 0), miss = names.filter((n) => at(n) < 0);
+      if (miss.length && q.allowOther && (q.type === "multi" || !hit.length)) { hit.push(q.options.length); out.others[q.id] = miss.join(", ").slice(0, 200); }
+      if (hit.length) out.answers[q.id] = q.type === "multi" ? Array.from(new Set(hit)).sort((a, b) => a - b) : hit[0];
+    } else if ((choice || q.type === "text") && /^tên (chương trình|khóa|khoá)/.test(text)) {
+      out.hide.push(q.id);
+      if (q.type === "text") { out.answers[q.id] = p.title || ""; return; }
+      const i = Math.max(0, at(p.title)); out.answers[q.id] = q.type === "multi" ? [i] : i; // chương trình đổi tên sau khi tạo khảo sát: mục đầu vẫn là chương trình này
+    } else if (q.type === "date" && /^ngày (tổ chức|khảo sát|đào tạo|học|diễn ra)/.test(text)) {
+      out.hide.push(q.id); if (date) out.answers[q.id] = date;
+    }
+  });
+  if (qs.filter((q) => q.type !== "section" && !out.hide.includes(q.id)).length < 1) return null; // không để phiếu trống
+  if (out.hide.length) out.facts = [["Chương trình", p.title || ""], ["Giảng viên", names.join(", ")], ["Ngày tổ chức", date ? date.split("-").reverse().join("/") : ""]].filter((x) => x[1]);
+  return out;
 }
 // Link khảo sát sau đào tạo để MỜI thí sinh ngay sau khi nộp bài kiểm tra của chương trình (màn kết quả /kiemtra/).
 // Đề thuộc chương trình nào thì mời khảo sát của chính chương trình đó (p.examId === examId; mã khảo sát dt-<id chương trình>).
@@ -296,4 +327,4 @@ function sampleSurvey() {
     apply: [{ t: "Kiến thức sản phẩm chuyên sâu", d: "Hiểu chi tiết về tính năng, công nghệ và hệ lõi lọc.", n: 8, ic: "cap" }, { t: "Hỗ trợ bán hàng thực tế", d: "Biết cách tư vấn cho khách, thêm kiến thức để bán hàng tốt hơn.", n: 6, ic: "users" }, { t: "Giảng viên tận tâm, nhiệt tình", d: "Truyền đạt dễ hiểu, chuyên sâu, giải thích rõ ràng, dễ áp dụng.", n: 5, ic: "board" }, { t: "Nội dung dễ hiểu, dễ áp dụng", d: "Ngắn gọn, dễ hiểu, nhiều kiến thức mới, tiếp thu khá tốt.", n: 4, ic: "star" }],
     next: [{ l: "Máy lọc nước / Hydro-ion kiềm", n: 21, ic: "drop" }, { l: "Sản phẩm mới / Model mới", n: 12, ic: "box" }, { l: "Gia dụng", n: 9, ic: "home" }, { l: "Điều hòa", n: 7, ic: "snow" }, { l: "Kỹ năng bán hàng", n: 7, ic: "chart" }, { l: "Bảo hành & kiến thức kỹ thuật", n: 6, ic: "shield" }] } };
 }
-module.exports = { sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyUrlForExam, reportNganh, REPORT_CC, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };
+module.exports = { surveyAuto, sampleSurvey, enrich, xlsx, attendXlsx, ensureSurvey, surveyUrlForExam, reportNganh, REPORT_CC, surveyTemplate, surveyCode, surveyStats, collect, recipients, render, stats, sentLog, markSent };

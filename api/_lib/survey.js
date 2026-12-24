@@ -331,7 +331,18 @@ function metaOf(c) {
   return { manager: str(c.manager, 100), title: str(quiz.titleOf(c), 50), segment: k.seg, region: k.rg, province: str(c.province, 60) };
 }
 
-async function getSurvey(code) { return validCode(code) ? store.get(surveyKey(code)) : null; }
+// Khảo sát sau đào tạo tạo theo mẫu cũ (chỉ hỏi lý do khi chấm DƯỚI 3): đọc ra theo quy tắc mới, từ 3 điểm trở xuống phải ghi lý do.
+// Chỉ đổi đúng câu của mẫu cũ, câu đã được sửa tay thì giữ nguyên.
+function reasonFrom3(s) {
+  if (!s || String(s.code || "").indexOf("dt-") !== 0 || !Array.isArray(s.questions)) return s;
+  const OLD = "Lý do Anh/Chị chấm dưới 3 điểm cho mục";
+  return Object.assign({}, s, { questions: s.questions.map((q) => {
+    const r = q.showIf && q.showIf.rules;
+    if (!/^q[456]r$/.test(q.id) || String(q.text).indexOf(OLD) !== 0 || !r || r.length !== 1 || r[0].op !== "lt" || r[0].v !== 3) return q;
+    return Object.assign({}, q, { text: q.text.replace(OLD, "Lý do Anh/Chị chấm từ 3 điểm trở xuống cho mục"), showIf: Object.assign({}, q.showIf, { rules: [Object.assign({}, r[0], { op: "lte" })] }) });
+  }) });
+}
+async function getSurvey(code) { return validCode(code) ? reasonFrom3(await store.get(surveyKey(code))) : null; }
 async function countResponses(code) { return (await store.list(respPrefix(code))).length; }
 
 module.exports = {
