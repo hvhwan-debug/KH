@@ -47,7 +47,8 @@ module.exports = async function (context, req) {
       const s = await ks.getSurvey(code);
       if (!s) return reply(context, 404, { ok: false, error: "Không có khảo sát này." });
       if (!s.identity) s.identity = s.askIdentity ? "emp" : "none"; // khảo sát tạo từ bản cũ
-      return reply(context, 200, { ok: true, survey: s });
+      const auto = await require("../_lib/trainreport").surveyAuto(s).catch(() => null);
+      return reply(context, 200, { ok: true, survey: s, auto: auto && { hide: auto.hide, facts: auto.facts } });
     }
 
     // Danh sách nhân sự từ Hồ sơ học tập để gán người tham gia (kèm khoá đã chuẩn hoá để giao diện lọc giống máy chủ)
