@@ -52,7 +52,9 @@ function build(opts) {
     '<div>Thân gửi: <b style="color:' + C.ink + '">' + esc(name) + '</b>,</div>' +
     '<div style="margin-top:8px">' + esc(hon) + ' hiện có bài kiểm tra <b style="color:' + C.ink + '">“' + esc(title) + '”</b> chưa hoàn thành.</div></td></tr>' +
     '<tr><td style="padding:16px 28px 0;font-family:' + FONT + '"><div style="background:' + C.warnBg + ';border:1px solid ' + C.warnLine + ';border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.7;color:' + C.warnInk + '">' +
-    'Bài kiểm tra sẽ kết thúc vào lúc <b>' + esc(p.time) + '</b> ngày <b>' + esc(p.date) + '</b> <span style="color:' + C.muted + '">(' + esc(left) + ')</span>.</div></td></tr>' +
+    'Bài kiểm tra sẽ kết thúc vào lúc <b>' + esc(p.time) + '</b> ngày <b>' + esc(p.date) + '</b>.' +
+    // Đồng hồ chạy từng giây, tính từ lúc người nhận mở thư. Không ghi "còn ..." bằng chữ vì chữ đứng yên theo lúc gửi, sẽ lệch với đồng hồ.
+    '<img src="' + esc(require("./countdowngif").url(base, opts.closeAtMs)) + '" width="500" alt="Đồng hồ đếm ngược đến giờ đóng bài" style="display:block;width:100%;max-width:500px;height:auto;border:0;margin:12px auto 4px;font-family:' + FONT + ';font-size:13px;color:' + C.muted + '"></div></td></tr>' +
     '<tr><td style="padding:16px 28px 0;font-family:' + FONT + ';font-size:15px;line-height:1.75;color:' + C.body + '">' + esc(l3) + '</td></tr>' +
     '<tr><td align="center" style="padding:22px 28px 4px"><a href="' + esc(ctaUrl) + '" target="_blank" style="display:inline-block;padding:14px 40px;background:' + C.brand + ';border-radius:12px;font-family:' + FONT + ';font-size:15px;font-weight:800;color:#fff;text-decoration:none">VÀO LÀM BÀI</a></td></tr>' +
     '<tr><td style="padding:20px 28px 26px;font-family:' + FONT + ';font-size:15px;line-height:1.75;color:' + C.body + '">Trân trọng!</td></tr>' +
