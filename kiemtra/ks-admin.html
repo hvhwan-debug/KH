@@ -7,8 +7,8 @@
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d2a33;--mute:#5b6b76;--paper:#f4f6f5;--card:#fff;--line:#d9e0e3;--accent:#0f766e;--accent-ink:#fff;--soft:#e6f3f1;--warn:#fff4d6;--err:#b42318;--err-soft:#fbe3e0;--ok:#0f766e}
-@media (prefers-color-scheme:dark){:root{--ink:#e8eef0;--mute:#9db0b9;--paper:#12191d;--card:#1a242a;--line:#2d3b43;--accent:#2dd4bf;--accent-ink:#06211e;--soft:#16302d;--warn:#3a3217;--err:#ff8a80;--err-soft:#3a1f1c;--ok:#2dd4bf}}
+/* Cùng bảng màu với trang quản trị (luôn nền sáng) để không lệch với thanh bên và các trang khác */
+:root{color-scheme:light;--ink:#0A2552;--mute:#4F6486;--paper:#F2F4F7;--card:#fff;--line:#D8E2F0;--accent:#0A63C4;--accent-ink:#fff;--soft:#E6F0FC;--warn:#FBEBC8;--err:#B3261E;--err-soft:#FBE3E0;--ok:#17794A}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:980px;margin:0 auto;padding:20px 16px 80px}
@@ -40,6 +40,15 @@ button.sm{padding:3px 9px;font-size:13px}
 .more .mn{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:168px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px rgba(0,0,0,.4)}
 .more .mn button{display:block;width:100%;min-height:42px;text-align:left;border:0}.more .mn .d{border-top:1px solid var(--line);border-radius:0 0 8px 8px}
 @media(max-width:620px){.li .meta,.li .acts{flex:1 1 100%}.li .acts>button{flex:1 1 0}}
+.back{border:0;padding:4px 0;color:var(--accent);font-weight:600}.back:hover{background:none;text-decoration:underline}
+.rhead{display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:6px 0 14px}.rhead .rt{flex:1 1 320px;min-width:0}.rhead h2{font-size:1.35rem;line-height:1.35;margin:2px 0 4px}.ract{display:flex;gap:8px}.rtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.mo{display:none}
+#results .kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#results .kpi b{font-size:1.15rem}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:4px 0 12px}
+.rcard,#results .rq{border:1px solid var(--line);border-radius:12px;padding:16px}#results .rq{margin:0 0 12px}
+.rcard{display:flex;flex-direction:column}.rcard h4{margin:0 0 10px;font-size:15px;line-height:1.45}@media(min-width:700px){.rcard h4{min-height:4.35em}}
+.ravg{display:flex;align-items:baseline;gap:6px;margin:0 0 10px}.ravg b{font-size:2rem;line-height:1;color:var(--accent)}.ravg span{font-size:13px;color:var(--mute)}
+.rl{display:grid;grid-template-columns:52px 1fr 58px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.rl .t{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.rl .t i{display:block;height:100%;background:var(--accent);border-radius:4px}.rl .v{text-align:right}.rl.z{color:var(--mute)}
+.rwhy{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}.rwhy p{margin:6px 0 0;overflow-wrap:anywhere}.rwhy em{font-style:normal;font-weight:700;color:var(--err)}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--ok);margin-left:6px}
 .badge.off{background:var(--line);color:var(--mute)}.badge.wait{background:var(--warn);color:var(--ink)}
 .qcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--card)}
@@ -74,7 +83,26 @@ td.c,th.c{text-align:center}
 .rtbl tr:nth-child(even) td{background:rgba(127,127,127,.05)}
 .chip{display:inline-block;min-width:46px;text-align:center;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid transparent}
 .chip.g{background:rgba(22,163,74,.14);color:#15803d;border-color:rgba(22,163,74,.3)}.chip.a{background:rgba(217,119,6,.14);color:#b45309;border-color:rgba(217,119,6,.3)}.chip.r{background:rgba(220,38,38,.12);color:#b42318;border-color:rgba(220,38,38,.3)}
-@media (prefers-color-scheme:dark){.chip.g{color:#4ade80}.chip.a{color:#fbbf24}.chip.r{color:#ff8a80}}
+/* ---- điện thoại ---- */
+@media(max-width:620px){
+main{padding:14px 12px 96px}.sub{display:none}.inres h1{display:none}
+#listCard .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#listCard .row h2{grid-column:1/-1}#listCard .row select{width:100%!important;min-width:0;height:42px}#listCard .row #new{height:42px;padding:0 6px;white-space:nowrap;font-size:14px}
+#results{background:none;border:0;padding:0}
+.rtop .ract button{padding:6px 10px;font-size:13px;background:var(--card)}.back{white-space:nowrap}
+.rhead{margin:6px 0 10px}.rhead h2{font-size:1.2rem}
+#results .kpis{display:flex;gap:0;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 0}#results .kpis .kpi{flex:1 1 auto;border:0;border-radius:0;padding:0 10px;min-width:0}#results .kpis .kpi+.kpi{border-left:1px solid var(--line)}#results .kpis .kpi b{font-size:14px;line-height:1.35}#results .kpis .kpi span{font-size:12px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 0 auto;padding:9px 10px;font-size:14px;white-space:nowrap;background:var(--card)}
+.rcard,#results .rq{background:var(--card);padding:14px}#results .rq .txts{border:0;padding:0;max-height:none}
+.rcard h4,#results .rq h4{font-size:15px;line-height:1.45}
+/* Từng phiếu: mỗi phiếu một thẻ thay cho bảng phải vuốt ngang */
+.rtbl{overflow:visible}.rtbl table,.rtbl tbody{display:block;min-width:0}.rtbl thead{display:none}
+.rtbl tr{display:flex;flex-wrap:wrap;gap:10px 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.rtbl td,.rtbl tr:nth-child(even) td{display:block;flex:1 1 100%;border:0;padding:0;background:none;min-width:0!important;max-width:none;text-align:left}
+.rtbl td.rt-time{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;font-weight:600}.rtbl td.rt-time .note{font-weight:400}
+.rtbl td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.rtbl tr td.m-s.rt-c{flex:1 1 28%}.rtbl td.m-s .rt-c{text-align:left}.rtbl td.m-s .note{max-width:none!important}
+.rtbl tr td.m-b{flex:0 0 auto}.rtbl td.m-b button{min-height:36px}.mo{display:inline}
+}
 </style>
 <script>try{if(localStorage.getItem("kt_side_collapsed")==="1")document.documentElement.classList.add("sidec")}catch(e){}</script>
 <link rel="stylesheet" href="/kiemtra/adminshell.css?v=1">
@@ -90,7 +118,7 @@ td.c,th.c{text-align:center}
     <div class="bad" id="autherr" role="alert"></div></section>
 
   <div id="panel" hidden>
-    <section class="card">
+    <section class="card" id="listCard">
       <div class="row"><h2 class="nf" style="margin:0;flex:1 1 auto">Danh sách khảo sát</h2>
         <select id="tpl" class="nf" aria-label="Tạo từ mẫu" style="width:auto"><option value="">Tạo từ mẫu…</option></select>
         <button class="p nf" id="new">＋ Tạo khảo sát trống</button></div>
@@ -102,7 +130,7 @@ td.c,th.c{text-align:center}
   </div>
 </main>
 <script src="/kiemtra/docread.js?v=1"></script>
-<script src="/kiemtra/ks-admin.js?v=202612241835"></script>
+<script src="/kiemtra/ks-admin.js?v=202612242115"></script>
 <script>if(!new URLSearchParams(location.search).get("xem")){var _w=document.createElement("script");_w.src="/kiemtra/snow.js?v=6";document.body.appendChild(_w)}</script>
 <script src="/kiemtra/ai-analyst.js?v=5" defer></script>
 <script>if(!new URLSearchParams(location.search).get("xem")){var _s=document.createElement("script");_s.src="/kiemtra/adminshell.js?v=1";document.body.appendChild(_s)}</script> <!-- chế độ ?xem= (chia sẻ kết quả): không dựng menu quản trị -->
