@@ -52,10 +52,12 @@ async function recipients(data) {
     : (await quiz.getViewers()).filter((v) => v && RP_MAIL.test(String(v.email || "").trim()));
   const cands = new Map((await quiz.getCandidates()).map((c) => [up(c.code), c]));
   const out = [];
+  // Mọi người nhận cùng một bản nên chỉ nhờ AI gom phản hồi MỘT lần (trước đây gọi lại cho từng người, 6 ASM là quá 45 giây và máy chủ ngắt)
+  const survey = viewers.length ? await enrich(surveyStats(data.survey || [], null)) : null;
   for (const v of viewers) {
     const admin = true; // mọi quản lí nhận bản toàn chương trình (có bảng theo từng quản lí)
     const rows = data.rows;
-    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", title: v.title || "", admin, rows, n: rows.length, survey: await enrich(surveyStats(data.survey || [], admin ? null : new Set(rows.map((r) => r.code)))) });
+    out.push({ email: String(v.email).trim().toLowerCase(), name: v.name || "", title: v.title || "", admin, rows, n: rows.length, survey });
   }
   const seen = new Set(); return out.filter((r) => (seen.has(r.email) ? false : (seen.add(r.email), true)));
 }
@@ -185,7 +187,7 @@ async function enrich(sv) {
   try {
     const llm = require("./llm");
     const raw = await llm.chat([{ role: "system", content: "Bạn tổng hợp phản hồi khảo sát sau đào tạo bằng tiếng Việt. Chỉ dùng ý có trong phản hồi, không bịa. CHỈ trả về JSON: {\"improve\":[{\"t\":\"tiêu đề 2-6 từ\",\"d\":\"mô tả 1 câu ngắn dưới 20 từ\",\"ic\":\"một trong: " + GICONS.join(",") + "\",\"idx\":[số thứ tự phản hồi thuộc nhóm]}],\"apply\":[...cùng dạng],\"next\":[{\"l\":\"tên chủ đề ngắn\",\"ic\":\"...\",\"idx\":[...]}]}. improve tối đa 3 nhóm, apply tối đa 3, next tối đa 3, sắp theo số phản hồi giảm dần. Mỗi phản hồi thuộc tối đa một nhóm; bỏ phản hồi vô nghĩa. Không dùng từ 'học viên', dùng 'người tham gia' hoặc 'nhân viên'." },
-      { role: "user", content: "PHẢN HỒI VỀ ĐIỂM CẦN CẢI THIỆN:\n" + mk(R.improve) + "\n\nNỘI DUNG ÁP DỤNG ĐƯỢC VÀO CÔNG VIỆC:\n" + mk(R.apply) + "\n\nCHỦ ĐỀ MONG MUỐN TIẾP THEO:\n" + mk(R.next) }], { temperature: 0.2, max_tokens: 1800, json: true, timeoutMs: 40000, task: "report" });
+      { role: "user", content: "PHẢN HỒI VỀ ĐIỂM CẦN CẢI THIỆN:\n" + mk(R.improve) + "\n\nNỘI DUNG ÁP DỤNG ĐƯỢC VÀO CÔNG VIỆC:\n" + mk(R.apply) + "\n\nCHỦ ĐỀ MONG MUỐN TIẾP THEO:\n" + mk(R.next) }], { temperature: 0.2, max_tokens: 1800, json: true, timeoutMs: 25000, task: "report" });
     const j = JSON.parse((/\{[\s\S]*\}/.exec(raw) || ["{}"])[0]), ok = (ic, t, i) => (GICONS.indexOf(ic) >= 0 ? ic : iconFor(t, i));
     const cnt = (g, src) => new Set((Array.isArray(g.idx) ? g.idx : []).map(Number).filter((k) => k >= 1 && k <= src.length)).size;
     const conv = (arr, src, max, wd) => (Array.isArray(arr) ? arr : []).map((g, i) => ({ t: String((wd ? g.t : g.l) || "").slice(0, 90), d: wd ? String(g.d || "").slice(0, 160) : "", n: cnt(g, src), ic: ok(g.ic, String(g.t || g.l || ""), i) })).filter((x) => x.t && x.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
