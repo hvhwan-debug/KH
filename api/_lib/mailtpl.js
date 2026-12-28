@@ -56,12 +56,12 @@
     }).join('');
   }
 
-  // opts: { text, tone, cta:{label,url}, name }  → HTML của cả bức thư
+  // opts: { text, tone, cta:{label,url}, name, title, icon }  → HTML của cả bức thư (title/icon: thay tiêu đề, biểu tượng mặc định của kiểu thư)
   function build(opts) {
     opts = opts || {};
     var tone = toneOf(opts.tone), T = TONES[tone], invite = tone === 'invite';
     var raw = String(opts.text == null ? '' : opts.text).split('\n').map(function (l) { return l.replace(/\s+$/, ''); });
-    var title = T.title;
+    var title = opts.title ? String(opts.title) : T.title, icon = opts.icon ? String(opts.icon) : T.icon;
     if (invite && raw.length && CAPS.test(raw[0].trim()) && raw[0].trim().length <= 80) { title = raw.shift().trim(); while (raw.length && !raw[0].trim()) raw.shift(); }
     var plain = raw.join('\n');
 
@@ -75,7 +75,7 @@
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + BRAND + '" style="' + GRAD + '"><tr>' +
       '<td style="padding:22px 24px 20px 24px;' + FONT + '">' +
         '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
-          (invite ? '' : '<td style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:14px;text-align:center;font-size:24px;line-height:48px" width="48">' + T.icon + '</td><td style="width:14px">&nbsp;</td>') +
+          (invite ? '' : '<td style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:14px;text-align:center;font-size:24px;line-height:48px" width="48">' + esc(icon) + '</td><td style="width:14px">&nbsp;</td>') +
           '<td style="color:#fff;vertical-align:middle">' +
             (showEye ? '<div style="font-size:11px;letter-spacing:1.6px;font-weight:700;opacity:.85">' + esc(T.eye) + '</div>' : '') +
             '<div style="font-size:' + (invite ? 18 : 21) + 'px;line-height:1.3;font-weight:800;margin-top:' + (showEye ? '3px' : '0') + '">' + esc(title) + '</div>' +
