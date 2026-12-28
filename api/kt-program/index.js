@@ -237,7 +237,7 @@ const handler = async function (context, req) {
       const sent = [], failed = [], emails = list.map((x) => x.email), cc = TR.REPORT_CC.filter((e) => emails.indexOf(e) < 0); // luôn CC cố định (bỏ người đã nằm ở ô Đến)
       const r0 = list[0], m = TR.render(p, r0);
       try {
-        const ok = await mail.send({ fromName: mail.KT_NAME, to: emails, cc, subject: m.subject, html: m.html, text: m.text, attachments: [TR.attendXlsx(p, r0)] });
+        const ok = await mail.send({ fromName: mail.KT_NAME, replyTo: mail.REPLY_TO, to: emails, cc, subject: m.subject, html: m.html, text: m.text, attachments: [TR.attendXlsx(p, r0)] });
         if (ok) emails.forEach((e) => sent.push(e)); else emails.forEach((e) => failed.push({ code: e, reason: "Máy chủ chưa gửi được email" }));
       } catch (e) { emails.forEach((x) => failed.push({ code: x, reason: "Gửi thất bại: " + String((e && e.message) || e).slice(0, 80) })); }
       if (sent.length) await TR.markSent(p.id, sent, String((typeof user !== "undefined" && user && user.email) || "admin"));
