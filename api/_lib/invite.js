@@ -3,7 +3,7 @@
 const crypto = require("crypto");
 const { cfg, mailConfigured } = require("./config");
 const { uidOf, resetToken } = require("./session");
-const { layout } = require("./emails");
+const tpl = require("./mailtpl"); // khung email màu xanh của hệ thống kiểm tra
 const store = require("./store");
 const pwd = require("./pwd");
 const mail = require("./mail");
@@ -26,15 +26,13 @@ async function inviteManager(email, name, opts) {
   const base = cfg().appUrl + "/kiemtra/quanli";
   const needSet = created || !!opts.forceLink;
   const link = needSet ? base + "?reset=" + encodeURIComponent(resetToken(uid, INVITE_MAX_AGE)) : base;
-  const L = layout({
-    tone: "info",
-    title: needSet ? "Tài khoản quản lí của bạn đã được tạo" : "Bạn đã được cấp quyền quản lí",
-    sections: [{ h: needSet ? "Đặt mật khẩu để bắt đầu" : "Đăng nhập trang quản lí", lines: needSet
-      ? ["Quản trị viên đã tạo tài khoản quản lí cho email này.", "Bấm nút bên dưới để tự đặt mật khẩu (liên kết có hiệu lực 7 ngày).", "Nếu không phải bạn, hãy bỏ qua email này."]
-      : ["Quản trị viên đã cấp quyền quản lí cho email này.", "Bấm nút bên dưới và đăng nhập bằng mật khẩu hiện có."] }],
-    cta: needSet ? "Đặt mật khẩu" : "Mở trang quản lí",
-    ctaUrl: link
-  });
+  const body = (needSet
+    ? ["Quản trị viên đã tạo tài khoản quản lí cho email này.", "Bấm nút bên dưới để tự đặt mật khẩu (liên kết có hiệu lực 7 ngày).", "", "Nếu không phải bạn, hãy bỏ qua email này."]
+    : ["Quản trị viên đã cấp quyền quản lí cho email này.", "Bấm nút bên dưới và đăng nhập bằng mật khẩu hiện có."]).join("\n");
+  const L = {
+    html: tpl.build({ tone: "custom", title: needSet ? "Tài khoản quản lí của bạn đã được tạo" : "Bạn đã được cấp quyền quản lí", icon: "👤", text: body, cta: { label: needSet ? "Đặt mật khẩu" : "Mở trang quản lí", url: link } }),
+    text: body + "\n\n" + link
+  };
   try {
     await mail.send({ fromName: mail.KT_NAME, to: ud.email || email, subject: needSet ? "Tài khoản quản lí của bạn — đặt mật khẩu" : "Bạn đã được cấp quyền quản lí", html: L.html, text: L.text });
   } catch (e) {
