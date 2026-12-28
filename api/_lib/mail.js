@@ -7,7 +7,8 @@ let transport = null;
 // Các ứng dụng khác dùng chung bộ gửi mail vẫn giữ nguyên người gửi mặc định (không truyền fromName).
 const KT_NAME = process.env.MAIL_FROM_NAME_KT || "Đào tạo Kinh doanh GT";
 // Lấy địa chỉ email từ MAIL_FROM (dạng "a@b.vn" hoặc "Tên <a@b.vn>") rồi gắn tên hiển thị mới.
-// Địa chỉ nhận thư trả lời cho email của hệ thống đào tạo: người nhận bấm Trả lời sẽ gửi về hộp thư này.
+// Địa chỉ nhận thư trả lời: CHỈ gắn cho email báo cáo sau đào tạo gửi quản lí (nơi gọi truyền replyTo: REPLY_TO).
+// Các email khác (đặt lại mật khẩu, mời tài khoản, kết quả bài thi, thông báo...) không có địa chỉ trả lời.
 const REPLY_TO = process.env.MAIL_REPLY_TO_KT || "hoan.hoang@karofi.vn, tuan.pham@karofi.com";
 function fromOf(from, name) {
   if (!name) return from;
@@ -26,7 +27,6 @@ async function send(o) {
   return ok;
 }
 async function rawSend({ to, subject, html, text, headers, fromName, attachments, replyTo, cc }) {
-  if (replyTo === undefined && fromName) replyTo = REPLY_TO; // email hệ thống đào tạo (có tên người gửi riêng) tự gắn địa chỉ trả lời
   const c = cfg();
   if (c.mailMode === "memory") {
     (global.__mailbox = global.__mailbox || []).push({ to, cc, replyTo, subject, html, text, headers, attachments, from: fromOf(c.smtp.from, fromName), at: Date.now() });
