@@ -306,7 +306,7 @@ async function act(id, code, op, meta) {
       const person = R.regs[k];
       if (person && person.email) {
         const m = await successMail(p, { name: person.name, email: person.email, code: k }, { regAt: person.at });
-        await require("./mail").send({ replyTo: require("./mail").REPLY_TO, to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
+        await require("./mail").send({ to: person.email, subject: m.subject, html: m.html, text: m.text, attachments: m.attachments });
       }
     }
   } catch (e) { /* không chặn đăng ký */ }
