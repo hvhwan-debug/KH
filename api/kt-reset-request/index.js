@@ -5,7 +5,7 @@
 const { reply, guardConfigured, requireAjax } = require("../_lib/http");
 const { validEmail, cfg, mailConfigured, isAdmin } = require("../_lib/config");
 const { uidOf, resetToken } = require("../_lib/session");
-const { layout } = require("../_lib/emails");
+const tpl = require("../_lib/mailtpl"); // khung email màu xanh của hệ thống kiểm tra (không dùng khung Livotec của ứng dụng kế hoạch bán hàng)
 const store = require("../_lib/store");
 const mail = require("../_lib/mail");
 const quiz = require("../_lib/quiz");
@@ -35,13 +35,8 @@ module.exports = async function (context, req) {
     if (ud.resetTimes.length >= MAXREQ) return fail("Đã yêu cầu quá nhiều lần. Thử lại sau 1 giờ.");
 
     const link = cfg().appUrl + (isAdmin(email) ? "/kiemtra/admin" : "/kiemtra/quanli") + "?reset=" + encodeURIComponent(resetToken(uid));
-    const L = layout({
-      tone: "info",
-      title: "Đặt lại mật khẩu quản lí",
-      sections: [{ h: "Yêu cầu đặt lại mật khẩu", lines: ["Liên kết bên dưới có hiệu lực trong 1 giờ.", "Nếu không phải bạn yêu cầu, hãy bỏ qua email này."] }],
-      cta: "Đặt mật khẩu mới",
-      ctaUrl: link
-    });
+    const body = "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản quản lí của bạn.\nBấm nút bên dưới để đặt mật khẩu mới. Liên kết có hiệu lực trong 1 giờ.\n\nNếu không phải bạn yêu cầu, hãy bỏ qua email này.";
+    const L = { html: tpl.build({ tone: "custom", title: "Đặt lại mật khẩu quản lí", icon: "🔑", text: body, cta: { label: "Đặt mật khẩu mới", url: link } }), text: body + "\n\n" + link };
     let sent = false;
     try {
       sent = await mail.send({ fromName: mail.KT_NAME, to: ud.email || email, subject: "Đặt lại mật khẩu — Quản lí nhân viên", html: L.html, text: L.text });
