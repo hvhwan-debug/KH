@@ -22,6 +22,11 @@ module.exports = async function (context, req) {
       const dv = (await store.get(DKEY)) || null;
       return reply(context, 200, { ok: true, has: !!dv, at: dv ? dv.at : 0, sessions: dv ? dv.sessions.length : 0, people: dv ? new Set([].concat.apply([], dv.sessions.map((x) => x.codes))).size : 0 });
     }
+    if (b.op === "views") {
+      const pv = await require("../_lib/recap").views();
+      const list = Object.keys(pv).map((code) => Object.assign({ code }, pv[code])).sort((a, b) => (b.last || 0) - (a.last || 0));
+      return reply(context, 200, { ok: true, list, total: list.length });
+    }
     if (b.op === "drop") {
       await store.put(DKEY, null);
       await auditlog.write({ area: "admin", role: "admin", by: u.email, op: "recapDataDrop", label: "Xoá bản chụp điểm danh (Drive) cho Hành trình 2026", kind: "write", status: 200, ok: true, details: {} });
