@@ -43,6 +43,9 @@ module.exports = async function (context, req) {
     // Chúc mừng Giáng sinh tự động (24–25/12/2026, mỗi người 1 thư)
     let christmas = null;
     try { christmas = await require("../_lib/christmas").run(); } catch (e) { context.log.error("cron christmas", e && e.message); }
+    // Chúc mừng năm mới 2027 (01–02/01/2027, mỗi người 1 thư; lượt chính do quản trị bấm lúc 0h, cron gửi nốt nếu còn sót)
+    let newyear = null;
+    try { newyear = await require("../_lib/newyear").run({ auto: true }); } catch (e) { context.log.error("cron newyear", e && e.message); }
     const names = await store.list("user/");
     let users = 0, sent = 0, failed = 0;
     for (const name of names) {
@@ -71,7 +74,7 @@ module.exports = async function (context, req) {
         context.log.error("cron user", name, e && e.message);
       }
     }
-    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, gexport, gmonthly, driveknow: driveknow ? { added: driveknow.added, updated: driveknow.updated, removed: driveknow.removed } : null });
+    return reply(context, 200, { ok: true, users, sent, failed, swept, faceScan, examInvite, birthday, christmas, newyear, gexport, gmonthly, driveknow: driveknow ? { added: driveknow.added, updated: driveknow.updated, removed: driveknow.removed } : null });
   } catch (e) {
     context.log.error("cron", e && e.message);
     return reply(context, 500, { ok: false });
