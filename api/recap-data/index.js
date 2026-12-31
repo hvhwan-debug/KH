@@ -27,6 +27,11 @@ module.exports = async function (context, req) {
       const list = Object.keys(pv).map((code) => Object.assign({ code }, pv[code])).sort((a, b) => (b.last || 0) - (a.last || 0));
       return reply(context, 200, { ok: true, list, total: list.length });
     }
+    if (b.op === "nySend") {   // thư chúc mừng năm mới 2027: gửi một lượt (~20 giây), gọi lại đến khi remaining = 0
+      const r = await require("../_lib/newyear").run({ ms: 20000 });
+      if (r && r.sent) await auditlog.write({ area: "admin", role: "admin", by: u.email, op: "newyearMail", label: "Gửi thư chúc mừng năm mới 2027", kind: "write", status: 200, ok: true, details: { sent: r.sent, failed: r.failed, remaining: r.remaining } });
+      return reply(context, 200, Object.assign({ ok: true }, r));
+    }
     if (b.op === "drop") {
       await store.put(DKEY, null);
       await auditlog.write({ area: "admin", role: "admin", by: u.email, op: "recapDataDrop", label: "Xoá bản chụp điểm danh (Drive) cho Hành trình 2026", kind: "write", status: 200, ok: true, details: {} });
