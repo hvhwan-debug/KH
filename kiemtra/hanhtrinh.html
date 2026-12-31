@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hành trình 2026 của bạn</title>
+<meta name="description" content="Quét khuôn mặt để xem lại một năm học tập của bạn và tạo video chia sẻ.">
+<meta property="og:title" content="Hành trình 2026 của bạn">
+<meta property="og:description" content="Quét khuôn mặt để xem lại một năm học tập và tạo video chia sẻ.">
+<meta name="theme-color" content="#0A0F1E">
+<link rel="icon" href="/kiemtra/logo-mark.png?v=3">
+<link rel="stylesheet" href="/kiemtra/fonts.css?v=1">
+<style>
+@font-face{font-family:'KrcSerif';font-style:italic;font-weight:500;font-display:swap;src:url(/kiemtra/fonts/lora-vietnamese-500-italic.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'KrcSerif';font-style:italic;font-weight:500;font-display:swap;src:url(/kiemtra/fonts/lora-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0A0F1E;color:#EDE6D6;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+body{min-height:100dvh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(60% 45% at 80% 10%,rgba(230,201,142,.16),transparent 70%),radial-gradient(55% 40% at 10% 90%,rgba(40,90,200,.22),transparent 70%),#0A0F1E;overflow-x:hidden}
+.hj{width:min(440px,100%);text-align:center;position:relative}
+.hj-brand{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(237,230,214,.75)}
+.hj-brand img{height:22px;filter:brightness(0) invert(1) sepia(.5) saturate(1.4) hue-rotate(5deg)}
+.hj-year{margin:22px 0 4px;font-family:KrcSerif,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(96px,30vw,150px);line-height:1;background:linear-gradient(180deg,#FBF1D6,#E6C98E 45%,#B88E4A);-webkit-background-clip:text;background-clip:text;color:transparent;animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+.hj h1{margin:0 0 12px;font-size:25px;line-height:1.3;font-weight:600;color:#F6F0E2;animation:up 1s cubic-bezier(.2,.8,.2,1) .15s both}
+.hj h1 i{font-family:KrcSerif,Georgia,serif;font-weight:500;color:#E6C98E}
+.hj p{margin:0 auto 22px;max-width:360px;font-size:15px;line-height:1.6;color:rgba(237,230,214,.72);animation:up 1s cubic-bezier(.2,.8,.2,1) .3s both}
+.hj-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;padding:15px 22px;border:0;border-radius:999px;cursor:pointer;font:600 16px "Be Vietnam Pro",sans-serif;color:#2A1F0B;background:linear-gradient(180deg,#FBF1D6,#E6C98E 45%,#B88E4A);box-shadow:0 18px 40px -14px rgba(230,201,142,.6);animation:up 1s cubic-bezier(.2,.8,.2,1) .45s both}
+.hj-go svg{width:20px;height:20px}
+.hj-go[disabled]{opacity:.6;cursor:default}
+.hj-alt{display:inline-block;margin-top:14px;background:none;border:0;color:#E6C98E;font:500 14px "Be Vietnam Pro",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hj-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:26px 0 0;padding:0;list-style:none;font-size:12.5px;color:rgba(237,230,214,.6);animation:up 1s cubic-bezier(.2,.8,.2,1) .6s both}
+.hj-list li{white-space:nowrap}.hj-list li:before{content:"✦ ";color:#E6C98E}
+.hj-msg{margin:20px auto 0;max-width:360px;padding:14px 16px;border:1px solid rgba(230,201,142,.35);border-radius:14px;background:rgba(230,201,142,.06);font-size:14px;line-height:1.55;color:#F6F0E2;text-align:left}
+.hj-msg a{color:#E6C98E}
+.hj-foot{margin-top:34px;font-size:11.5px;letter-spacing:.06em;color:rgba(237,230,214,.38)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="hj" id="hj">
+  <div class="hj-brand"><img src="/kiemtra/logo-mark.png?v=3" alt="">Đào tạo Kinh doanh GT</div>
+  <div class="hj-year">2026</div>
+  <h1>Hành trình học tập<br><i>của riêng bạn</i></h1>
+  <p>Nhìn lại một năm: những bài kiểm tra, những buổi học, những lần bạn tự tìm hiểu, và danh hiệu dành riêng cho bạn. Quét khuôn mặt để xem, rồi tạo video chia sẻ.</p>
+  <button type="button" class="hj-go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Quét khuôn mặt để xem</span></button>
+  <div id="after"></div>
+  <ul class="hj-list"><li>Số liệu của riêng bạn</li><li>Có nhạc</li><li>Tạo video chia sẻ</li></ul>
+  <div class="hj-foot">kh.io.vn · Hệ thống kiểm tra đánh giá trực tuyến</div>
+</main>
+<script src="/kiemtra/facehud.js?v=16"></script>
+<script src="/kiemtra/recap-art.js?v=1"></script>
+<script src="/kiemtra/recap.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  var go = document.getElementById('go'), after = document.getElementById('after'), last = null;
+  try { localStorage.setItem('kh_recap_inv', '1'); } catch (e) {} // đã vào trang này thì không cần mời nữa
+  function api(body){
+    return fetch('/api/program-history', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Requested-With':'livotec' }, credentials:'same-origin', body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); }).catch(function(){ return { ok:false, error:'Không kết nối được máy chủ, vui lòng thử lại.' }; });
+  }
+  function msg(html){ after.innerHTML = '<div class="hj-msg">' + html + '</div>'; }
+  function show(j){
+    last = j;
+    if (j && j.recap && window.Recap) {
+      Recap.open(j.recap, true);
+      Recap.offer(j.recap);
+      go.querySelector('span').textContent = 'Xem lại hành trình của bạn';
+      go.onclick = function(){ Recap.open(last.recap, true); };
+      after.innerHTML = '<button type="button" class="hj-alt" id="again">Không phải bạn? Quét lại</button>';
+      document.getElementById('again').onclick = scan;
+    } else {
+      msg('Xin chào <b>' + esc((j && j.name) || '') + '</b>. Hệ thống chưa có dữ liệu học tập năm 2026 cho mã nhân viên của bạn (bài kiểm tra, chương trình đào tạo hoặc buổi học có điểm danh). Nếu bạn nghĩ đây là thiếu sót, hãy báo bộ phận Đào tạo Kinh doanh GT.');
+    }
+  }
+  function scan(){
+    if (!window.FaceHUD) { msg('Không mở được camera trên trình duyệt này. Hãy thử Chrome hoặc Safari bản mới.'); return; }
+    after.innerHTML = '';
+    FaceHUD.open({ kicker:'AI FACE LOOKUP', title:'Quét khuôn mặt để xem hành trình', target:'Hành trình 2026',
+      verify: function(photo, live){ return api({ op:'scan', photo:photo, live:live || undefined }); },
+      done: function(j){ show(j); },
+      fail: function(j){
+        if (j && (j.notFound || j.off)) { FaceHUD.close(); msg('Hệ thống chưa nhận diện được khuôn mặt của bạn. Hãy vào <a href="/kiemtra/lichsu.html">Lịch sử tham gia đào tạo</a>, chọn "Dùng mã nhân viên" để đăng ký khuôn mặt. Khi được duyệt, bạn quay lại trang này để xem hành trình.'); return false; }
+        if (j && j.pending) { FaceHUD.close(); msg('Khuôn mặt của bạn đang chờ quản trị viên duyệt. Sau khi được duyệt, bạn quay lại trang này để xem hành trình.'); return false; }
+      }
+    });
+  }
+  go.onclick = scan;
+})();
+</script>
+</body>
+</html>

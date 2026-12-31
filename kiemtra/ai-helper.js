@@ -81,3 +81,6 @@
   box.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); var q = ta.value.trim(); if (!q) return; ta.value = ''; ask({ question: q }, q); });
   ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('form').requestSubmit(); } });
 })();
+
+/* Hành trình 2026: thẻ mời hiện một lần ở các trang nhân viên (xem kiemtra/recap-invite.js) */
+(function(){ if (window.__recapInvite) return; var s = document.createElement('script'); s.src = '/kiemtra/recap-invite.js?v=1'; s.defer = true; document.head.appendChild(s); })();
