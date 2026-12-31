@@ -202,8 +202,28 @@ async function forCode(code, opts) {
     const programs = { registered: progs.length, confirmed: progs.filter((x) => x.confirmed).length, list: progs.slice(-6).map((x) => ({ title: x.title, at: x.at, confirmed: x.confirmed })) };
 
     const name = (o.cand && o.cand.name) || (mine[mine.length - 1] || {}).name || "";
-    return { year: YEAR, until: RECAP_TO, key: k + ":" + YEAR, who: "bạn", hon: "bạn", name, tests, programs, programsAll, attend, self, strength, clock, badge: badgeOf(tests, programs, attend) };
+    return { year: YEAR, until: RECAP_TO, key: k + ":" + YEAR, code: k, tk: tkOf(k), who: "bạn", hon: "bạn", name, tests, programs, programsAll, attend, self, strength, clock, badge: badgeOf(tests, programs, attend) };
   } catch (e) { return null; }
 }
 
-module.exports = { forCode, active, YEAR, DRIVE_KEY };
+// Ai đã xem Hành trình: máy chủ ký mã NV (tk) khi trả recap sau xác thực; trình duyệt gửi lại kèm tk khi mở / xem hết / tạo video / chia sẻ.
+const VIEWS_KEY = "recap/views-" + YEAR + ".json";
+const EVS = ["open", "end", "video", "share"];
+function tkOf(code) { return require("crypto").createHmac("sha256", require("./config").cfg().secret || "x").update("recap:" + YEAR + ":" + code).digest("base64url").slice(0, 20); }
+function okTk(code, tk) { const a = Buffer.from(tkOf(code)), b = Buffer.from(String(tk || "")); return a.length === b.length && require("crypto").timingSafeEqual(a, b); }
+async function track(code, name, ev, ua) {
+  if (EVS.indexOf(ev) < 0) return false;
+  const now = Date.now();
+  await require("./store").update(VIEWS_KEY, (cur) => {
+    const d = cur && cur.people ? cur : { v: 1, people: {} };
+    const p = d.people[code] || (d.people[code] = { name: "", first: now, last: 0, n: {} });
+    if (name) p.name = String(name).slice(0, 80);
+    p.last = now; p.n[ev] = Math.min(9999, (p.n[ev] || 0) + 1);
+    if (ua) p.dev = /iphone|ipad|android|mobile/i.test(ua) ? "Điện thoại" : "Máy tính";
+    return d;
+  });
+  return true;
+}
+async function views() { const d = await require("./store").get(VIEWS_KEY); return d && d.people ? d.people : {}; }
+
+module.exports = { forCode, active, YEAR, DRIVE_KEY, okTk, track, views };
