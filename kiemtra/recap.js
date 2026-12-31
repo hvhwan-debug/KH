@@ -225,7 +225,7 @@
   function bars(){ var h = ''; for (var i = 0; i < slides.length; i++) h += '<span><b style="width:' + (i < idx ? 100 : 0) + '%"></b></span>'; return h; }
   function pad2(n){ return ('0' + n).slice(-2); }
   function show(i){
-    var prev = idx; idx = Math.max(0, Math.min(slides.length - 1, i));
+    var prev = idx; idx = Math.max(0, Math.min(slides.length - 1, i)); if (idx === slides.length - 1) ping('end');
     var s = slides[idx];
     ov.querySelector('.krc-glow').style.background = GLOW[idx % GLOW.length];
     ov.querySelector('.krc-deco').innerHTML = (s.hero ? '<div class="krc-hero" style="background-image:url(' + img(s.hero) + ')"></div>' : '') + decor(idx);
@@ -373,14 +373,14 @@
     st.appendChild(pane); clearTimeout(timer);
     var bar = pane.querySelector('.krc-prog i'), pct = pane.querySelector('.krc-pct');
     makeVideo(data, function(f){ bar.style.width = Math.round(f * 100) + '%'; pct.textContent = Math.round(f * 100) + '%'; }).then(function(v){
-      var name = 'Hanh-trinh-' + data.year + '.' + v.ext, url = URL.createObjectURL(v.blob), file = null;
+      ping('video'); var name = 'Hanh-trinh-' + data.year + '.' + v.ext, url = URL.createObjectURL(v.blob), file = null;
       try { file = new File([v.blob], name, { type: v.blob.type }); } catch (e) { file = null; }
       var canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
       pane.querySelector('.krc-vbox').innerHTML = '<div class="krc-k">Video đã sẵn sàng</div><video src="' + url + '" playsinline controls autoplay class="krc-vid"></video>' +
         '<div class="krc-btns">' + (canShare ? '<button type="button" class="krc-btn" data-v="share">Chia sẻ</button>' : '') + '<a class="krc-btn' + (canShare ? ' o' : '') + '" href="' + url + '" download="' + name + '" style="text-align:center;text-decoration:none">Tải về</a></div>' +
         (v.ext === 'webm' ? '<p class="krc-p" style="font-size:12px;margin-top:10px">Trình duyệt này xuất video dạng WebM. Một số ứng dụng như Zalo có thể không nhận; mở trên Chrome hoặc Safari điện thoại sẽ ra MP4.</p>' : '') +
         '<div style="text-align:center;margin-top:8px"><button type="button" class="krc-lk" data-v="back">Quay lại</button></div>';
-      pane.addEventListener('click', function(e){ var b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation();
+      pane.addEventListener('click', function(e){ if (e.target.closest('a[download]')) ping('share'); var b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation(); if (b.getAttribute('data-v') === 'share') ping('share');
         if (b.getAttribute('data-v') === 'share') navigator.share({ files: [file], title: 'Hành trình ' + data.year + ' của tôi', text: 'Nhìn lại hành trình học tập ' + data.year + ' của tôi trên kh.io.vn' }).catch(function(){});
         else { pane.remove(); URL.revokeObjectURL(url); } });
     }).catch(function(err){ pane.querySelector('.krc-vbox').innerHTML = '<div class="krc-k">Chưa tạo được video</div><p class="krc-p">' + esc(err && err.message || 'Có lỗi khi dựng video.') + '</p><div class="krc-btns"><button type="button" class="krc-btn o" data-v="back">Quay lại</button></div>';
@@ -388,12 +388,16 @@
     pane.addEventListener('click', function(e){ e.stopPropagation(); });
   }
 
+  // Báo máy chủ (kèm chữ ký tk) để quản trị biết ai đã xem; mỗi loại sự kiện gửi một lần cho mỗi lần mở.
+  var sent = {};
+  function ping(ev){ try { if (!data || !data.code || !data.tk || sent[ev]) return; sent[ev] = 1;
+    fetch('/api/recap-seen', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'livotec' }, body: JSON.stringify({ code: data.code, tk: data.tk, name: data.name || '', ev: ev }) }).catch(function(){}); } catch (e) {} }
   function close(){ clearTimeout(timer); musicStop(true); if (ov) { ov.remove(); ov = null; } document.removeEventListener('keydown', onKey); }
   function onKey(e){ if (!ov) return; armed = true; if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(idx + 1); else if (e.key === 'ArrowLeft') show(idx - 1); }
   var armed = true;
   function open(d, gesture){
     d = d || data; if (!d) return; data = d; css(); close(); armed = !!gesture;
-    slides = build(d); idx = 0;
+    slides = build(d); idx = 0; sent = {}; ping('open');
     M.on = ls('kh_recap_snd') !== '0';
     ov = document.createElement('div'); ov.className = 'krc-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Hành trình ' + d.year + ' của bạn');
     ov.innerHTML = '<div class="krc-st"><div class="krc-glow"></div><div class="krc-deco"></div><div class="krc-grain"></div><div class="krc-fx"></div><div class="krc-bars"></div><div class="krc-top"><span class="krc-brand"><img src="' + img('logo-mark.png?v=3') + '" alt="">Hành trình <em>' + d.year + '</em></span><span class="krc-ctl"><button type="button" class="krc-ib krc-sb"></button><button type="button" class="krc-ib krc-x" aria-label="Đóng">×</button></span></div><div class="krc-tap l" aria-hidden="true"></div><div class="krc-tap r" aria-hidden="true"></div><div class="krc-body"></div><div class="krc-foot"></div>' + (M.on && !gesture ? '<button type="button" class="krc-snd">' + SPK_ON + 'Chạm để bật nhạc</button>' : '') + '</div>';
