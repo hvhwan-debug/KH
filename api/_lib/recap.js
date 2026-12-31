@@ -178,6 +178,17 @@ async function forCode(code, opts) {
 
     if (!mine.length && !progs.length && !self && !attend) return null;
 
+    // Điểm tuân thủ: theo bài tốt nhất của mỗi đề chính thức có tính điểm tuân thủ (0 / 10 / 15 / 20 điểm mỗi bài)
+    let compliance = null;
+    try {
+      const cr = bestRows.filter((r) => r.compliancePoints != null && isFinite(Number(r.compliancePoints))).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
+      if (cr.length) {
+        const ex = [];
+        for (const r of cr) ex.push({ title: await titleOf(r), pts: Number(r.compliancePoints), at: r.submittedAt || 0 });
+        compliance = { total: ex.reduce((x, e) => x + e.pts, 0), max: ex.length * 20, full: ex.filter((e) => e.pts >= 20).length, exams: ex.slice(-8) };
+      }
+    } catch (e) { compliance = null; }
+
     const firstRow = mine[0] || null;
     const tests = {
       total: mine.length, official: official.length, practice: practice.length, exams: bestRows.length,
@@ -186,7 +197,7 @@ async function forCode(code, opts) {
       top: top ? { title: await titleOf(top), pct: Math.round(top.pct || 0) } : null,
       first: firstRow ? { title: await titleOf(firstRow), at: firstRow.submittedAt } : null,
       minutes: Math.round(totalSec / 60), months, busiest: mine.length ? busiest + 1 : null,
-      activeMonths: months.filter((v) => v > 0).length, improve, impFrom, impTo, topPct, peers
+      activeMonths: months.filter((v) => v > 0).length, improve, impFrom, impTo, topPct, peers, compliance
     };
     const programs = { registered: progs.length, confirmed: progs.filter((x) => x.confirmed).length, list: progs.slice(-6).map((x) => ({ title: x.title, at: x.at, confirmed: x.confirmed })) };
 
